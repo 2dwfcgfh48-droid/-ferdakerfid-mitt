@@ -38,11 +38,15 @@ GEOAPIFY = {
 }
 CHAINS = {
     'sights': ('geoapify', 'overpass', 'iswiki', 'enwiki'),
-    'events': ('ticketmaster',),
+    'events': ('ticketmaster', 'reviewed_calendar'),
     'food': ('geoapify', 'overpass'),
-    'outdoors': ('overpass',),
+    'outdoors': ('overpass', 'reviewed_routes'),
     'webcams': ('windy', 'overpass'),
     'practical': ('geoapify', 'overpass'),
+}
+SNAPSHOTS = {
+    'reviewed_calendar': 'NEARBY_REVIEWED_CALENDAR',
+    'reviewed_routes': 'NEARBY_REVIEWED_ROUTES',
 }
 KEYS = {'geoapify': 'GEOAPIFY_API_KEY', 'ticketmaster': 'TICKETMASTER_API_KEY',
         'windy': 'WINDY_API_KEY'}
@@ -94,6 +98,9 @@ def read_json(endpoint, headers):
 
 
 def candidate(provider, row):
+    if provider in SNAPSHOTS:
+        date = dt.date.fromisoformat(row['date']) if provider == 'reviewed_calendar' else None
+        return row['name'], row['latitude'], row['longitude'], row['source'], None, date
     if provider == 'overpass':
         point = row.get('center', row)
         tags = row.get('tags', {})
@@ -126,6 +133,12 @@ def candidate(provider, row):
     return row['title'], point['latitude'], point['longitude'], row['urls']['detail'], None, None
 
 
+def parse_coordinates(lat, lon):
+    if isinstance(lat, bool) or isinstance(lon, bool):
+        raise ValueError('coordinates')
+    return float(lat), float(lon)
+
+
 def distance(center, lat, lon):
     if not -90 <= lat <= 90 or not -180 <= lon <= 180:
         raise ValueError('coordinates')
@@ -144,7 +157,9 @@ def safe_link(link):
 
 
 def normalize(provider, data, center, radius, start, end):
-    if provider == 'overpass':
+    if provider in SNAPSHOTS:
+        rows = data['items']
+    elif provider == 'overpass':
         if data.get('remark'):
             raise ValueError('Overpass returned a partial response')
         rows = data['elements']
@@ -161,19 +176,20 @@ def normalize(provider, data, center, radius, start, end):
     for row in rows:
         try:
             name, lat, lon, source, website, date = candidate(provider, row)
-            if not isinstance(name, str) or not name.strip() or isinstance(lat, bool) or isinstance(lon, bool):
+            if not isinstance(name, str) or not name.strip():
                 continue
-            meters = distance(center, float(lat), float(lon))
+            lat, lon = parse_coordinates(lat, lon)
+            meters = distance(center, lat, lon)
             if meters > radius or date and not start <= date <= end:
                 continue
             source, website = safe_link(source), safe_link(website)
-            if provider in ('ticketmaster', 'windy') and not source:
+            if (provider in SNAPSHOTS or provider in ('ticketmaster', 'windy')) and not source:
                 continue
-            identity = (name.strip().casefold(), round(float(lat), 5), round(float(lon), 5), date)
+            identity = (name.strip().casefold(), round(lat, 5), round(lon, 5), date)
             if identity in seen:
                 continue
             seen.add(identity)
-            items.append({'name': name.strip(), 'latitude': float(lat), 'longitude': float(lon),
+            items.append({'name': name.strip(), 'latitude': lat, 'longitude': lon,
                           'distance_m': round(meters), 'source': source, 'website': website,
                           'date': date.isoformat() if date else None})
         except (ValueError, TypeError, KeyError, IndexError, OverflowError, AttributeError):
@@ -181,7 +197,42 @@ def normalize(provider, data, center, radius, start, end):
     return len(rows), items
 
 
+def probe_snapshot(provider, center, radius, start, end, env, today):
+    attempt = {'provider': provider, 'calls': 0}
+    path = env.get(SNAPSHOTS[provider], '').strip()
+    if not path:
+        return dict(attempt, status='missing_snapshot')
+    try:
+        with Path(path).open(encoding='utf-8') as stream:
+            data = json.load(stream)
+        reviewed = dt.date.fromisoformat(data['reviewed_on'])
+        valid_until = dt.date.fromisoformat(data['valid_until'])
+        if not reviewed <= today <= valid_until:
+            return dict(attempt, status='stale_snapshot')
+        scope = data['scope']
+        scope_lat, scope_lon = parse_coordinates(scope['latitude'], scope['longitude'])
+        scope_radius = float(scope['radius_m'])
+        if not math.isfinite(scope_radius) or scope_radius <= 0:
+            raise ValueError('invalid snapshot scope')
+        if distance(center, scope_lat, scope_lon) + radius > scope_radius:
+            return dict(attempt, status='outside_snapshot_area')
+        if provider == 'reviewed_calendar':
+            first = dt.date.fromisoformat(data['coverage_start'])
+            last = dt.date.fromisoformat(data['coverage_end'])
+            if not first <= start <= end <= last:
+                return dict(attempt, status='outside_snapshot_window')
+        count, items = normalize(provider, data, center, radius, start, end)
+        return dict(attempt, status='ok' if items else 'invalid_items' if count else 'empty',
+                    reviewed_on=str(reviewed), valid_until=str(valid_until),
+                    raw_count=count, accepted_count=len(items), sample=items[:3])
+    except (OSError, TypeError, ValueError, KeyError):
+        return dict(attempt, status='invalid_snapshot')
+
+
 def probe(provider, category, center, radius, start, end, fetch=read_json, env=os.environ):
+    if provider in SNAPSHOTS:
+        return probe_snapshot(provider, center, radius, start, end, env,
+                              dt.datetime.now(dt.timezone.utc).date())
     key = env.get(KEYS.get(provider, ''), '').strip()
     if provider in KEYS and not key:
         return {'provider': provider, 'status': 'missing_key', 'calls': 0}

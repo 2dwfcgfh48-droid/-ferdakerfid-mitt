@@ -64,3 +64,39 @@ git diff --check
 Sex hermipróf stóðust, þar á meðal hnit, tvítekningar, viðburðadagsetningar, tenglar, 429, tímamörk, tómt svar, vantaður lykill og val varaveitu. Samanburðarkeyrslan tók til 30 staðar- og flokkasamsetninga. Öll 35 köll í opna endapunkta Overpass og Wikipedia stöðvuðust með CONNECT 403 frá netgátt. 25 tilraunum til lykilvarinna veitna var sleppt vegna þess að `GEOAPIFY_API_KEY`, `TICKETMASTER_API_KEY` og `WINDY_API_KEY` voru ótiltæk í einangruðu prófunarumhverfi. Afmörkuð óauðkennd könnun á endapunktum þessara þriggja veitna, Wikidata og Commons fékk einnig CONNECT 403. Sérstök netheimild var veitt fyrir lotuna og gáttin hafnaði köllunum áfram. Engin vörpun frá CONNECT 403 í „engin gögn á svæðinu“ er gerð.
 
 Næsta lota hefst á nokkrum heppnuðum opinberum svörum í Evrópu þegar netgátt leyfir þau. Bera saman veitur með `--compare` og nota lykla úr einangruðu prófunarumhverfi. Halda áfram með stærra Evrópuúrtak og heimsúrtakið sem er þegar skilgreint í forritinu. Fyrri vafrapróf voru ekki endurtekin þar sem keyrslukóði appsins breyttist ekki. Engin ný notandastaðfesting eða dreifing.
+
+## Lota 3 — netgátt og varaleiðir fyrir viðburði og útivist, 29. nóvember 2026
+
+Byggt á `8277144`. Fyrir breytingu sýndi Cloud-staða sömu vinnuvél á virku og gildandi stillingarstigi 1, með aðeins `esm.sh` og `unpkg.com` auk pakkaveitna. Hvorki Wikipedia né Overpass voru á virka listanum. Eitt kall í hvora veitu gaf CONNECT 403 frá Envoy og `origin=000`. Heimild á keyrslustigi breytti því ekki hvaða lén vinnuvélin mátti sækja.
+
+Netstefna vinnuvélarinnar var uppfærð með nákvæmum veitulénum úr fyrri lotu. Fyrri heimildir héldust og Supabase-léninu var sleppt. Sama vinnuvél staðfesti virkt stillingarstig 2. Í tveggja kalla staðfestingu fékk íslensk Wikipedia CONNECT 200 og HTTP 200. Overpass fékk CONNECT 200 og HTTP 406. Afmörkuð eftirfylgni á Overpass skilaði nginx 406. Nákvæm orsök 406 á þjónustuleiðinni er óstaðfest. Engin endurræsing þurfti. Staðbundna afritið `/workspace/work/hug-coverage.bundle` var útbúið fyrir stillingarbreytingu og `git bundle verify` staðfesti að það geymdi fulla sögu greinarinnar. Afrit í sama vinnusvæði tryggir ekki varðveislu ef vinnusvæðinu er eytt.
+
+### Lyklar í prófunarumhverfi
+
+Cloud-staða sýndi engar leyndarmálatengingar og eftirfarandi umhverfisbreytur vantaði í prófunarferlið.
+
+| Breyta | Umfang | Beiðni |
+| --- | --- | --- |
+| `GEOAPIFY_API_KEY` | Geoapify Places API fyrir staði, mat og hagnýtt | `apiKey` við `api.geoapify.com` |
+| `TICKETMASTER_API_KEY` | Ticketmaster Discovery API fyrir viðburði | `apikey` við `app.ticketmaster.com` |
+| `WINDY_API_KEY` | Windy Webcams API v3 | `x-windy-api-key` haus við `api.windy.com` |
+
+Geyma sértæka prófunarlykla í Vault eða leyndarmálageymslu prófunarþjóns og tengja við nákvæm breytuheiti á vinnuvélinni. Nota lénabundna tengingu þegar leyndarmálageymslan styður tilskilinn beiðnimáta; annars sprauta breytunum aðeins inn í einangraða prófunarferlið. Prófið tekur gildin úr umhverfinu, fylgir ekki tilvísunum og skrifar hvorki lykla né hráar beiðnislóðir í skýrslu. Lyklar eiga heima utan spjalls, Git, vafrakóða og skipanasögu. Wikipedia og Overpass þurfa ekki slíka lykla. Engin Supabase-auðkenni eru nauðsynleg fyrir veituprófið.
+
+### Varaleiðir í einangraða prófunarforritinu
+
+Viðburðir prófa nú yfirfarið staðbundið dagatal á eftir Ticketmaster. Útivist prófar yfirfarið leiðasafn á eftir Overpass. Hinir fjórir flokkarnir halda fyrri röð. Vefmyndavélar og útivist fá enn enga fullyrðingu um lifandi straum eða leiðaröryggi. Prófunarforritið notar valfrjálsar slóðir `NEARBY_REVIEWED_CALENDAR` og `NEARBY_REVIEWED_ROUTES` að staðbundnum JSON-skrám. Hvor skrá þarf `reviewed_on`, `valid_until`, `scope` með `latitude`, `longitude` og `radius_m`, og `items` með `name`, hnitum og `source` sem er HTTPS-frumheimild. Dagatal þarf einnig `coverage_start`, `coverage_end` og `date` á hverri færslu. Skrá skal opinbera heimild, leyfi og yfirferð áður en skrár eru notaðar sem raungögn. Engar slíkar raungagnaskrár voru tiltækar í þessari lotu. Prófun greinir útrunna skrá, leit utan yfirfarins svæðis/tímabils og vantaða skrá frá tómu svari.
+
+`PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py' -v` skilaði 8 staðnum prófum. Tvö ný próf ná til vals varaleiða fyrir viðburði og útivist, gildistíma, leitarsvæðis, tímabils og heimildatengla. Breyttar skrár eru þessi stöðuskrá og báðar Python-prófskrár. Appskrár, Supabase og raunveruleg ferðagögn voru ósnert. Engin ýting eða sameining.
+
+Evrópuúrtak eftir netbreytingu, með 5 km radíus og dagabilinu 29. nóvember–13. desember 2026:
+
+```sh
+python tests/nearby/provider-probe.py --place rome --place garda --place reykjavik \
+  --start 2026-11-29 --end 2026-12-13 --output /workspace/work/hug-europe-rev2.json
+git diff --check
+```
+
+18 staðar- og flokkasamsetningar, 19 netköll og engin CONNECT 403. Íslensk Wikipedia gaf 5 gildar staðafærslur í Róm og 25 í Reykjavík, sem er kallhámark prófsins. Í Garda var íslenska svarið tómt og enska varaleiðin gaf 3 gildar færslur. Gildar hér þýðir að færsla stóðst vélræna athugun á sniði, hnitum og radíus. Fróðleikur, land og myndaleyfi bíða sérprófunar. Overpass gaf 9 HTTP 502 og 6 tímamörk í úrtakinu. Þetta er önnur niðurstaða en 406 á einfalda greiningarkallinu. 15 lykilvarin köll og 6 lestrar á staðbundnum heimildasöfnum féllu niður vegna vantaðs aðgangs eða skráa.
+
+Næst þarf að tengja prófunarlyklana og fá yfirfarið staðbundið dagatal og leiðasafn fyrir afmarkað Evrópusvæði. Virkja má endurprófun á Overpass þegar þjónustusvar er stöðugt. Evrópuþekja fyrir alla flokka, samruni milli veitna, sjálfvirk öflun og endurnýjun staðbundinna gagna, heimsúrtak og appinnleiðing eru áfram opin.

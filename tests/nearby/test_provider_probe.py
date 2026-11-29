@@ -1,7 +1,9 @@
 import datetime as dt
 import importlib.util
+import json
 from pathlib import Path
 import unittest
+from tempfile import TemporaryDirectory
 import urllib.error
 from urllib.parse import parse_qs, urlsplit
 
@@ -91,6 +93,38 @@ class ProviderProbeTest(unittest.TestCase):
                 comparison = probe.run('rome', 'sights', 5000, START, END, True, invoke)
                 self.assertEqual(comparison['selected'], 'overpass')
                 self.assertEqual(len(comparison['attempts']), 4)
+
+    def test_reviewed_snapshots_are_bounded_and_expire(self):
+        for category, provider in [('events', 'reviewed_calendar'), ('outdoors', 'reviewed_routes')]:
+            with self.subTest(provider=provider), TemporaryDirectory() as directory:
+                path = Path(directory) / 'snapshot.json'
+                row = {'name': 'Hermifærsla', 'latitude': CENTER[0], 'longitude': CENTER[1],
+                       'source': 'https://example.invalid/official', 'date': '2026-12-01'}
+                data = {'reviewed_on': str(START), 'valid_until': str(END),
+                        'coverage_start': str(START), 'coverage_end': str(END),
+                        'scope': {'latitude': CENTER[0], 'longitude': CENTER[1], 'radius_m': 6000},
+                        'items': [row, dict(row, source='http://example.invalid/')]}
+                path.write_text(json.dumps(data), encoding='utf-8')
+                env = {probe.SNAPSHOTS[provider]: str(path)}
+                result = probe.probe_snapshot(provider, CENTER, 5000, START, END, env, START)
+                self.assertEqual((result['status'], result['accepted_count'], result['calls']), ('ok', 1, 0))
+                self.assertEqual(probe.probe_snapshot(provider, CENTER, 7000, START, END, env, START)['status'],
+                                 'outside_snapshot_area')
+                expired = END + dt.timedelta(days=1)
+                self.assertEqual(probe.probe_snapshot(provider, CENTER, 5000, START, END, env, expired)['status'],
+                                 'stale_snapshot')
+                if category == 'events':
+                    result = probe.probe_snapshot(provider, CENTER, 5000, START, expired, env, START)
+                    self.assertEqual(result['status'], 'outside_snapshot_window')
+
+    def test_events_and_outdoors_select_reviewed_fallbacks(self):
+        for category, fallback in [('events', 'reviewed_calendar'), ('outdoors', 'reviewed_routes')]:
+            with self.subTest(category=category):
+                def invoke(provider, *_):
+                    return {'provider': provider, 'status': 'ok' if provider == fallback else 'timeout'}
+                result = probe.run('rome', category, 5000, START, END, invoke=invoke)
+                self.assertEqual(result['selected'], fallback)
+                self.assertEqual(len(result['attempts']), 2)
 
 
 if __name__ == '__main__':
