@@ -10,6 +10,7 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from zoneinfo import ZoneInfo
 
 
 PLACES = {
@@ -37,8 +38,8 @@ GEOAPIFY = {
     'practical': 'healthcare.pharmacy,commercial.supermarket,service.financial.atm',
 }
 CHAINS = {
-    'sights': ('geoapify', 'overpass', 'iswiki', 'enwiki'),
-    'events': ('ticketmaster', 'reviewed_calendar'),
+    'sights': ('geoapify', 'opentripmap', 'overpass', 'iswiki', 'enwiki'),
+    'events': ('reviewed_calendar',),
     'food': ('geoapify', 'overpass'),
     'outdoors': ('overpass', 'reviewed_routes'),
     'webcams': ('windy', 'overpass'),
@@ -48,7 +49,7 @@ SNAPSHOTS = {
     'reviewed_calendar': 'NEARBY_REVIEWED_CALENDAR',
     'reviewed_routes': 'NEARBY_REVIEWED_ROUTES',
 }
-KEYS = {'geoapify': 'GEOAPIFY_API_KEY', 'ticketmaster': 'TICKETMASTER_API_KEY',
+KEYS = {'geoapify': 'GEOAPIFY_API_KEY', 'opentripmap': 'OPENTRIPMAP_API_KEY',
         'windy': 'WINDY_API_KEY'}
 
 
@@ -73,11 +74,17 @@ def prepare(provider, category, center, radius, start, end, key):
         return url('https://api.geoapify.com/v2/places', categories=GEOAPIFY[category],
                    filter=f'circle:{lon},{lat},{radius}', bias=f'proximity:{lon},{lat}',
                    limit=25, apiKey=key), {}
-    if provider == 'ticketmaster':
-        return url('https://app.ticketmaster.com/discovery/v2/events.json',
-                   latlong=f'{lat},{lon}', radius=radius / 1000, unit='km', size=25,
-                   startDateTime=f'{start}T00:00:00Z', endDateTime=f'{end}T23:59:59Z',
-                   apikey=key), {}
+    if provider == 'opentripmap':
+        return url('https://api.opentripmap.com/0.1/en/places/radius', lon=lon, lat=lat,
+                   radius=radius, kinds='interesting_places', format='geojson', limit=25, apikey=key), {}
+    if provider in ('paris_events', 'paris_markets'):
+        base = 'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/'
+        if provider == 'paris_markets':
+            return url(base + 'marches-decouverts/records', limit=100), {}
+        stop = end + dt.timedelta(days=1)
+        return url(base + 'que-faire-a-paris-/records', limit=25, order_by='date_start asc',
+                   where=f"date_start >= date'{start}' AND date_start < date'{stop}'",
+                   timezone='Europe/Paris'), {}
     return url('https://api.windy.com/api/webcams/v3/webcams',
                nearby=f'{lat},{lon},{radius / 1000}', include='location,urls',
                limit=25), {'x-windy-api-key': key}
@@ -119,16 +126,27 @@ def candidate(provider, row):
         props = row['properties']
         lon, lat = row['geometry']['coordinates']
         return props['name'], lat, lon, None, props.get('website'), None
-    if provider == 'ticketmaster':
-        date = dt.date.fromisoformat(row['dates']['start']['localDate'])
-        event_status = row['dates']['status']['code']
-        if event_status in ('canceled', 'postponed', 'rescheduled'):
-            raise ValueError('event status')
-        venues = row['_embedded']['venues']
-        if len(venues) != 1:
-            raise ValueError('ambiguous venue')
-        point = venues[0]['location']
-        return row['name'], point['latitude'], point['longitude'], row['url'], None, date
+    if provider == 'opentripmap':
+        lon, lat = row['geometry']['coordinates']
+        props = row['properties']
+        xid = props['xid']
+        if not re.fullmatch(r'[A-Za-z0-9_-]+', xid):
+            raise ValueError('OpenTripMap ID')
+        return props['name'], lat, lon, f'https://opentripmap.com/en/card/{xid}', None, None
+    if provider == 'paris_events':
+        timestamp = dt.datetime.fromisoformat(row['date_start'])
+        if timestamp.tzinfo is None:
+            raise ValueError('event time zone')
+        point = row['lat_lon']
+        source = row['url']
+        if urllib.parse.urlsplit(source).hostname != 'www.paris.fr':
+            raise ValueError('Paris agenda source')
+        return (row['title'], point['lat'], point['lon'], source, None,
+                timestamp.astimezone(ZoneInfo('Europe/Paris')).date())
+    if provider == 'paris_markets':
+        point = row['geo_point_2d']
+        return (row['nom_long'], point['lat'], point['lon'],
+                'https://opendata.paris.fr/explore/dataset/marches-decouverts/', None, None)
     point = row['location']
     return row['title'], point['latitude'], point['longitude'], row['urls']['detail'], None, None
 
@@ -165,10 +183,10 @@ def normalize(provider, data, center, radius, start, end):
         rows = data['elements']
     elif provider in ('iswiki', 'enwiki'):
         rows = data['query']['geosearch']
-    elif provider == 'ticketmaster':
-        rows = [] if data['page']['totalElements'] == 0 else data['_embedded']['events']
+    elif provider in ('paris_events', 'paris_markets'):
+        rows = data['results']
     else:
-        rows = data['features' if provider == 'geoapify' else 'webcams']
+        rows = data['features' if provider in ('geoapify', 'opentripmap') else 'webcams']
     if not isinstance(rows, list):
         raise ValueError('invalid rows')
     items = []
@@ -183,7 +201,7 @@ def normalize(provider, data, center, radius, start, end):
             if meters > radius or date and not start <= date <= end:
                 continue
             source, website = safe_link(source), safe_link(website)
-            if (provider in SNAPSHOTS or provider in ('ticketmaster', 'windy')) and not source:
+            if (provider in SNAPSHOTS or provider in ('paris_events', 'paris_markets', 'windy', 'opentripmap')) and not source:
                 continue
             identity = (name.strip().casefold(), round(lat, 5), round(lon, 5), date)
             if identity in seen:
@@ -257,13 +275,18 @@ def probe(provider, category, center, radius, start, end, fetch=read_json, env=o
 def run(place, category, radius, start, end, compare=False, invoke=probe):
     attempts = []
     selected = None
-    for provider in CHAINS[category]:
+    providers = CHAINS[category]
+    if category == 'events' and place == 'paris':
+        providers = ('paris_events', *providers)
+    for provider in providers:
         attempt = invoke(provider, category, PLACES[place], radius, start, end)
         attempts.append(attempt)
         if attempt['status'] == 'ok' and selected is None:
             selected = provider
             if not compare:
                 break
+    if category == 'events' and place == 'paris':
+        attempts.append(invoke('paris_markets', category, PLACES[place], radius, start, end))
     return {'place': place, 'category': category, 'selected': selected, 'attempts': attempts}
 
 

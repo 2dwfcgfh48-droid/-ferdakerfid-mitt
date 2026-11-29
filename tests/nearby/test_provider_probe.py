@@ -21,7 +21,7 @@ class ProviderProbeTest(unittest.TestCase):
         return probe.probe(provider, category, CENTER, 5000, START, END, fetch, env or {})
 
     def test_unavailable_keys_skip_without_fetching(self):
-        for provider, category in [('geoapify', 'food'), ('windy', 'webcams'), ('ticketmaster', 'events')]:
+        for provider, category in [('geoapify', 'food'), ('windy', 'webcams'), ('opentripmap', 'sights')]:
             with self.subTest(provider=provider):
                 result = self.attempt(provider, category, lambda *_: self.fail('unexpected fetch'))
                 self.assertEqual((result['status'], result['calls']), ('missing_key', 0))
@@ -52,19 +52,36 @@ class ProviderProbeTest(unittest.TestCase):
                 self.assertEqual(result['status'], 'ok')
                 self.assertEqual(result['sample'][0]['distance_m'], 0)
 
-    def test_event_dates_venue_and_source(self):
-        def event(date, link='https://www.ticketmaster.com/event/1', status='onsale'):
-            return {'name': 'Sýni', 'url': link, 'dates': {'start': {'localDate': date},
-                    'status': {'code': status}}, '_embedded': {'venues': [
-                        {'location': dict(zip(('latitude', 'longitude'), CENTER))}]}}
-        valid = event('2026-11-30')
-        rows = [valid, valid, event('2026-11-28'), event('2026-11-30', 'javascript:alert(1)'),
-                event('2026-11-30', status='canceled'), dict(valid, _embedded={'venues': []})]
-        result = self.attempt('ticketmaster', 'events',
-                              lambda *_: {'page': {'totalElements': len(rows)}, '_embedded': {'events': rows}},
-                              {'TICKETMASTER_API_KEY': 'fixture'})
-        self.assertEqual((result['raw_count'], result['accepted_count']), (6, 1))
-        self.assertEqual(result['sample'][0]['date'], '2026-11-30')
+    def test_paris_local_dates_and_market_are_separate(self):
+        center = probe.PLACES['paris']
+        point = dict(zip(('lat', 'lon'), center))
+        item = {'title': 'Sýni', 'lat_lon': point, 'date_start': '2026-11-28T23:30:00Z',
+                'url': 'https://www.paris.fr/evenements/fixture'}
+        data = {'results': [item, item, dict(item, url='https://example.invalid/'),
+                            dict(item, date_start='2026-11-28T20:00:00Z')]}
+        count, items = probe.normalize('paris_events', data, center, 5000, START, END)
+        self.assertEqual((count, len(items), items[0]['date']), (4, 1, str(START)))
+        _, markets = probe.normalize('paris_markets',
+                                    {'results': [{'nom_long': 'Markaður', 'geo_point_2d': point}]},
+                                    center, 5000, START, END)
+        self.assertIsNone(markets[0]['date'])
+        def invoke(provider, *_):
+            return {'provider': provider, 'status': 'ok' if provider == 'paris_markets' else 'empty'}
+        report = probe.run('paris', 'events', 5000, START, END, invoke=invoke)
+        self.assertIsNone(report['selected'])
+        self.assertEqual([a['provider'] for a in report['attempts']],
+                         ['paris_events', 'reviewed_calendar', 'paris_markets'])
+
+    def test_opentripmap_uses_fixed_host_and_validates_id(self):
+        point = {'geometry': {'coordinates': list(reversed(CENTER))}}
+        good = dict(point, properties={'name': 'Sýni', 'xid': 'Q1'})
+        bad = dict(point, properties={'name': 'Sýni', 'xid': '../Q1'})
+        def fetch(endpoint, headers):
+            self.assertEqual(urlsplit(endpoint).hostname, 'api.opentripmap.com')
+            self.assertEqual(parse_qs(urlsplit(endpoint).query)['apikey'], ['fixture'])
+            return {'features': [good, bad]}
+        result = self.attempt('opentripmap', 'sights', fetch, {'OPENTRIPMAP_API_KEY': 'fixture'})
+        self.assertEqual(result['accepted_count'], 1)
 
     def test_response_and_transport_errors(self):
         for error, expected in [
@@ -86,13 +103,13 @@ class ProviderProbeTest(unittest.TestCase):
         for status in ('missing_key', 'empty', 'invalid_items', 'timeout', 'http_error'):
             with self.subTest(status=status):
                 def invoke(provider, *_):
-                    return {'provider': provider, 'status': status if provider == 'geoapify' else 'ok'}
+                    return {'provider': provider, 'status': status if provider in ('geoapify', 'opentripmap') else 'ok'}
                 result = probe.run('rome', 'sights', 5000, START, END, invoke=invoke)
                 self.assertEqual(result['selected'], 'overpass')
-                self.assertEqual(len(result['attempts']), 2)
+                self.assertEqual(len(result['attempts']), 3)
                 comparison = probe.run('rome', 'sights', 5000, START, END, True, invoke)
                 self.assertEqual(comparison['selected'], 'overpass')
-                self.assertEqual(len(comparison['attempts']), 4)
+                self.assertEqual(len(comparison['attempts']), 5)
 
     def test_reviewed_snapshots_are_bounded_and_expire(self):
         for category, provider in [('events', 'reviewed_calendar'), ('outdoors', 'reviewed_routes')]:
@@ -122,9 +139,9 @@ class ProviderProbeTest(unittest.TestCase):
             with self.subTest(category=category):
                 def invoke(provider, *_):
                     return {'provider': provider, 'status': 'ok' if provider == fallback else 'timeout'}
-                result = probe.run('rome', category, 5000, START, END, invoke=invoke)
+                result = probe.run('paris' if category == 'events' else 'rome', category, 5000, START, END, invoke=invoke)
                 self.assertEqual(result['selected'], fallback)
-                self.assertEqual(len(result['attempts']), 2)
+                self.assertEqual(len(result['attempts']), 3 if category == 'events' else 2)
 
 
 if __name__ == '__main__':
