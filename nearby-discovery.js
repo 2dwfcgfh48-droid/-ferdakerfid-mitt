@@ -3,7 +3,8 @@
 const categories=[['sights','🏛️','Áhugaverðir staðir'],['events','🎭','Viðburðir og markaðir'],['food','🍷','Matur og drykkur'],['outdoors','🚴','Afþreying og útivist'],['webcams','📷','Vefmyndavélar'],['practical','🧰','Hagnýtt nálægt mér']];
 const active=new Set(['sights','food','practical']);
 const filters={sights:[['all','Allt'],['historic','Sögustaðir'],['museums','Söfn'],['churches','Kirkjur']],food:[['all','Allt'],['restaurants','Veitingastaðir'],['wine','Vínbarir'],['cafes','Kaffihús']],practical:[['all','Allt'],['pharmacy','💊 Apótek'],['medical','🏥 Læknisþjónusta'],['dentist','🦷 Tannlæknar'],['atm','🏧 Hraðbankar'],['groceries','🛒 Matvöruverslanir'],['toilets','🚻 Almenningssalerni'],['hairdresser','💇 Hárgreiðsla'],['luggage','🧳 Farangursgeymsla',true],['water','🚰 Drykkjarvatn'],['charging','🔌 Hleðslustöðvar'],['bikerepair','🛠️ Hjólaviðgerðir',true]]};
-const reviewedKinds={event:'Viðburður',market:'Markaður',walking:'Gönguleið'};
+const reviewedKinds={event:'Viðburður',market:'Markaður',walking:'Gönguleið',
+ bicycle_rental:'Hjólaleiga',boat_rental:'Bátaleiga',nature_reserve:'Friðlýst náttúrusvæði'};
 const cuisineOptions=[['indian','Indverskur'],['nepalese','Nepalskur'],['japanese','Japanskur'],['sushi','Sushi'],['mexican','Mexíkóskur'],['lebanese','Líbanskur'],['moroccan','Marokkóskur'],['italian','Ítalskur'],['steak_house','Steikhús'],['regional','Staðbundinn matur']];
 const hasCategory=(p,key)=>(Array.isArray(p.categories)?p.categories:[]).some(c=>typeof c==='string'&&(c===key||c.startsWith(key+'.')));
 const safe=v=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
@@ -111,11 +112,12 @@ function mount({host,button,context,request,showPoints,clearPoints}){
     seen.add(id);results.push(p);const card=addResult(p,center,usesReviewed);if(!firstNew)firstNew=card;
    }
    nextOffset=page?.has_more?page.next_offset:null;retry=false;more.hidden=nextOffset===null;
-   showPoints(results,false);attr.hidden=!!usesReviewed;
+   showPoints(results,false);attr.hidden=!!usesReviewed&&!results.some(p=>p.provider?.startsWith('geoapify_'));
    if(usesReviewed){
-    status.textContent=results.length?'Yfirfarnar færslur: '+results.length+'. Listinn er ekki tæmandi.'
+    status.textContent=results.length?'Færslur með heimild: '+results.length+'. Listinn er ekki tæmandi.'
       :data.expired?'Yfirferð gagna fyrir þessa leit er útrunnin.':'Engar yfirfarnar færslur fyrir þessa leit.';
     if(results.length&&data.expired)status.textContent+=' Eldri færslum var sleppt.';
+    if(data.partial)status.textContent+=' Hluti gagna er óaðgengilegur.';
     return;
    }
    status.textContent='Sóttir staðir: '+results.length+'. Heildarfjöldi óþekktur.';
@@ -142,11 +144,14 @@ function mount({host,button,context,request,showPoints,clearPoints}){
     const actions=node('div',null,'nearby-actions');const map=node('button','Sýna á korti','btn small');map.type='button';map.onclick=()=>showPoints([p],true);actions.append(map);
     const url=new URL('https://www.google.com/maps/dir/');url.searchParams.set('api','1');url.searchParams.set('destination',p.latitude+','+p.longitude);url.searchParams.set('origin',center[1]+','+center[0]);url.searchParams.set('travelmode',mode.value);
     const nav=node('a','Leiðsögn í Google Maps ↗','btn small');nav.href=url.href;nav.target='_blank';nav.rel='noopener noreferrer';actions.append(nav);
-    for(const [label,link] of publicKind?[['Heimild ↗',p.source],['Opinberir miðar ↗',p.tickets]]:[['Vefsíða ↗',p.website]]){
+    const publicLinks=[['Heimild ↗',p.source],['Opinberir miðar ↗',p.tickets]];
+    if(p.provider==='helsinki_events')publicLinks.push(['Linked Events · CC BY 4.0','https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta']);
+    if(p.provider==='paris_events')publicLinks.push(['Paris Data · ODbL','https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/']);
+    for(const [label,link] of publicKind?publicLinks:[['Vefsíða ↗',p.website]]){
      const href=safe(link);if(!href)continue;
      const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a);
     }
-    body.append(actions);list.append(card);if(!publicKind)photos?.watch(p,overview,card);return card;
+    body.append(actions);list.append(card);if(!publicKind||p.wikidata)photos?.watch(p,overview,card,undefined,publicKind?actions:null);return card;
  }
  function reset(){culture?.reset();opened=false;gps=null;home();host.hidden=true;button.setAttribute('aria-expanded','false')}
  function open(){opened=true;host.hidden=false;button.setAttribute('aria-expanded','true');refresh();view(null);close.focus({preventScroll:true})}

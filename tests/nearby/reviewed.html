@@ -7,6 +7,7 @@
 <button id="open">Uppgötva</button>
 <section id="panel"></section>
 <pre id="report">RUNNING</pre>
+<script src="../../nearby-photos.js"></script>
 <script src="../../nearby-reviewed.js"></script>
 <script src="../../nearby-discovery.js"></script>
 <script>
@@ -41,13 +42,25 @@
     input.dispatchEvent(new Event('change'));
   }
   let points = [], focused = false, backendCalls = 0, sameOriginCalls = 0;
-  let fail = false, hold = false, release, alter;
+  let fail = false, hold = false, release, alter, generated = [];
+  let enrichmentCalls = 0;
   window.fetch = async (url, options) => {
-    if (url.origin !== location.origin || url.search !== '?v=1' ||
-        !url.pathname.endsWith('/nearby-reviewed.json') || options.credentials !== 'omit' ||
+    url = new URL(url);
+    if (url.hostname === 'www.wikidata.org' && url.searchParams.get('ids') === 'Q42') {
+      enrichmentCalls++;
+      if (options.credentials !== 'omit' || url.searchParams.has('latitude')) throw new Error('Private enrichment request');
+      return Response.json({entities:{Q42:{id:'Q42',type:'item',labels:{en:{value:'Prufumarkaður'}},
+        claims:{P625:[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:{
+          globe:'http://www.wikidata.org/entity/Q2', latitude:46.0569, longitude:14.5058,
+        }}}}]},sitelinks:{iswiki:{title:'Prufumarkaður'},enwiki:{title:'Fixture market'}}}}});
+    }
+    const isGenerated = url.pathname.endsWith('/nearby-generated.json') && !url.search;
+    const isReviewed = url.pathname.endsWith('/nearby-reviewed.json') && url.search === '?v=1';
+    if (url.origin !== location.origin || (!isGenerated && !isReviewed) || options.credentials !== 'omit' ||
         options.redirect !== 'error') throw new Error('Unexpected public data request');
     sameOriginCalls++;
     if (fail) return new Response('', {status:503});
+    if (isGenerated) return Response.json({version:1, reviewedOn:'2026-11-29', items:generated});
     if (hold) await new Promise(resolve => { release = resolve; });
     const response = await nativeFetch(url, options);
     return alter ? Response.json(alter(await response.json())) : response;
@@ -127,11 +140,30 @@
            'Mismatched country or unapproved source leaked through validation');
     alter = null;
     back(); hold = true; choose('outdoors');
-    button.click(); release(); await new Promise(resolve => setTimeout(resolve, 30));
+    button.click(); hold = false; release(); await new Promise(resolve => setTimeout(resolve, 30));
     assert(host.hidden && cards().length === 0 && points.length === 0, 'Late result survived panel close');
     button.click(); choose('sights'); await settled();
     assert(backendCalls === 1 && names()[0] === 'Fyrri staðaleit', 'Existing category path changed');
     assert(host.scrollWidth <= document.documentElement.clientWidth, 'Discovery panel overflows the viewport');
+    day = '2026-11-29';
+    const market = {
+      id:'slovenia-market', name:'Prufumarkaður', kind:'market', country:'SI', provider:'geoapify_markets',
+      source:'https://www.openstreetmap.org/node/42', latitude:46.0569, longitude:14.5058,
+      validUntil:'2026-12-06', wikidata:'Q42',
+    };
+    generated = [market, {...market, id:'same-market'}, {...market, id:'wrong-host',
+      source:'https://www.openstreetmap.org.example.invalid/node/13'}];
+    stop = {id:'ljubljana', label:'Ljubljana', latitude:46.0569, longitude:14.5058, country_code:'SI'};
+    discovery.contextChanged();
+    choose('events'); await settled();
+    assert(names().length === 1 && names()[0] === 'Prufumarkaður' &&
+           !host.querySelector('.nearby-attribution').hidden, 'Generated records were not validated and attributed');
+    discovery.selectResult(points[0].id);
+    for (let i = 0; i < 100 && !cards()[0].textContent.includes('Fróðleikur'); i++) {
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    assert(enrichmentCalls === 1 && cards()[0].textContent.includes('Fróðleikur á íslensku'),
+           'The exact entity did not produce an Icelandic reference');
     document.querySelector('#report').textContent = 'PASS ' + checks;
   } catch (error) {
     document.querySelector('#report').textContent = 'FAIL ' + error.message;

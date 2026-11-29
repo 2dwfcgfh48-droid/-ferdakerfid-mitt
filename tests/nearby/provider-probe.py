@@ -41,6 +41,9 @@ GEOAPIFY = {
 GEOAPIFY_LISTINGS = {
     'geoapify_markets': {'commercial.marketplace': 'market'},
     'geoapify_rentals': {'rental.bicycle': 'bicycle_rental', 'rental.boat': 'boat_rental'},
+    'geoapify_nature': {'leisure.park.nature_reserve': 'nature_reserve'},
+    'geoapify_bicycles': {'rental.bicycle': 'bicycle_rental'},
+    'geoapify_boats': {'rental.boat': 'boat_rental'},
 }
 EXPECTED_COUNTRIES = {
     'rome': ('it', 'va'), 'vatican': ('va', 'it'), 'naples': ('it',), 'trieste': ('it',),
@@ -91,6 +94,9 @@ def prepare(provider, category, center, radius, start, end, key):
     if provider == 'opentripmap':
         return url('https://api.opentripmap.com/0.1/en/places/radius', lon=lon, lat=lat,
                    radius=radius, kinds='interesting_places', format='geojson', limit=25, apikey=key), {}
+    if provider == 'helsinki_events':
+        return url('https://api.hel.fi/linkedevents/v1/event/', start=start, end=end,
+                   include='location', page_size=50), {}
     if provider in ('paris_events', 'paris_markets'):
         base = 'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/'
         if provider == 'paris_markets':
@@ -116,7 +122,10 @@ def read_json(endpoint, headers):
         'Accept': 'application/json', **headers,
     })
     with urllib.request.build_opener(NoRedirects()).open(request, timeout=15) as response:
-        return json.load(response)
+        payload = response.read(4_000_001)
+        if len(payload) > 4_000_000:
+            raise ValueError('Provider response exceeds size limit')
+        return json.loads(payload)
 
 
 def candidate(provider, row):
@@ -240,6 +249,9 @@ def normalize(provider, data, center, radius, start, end, expected_countries=())
                 source = f'https://www.openstreetmap.org/{osm_type}/{osm_id}'
                 identity = source
                 details = {'kinds': kinds, 'country': country}
+                wikidata = raw.get('wikidata')
+                if isinstance(wikidata, str) and re.fullmatch(r'Q[1-9][0-9]{0,14}', wikidata):
+                    details['wikidata'] = wikidata
             if provider == 'windy':
                 webcam_id = row['webcamId']
                 if type(webcam_id) is not int or webcam_id <= 0 or row['status'] != 'active':

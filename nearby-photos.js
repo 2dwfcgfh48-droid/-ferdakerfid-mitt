@@ -46,10 +46,22 @@ function mount({host,thumbnailWidth=240}){
    const bytes=new Uint8Array(size);let offset=0;for(const p of parts){bytes.set(p,offset);offset+=p.byteLength}const d=JSON.parse(new TextDecoder().decode(bytes));if(d.error){if(d.error.code==='maxlag'||d.error.code==='ratelimited')blockedUntil=Date.now()+60000;throw Error('provider')}return d;
   }finally{clearTimeout(timeout)}
  }
- async function load(place,signal,knownEntity){
-  const key=JSON.stringify([place.wikidata,place.name,place.latitude,place.longitude]),saved=cache.get(key);if(saved&&saved.until>Date.now())return saved.value;
-  const entity=knownEntity||((await api('www.wikidata.org',{action:'wbgetentities',ids:place.wikidata,props:'labels|aliases|claims'},signal)).entities?.[place.wikidata]);let photo=null;
+ async function load(place,signal,knownEntity,showReference){
+  const key=JSON.stringify([place.wikidata,place.name,place.latitude,place.longitude,Boolean(showReference)]),saved=cache.get(key);
+  if(saved&&saved.until>Date.now()){if(saved.reference)showReference?.(saved.reference);return saved.value}
+  const props=showReference?{props:'labels|aliases|claims|sitelinks',sitefilter:'iswiki|enwiki'}:{props:'labels|aliases|claims'};
+  const entity=knownEntity||((await api('www.wikidata.org',{action:'wbgetentities',ids:place.wikidata,...props},signal)).entities?.[place.wikidata]);
+  let photo=null,reference=null;
   if(matches(place,entity)){
+   if(showReference){
+    const article=['iswiki','enwiki'].find(site=>typeof entity.sitelinks?.[site]?.title==='string'&&entity.sitelinks[site].title.trim());
+    if(article){
+     const title=encodeURIComponent(entity.sitelinks[article].title.trim().replaceAll(' ','_'));
+     reference={url:'https://'+article.slice(0,2)+'.wikipedia.org/wiki/'+title,
+      label:article==='iswiki'?'Fróðleikur á íslensku ↗':'Fróðleikur á ensku ↗'};
+     showReference(reference);
+    }
+   }
    const files=values(entity,'P18').filter(f=>typeof f==='string'&&f.length<=250&&!/[|#\u0000-\u001f]/.test(f));
    // Ambiguous image statements are not resolved by guessing.
    if(files.length===1){const file=files[0],info=await api('commons.wikimedia.org',{action:'query',formatversion:'2',titles:'File:'+file,prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:thumbnailWidth===960?'960':'240',iiextmetadatalanguage:'en'},signal);photo=metadata(info,file,thumbnailWidth===960);
@@ -59,7 +71,7 @@ function mount({host,thumbnailWidth=240}){
     }
    }
   }
-  if(signal.aborted)throw new DOMException('Aborted','AbortError');cache.set(key,{value:photo,until:Date.now()+(photo?3600000:600000)});if(cache.size>200)cache.delete(cache.keys().next().value);return photo;
+  if(signal.aborted)throw new DOMException('Aborted','AbortError');cache.set(key,{value:photo,reference,until:Date.now()+(photo?3600000:600000)});if(cache.size>200)cache.delete(cache.keys().next().value);return photo;
  }
  function display(job,photo){
   const {overview,card,own}=job;if(own!==epoch||!overview.isConnected||host.hidden)return;
@@ -73,10 +85,15 @@ function mount({host,thumbnailWidth=240}){
   image.onerror=()=>{if(own===epoch&&overview.isConnected)problem()};image.src=photo.url;
  }
  async function pump(){if(running)return;running=true;try{while(queue.length){const job=queue.shift();if(job.own!==epoch||!job.overview.isConnected)continue;if(Date.now()<blockedUntil){problem();continue}const current=new AbortController();active=current;
-   try{const photo=await load(job.place,current.signal,job.entity);if(photo)display(job,photo)}catch(e){if(job.own===epoch)problem()}finally{if(active===current)active=null}
+   try{const photo=await load(job.place,current.signal,job.entity,job.showReference);if(photo)display(job,photo)}catch(e){if(job.own===epoch)problem()}finally{if(active===current)active=null}
   }}finally{running=false}}
  return {
-  watch(place,overview,card,entity){if(!qid(place.wikidata))return;const job={place,overview,card,entity,own:epoch};if(observer){jobs.set(overview,job);observer.observe(overview)}else overview.parentElement.addEventListener('toggle',()=>{if(overview.parentElement.open&&job.own===epoch){queue.push(job);pump()}},{once:true})},
+  watch(place,overview,card,entity,referenceTarget){if(!qid(place.wikidata))return;const job={place,overview,card,entity,own:epoch};
+   if(referenceTarget)job.showReference=reference=>{if(job.own!==epoch||!referenceTarget.isConnected||host.hidden)return;
+    const link=document.createElement('a');link.className='btn small';link.href=reference.url;link.textContent=reference.label;
+    link.target='_blank';link.rel='noopener noreferrer';referenceTarget.append(link);
+   };
+   if(observer){jobs.set(overview,job);observer.observe(overview)}else overview.parentElement.addEventListener('toggle',()=>{if(overview.parentElement.open&&job.own===epoch){queue.push(job);pump()}},{once:true})},
   reset(){epoch++;active?.abort();queue=[];jobs=new WeakMap();observer?.disconnect();notice?.remove();notice=null}
  };
 }

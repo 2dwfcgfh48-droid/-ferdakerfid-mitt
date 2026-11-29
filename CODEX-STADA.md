@@ -239,3 +239,45 @@ python -m http.server 8765 --bind 127.0.0.1
 Öll 13 Python-hermiprófin stóðust. `/tests/nearby/reviewed.html` skilaði 22 staðnum athugunum við hverja af breiddunum 320, 393 og 1280 px í Chromium 156. Þær ná til raunverulegrar opinberrar gagnaskrár, dagatals, staðar- og radíussíu, opinberra tengla, gildistíma, endurtilraunar, lokunar og fyrri staðaleitar. `/tests/nearby/coverage.html` skilaði 114 staðnum athugunum við sömu breiddir. Kortaviðbrögð voru prófuð með hermdum kortakrókum. Þessi vafrapróf nota prufusamhengi og staðbundinn HTTP-miðlara. Innskráning, raunveruleg iPhone/iPad-tæki og dreifing voru utan prófunarinnar.
 
 Næsta skref er að fá samþykktan aðgang að vélrænu borgardagatali, sjálfvirkri endurnýjun yfirfarinna gagna og raunprófaðri sjálfstæðri leiðaveitu. Innleiðing fleiri borga, sjálfvirk sameining, fótboltaleikir, hjóla-/rafhjólaleiðir, dagsferðir, GPX og framboð hjá þjónustuaðilum bíða frekari staðfestingar. Vinnan og afhending hennar takmarkast við GitHub-vinnugreinina. Engin sameining, birting, Supabase-breyting eða skrif í ferðagögn.
+
+## Lota 8 — sjálfvirk söfnun og heimildatenging, 29. nóvember 2026
+
+Byggt á `f0469e0`. `tests/nearby/refresh-catalog.py` endurnýtir beiðnir, radíussíun og auðkenningarreglur úr veituprófinu. Það tekur við opinberum sýnishnitum og landskóða án þess að þurfa nýjan borgarlista í kóðanum. Hver veita og svæði fá sjálfstæða uppfærslu. Við bilun halda áður gildar færslur sínum fyrningardegi. Tómt svar frá veitu hreinsar fyrri samsetningu og ónotnæmt svar eyðir henni ekki. HTTP 429 stöðvar tengd köll í sömu keyrslu. Úttaki er skipt út í einni aðgerð og samhliða keyrslur í sömu úttaksmöppu bíða hver eftir annarri. Tólið hafnar því að skrifa yfir handyfirförnu skrána.
+
+### Raunveitur
+
+| Flokkun | Færslur sem stóðust síun | Athugun á gæðum |
+| --- | ---: | --- |
+| Markaðsstaðir | 55 | Sérflokkun, land, hnit og OSM-auðkenni. Engir opnunardagar leiddir af staðaskráningu |
+| Hjólaleigur | 92 | Flokkun leigu, þar á meðal skráðar borgarhjólaleigur. Framboð er óstaðfest |
+| Bátaleigur | 17 | Sérstök fyrirspurn kemur í veg fyrir að hjólaleigur fylli úrtakið |
+| Friðlýst náttúrusvæði | 32 | Nákvæmur veituflokkur og OSM-heimild. Færslurnar merkja svæði |
+
+Alls 196 færslur í `nearby-generated.json` frá Kaupmannahöfn, París, Helsinki, Ljubljana og Sydney. Sérstaka náttúruleitin og leiguleitirnar gáfu nothæf svör í öllum fimm borgunum. Leitin í Ljubljana notaði staðlaða landskóða- og hnitaleið, án sérkóða fyrir borgina. Gagnasafnið nær yfir afmörkuð leitarsvæði í kringum þessi fimm miðjuhnit. [Geoapify Places og skilmálar um endurnotkun](https://www.geoapify.com/places-api/)
+
+Sjálfvirka borgarviðburðaleiðin er komin fyrir París Data og Helsinki Linked Events. Hermipróf ná til staðbundins almanaksdags, niðurfelldra viðburða, staðsetningar, frumheimildar og höfnunar á óljósum margra daga færslum. Rauntilraunir fengu áfram netvillu á þessari vinnuvél. Gönguleiðaveiturnar BRouter og Waymarked Trails fengu CONNECT 403. Í appinu halda sex yfirfarnar færslur frá lotu 7 áfram að þjóna París og Helsinki. [Paris Data](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/information/), [Linked Events Helsinki](https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta), [BRouter](https://brouter.de/essbee/)
+
+### App og heimildir
+
+`nearby-reviewed.js` les báðar opinberu skrárnar frá sama hýsli eftir þörfum. Appið sýnir niðurstöður úr tiltækri skrá þótt hin bregðist og birtir stöðu ef hluti gagna er óaðgengilegur. Það síar eftir radíus, landi og gildistíma og hreinsar endurteknar færslur með samhljóða heimild, eða sama markaðsheiti innan lítillar fjarlægðar. Markaðsstaðir, leigur, friðlýst svæði og yfirfarnar gönguleiðir hafa sínar flokkamerkingar. Geoapify- og OpenStreetMap-merkingar fylgja sjálfvirku staðagögnunum.
+
+Færslur með Wikidata-auðkenni fara í fyrirliggjandi Wikimedia-auðkenningar- og myndaflæði. Þegar heiti, Wikidata-auðkenni og hnit samsvara sýnir appið tengil í íslenskan fróðleik ef til er, annars merkt enskt efni þegar það er til. Myndir fylgja fyrri kröfum um samsvörun, höfund, leyfi og Commons-uppruna. Raunathugun á tveimur færslum fann enskar tengingar fyrir Paddy’s Markets og Marché aux fleurs Reine-Elizabeth-II. Sú síðarnefnda hafði Commons-mynd með CC BY 2.0, höfundarskráningu og MediaInfo-svari. Inngangar fróðleikskaflanna og fyrirliggjandi Napólí-efni halda fyrri útfærslu. [Paddy’s Markets í Wikidata](https://www.wikidata.org/wiki/Q7123382), [Marché aux fleurs í Wikidata](https://www.wikidata.org/wiki/Q3289836)
+
+### Prófanir og staða
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py'
+node --check nearby-reviewed.js
+node --check nearby-discovery.js
+node --check nearby-photos.js
+python -m json.tool nearby-generated.json >/dev/null
+git diff --check
+python tests/nearby/refresh-catalog.py --area DK,55.6761,12.5683 --area FR,48.8566,2.3522 \
+  --area FI,60.1699,24.9384 --area SI,46.0569,14.5058 --area AU,-33.8688,151.2093 \
+  --output /workspace/work/hug-lota8-generated.json
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+Öll 16 Python-prófin stóðust. `/tests/nearby/reviewed.html` skilaði 24 staðnum athugunum við 320, 393 og 1280 px í Chromium. Þar var meðal annars prófuð ný borg með stýrðu svari, tvítekningar, afmörkun heimilda, biluð skrá og val íslensks fróðleiks. `/tests/nearby/coverage.html` skilaði aftur 114 staðnum athugunum við hverja þessara breidda. Kortaviðbrögð voru prófuð með hermdum kortakrókum. Raun-iPhone/iPad bíður. Skönnun á breytingunum fann engin leynigildi. Breytingarnar eru í appskrám Uppgötva, opinberri gagnaskrá, prófunarforritum og þessari stöðuskrá.
+
+Sjálfvirk söfnun er keyranleg á hvaða skilgreindu opinberu hnitum sem er. Regluleg keyrsla, samfelld Evrópu- eða heimsþekja og sjálfvirk leit frá ósöfnuðum áfangastað bíða áfram. Leiðarflokkurinn þarf vélræna leiðaveitu og raunpróf á leiðarlínu. Borgarviðburðir bíða fyrsta heppnaða auðkennislausa API-svars, og markaðsdagar og miðaframboð bíða prófa. Staðir, matur, vefmyndavélar og hagnýt þjónusta halda stöðu fyrri lota. Breytingunum var ýtt eingöngu á vinnugrein. Engin birting, sameining, Supabase-breyting eða skrif í ferðagögn.
