@@ -37,20 +37,47 @@ class ProviderProbeTest(unittest.TestCase):
                 self.assertEqual((result['raw_count'], result['accepted_count']), (5, 1))
                 self.assertEqual(result['sample'][0]['source'], 'https://www.openstreetmap.org/node/123')
 
-    def test_wikipedia_geoapify_and_windy_shapes(self):
+    def test_wikipedia_and_geoapify_shapes(self):
         for provider, category, env, payload in [
             ('iswiki', 'sights', {}, {'query': {'geosearch': [
                 {'title': 'Sýni', 'pageid': 1, 'lat': CENTER[0], 'lon': CENTER[1]}]}}),
             ('geoapify', 'food', {'GEOAPIFY_API_KEY': 'fixture'}, {'features': [
                 {'properties': {'name': 'Sýni'}, 'geometry': {'coordinates': list(reversed(CENTER))}}]}),
-            ('windy', 'webcams', {'WINDY_API_KEY': 'fixture'}, {'webcams': [
-                {'title': 'Sýni', 'location': dict(zip(('latitude', 'longitude'), CENTER)),
-                 'urls': {'detail': 'https://www.windy.com/webcams/1'}}]}),
         ]:
             with self.subTest(provider=provider):
                 result = self.attempt(provider, category, lambda *_: payload, env)
                 self.assertEqual(result['status'], 'ok')
                 self.assertEqual(result['sample'][0]['distance_m'], 0)
+
+    def test_windy_webcams_v3_request_and_listings(self):
+        row = {
+            'webcamId': 1,
+            'status': 'active',
+            'title': 'Sýni',
+            'location': dict(zip(('latitude', 'longitude'), CENTER)),
+            'urls': {'detail': 'https://www.windy.com/webcams/1'},
+        }
+        live = dict(row, webcamId=2, urls={'detail': 'https://www.windy.com/webcams/2'},
+                    player={'live': 'https://example.invalid/player?token=fixture'})
+
+        def fetch(endpoint, headers):
+            parsed = urlsplit(endpoint)
+            self.assertEqual((parsed.hostname, parsed.path),
+                             ('api.windy.com', '/webcams/api/v3/webcams'))
+            self.assertEqual(parse_qs(parsed.query)['nearby'], [f'{CENTER[0]},{CENTER[1]},6'])
+            self.assertEqual(headers, {'x-windy-api-key': 'fixture'})
+            outside = dict(row, webcamId=3, location={
+                'latitude': CENTER[0] + 0.05, 'longitude': CENTER[1],
+            })
+            unrelated = dict(row, webcamId=4, urls={'detail': 'https://example.invalid/webcam'})
+            return {'webcams': [row, dict(row, title='Tvítekið'), live, outside, unrelated,
+                                dict(row, webcamId=5, status='inactive')]}
+
+        result = probe.probe('windy', 'webcams', CENTER, 5100, START, END, fetch,
+                             {'WINDY_API_KEY': 'fixture'})
+        self.assertEqual((result['status'], result['raw_count'], result['accepted_count']), ('ok', 6, 2))
+        self.assertEqual([row['provider_lists_live'] for row in result['sample']], [False, True])
+        self.assertNotIn('token=fixture', json.dumps(result))
 
     def test_paris_local_dates_and_market_are_separate(self):
         center = probe.PLACES['paris']
@@ -110,6 +137,38 @@ class ProviderProbeTest(unittest.TestCase):
                 comparison = probe.run('rome', 'sights', 5000, START, END, True, invoke)
                 self.assertEqual(comparison['selected'], 'overpass')
                 self.assertEqual(len(comparison['attempts']), 5)
+
+    def test_skipped_providers_do_not_run_and_fallback_is_kept(self):
+        def invoke(provider, *_):
+            self.assertEqual(provider, 'reviewed_calendar')
+            return {'provider': provider, 'status': 'missing_snapshot'}
+
+        report = probe.run('paris', 'events', 5000, START, END, invoke=invoke,
+                           skip_providers={'paris_events', 'paris_markets'})
+        self.assertIsNone(report['selected'])
+        self.assertEqual([attempt['status'] for attempt in report['attempts']],
+                         ['skipped', 'missing_snapshot', 'skipped'])
+        self.assertEqual(report['attempts'][0]['calls'], 0)
+        self.assertEqual(report['attempts'][2]['calls'], 0)
+
+    def test_matrix_stops_requests_to_rate_limited_provider(self):
+        called = []
+
+        def invoke(provider, *_):
+            called.append(provider)
+            if provider in ('geoapify', 'iswiki'):
+                return {'provider': provider, 'status': 'http_error', 'http_status': 429, 'calls': 1}
+            return {'provider': provider, 'status': 'ok', 'calls': 1}
+
+        rows = list(probe.run_matrix(
+            ['rome', 'garda'], ['sights', 'food'], 5000, START, END,
+            compare=True, skip_providers={'overpass'}, invoke=invoke,
+        ))
+        self.assertEqual(called, ['geoapify', 'opentripmap', 'iswiki', 'opentripmap'])
+        self.assertEqual(rows[2]['selected'], 'opentripmap')
+        self.assertEqual(rows[2]['attempts'][0]['status'], 'skipped_after_429')
+        self.assertEqual(rows[2]['attempts'][0]['calls'], 0)
+        self.assertEqual(rows[0]['attempts'][-1]['status'], 'skipped_after_429')
 
     def test_reviewed_snapshots_are_bounded_and_expire(self):
         for category, provider in [('events', 'reviewed_calendar'), ('outdoors', 'reviewed_routes')]:

@@ -85,8 +85,9 @@ def prepare(provider, category, center, radius, start, end, key):
         return url(base + 'que-faire-a-paris-/records', limit=25, order_by='date_start asc',
                    where=f"date_start >= date'{start}' AND date_start < date'{stop}'",
                    timezone='Europe/Paris'), {}
-    return url('https://api.windy.com/api/webcams/v3/webcams',
-               nearby=f'{lat},{lon},{radius / 1000}', include='location,urls',
+    # The service accepts whole kilometres. Keep the exact radius in normalize().
+    return url('https://api.windy.com/webcams/api/v3/webcams',
+               nearby=f'{lat},{lon},{math.ceil(radius / 1000)}', include='location,urls,player',
                limit=25), {'x-windy-api-key': key}
 
 
@@ -204,12 +205,24 @@ def normalize(provider, data, center, radius, start, end):
             if (provider in SNAPSHOTS or provider in ('paris_events', 'paris_markets', 'windy', 'opentripmap')) and not source:
                 continue
             identity = (name.strip().casefold(), round(lat, 5), round(lon, 5), date)
+            details = {}
+            if provider == 'windy':
+                webcam_id = row['webcamId']
+                if type(webcam_id) is not int or webcam_id <= 0 or row['status'] != 'active':
+                    continue
+                if urllib.parse.urlsplit(source).hostname not in ('windy.com', 'www.windy.com'):
+                    continue
+                identity = webcam_id
+                player = row.get('player')
+                details['provider_lists_live'] = (
+                    isinstance(player, dict) and bool(safe_link(player.get('live')))
+                )
             if identity in seen:
                 continue
             seen.add(identity)
             items.append({'name': name.strip(), 'latitude': lat, 'longitude': lon,
                           'distance_m': round(meters), 'source': source, 'website': website,
-                          'date': date.isoformat() if date else None})
+                          'date': date.isoformat() if date else None, **details})
         except (ValueError, TypeError, KeyError, IndexError, OverflowError, AttributeError):
             continue
     return len(rows), items
@@ -272,22 +285,47 @@ def probe(provider, category, center, radius, start, end, fetch=read_json, env=o
         return dict(attempt, status='invalid_response')
 
 
-def run(place, category, radius, start, end, compare=False, invoke=probe):
+def run(place, category, radius, start, end, compare=False, invoke=probe, skip_providers=()):
     attempts = []
     selected = None
     providers = CHAINS[category]
     if category == 'events' and place == 'paris':
         providers = ('paris_events', *providers)
+
+    def attempt_provider(provider):
+        if provider in skip_providers:
+            return {'provider': provider, 'status': 'skipped', 'calls': 0}
+        return invoke(provider, category, PLACES[place], radius, start, end)
+
     for provider in providers:
-        attempt = invoke(provider, category, PLACES[place], radius, start, end)
+        attempt = attempt_provider(provider)
         attempts.append(attempt)
         if attempt['status'] == 'ok' and selected is None:
             selected = provider
             if not compare:
                 break
     if category == 'events' and place == 'paris':
-        attempts.append(invoke('paris_markets', category, PLACES[place], radius, start, end))
+        attempts.append(attempt_provider('paris_markets'))
     return {'place': place, 'category': category, 'selected': selected, 'attempts': attempts}
+
+
+def run_matrix(places, categories, radius, start, end, compare=False, skip_providers=(),
+               invoke=probe):
+    rate_limited = set()
+
+    def probe_until_rate_limited(provider, *args):
+        quota = 'wikipedia' if provider in ('iswiki', 'enwiki') else provider
+        if quota in rate_limited:
+            return {'provider': provider, 'status': 'skipped_after_429', 'calls': 0}
+        attempt = invoke(provider, *args)
+        if attempt.get('http_status') == 429:
+            rate_limited.add(quota)
+        return attempt
+
+    for place in places:
+        for category in categories:
+            yield run(place, category, radius, start, end, compare,
+                      invoke=probe_until_rate_limited, skip_providers=skip_providers)
 
 
 def main():
@@ -299,17 +337,19 @@ def main():
     parser.add_argument('--radius-m', type=int, default=5000, choices=range(1000, 10001),
                         metavar='1000–10000')
     parser.add_argument('--compare', action='store_true', help='Try remaining sources after a usable response.')
+    providers = set().union(*CHAINS.values(), {'paris_events', 'paris_markets'})
+    parser.add_argument('--skip-provider', choices=sorted(providers), action='append', default=[],
+                        help='Record a source as skipped without contacting it.')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     if args.end < args.start:
         parser.error('--end is earlier than --start')
     results = []
-    for place in args.place:
-        for category in args.category or CHAINS:
-            result = run(place, category, args.radius_m, args.start, args.end, args.compare)
-            results.append(result)
-            statuses = ', '.join(f"{item['provider']}={item['status']}" for item in result['attempts'])
-            print(f'{place} {category} {statuses}', flush=True)
+    for result in run_matrix(args.place, args.category or CHAINS, args.radius_m, args.start,
+                             args.end, args.compare, args.skip_provider):
+        results.append(result)
+        statuses = ', '.join(f"{item['provider']}={item['status']}" for item in result['attempts'])
+        print(f"{result['place']} {result['category']} {statuses}", flush=True)
     args.output.write_text(json.dumps({
         'radius_m': args.radius_m, 'start': str(args.start), 'end': str(args.end),
         'calls': sum(item['calls'] for row in results for item in row['attempts']),

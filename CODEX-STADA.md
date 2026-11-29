@@ -123,3 +123,67 @@ Prófunarforritið fékk eina afmarkaða tilraun á hverja lykilvarða veitu, Ge
 `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py' -v` skilaði 9 staðnum prófum. Nýju prófin ná til OpenTripMap-auðkennis, staðardagsetningar Parísar og aðskilnaðar dagsettra viðburða frá markaðsstöðum. Eldri raunveitupróf voru ekki endurtekin. Breyttar skrár eru þessi stöðuskrá og báðar Python-prófskrár. Commit þessarar færslu inniheldur lotuna. Engin breyting á appi, Supabase, ferðagögnum eða aðalgrein GitHub.
 
 Næsta veitulota þarf virk HTTP-leynigildi á valinni vél, bundin við sína veitu, og leyfi fyrir `api.opentripmap.com` og `opendata.paris.fr`. Keyra fyrst eina auðkennda beiðni á hverja veitu og eitt kall í hvorn Parísarendapunkt. Halda síðan áfram með Evrópuúrtakið og heimsúrtakið. Raunþekja allra sex flokka, opinberir miðatenglar og appinnleiðing bíða.
+
+## Lota 6 — ný vinnuvél og raunveituúrtök, 29. nóvember 2026
+
+`git fetch origin refs/heads/codex/hug-03-04-coverage` sótti `e5bbf6e7e35f82af1929d2ab9217edee68ad30b7` og sú útgáfa var tekin út á vinnugreinina. Lesin voru AGENTS.md, CODEX-VERKEFNI.md, þessi stöðuskrá og viðeigandi kaflar í gildandi ákvörðunum og verkefnalista, þar á meðal afhending 159. Sérstök afhending Vinnsluspjalls 6 og upprunalegu Sources-prófin voru áfram óaðgengileg. Þessi færsla og breytingarnar á `tests/nearby/provider-probe.py` og `tests/nearby/test_provider_probe.py` fylgja sama staðbundna commitinu.
+
+### Vinnuvél og aðgangur
+
+Cloud-staða nýju vélarinnar sýndi virka birta stillingaútgáfu `cecfgver_6b0c884ce8bc819b8cdbb624ded9174c`, með gildandi og virkjuðu stillingarstigi 1. Stöðusvarið sýnir útgáfuna sem vélin var ræst með. Samanburður við nýjustu útgáfu í stillingaskrá Cloud var ótiltækur. Öll þrjú lénin voru leyfð og allar þrjár lénabindingar merktar `ready`. Engin leynigildi, hráar beiðnislóðir eða auðkenningarhausar voru birt.
+
+| Leynigildi | Bundið lén | Afmarkað auðkennt raunpróf |
+| --- | --- | --- |
+| `GEOAPIFY_API_KEY` | `api.geoapify.com` | Róm, staðir, 25 af 25 færslum stóðust síun |
+| `OPENTRIPMAP_API_KEY` | `api.opentripmap.com` | Róm, staðir, 20 af 25 |
+| `WINDY_API_KEY` | `api.windy.com` | Garda, myndavélar, 5 af 5 eftir leiðréttingu |
+
+Windy gaf fyrst HTTP 404. Slóðin í prófunarforritinu víxlaði `api` og `webcams` miðað við skjölun v3. Rétt slóð með `nearby=…,5.0` gaf HTTP 400 vegna `nearby`. Sama beiðni með `5` skilaði staðfestu svari. Prófið námundar beiðnina upp í heila kílómetra og síar niðurstöður með upprunalegum radíus í metrum. Það sannreynir virk skráningarmerki veitu, auðkenni og Windy-heimildarslóð, hreinsar tvítekningar eftir myndavélaauðkenni og merkir hvort veitan gefi upp lifandi spilara. Spilaraslóðir eru ekki vistaðar og enginn straumur var spilaður í prófinu. [Windy Webcams API v3](https://api.windy.com/webcams/docs)
+
+### Raunúrtök með 5 km radíus
+
+Í fyrra Evrópuúrtakinu voru 72 staðar- og flokkasamsetningar og 84 köll. Myndavélahlutinn var endurkeyrður með nákvæmari v3-síun á öllum 12 sýnisstöðunum, með 12 köllum. Heimsúrtakið var keyrt með þeirri síun og tók til 36 staðar- og flokkasamsetninga með 30 köllum. Tölurnar hér sýna fjölda sýnisstaða þar sem að minnsta kosti ein færsla stóðst vélræna síun.
+
+| Flokkur | Evrópa | Heimsúrtak |
+| --- | --- | --- |
+| Áhugaverðir staðir | 12/12 hjá hvorri veitu, Geoapify og OpenTripMap | 6/6 hjá hvorri veitu |
+| Viðburðir og markaðir | 0/12 staðfestir. Parísarveitur óheimilar á vélinni og yfirfarið dagatal ótiltækt | 0/6 staðfestir. Yfirfarið dagatal ótiltækt |
+| Matur og drykkur | 12/12 hjá Geoapify með almennu `catering` úrtaki | 6/6 hjá Geoapify |
+| Afþreying og útivist | 0/12 staðfestir. Overpass sleppt eftir greiningu og yfirfarið leiðasafn ótiltækt | 0/6 staðfestir af sömu ástæðu |
+| Vefmyndavélar | 11/12 hjá Windy. Garda 5, Trieste 9 og Costa Adeje 1. Tómt svar í Kaupmannahöfn | 6/6 hjá Windy |
+| Hagnýtt nálægt mér | 12/12 hjá Geoapify fyrir apótek, stórmarkaði og hraðbanka sem sameiginlegt úrtak | 6/6 hjá Geoapify fyrir sama úrtak |
+
+- Overpass útivistarkall rann út. Létt afmarkað kall til sama endapunkts náði CONNECT 200 og gildu TLS-sambandi, síðan HTTP 406. Greiningin staðsetur 406 eftir tengigátt og TLS. Nákvæm orsök þess svars er óstaðfest. Frekari Overpass-köll voru felld niður í úrtökunum.
+- Birta Cloud-stillingin leyfði ekki að bæta `opendata.paris.fr` við þessa vél. Engin netbreyting var gerð. Parísarköll eru skráð sem sleppt og bíða lénsheimildar. Enginn aðgangur að Supabase var notaður.
+- Íslensk Wikipedia gaf nothæfar færslur á 3/12 stöðum, fjögur tóm svör, eitt ógilt svar og fjögur HTTP 429. Ensk Wikipedia gaf 8/12 nothæf svör og fjögur HTTP 429. Lokaforritið stöðvar frekari köll til kvótatakmarkaðrar veitu eftir fyrsta 429 í sömu keyrslu og beitir sömu reglu á íslensku og ensku Wikipedia. Þeim var sleppt í heimsúrtakinu eftir kvótasvörin.
+- Vélræna síunin staðfestir snið, hnit og radíus. Hún staðfestir ekki land allra færslna, samruna milli veitna, myndaleyfi, nákvæma matar-/þjónustuundirflokka, opnunartíma eða miðatengla. Radíus frá Vatíkaninu nær inn í Róm samkvæmt gildandi radíusreglu.
+
+### Endurkeyrsla og staða
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1
+python -m unittest discover -s tests/nearby -p 'test_*.py' -v
+node --check nearby-discovery.js
+git diff --check
+
+europe=(rome vatican naples trieste garda bol costa-adeje budapest copenhagen reykjavik paris munich)
+world=(tokyo bangkok new-york sydney cape-town buenos-aires)
+window=(--start 2026-11-29 --end 2026-12-13)
+europe_args=()
+world_args=()
+for place in "${europe[@]}"; do europe_args+=(--place "$place"); done
+for place in "${world[@]}"; do world_args+=(--place "$place"); done
+mkdir -p /workspace/work
+python tests/nearby/provider-probe.py --compare "${europe_args[@]}" "${window[@]}" \
+  --skip-provider overpass --skip-provider paris_events --skip-provider paris_markets \
+  --output /workspace/work/hug-europe-nov29.json
+python tests/nearby/provider-probe.py --category webcams "${europe_args[@]}" "${window[@]}" \
+  --skip-provider overpass --output /workspace/work/hug-europe-windy-nov29.json
+python tests/nearby/provider-probe.py --compare "${world_args[@]}" "${window[@]}" \
+  --skip-provider overpass --skip-provider iswiki --skip-provider enwiki \
+  --output /workspace/work/hug-world-nov29.json
+```
+
+Öll 12 Python-hermiprófin stóðust, þar á meðal v3-beiðni Windy, nákvæm radíussíun, tvítekningar, stýrð slepping og 429-stöðvun. Fyrirliggjandi `tests/nearby/coverage.html` var endurkeyrt í Chromium 156 með staðbundnum HTTP-miðlara og DevTools-breiddum 320, 393 og 1280 px. Hver keyrsla skilaði `PASS 114`. Raun-iPhone/iPad og ný notandastaðfesting bíða. Keyrslukóði appsins, Supabase og ferðagögn voru ósnert. Engin birting, sameining eða ýting á GitHub.
+
+Næst þarf að staðfesta aðgengilega opinbera viðburða- og leiðaveitu, samruna á staðaauðkennum, upprunatengla og nákvæma undirflokkun matar og hagnýtrar þjónustu. Þekja viðburða og útivistar og innleiðing nýju veitnanna í appið standa enn opin.
