@@ -35,3 +35,32 @@ Samantekinn lénalisti fyrir næstu prófunarlotu. Fyrstu ellefu lénin fengu CO
 - Fróðleikur og myndir — `is.wikipedia.org`, `en.wikipedia.org`, `www.wikidata.org`, `commons.wikimedia.org`, `upload.wikimedia.org`, `thumb.wikimedia.org`
 - Viðburðir og vefmyndavélar — `app.ticketmaster.com`, `api.windy.com`
 - Vafraháð söfn — `esm.sh`, `unpkg.com`
+
+## Lota 2 — endurkeyranleg veituprófun, 29. nóvember 2026
+
+Byggt á `c0db224`. Breytingacommit er commit þessarar viðbótar. Nýjar skrár eru `tests/nearby/provider-probe.py` og `tests/nearby/test_provider_probe.py`. Prófunarforritið notar föst sýnihnit, bókar eitt kall á hverja tilraun, greinir vantaðan lykil, tómt svar, ógild gögn, HTTP-villu, svarfrest og proxy-villu. Sjálfvirk varaleit stöðvast við fyrstu nothæfu niðurstöðu. `--compare` ber einnig saman aðrar tiltækar veitur. JSON-skýrslan geymir uppruna, fjölda, prófunarstöðu og stutt úrtak. Engar appskrár, Supabase-stillingar eða ferðagögn breyttust.
+
+| Flokkur | Röð í einangruðu prófunarforriti | Það sem bíður |
+| --- | --- | --- |
+| Áhugaverðir staðir | Geoapify → Overpass → íslensk Wikipedia → ensk Wikipedia | Heimildasamsvörun, land, leyfilegar myndir, samruni |
+| Viðburðir og markaðir | Ticketmaster Discovery | Sannreynd staðbundin dagatalsveita, fótboltaleikir og opinberir miðatenglar |
+| Matur og drykkur | Geoapify → Overpass | Vínbarir, þakbarir, matargerðir og heimildasannað framboð |
+| Afþreying og útivist | Overpass | Sjálfstæð varaveita, frekari flokkun og sannreyndir leiðatenglar |
+| Vefmyndavélar | Windy → Overpass | Réttar staðsetningar og virkir frumtenglar, greinarmunur á skráðri vél og lifandi straumi |
+| Hagnýtt nálægt mér | Geoapify → Overpass | Yfirferð undirflokka, tímagildis og samanburður veitna |
+
+Veituúrtakið er afmarkað við allt að 25 færslur á kall, fasta sýnistaði og 1–10 km radíus. Staðfest nú eru hermd svör og prófunarforritið sjálft. Varaleiðir þess eru enn utan appsins. Forritið flokkar einfaldar tvítekningar innan svars. Samruni milli veitna, nákvæm landsauðkenning og myndaleyfi bíða staðfestra veitugagna.
+
+Keyrt í rót verkefnisins:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py' -v
+python tests/nearby/provider-probe.py \
+  --place rome --place trieste --place garda --place copenhagen --place reykjavik \
+  --start 2026-11-29 --end 2026-12-13 --output /workspace/work/hug-europe-providers.json
+git diff --check
+```
+
+Sex hermipróf stóðust, þar á meðal hnit, tvítekningar, viðburðadagsetningar, tenglar, 429, tímamörk, tómt svar, vantaður lykill og val varaveitu. Samanburðarkeyrslan tók til 30 staðar- og flokkasamsetninga. Öll 35 köll í opna endapunkta Overpass og Wikipedia stöðvuðust með CONNECT 403 frá netgátt. 25 tilraunum til lykilvarinna veitna var sleppt vegna þess að `GEOAPIFY_API_KEY`, `TICKETMASTER_API_KEY` og `WINDY_API_KEY` voru ótiltæk í einangruðu prófunarumhverfi. Afmörkuð óauðkennd könnun á endapunktum þessara þriggja veitna, Wikidata og Commons fékk einnig CONNECT 403. Sérstök netheimild var veitt fyrir lotuna og gáttin hafnaði köllunum áfram. Engin vörpun frá CONNECT 403 í „engin gögn á svæðinu“ er gerð.
+
+Næsta lota hefst á nokkrum heppnuðum opinberum svörum í Evrópu þegar netgátt leyfir þau. Bera saman veitur með `--compare` og nota lykla úr einangruðu prófunarumhverfi. Halda áfram með stærra Evrópuúrtak og heimsúrtakið sem er þegar skilgreint í forritinu. Fyrri vafrapróf voru ekki endurtekin þar sem keyrslukóði appsins breyttist ekki. Engin ný notandastaðfesting eða dreifing.

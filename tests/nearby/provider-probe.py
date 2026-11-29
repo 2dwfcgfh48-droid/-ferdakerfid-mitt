@@ -1,0 +1,247 @@
+"""Read-only coverage probe. Never calls the app, Supabase, or trip services."""
+
+import argparse
+import datetime as dt
+import json
+import math
+import os
+from pathlib import Path
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+
+
+PLACES = {
+    'rome': (41.9028, 12.4964), 'vatican': (41.9029, 12.4534),
+    'naples': (40.8518, 14.2681), 'trieste': (45.6495, 13.7768),
+    'garda': (45.577, 10.707), 'bol': (43.261, 16.655),
+    'costa-adeje': (28.089, -16.736), 'budapest': (47.4979, 19.0402),
+    'copenhagen': (55.6761, 12.5683), 'reykjavik': (64.1466, -21.9426),
+    'paris': (48.8566, 2.3522), 'munich': (48.1374, 11.5755),
+    'tokyo': (35.6762, 139.6503), 'bangkok': (13.7563, 100.5018),
+    'new-york': (40.7128, -74.006), 'sydney': (-33.8688, 151.2093),
+    'cape-town': (-33.9249, 18.4241), 'buenos-aires': (-34.6037, -58.3816),
+}
+OSM_TAGS = {
+    'sights': [('tourism', 'attraction|museum'), ('historic', None)],
+    'food': [('amenity', 'restaurant|cafe|bar|pub')],
+    'outdoors': [('route', 'hiking|bicycle'), ('rental', 'boat')],
+    'webcams': [('man_made', 'webcam')],
+    'practical': [('amenity', 'pharmacy|atm|toilets|drinking_water|charging_station'),
+                  ('shop', 'supermarket|convenience')],
+}
+GEOAPIFY = {
+    'sights': 'tourism.sights',
+    'food': 'catering',
+    'practical': 'healthcare.pharmacy,commercial.supermarket,service.financial.atm',
+}
+CHAINS = {
+    'sights': ('geoapify', 'overpass', 'iswiki', 'enwiki'),
+    'events': ('ticketmaster',),
+    'food': ('geoapify', 'overpass'),
+    'outdoors': ('overpass',),
+    'webcams': ('windy', 'overpass'),
+    'practical': ('geoapify', 'overpass'),
+}
+KEYS = {'geoapify': 'GEOAPIFY_API_KEY', 'ticketmaster': 'TICKETMASTER_API_KEY',
+        'windy': 'WINDY_API_KEY'}
+
+
+def url(base, **params):
+    return base + '?' + urllib.parse.urlencode(params)
+
+
+def prepare(provider, category, center, radius, start, end, key):
+    lat, lon = center
+    if provider == 'overpass':
+        clauses = []
+        for tag, values in OSM_TAGS[category]:
+            selector = f'["{tag}"~"^({values})$"]' if values else f'["{tag}"]'
+            clauses.append(f'nwr(around:{radius},{lat},{lon}){selector};')
+        query = '[out:json][timeout:10];(' + ''.join(clauses) + ');out center 25;'
+        return url('https://overpass-api.de/api/interpreter', data=query), {}
+    if provider in ('iswiki', 'enwiki'):
+        return url(f'https://{provider[:2]}.wikipedia.org/w/api.php', action='query',
+                   list='geosearch', gscoord=f'{lat}|{lon}', gsradius=radius,
+                   gslimit=25, format='json'), {}
+    if provider == 'geoapify':
+        return url('https://api.geoapify.com/v2/places', categories=GEOAPIFY[category],
+                   filter=f'circle:{lon},{lat},{radius}', bias=f'proximity:{lon},{lat}',
+                   limit=25, apiKey=key), {}
+    if provider == 'ticketmaster':
+        return url('https://app.ticketmaster.com/discovery/v2/events.json',
+                   latlong=f'{lat},{lon}', radius=radius / 1000, unit='km', size=25,
+                   startDateTime=f'{start}T00:00:00Z', endDateTime=f'{end}T23:59:59Z',
+                   apikey=key), {}
+    return url('https://api.windy.com/api/webcams/v3/webcams',
+               nearby=f'{lat},{lon},{radius / 1000}', include='location,urls',
+               limit=25), {'x-windy-api-key': key}
+
+
+class NoRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def read_json(endpoint, headers):
+    request = urllib.request.Request(endpoint, headers={
+        'User-Agent': 'FerdakerfidMitt/coverage-probe (github.com/2dwfcgfh48-droid/-ferdakerfid-mitt)',
+        'Accept': 'application/json', **headers,
+    })
+    with urllib.request.build_opener(NoRedirects()).open(request, timeout=15) as response:
+        return json.load(response)
+
+
+def candidate(provider, row):
+    if provider == 'overpass':
+        point = row.get('center', row)
+        tags = row.get('tags', {})
+        kind, ident = row['type'], int(row['id'])
+        if kind not in ('node', 'way', 'relation'):
+            raise ValueError('OSM type')
+        name = tags.get('name') or tags.get('operator')
+        if not name and tags.get('amenity') == 'toilets':
+            name = 'Almenningssalerni'
+        return (name, point['lat'], point['lon'], f'https://www.openstreetmap.org/{kind}/{ident}',
+                tags.get('website') or tags.get('contact:website'), None)
+    if provider in ('iswiki', 'enwiki'):
+        return (row['title'], row['lat'], row['lon'],
+                f'https://{provider[:2]}.wikipedia.org/?curid={int(row["pageid"])}', None, None)
+    if provider == 'geoapify':
+        props = row['properties']
+        lon, lat = row['geometry']['coordinates']
+        return props['name'], lat, lon, None, props.get('website'), None
+    if provider == 'ticketmaster':
+        date = dt.date.fromisoformat(row['dates']['start']['localDate'])
+        event_status = row['dates']['status']['code']
+        if event_status in ('canceled', 'postponed', 'rescheduled'):
+            raise ValueError('event status')
+        venues = row['_embedded']['venues']
+        if len(venues) != 1:
+            raise ValueError('ambiguous venue')
+        point = venues[0]['location']
+        return row['name'], point['latitude'], point['longitude'], row['url'], None, date
+    point = row['location']
+    return row['title'], point['latitude'], point['longitude'], row['urls']['detail'], None, None
+
+
+def distance(center, lat, lon):
+    if not -90 <= lat <= 90 or not -180 <= lon <= 180:
+        raise ValueError('coordinates')
+    lat1, lat2, dlon = map(math.radians, (center[0], lat, lon - center[1]))
+    a = math.sin((lat2 - lat1) / 2)**2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2)**2
+    return 12742000 * math.asin(math.sqrt(min(1, a)))
+
+
+def safe_link(link):
+    if not isinstance(link, str):
+        return None
+    parsed = urllib.parse.urlsplit(link)
+    if parsed.scheme == 'https' and parsed.hostname and not parsed.username and not parsed.password:
+        return link
+    return None
+
+
+def normalize(provider, data, center, radius, start, end):
+    if provider == 'overpass':
+        if data.get('remark'):
+            raise ValueError('Overpass returned a partial response')
+        rows = data['elements']
+    elif provider in ('iswiki', 'enwiki'):
+        rows = data['query']['geosearch']
+    elif provider == 'ticketmaster':
+        rows = [] if data['page']['totalElements'] == 0 else data['_embedded']['events']
+    else:
+        rows = data['features' if provider == 'geoapify' else 'webcams']
+    if not isinstance(rows, list):
+        raise ValueError('invalid rows')
+    items = []
+    seen = set()
+    for row in rows:
+        try:
+            name, lat, lon, source, website, date = candidate(provider, row)
+            if not isinstance(name, str) or not name.strip() or isinstance(lat, bool) or isinstance(lon, bool):
+                continue
+            meters = distance(center, float(lat), float(lon))
+            if meters > radius or date and not start <= date <= end:
+                continue
+            source, website = safe_link(source), safe_link(website)
+            if provider in ('ticketmaster', 'windy') and not source:
+                continue
+            identity = (name.strip().casefold(), round(float(lat), 5), round(float(lon), 5), date)
+            if identity in seen:
+                continue
+            seen.add(identity)
+            items.append({'name': name.strip(), 'latitude': float(lat), 'longitude': float(lon),
+                          'distance_m': round(meters), 'source': source, 'website': website,
+                          'date': date.isoformat() if date else None})
+        except (ValueError, TypeError, KeyError, IndexError, OverflowError, AttributeError):
+            continue
+    return len(rows), items
+
+
+def probe(provider, category, center, radius, start, end, fetch=read_json, env=os.environ):
+    key = env.get(KEYS.get(provider, ''), '').strip()
+    if provider in KEYS and not key:
+        return {'provider': provider, 'status': 'missing_key', 'calls': 0}
+    endpoint, headers = prepare(provider, category, center, radius, start, end, key)
+    attempt = {'provider': provider, 'calls': 1}
+    try:
+        count, items = normalize(provider, fetch(endpoint, headers), center, radius, start, end)
+        return dict(attempt, status='ok' if items else 'invalid_items' if count else 'empty',
+                    raw_count=count, accepted_count=len(items), sample=items[:3])
+    except urllib.error.HTTPError as error:
+        return dict(attempt, status='http_error', http_status=error.code)
+    except (TimeoutError, urllib.error.URLError) as error:
+        reason = getattr(error, 'reason', error)
+        match = re.search(r'Tunnel connection failed: (\d+)', str(reason))
+        if match:
+            return dict(attempt, status='proxy_error', proxy_status=int(match[1]))
+        return dict(attempt, status='timeout' if isinstance(reason, TimeoutError) else 'network_error')
+    except (TypeError, ValueError, KeyError, AttributeError):
+        return dict(attempt, status='invalid_response')
+
+
+def run(place, category, radius, start, end, compare=False, invoke=probe):
+    attempts = []
+    selected = None
+    for provider in CHAINS[category]:
+        attempt = invoke(provider, category, PLACES[place], radius, start, end)
+        attempts.append(attempt)
+        if attempt['status'] == 'ok' and selected is None:
+            selected = provider
+            if not compare:
+                break
+    return {'place': place, 'category': category, 'selected': selected, 'attempts': attempts}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--place', choices=PLACES, action='append', required=True)
+    parser.add_argument('--category', choices=CHAINS, action='append')
+    parser.add_argument('--start', type=dt.date.fromisoformat, required=True)
+    parser.add_argument('--end', type=dt.date.fromisoformat, required=True)
+    parser.add_argument('--radius-m', type=int, default=5000, choices=range(1000, 10001),
+                        metavar='1000–10000')
+    parser.add_argument('--compare', action='store_true', help='Try remaining sources after a usable response.')
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    if args.end < args.start:
+        parser.error('--end is earlier than --start')
+    results = []
+    for place in args.place:
+        for category in args.category or CHAINS:
+            result = run(place, category, args.radius_m, args.start, args.end, args.compare)
+            results.append(result)
+            statuses = ', '.join(f"{item['provider']}={item['status']}" for item in result['attempts'])
+            print(f'{place} {category} {statuses}', flush=True)
+    args.output.write_text(json.dumps({
+        'radius_m': args.radius_m, 'start': str(args.start), 'end': str(args.end),
+        'calls': sum(item['calls'] for row in results for item in row['attempts']),
+        'results': results,
+    }, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+
+if __name__ == '__main__':
+    main()
