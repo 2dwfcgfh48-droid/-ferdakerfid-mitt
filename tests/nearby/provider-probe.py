@@ -20,6 +20,7 @@ PLACES = {
     'costa-adeje': (28.089, -16.736), 'budapest': (47.4979, 19.0402),
     'copenhagen': (55.6761, 12.5683), 'reykjavik': (64.1466, -21.9426),
     'paris': (48.8566, 2.3522), 'munich': (48.1374, 11.5755),
+    'helsinki': (60.1699, 24.9384),
     'tokyo': (35.6762, 139.6503), 'bangkok': (13.7563, 100.5018),
     'new-york': (40.7128, -74.006), 'sydney': (-33.8688, 151.2093),
     'cape-town': (-33.9249, 18.4241), 'buenos-aires': (-34.6037, -58.3816),
@@ -37,11 +38,22 @@ GEOAPIFY = {
     'food': 'catering',
     'practical': 'healthcare.pharmacy,commercial.supermarket,service.financial.atm',
 }
+GEOAPIFY_LISTINGS = {
+    'geoapify_markets': {'commercial.marketplace': 'market'},
+    'geoapify_rentals': {'rental.bicycle': 'bicycle_rental', 'rental.boat': 'boat_rental'},
+}
+EXPECTED_COUNTRIES = {
+    'rome': ('it', 'va'), 'vatican': ('va', 'it'), 'naples': ('it',), 'trieste': ('it',),
+    'garda': ('it',), 'bol': ('hr',), 'costa-adeje': ('es',), 'budapest': ('hu',),
+    'copenhagen': ('dk',), 'reykjavik': ('is',), 'paris': ('fr',), 'munich': ('de',),
+    'helsinki': ('fi',), 'tokyo': ('jp',), 'bangkok': ('th',), 'new-york': ('us',),
+    'sydney': ('au',), 'cape-town': ('za',), 'buenos-aires': ('ar',),
+}
 CHAINS = {
     'sights': ('geoapify', 'opentripmap', 'overpass', 'iswiki', 'enwiki'),
     'events': ('reviewed_calendar',),
     'food': ('geoapify', 'overpass'),
-    'outdoors': ('overpass', 'reviewed_routes'),
+    'outdoors': ('overpass', 'reviewed_routes', 'geoapify_rentals'),
     'webcams': ('windy', 'overpass'),
     'practical': ('geoapify', 'overpass'),
 }
@@ -50,7 +62,8 @@ SNAPSHOTS = {
     'reviewed_routes': 'NEARBY_REVIEWED_ROUTES',
 }
 KEYS = {'geoapify': 'GEOAPIFY_API_KEY', 'opentripmap': 'OPENTRIPMAP_API_KEY',
-        'windy': 'WINDY_API_KEY'}
+        'windy': 'WINDY_API_KEY',
+        **dict.fromkeys(GEOAPIFY_LISTINGS, 'GEOAPIFY_API_KEY')}
 
 
 def url(base, **params):
@@ -70,8 +83,9 @@ def prepare(provider, category, center, radius, start, end, key):
         return url(f'https://{provider[:2]}.wikipedia.org/w/api.php', action='query',
                    list='geosearch', gscoord=f'{lat}|{lon}', gsradius=radius,
                    gslimit=25, format='json'), {}
-    if provider == 'geoapify':
-        return url('https://api.geoapify.com/v2/places', categories=GEOAPIFY[category],
+    if provider == 'geoapify' or provider in GEOAPIFY_LISTINGS:
+        categories = ','.join(GEOAPIFY_LISTINGS[provider]) if provider in GEOAPIFY_LISTINGS else GEOAPIFY[category]
+        return url('https://api.geoapify.com/v2/places', categories=categories,
                    filter=f'circle:{lon},{lat},{radius}', bias=f'proximity:{lon},{lat}',
                    limit=25, apiKey=key), {}
     if provider == 'opentripmap':
@@ -123,7 +137,7 @@ def candidate(provider, row):
     if provider in ('iswiki', 'enwiki'):
         return (row['title'], row['lat'], row['lon'],
                 f'https://{provider[:2]}.wikipedia.org/?curid={int(row["pageid"])}', None, None)
-    if provider == 'geoapify':
+    if provider == 'geoapify' or provider in GEOAPIFY_LISTINGS:
         props = row['properties']
         lon, lat = row['geometry']['coordinates']
         return props['name'], lat, lon, None, props.get('website'), None
@@ -175,7 +189,7 @@ def safe_link(link):
     return None
 
 
-def normalize(provider, data, center, radius, start, end):
+def normalize(provider, data, center, radius, start, end, expected_countries=()):
     if provider in SNAPSHOTS:
         rows = data['items']
     elif provider == 'overpass':
@@ -187,7 +201,8 @@ def normalize(provider, data, center, radius, start, end):
     elif provider in ('paris_events', 'paris_markets'):
         rows = data['results']
     else:
-        rows = data['features' if provider in ('geoapify', 'opentripmap') else 'webcams']
+        geojson = provider in ('geoapify', 'opentripmap') or provider in GEOAPIFY_LISTINGS
+        rows = data['features' if geojson else 'webcams']
     if not isinstance(rows, list):
         raise ValueError('invalid rows')
     items = []
@@ -206,6 +221,25 @@ def normalize(provider, data, center, radius, start, end):
                 continue
             identity = (name.strip().casefold(), round(lat, 5), round(lon, 5), date)
             details = {}
+            if provider in GEOAPIFY_LISTINGS:
+                props = row['properties']
+                classes = props['categories']
+                if not isinstance(classes, list):
+                    continue
+                kinds = [kind for value, kind in GEOAPIFY_LISTINGS[provider].items() if value in classes]
+                country = props['country_code'].lower()
+                if not kinds or not re.fullmatch(r'[a-z]{2}', country) or (
+                    expected_countries and country not in expected_countries
+                ):
+                    continue
+                raw = props['datasource']['raw']
+                osm_type = {'n': 'node', 'w': 'way', 'r': 'relation'}[raw['osm_type']]
+                osm_id = raw['osm_id']
+                if type(osm_id) is not int or osm_id <= 0:
+                    continue
+                source = f'https://www.openstreetmap.org/{osm_type}/{osm_id}'
+                identity = source
+                details = {'kinds': kinds, 'country': country}
             if provider == 'windy':
                 webcam_id = row['webcamId']
                 if type(webcam_id) is not int or webcam_id <= 0 or row['status'] != 'active':
@@ -270,7 +304,10 @@ def probe(provider, category, center, radius, start, end, fetch=read_json, env=o
     endpoint, headers = prepare(provider, category, center, radius, start, end, key)
     attempt = {'provider': provider, 'calls': 1}
     try:
-        count, items = normalize(provider, fetch(endpoint, headers), center, radius, start, end)
+        expected_countries = next((EXPECTED_COUNTRIES[place] for place, point in PLACES.items()
+                                   if point == center), ())
+        count, items = normalize(provider, fetch(endpoint, headers), center, radius, start, end,
+                                 expected_countries)
         return dict(attempt, status='ok' if items else 'invalid_items' if count else 'empty',
                     raw_count=count, accepted_count=len(items), sample=items[:3])
     except urllib.error.HTTPError as error:
@@ -304,8 +341,11 @@ def run(place, category, radius, start, end, compare=False, invoke=probe, skip_p
             selected = provider
             if not compare:
                 break
-    if category == 'events' and place == 'paris':
-        attempts.append(attempt_provider('paris_markets'))
+    if category == 'events':
+        if place == 'paris':
+            attempts.append(attempt_provider('paris_markets'))
+        if place != 'paris' or compare or attempts[-1]['status'] != 'ok':
+            attempts.append(attempt_provider('geoapify_markets'))
     return {'place': place, 'category': category, 'selected': selected, 'attempts': attempts}
 
 
@@ -314,7 +354,7 @@ def run_matrix(places, categories, radius, start, end, compare=False, skip_provi
     rate_limited = set()
 
     def probe_until_rate_limited(provider, *args):
-        quota = 'wikipedia' if provider in ('iswiki', 'enwiki') else provider
+        quota = 'wikipedia' if provider in ('iswiki', 'enwiki') else KEYS.get(provider, provider)
         if quota in rate_limited:
             return {'provider': provider, 'status': 'skipped_after_429', 'calls': 0}
         attempt = invoke(provider, *args)
@@ -337,7 +377,7 @@ def main():
     parser.add_argument('--radius-m', type=int, default=5000, choices=range(1000, 10001),
                         metavar='1000–10000')
     parser.add_argument('--compare', action='store_true', help='Try remaining sources after a usable response.')
-    providers = set().union(*CHAINS.values(), {'paris_events', 'paris_markets'})
+    providers = set().union(*CHAINS.values(), {'paris_events', 'paris_markets', 'geoapify_markets'})
     parser.add_argument('--skip-provider', choices=sorted(providers), action='append', default=[],
                         help='Record a source as skipped without contacting it.')
     parser.add_argument('--output', type=Path, required=True)

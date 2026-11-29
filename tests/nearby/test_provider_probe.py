@@ -93,11 +93,15 @@ class ProviderProbeTest(unittest.TestCase):
                                     center, 5000, START, END)
         self.assertIsNone(markets[0]['date'])
         def invoke(provider, *_):
-            return {'provider': provider, 'status': 'ok' if provider == 'paris_markets' else 'empty'}
+            return {'provider': provider, 'status': 'ok' if provider.endswith('markets') else 'empty'}
         report = probe.run('paris', 'events', 5000, START, END, invoke=invoke)
         self.assertIsNone(report['selected'])
         self.assertEqual([a['provider'] for a in report['attempts']],
                          ['paris_events', 'reviewed_calendar', 'paris_markets'])
+        compared = probe.run('paris', 'events', 5000, START, END, compare=True, invoke=invoke)
+        self.assertIsNone(compared['selected'])
+        self.assertEqual([a['provider'] for a in compared['attempts']],
+                         ['paris_events', 'reviewed_calendar', 'paris_markets', 'geoapify_markets'])
 
     def test_opentripmap_uses_fixed_host_and_validates_id(self):
         point = {'geometry': {'coordinates': list(reversed(CENTER))}}
@@ -144,10 +148,10 @@ class ProviderProbeTest(unittest.TestCase):
             return {'provider': provider, 'status': 'missing_snapshot'}
 
         report = probe.run('paris', 'events', 5000, START, END, invoke=invoke,
-                           skip_providers={'paris_events', 'paris_markets'})
+                           skip_providers={'paris_events', 'paris_markets', 'geoapify_markets'})
         self.assertIsNone(report['selected'])
         self.assertEqual([attempt['status'] for attempt in report['attempts']],
-                         ['skipped', 'missing_snapshot', 'skipped'])
+                         ['skipped', 'missing_snapshot', 'skipped', 'skipped'])
         self.assertEqual(report['attempts'][0]['calls'], 0)
         self.assertEqual(report['attempts'][2]['calls'], 0)
 
@@ -200,7 +204,29 @@ class ProviderProbeTest(unittest.TestCase):
                     return {'provider': provider, 'status': 'ok' if provider == fallback else 'timeout'}
                 result = probe.run('paris' if category == 'events' else 'rome', category, 5000, START, END, invoke=invoke)
                 self.assertEqual(result['selected'], fallback)
-                self.assertEqual(len(result['attempts']), 3 if category == 'events' else 2)
+            self.assertEqual(len(result['attempts']), 4 if category == 'events' else 2)
+
+    def test_geoapify_listings_keep_market_and_rental_meanings(self):
+        for provider, category, tag, kind in [
+            ('geoapify_markets', 'events', 'commercial.marketplace', 'market'),
+            ('geoapify_rentals', 'outdoors', 'rental.bicycle', 'bicycle_rental'),
+        ]:
+            with self.subTest(provider=provider):
+                props = {'name': 'Sýni', 'country_code': 'it', 'categories': [tag],
+                         'datasource': {'raw': {'osm_id': 123, 'osm_type': 'n'}}}
+                row = {'properties': props, 'geometry': {'coordinates': list(reversed(CENTER))}}
+
+                def fetch(endpoint, _):
+                    self.assertIn(tag, parse_qs(urlsplit(endpoint).query)['categories'][0].split(','))
+                    return {'features': [row, row,
+                                         dict(row, properties=dict(props, categories=['tourism.sights'])),
+                                         dict(row, properties=dict(props, country_code='is'))]}
+
+                result = self.attempt(provider, category, fetch, {'GEOAPIFY_API_KEY': 'fixture'})
+                self.assertEqual((result['raw_count'], result['accepted_count']), (4, 1))
+                self.assertEqual(result['sample'][0]['kinds'], [kind])
+                self.assertEqual(result['sample'][0]['source'], 'https://www.openstreetmap.org/node/123')
+                self.assertIsNone(result['sample'][0]['date'])
 
 
 if __name__ == '__main__':

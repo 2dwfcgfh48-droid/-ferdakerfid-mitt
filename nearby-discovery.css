@@ -52,7 +52,7 @@
 .nearby-context label{overflow-wrap:anywhere}
 .nearby-context select{font:inherit}
 @media(max-width:480px){.nearby-context{grid-template-columns:minmax(0,1fr)}}
-.nearby-context select,.nearby-mode select{background:var(--input-bg,var(--panel));color:var(--text);border:1px solid var(--line);border-radius:.8rem;padding:.6rem;min-height:44px;font:inherit;min-width:0}
+.nearby-context select,.nearby-mode select,.nearby-context input[type=date]{background:var(--input-bg,var(--panel));color:var(--text);border:1px solid var(--line);border-radius:.8rem;padding:.6rem;min-height:44px;font:inherit;min-width:0}
 
 .nearby-attribution a{color:var(--accent)}
 

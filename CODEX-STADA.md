@@ -187,3 +187,55 @@ python tests/nearby/provider-probe.py --compare "${world_args[@]}" "${window[@]}
 Öll 12 Python-hermiprófin stóðust, þar á meðal v3-beiðni Windy, nákvæm radíussíun, tvítekningar, stýrð slepping og 429-stöðvun. Fyrirliggjandi `tests/nearby/coverage.html` var endurkeyrt í Chromium 156 með staðbundnum HTTP-miðlara og DevTools-breiddum 320, 393 og 1280 px. Hver keyrsla skilaði `PASS 114`. Raun-iPhone/iPad og ný notandastaðfesting bíða. Keyrslukóði appsins, Supabase og ferðagögn voru ósnert. Engin birting, sameining eða ýting á GitHub.
 
 Næst þarf að staðfesta aðgengilega opinbera viðburða- og leiðaveitu, samruna á staðaauðkennum, upprunatengla og nákvæma undirflokkun matar og hagnýtrar þjónustu. Þekja viðburða og útivistar og innleiðing nýju veitnanna í appið standa enn opin.
+
+## Lota 7 — viðburðir, markaðir og útivist, 29. nóvember 2026
+
+Eftir leynigildaskönnun var `6df9a7b` ýtt á `codex/hug-03-04-coverage` og staðfest með `git ls-remote`. Lota 7 byggir á því commiti. Breyttar skrár eru `index.html`, `nearby-discovery.js`, `nearby-discovery.css`, prófunarforritið, Python-prófin og þessi stöðuskrá. Nýjar skrár eru `nearby-reviewed.js`, `nearby-reviewed.json` og `tests/nearby/reviewed.html`.
+
+### Raunveitur og varaleiðir
+
+- API-köll í París Data og Helsinki Linked Events stöðvuðust hjá netgáttinni með CONNECT 403. Afmörkuð fyrirspurn í stöðuendapunkt Overpass náði CONNECT 200 en fékk HTTP 406. Fyrri stóru Overpass-prófin voru því ekki endurtekin. Borgirnar tvær birtu aðgengilegar opinberar síður fyrir viðburði, markaði og gönguleiðir. Þær voru notaðar til að yfirfara sex tilteknar færslur með hnitum og heimildum.
+- Geoapify `commercial.marketplace` og `rental.bicycle,rental.boat` voru prófuð sem varaleiðir fyrir markaðsstaði og leigur. Prófið krefst nafns, samsvarandi flokks, lands í sýnisleit, gildra hnita og staðfestanlegs OSM-auðkennis. Markaðsfærsla getur fylgt viðburðaleit en telst ekki dagsettur viðburður. Leigufærsla heldur eigin flokkun. Prófið sýnir hvorki opnun né bókanleika út frá leiguflokki. [Geoapify Places](https://apidocs.geoapify.com/docs/places/)
+
+| Raunúrtak | Markaðsstaðir | Hjóla- eða bátaleigur |
+| --- | --- | --- |
+| Evrópa, 13 staðir og 26 köll | 11 með gildum færslum, tómt í Garda og ógildar færslur í Bol | 11 með gildum færslum, tómt í Bol og ógildar færslur í Napólí |
+| Utan Evrópu, 6 staðir og 12 köll | 6 með gildum færslum | 6 með gildum færslum |
+
+Í aðskildu þriggja kalla úrtaki með bátaleigu einni saman stóðust 8 færslur í Kaupmannahöfn, 3 í Garda og 4 í Sydney. Blandað úrtak getur fyllt efstu niðurstöður af hjólaleigum. Varaleiðir Geoapify voru prófaðar á föstum sýnishnitum með lénabundnu leynigildi og standa utan appkeyrslunnar.
+
+### Afmörkuð appinnleiðing
+
+Appið sækir litla yfirfarna opinbera JSON-skrá frá eigin hýsli þegar viðburða- eða útivistarflokkur er opnaður. Kallið sendir hvorki leynigildi, ferðaupplýsingar né hnit. Radíus, land, gildistími og staðbundnar dagsetningar eru metin í vafranum. Viðburðasían notar dagsetningar áfangastaðar eða ferðar sem upphafsgildi og leyfir breytingu í glugganum. Ódagsettur markaðsstaður vísar í opinbera opnunardaga. Vöntun á yfirförnum færslum, útrunnin yfirferð og niðurhalsvilla fá aðgreind skilaboð. Kortið sýnir stað eða aðkomupunkt gönguleiðar.
+
+| Borg | Viðburður | Markaður | Gönguleið |
+| --- | --- | --- | --- |
+| París | Leiðsögn í Musée Bourdelle á yfirförnum dögum með opinberum miðatengli | Marché Bastille | Coulée verte René Dumont, 4,5 km |
+| Helsinki | Jólaviðburður í Ruiskumestarin talo 13. desember | Tuomaan Markkinat, 27. nóvember–22. desember 2026 | Töölönlahti frá Hesperianpuisto, 2,2 km |
+
+Parísarhnit voru borin saman við Paris Data, Wikidata og staðarhnit í leiðartengli borgarinnar. Helsinki-hnit voru staðfest með HSL-leiðartenglum af opinberu þjónustukorti. Lengdir eru birtar samkvæmt borgarheimildum. [Bourdelle](https://www.paris.fr/evenements/visites-guidees-de-l-exposition-l-etoffe-de-l-artiste-125432), [Marché Bastille](https://www.paris.fr/lieux/marche-bastille-5477), [Coulée verte](https://www.paris.fr/lieux/coulee-verte-rene-dumont-1772), [Vetrardagskrá Helsinki](https://www.hel.fi/en/news/helsinki-in-winter-invites-you-to-enjoy-yourself-from-holiday-markets-to-new-years-celebrations), [Jólamarkaður Helsinki](https://www.hel.fi/fi/uutiset/tuomaan-markkinat-tarjoaa-jouluisia-elamyksia-kaikille-aisteille), [Hesperianpuisto](https://palvelukartta.hel.fi/en/unit/20924)
+
+### Endurkeyrsla og sannprófun
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1
+python -m unittest discover -s tests/nearby -p 'test_*.py' -v
+node --check nearby-discovery.js
+node --check nearby-reviewed.js
+python -m json.tool nearby-reviewed.json >/dev/null
+git diff --check
+mkdir -p /workspace/work
+options=(--category events --category outdoors --skip-provider overpass
+  --skip-provider paris_events --skip-provider paris_markets --start 2026-11-29 --end 2026-12-13)
+python tests/nearby/provider-probe.py "${options[@]}" --place rome --place vatican --place naples \
+  --place trieste --place garda --place bol --place costa-adeje --place budapest \
+  --place copenhagen --place reykjavik --place paris --place munich --place helsinki \
+  --output /workspace/work/hug-lota7-europe.json
+python tests/nearby/provider-probe.py "${options[@]}" --place tokyo --place bangkok --place new-york \
+  --place sydney --place cape-town --place buenos-aires --output /workspace/work/hug-lota7-world.json
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+Öll 13 Python-hermiprófin stóðust. `/tests/nearby/reviewed.html` skilaði 22 staðnum athugunum við hverja af breiddunum 320, 393 og 1280 px í Chromium 156. Þær ná til raunverulegrar opinberrar gagnaskrár, dagatals, staðar- og radíussíu, opinberra tengla, gildistíma, endurtilraunar, lokunar og fyrri staðaleitar. `/tests/nearby/coverage.html` skilaði 114 staðnum athugunum við sömu breiddir. Kortaviðbrögð voru prófuð með hermdum kortakrókum. Þessi vafrapróf nota prufusamhengi og staðbundinn HTTP-miðlara. Innskráning, raunveruleg iPhone/iPad-tæki og dreifing voru utan prófunarinnar.
+
+Næsta skref er að fá samþykktan aðgang að vélrænu borgardagatali, sjálfvirkri endurnýjun yfirfarinna gagna og raunprófaðri sjálfstæðri leiðaveitu. Innleiðing fleiri borga, sjálfvirk sameining, fótboltaleikir, hjóla-/rafhjólaleiðir, dagsferðir, GPX og framboð hjá þjónustuaðilum bíða frekari staðfestingar. Vinnan og afhending hennar takmarkast við GitHub-vinnugreinina. Engin sameining, birting, Supabase-breyting eða skrif í ferðagögn.

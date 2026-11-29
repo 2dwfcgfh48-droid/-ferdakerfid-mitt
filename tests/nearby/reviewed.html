@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="is">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uppgötva nágrennið — yfirfarnar færslur</title>
+<link rel="stylesheet" href="../../nearby-discovery.css">
+<button id="open">Uppgötva</button>
+<section id="panel"></section>
+<pre id="report">RUNNING</pre>
+<script src="../../nearby-reviewed.js"></script>
+<script src="../../nearby-discovery.js"></script>
+<script>
+(async () => {
+  const host = document.querySelector('#panel');
+  const button = document.querySelector('#open');
+  const status = () => host.querySelector('[role=status]').textContent;
+  const cards = () => [...host.querySelectorAll('[data-nearby-result]')];
+  const names = () => cards().map(card => card.querySelector('strong').textContent);
+  const choose = category => host.querySelector('[data-nearby-category=' + category + ']').click();
+  const filter = subtype => host.querySelector('[data-nearby-filter=' + subtype + ']').click();
+  const nativeFetch = window.fetch.bind(window);
+  const realDate = Date;
+  let day = '2026-11-29';
+  window.Date = class extends realDate {
+    constructor(...args) { super(...(args.length ? args : [day + 'T12:00:00'])); }
+  };
+  let checks = 0;
+  function assert(condition, message) {
+    if (!condition) throw new Error(message);
+    checks++;
+  }
+  async function settled() {
+    for (let i = 0; i < 120; i++) {
+      if (!host.hasAttribute('aria-busy')) return;
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    throw new Error('Unfinished discovery request');
+  }
+  function setValue(input, value) {
+    input.value = value;
+    input.dispatchEvent(new Event('change'));
+  }
+  let points = [], focused = false, backendCalls = 0, sameOriginCalls = 0;
+  let fail = false, hold = false, release, alter;
+  window.fetch = async (url, options) => {
+    if (url.origin !== location.origin || url.search !== '?v=1' ||
+        !url.pathname.endsWith('/nearby-reviewed.json') || options.credentials !== 'omit' ||
+        options.redirect !== 'error') throw new Error('Unexpected public data request');
+    sameOriginCalls++;
+    if (fail) return new Response('', {status:503});
+    if (hold) await new Promise(resolve => { release = resolve; });
+    const response = await nativeFetch(url, options);
+    return alter ? Response.json(alter(await response.json())) : response;
+  };
+  let stop = {id:'paris', label:'París', latitude:48.8566, longitude:2.3522,
+              country_code:'FR', start_date:'2026-12-05', end_date:'2026-12-06'};
+  const discovery = window.NearbyDiscovery.mount({
+    host, button, context: () => ({owner:'fixture', tripId:'fixture', stopId:stop.id, stops:[stop]}),
+    request: async () => {
+      backendCalls++;
+      return {results:[{id:'existing', name:'Fyrri staðaleit', latitude:stop.latitude, longitude:stop.longitude}]};
+    },
+    showPoints: (items, zoom) => { points = items; focused = zoom; },
+    clearPoints: () => { points = []; },
+  });
+  const [from, to] = host.querySelectorAll('.nearby-dates input');
+  const back = () => host.querySelector('.nearby-toolbar button').click();
+  try {
+    button.click();
+    assert(sameOriginCalls === 0, 'Home preloaded discovery data');
+    choose('events'); await settled();
+    assert(from.value === '2026-12-05' && to.value === '2026-12-06', 'Stop dates were not used');
+    assert(names().includes('Marché Bastille') && names().length === 2 && points.length === 2,
+           'Paris event and market did not appear on list and map');
+    assert(backendCalls === 0 && host.querySelector('.nearby-attribution').hidden,
+           'Public results used the place backend or its attribution');
+    filter('event'); await settled();
+    const event = cards()[0];
+    assert(cards().length === 1 && event.textContent.includes('05.12.2026, 06.12.2026') &&
+           !event.textContent.includes('13.12.2026'), 'Unselected dates shown');
+    const ticket = [...event.querySelectorAll('a')].find(a => a.textContent.includes('Opinberir miðar'));
+    assert(ticket?.hostname === 'www.billetterie-parismusees.paris.fr' && ticket.rel.includes('noopener'),
+           'Missing official ticket link');
+    discovery.selectResult(points[0].id);
+    assert(event.querySelector('details').open, 'Map result did not open its detail');
+    event.querySelector('.nearby-actions button').click();
+    assert(focused && points.length === 1, 'Map focus was not applied');
+    setValue(to, '2026-12-04'); await settled();
+    assert(cards().length === 0 && status().includes('gilt dagabil'), 'Invalid date range was used');
+    setValue(to, '2026-12-06'); await settled();
+    filter('market'); await settled();
+    assert(cards().length === 1 && cards()[0].textContent.includes('Sjá opnunardaga'), 'Undated market lost its notice');
+    back(); choose('outdoors'); await settled();
+    assert(cards().length === 1 && cards()[0].textContent.includes('Leiðarlengd: ' +
+           (4.5).toLocaleString('is-IS') + ' km.') && host.querySelector('.nearby-dates').hidden,
+           'Verified trail length or outdoor layout is missing');
+    setValue(host.querySelector('input[type=range]'), '1'); await settled();
+    assert(cards().length === 0 && status().includes('Engar yfirfarnar'), 'Radius did not filter the trail');
+    setValue(host.querySelector('input[type=range]'), '5'); await settled();
+    stop = {id:'helsinki', label:'Helsinki', latitude:60.1699, longitude:24.9384, country_code:'FI',
+            start_date:'2026-12-13', end_date:'2026-12-13'};
+    discovery.contextChanged();
+    choose('events'); await settled();
+    assert(names().length === 2 && names().includes('Tuomaan Markkinat') &&
+           names().includes('Jólaviðburður í Ruiskumestarin talo'), 'Helsinki context retained Paris records');
+    assert(cards().find(card => card.textContent.includes('Tuomaan Markkinat')).textContent.includes('22.12.2026'),
+           'Seasonal market range is missing');
+    day = '2026-12-14';
+    filter('event'); await settled();
+    assert(cards().length === 0 && status().includes('útrunnin'), 'Expired event was still presented');
+    back(); choose('outdoors'); await settled();
+    assert(names()[0] === 'Gönguleið við Töölönlahti', 'Helsinki walk is missing');
+    back(); fail = true; choose('events'); await settled();
+    const retry = [...host.querySelectorAll('.nearby-more')].find(element => !element.hidden);
+    assert(cards().length === 0 && retry?.textContent === 'Reyna aftur', 'Failed asset reported a data gap');
+    fail = false; retry.click(); await settled();
+    assert(cards().length === 1 && names()[0] === 'Tuomaan Markkinat', 'Asset recovery did not replace results');
+    alter = data => ({...data, items:[...data.items, {
+      ...data.items.find(item => item.id === 'helsinki-tuomaan-markkinat-2026'),
+      id:'bad-host', source:'https://www.hel.fi.example.invalid/market',
+    }]});
+    const validated = await window.NearbyReviewed.search({
+      category:'events', subtype:'market', country:'FI', start:'2026-12-13', end:'2026-12-13',
+      radiusKm:5, distanceTo:() => 0,
+    });
+    assert(validated.results.length === 1 && validated.results[0].name === 'Tuomaan Markkinat',
+           'Mismatched country or unapproved source leaked through validation');
+    alter = null;
+    back(); hold = true; choose('outdoors');
+    button.click(); release(); await new Promise(resolve => setTimeout(resolve, 30));
+    assert(host.hidden && cards().length === 0 && points.length === 0, 'Late result survived panel close');
+    button.click(); choose('sights'); await settled();
+    assert(backendCalls === 1 && names()[0] === 'Fyrri staðaleit', 'Existing category path changed');
+    assert(host.scrollWidth <= document.documentElement.clientWidth, 'Discovery panel overflows the viewport');
+    document.querySelector('#report').textContent = 'PASS ' + checks;
+  } catch (error) {
+    document.querySelector('#report').textContent = 'FAIL ' + error.message;
+  }
+})();
+</script>
+</html>
