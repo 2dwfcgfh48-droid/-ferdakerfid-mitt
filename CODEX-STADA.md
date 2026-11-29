@@ -100,3 +100,11 @@ git diff --check
 18 staðar- og flokkasamsetningar, 19 netköll og engin CONNECT 403. Íslensk Wikipedia gaf 5 gildar staðafærslur í Róm og 25 í Reykjavík, sem er kallhámark prófsins. Í Garda var íslenska svarið tómt og enska varaleiðin gaf 3 gildar færslur. Gildar hér þýðir að færsla stóðst vélræna athugun á sniði, hnitum og radíus. Fróðleikur, land og myndaleyfi bíða sérprófunar. Overpass gaf 9 HTTP 502 og 6 tímamörk í úrtakinu. Þetta er önnur niðurstaða en 406 á einfalda greiningarkallinu. 15 lykilvarin köll og 6 lestrar á staðbundnum heimildasöfnum féllu niður vegna vantaðs aðgangs eða skráa.
 
 Næst þarf að tengja prófunarlyklana og fá yfirfarið staðbundið dagatal og leiðasafn fyrir afmarkað Evrópusvæði. Virkja má endurprófun á Overpass þegar þjónustusvar er stöðugt. Evrópuþekja fyrir alla flokka, samruni milli veitna, sjálfvirk öflun og endurnýjun staðbundinna gagna, heimsúrtak og appinnleiðing eru áfram opin.
+
+## Lota 4 — Geoapify-prófunarlykill, 29. nóvember 2026
+
+Virk netstefna á völdu vinnuvélinni leyfir `api.geoapify.com`. Eftir tilkynningu um skráningu HTTP-leynigildis sýndi Cloud-staða enn virka og gildandi útgáfu 2, með engum leyndarmála- eða umhverfisbreytutengingum. Staðan var könnuð aftur eftir prófið og gaf sömu niðurstöðu.
+
+Fyrri prófunarkóði var endurnýttur. `probe('geoapify', 'sights', PLACES['rome'], 5000, dagur, dagur)` skilaði `missing_key` og `calls=0`. Engin auðkennd beiðni fór til Geoapify og ekkert leynigildi var lesið út, birt eða skráð. Árangur lyklaprófs og raunveituþekja eru því óstaðfest. Fyrri próf á öðrum veitum voru ekki endurtekin.
+
+Til að ljúka lotunni þarf HTTP-leynigildið að birtast sem virk tenging við `GEOAPIFY_API_KEY` á **þessari keyrandi vinnuvél**, með `api.geoapify.com` sem leyfilegt lén. Skráning í Vistaðri Cloud-stillingu ein og sér staðfestir ekki tengingu við núverandi vél. Engin aðgengileg Vault-tilvísun kom fram í stöðusvari. Þegar tengingin er virk keyrir sama Rómarpróf fyrst, síðan Evrópuúrtak fyrir staði, mat og hagnýtt. Supabase, ferðagögn, keyrslukóði og aðalgrein GitHub voru ósnert.
