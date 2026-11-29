@@ -7,6 +7,12 @@ const cuisineOptions=[['indian','Indverskur'],['nepalese','Nepalskur'],['japanes
 const hasCategory=(p,key)=>(Array.isArray(p.categories)?p.categories:[]).some(c=>typeof c==='string'&&(c===key||c.startsWith(key+'.')));
 const safe=v=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
 const point=s=>s&&typeof s.latitude==='number'&&typeof s.longitude==='number'&&Number.isFinite(s.latitude)&&Number.isFinite(s.longitude)&&Math.abs(s.latitude)<=90&&Math.abs(s.longitude)<=180?[s.longitude,s.latitude]:null;
+function distanceMeters(center,target){
+ const radians=Math.PI/180;
+ const dLat=(target[1]-center[1])*radians,dLon=(target[0]-center[0])*radians;
+ const a=Math.sin(dLat/2)**2+Math.cos(center[1]*radians)*Math.cos(target[1]*radians)*Math.sin(dLon/2)**2;
+ return 12742000*Math.asin(Math.sqrt(Math.min(1,a)));
+}
 function mount({host,button,context,request,showPoints,clearPoints}){
  let version=0,controller=null,gps=null,category=null,subtype='all',cuisines=[],opened=false,contextKey='',results=[],lastStopId=null,manualCenter=false,filterCategory=null,nextOffset=null,busy=false,retry=false;
  const photos=window.NearbyPhotos?.mount({host});
@@ -58,23 +64,34 @@ function mount({host,button,context,request,showPoints,clearPoints}){
   if(!ctx.tripId||!center){status.textContent='Staðsetningu vantar. Veldu áfangastað með kortapunkti eða núverandi staðsetningu.';return}
   const own=version;controller=new AbortController();const current=controller;let timedOut=false;const timer=setTimeout(()=>{timedOut=true;current.abort()},25000);status.textContent=append?'Sæki fleiri staði…':'Sæki staði…';host.setAttribute('aria-busy','true');busy=true;more.disabled=true;
   if(append)more.textContent='Sæki fleiri…';syncMore();
-  const expected={subtype,cuisines:[...cuisines].sort(),offset:append?nextOffset:0};
-  try{const data=await request({trip_id:ctx.tripId,category:key,center,radius_km:Number(radius.value),subtype:expected.subtype,offset:expected.offset,...(key==='food'?{cuisines:expected.cuisines}:{})},current.signal);if(own!==version||!opened)return;
-   if(data.error)throw {userMessage:data.error};
+  const expected={subtype,radiusKm:Number(radius.value),cuisines:[...cuisines].sort(),offset:append?nextOffset:0};
+  try{const data=await request({trip_id:ctx.tripId,category:key,center,radius_km:expected.radiusKm,subtype:expected.subtype,offset:expected.offset,...(key==='food'?{cuisines:expected.cuisines}:{})},current.signal);if(own!==version||!opened)return;
+   if(timedOut)throw Error('timeout');
+   if(typeof data?.error==='string'&&data.error)throw {userMessage:data.error};
    if((expected.subtype!=='all'||expected.cuisines.length)&&(data.filter?.subtype!==expected.subtype||JSON.stringify(data.filter?.cuisines)!==JSON.stringify(expected.cuisines)))throw {userMessage:'Þessi sía er ekki enn tengd við staðaleitina. Prófaðu Allt eða aftur síðar.'};
-   if(!Array.isArray(data.results))throw Error('shape');
+   if(!Array.isArray(data?.results))throw Error('shape');
    const page=data.page;
    if((append&&!page)||(page&&(page.offset!==expected.offset||typeof page.has_more!=='boolean'||typeof page.capped!=='boolean'||(page.has_more&&(page.capped||page.next_offset!==expected.offset+20||page.next_offset>480))||(!page.has_more&&page.next_offset!==null))))throw {userMessage:'Ekki tókst að staðfesta næsta skammt niðurstaðna. Prófaðu aftur.'};
-   const seen=new Set(results.map(p=>p.id));let firstNew=null;
-   for(const p of data.results){if(typeof p.id!=='string'||!p.id||typeof p.name!=='string'||!point(p)||seen.has(p.id))continue;seen.add(p.id);results.push(p);const card=addResult(p,center);if(!firstNew)firstNew=card}
+   const seen=new Set(results.map(p=>p.id));let firstNew=null,rejected=0;
+   for(const place of data.results){
+    const location=point(place);
+    if(!location||typeof place.id!=='string'||!place.id.trim()||typeof place.name!=='string'||!place.name.trim()){rejected++;continue}
+    const distance=distanceMeters(center,location);
+    if(distance>expected.radiusKm*1000){rejected++;continue}
+    const id=place.id.trim();
+    if(seen.has(id))continue;
+    const p={...place,id,name:place.name.trim(),distance_m:Math.round(distance)};
+    seen.add(id);results.push(p);const card=addResult(p,center);if(!firstNew)firstNew=card;
+   }
    nextOffset=page?.has_more?page.next_offset:null;retry=false;more.hidden=nextOffset===null;
    showPoints(results,false);attr.hidden=false;
    status.textContent='Sóttir staðir: '+results.length+'. Heildarfjöldi óþekktur.';
+   if(!results.length&&!append&&!page?.has_more)status.textContent=rejected?'Engir gildir staðir bárust úr leitinni.':'Engir staðir fundust í þessari leit.';
    if(page?.capped)status.textContent+=' Hámarki þessarar leitar er náð. Minnkaðu radíus eða veldu undirflokk til að þrengja leitina.';
    status.textContent+=' Listinn er ekki tæmandi.';
    if(key==='practical')status.textContent+=' Farangursgeymsla og hjólaviðgerðir bíða gagnatengingar.';
    if(append&&more.hidden)(firstNew?.querySelector('summary')||status).focus({preventScroll:true});
-  }catch(e){if(own===version&&(timedOut||e.name!=='AbortError')){status.textContent=e.userMessage||(timedOut?'Svarfrestur rann út. Prófaðu aftur síðar.':'Ekki tókst að sækja staði. Prófaðu aftur síðar.');retry=true;more.hidden=false}}
+  }catch(e){if(own===version&&(timedOut||e?.name!=='AbortError')){status.textContent=e?.userMessage||(timedOut?'Svarfrestur rann út. Prófaðu aftur síðar.':'Ekki tókst að sækja staði. Prófaðu aftur síðar.');retry=true;more.hidden=false}}
   finally{clearTimeout(timer);if(own===version){busy=false;controller=null;host.removeAttribute('aria-busy');more.disabled=false;more.textContent=retry?'Reyna aftur':'Sýna fleiri';syncMore()}}
  }
  function addResult(p,center){const card=node('article',null,'nearby-result');card.dataset.nearbyResult=p.id;const details=node('details'),overview=node('summary',null,'nearby-result-overview'),body=node('div',null,'nearby-result-details');const copy=node('span',null,'nearby-result-copy');copy.append(node('strong',p.name));overview.append(copy);
