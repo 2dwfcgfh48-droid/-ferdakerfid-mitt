@@ -23,6 +23,7 @@ import urllib.parse
 catalog = runpy.run_path(str(Path(__file__).with_name('refresh-catalog.py')))
 wiki_trails = runpy.run_path(str(Path(__file__).with_name('wiki-trails.py')))
 openagenda = runpy.run_path(str(Path(__file__).with_name('openagenda-feed.py')))
+translation = runpy.run_path(str(Path(__file__).with_name('translate_text.py')))
 probe = catalog['probe']
 SOURCES = {
     'sights': ('geoapify_sights', 'opentripmap'),
@@ -248,6 +249,16 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
 
+    def do_POST(self):
+        if self.path != '/nearby-translate':
+            self.send_error(404)
+            return
+        try:
+            translation['handle_translation'](self, getattr(self.server, 'translator', None),
+                                              getattr(self.server, 'app_origin', None))
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
     def do_GET(self):
         if not self.path.startswith('/nearby-live?'):
             self.send_error(404)
@@ -285,6 +296,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8766)
     parser.add_argument('--app-origin', type=https_origin)
+    parser.add_argument('--translation-model', type=Path)
     args = parser.parse_args()
     discovery = Discovery()
     stop = threading.Event()
@@ -296,6 +308,8 @@ def main():
     with ThreadingHTTPServer(('127.0.0.1', args.port), Handler) as server:
         server.discovery = discovery
         server.app_origin = args.app_origin
+        if args.translation_model:
+            server.translator = translation['LocalTranslator'].from_directory(args.translation_model)
         threading.Thread(target=maintain, daemon=True).start()
         try:
             server.serve_forever()

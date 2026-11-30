@@ -67,10 +67,10 @@ class DeviceHTTPTest(unittest.TestCase):
         cls.addClassCleanup(thread.join)
         cls.addClassCleanup(cls.server.shutdown)
 
-    def request(self, path, method='GET'):
+    def request(self, path, method='GET', body=None, headers=None):
         connection = HTTPConnection('127.0.0.1', self.server.server_port, timeout=5)
         try:
-            connection.request(method, path)
+            connection.request(method, path, body=body, headers=headers or {})
             response = connection.getresponse()
             return response.status, dict(response.getheaders()), response.read()
         finally:
@@ -124,3 +124,28 @@ class DeviceHTTPTest(unittest.TestCase):
         with patch.object(device['BaseHTTPRequestHandler'], 'handle', side_effect=ValueError):
             with self.assertRaises(ValueError):
                 handler.handle()
+
+    def test_optional_translation_uses_bounded_batches_and_cache(self):
+        headers = {'Content-Type': 'text/plain; charset=UTF-8'}
+        path = '/sources/nearby-translate'
+        self.assertEqual(self.request(path, 'POST', '{}', headers)[0], 404)
+        self.assertEqual(self.request('/nearby-translate', 'POST', '{}', headers)[0], 404)
+        calls = []
+
+        def translate(texts):
+            calls.append(texts)
+            return [text.replace('Opened', 'Opnaði').replace('1900', '1899') if text.endswith('1900.')
+                    else text.replace('Opened', 'Opnaði') for text in texts]
+
+        self.server.translator = device['translation']['LocalTranslator'](translate)
+        try:
+            body = json.dumps({'texts': ['Opened in 1920.', 'Opened in 1900.', 'Opened in 1920.']})
+            for _ in range(2):
+                status, _, response = self.request(path, 'POST', body, headers)
+                self.assertEqual(status, 200)
+                self.assertEqual(json.loads(response), {'language': 'is', 'texts': ['Opnaði in 1920.', None, 'Opnaði in 1920.']})
+            self.assertEqual(calls, [['Opened in 1920.', 'Opened in 1900.']])
+            bad = json.dumps({'texts': ['x' * 751]})
+            self.assertEqual(self.request(path, 'POST', bad, headers)[0], 400)
+        finally:
+            del self.server.translator

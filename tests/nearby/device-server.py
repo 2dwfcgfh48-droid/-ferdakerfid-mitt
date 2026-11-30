@@ -12,6 +12,7 @@ import urllib.parse
 
 
 live = runpy.run_path(str(Path(__file__).with_name('live-discovery.py')))
+translation = live['translation']
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / 'tests/nearby'
 SCENARIOS = {'fresh', 'empty', 'outage', 'stale', 'limited', 'delayed', 'sources'}
@@ -86,6 +87,12 @@ class DeviceHandler(BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
 
+    def do_POST(self):
+        if self.path != '/sources/nearby-translate':
+            self.send_error(404)
+            return
+        translation['handle_translation'](self, getattr(self.server, 'translator', None))
+
     def reply(self, status, body, mime='application/json', *, location=None, csp=CSP):
         self.send_response(status)
         self.send_header('Content-Security-Policy', csp)
@@ -144,10 +151,13 @@ def local_address():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8765)
+    parser.add_argument('--translation-model', type=Path)
     parser.add_argument('--lan', action='store_true', help='Listen on IPv4 network interfaces for Safari testing.')
     args = parser.parse_args()
     bind = '0.0.0.0' if args.lan else '127.0.0.1'
     with ThreadingHTTPServer((bind, args.port), DeviceHandler) as server:
+        if args.translation_model:
+            server.translator = translation['LocalTranslator'].from_directory(args.translation_model)
         address = local_address() if args.lan else bind
         url = f'http://{address or "<Wi-Fi IP tölvunnar>"}:{server.server_port}/{ENTRY_PAGE}'
         print(f'Opna í Safari: {url}', flush=True)

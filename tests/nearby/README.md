@@ -51,6 +51,22 @@ Opnið **Uppgötva nágrennið**, veljið **Róm**, opnið **Áhugaverðir stað
 
 Keyrið `culture.html` af staðbundnum kyrrstæðum HTTP-miðlara til að prófa varaleiðir og höfnun á röngu landi, hnitum og tvíræðni án veitukalla.
 
+## Valfrjáls þýðing á íslensku
+
+Án þýðingarþjóns birtir sýnin tiltækt íslenskt efni og tengil í frumheimild þegar íslensk þýðing vantar. Íslenska Wikipedia hefur forgang. Þýddir úrdrættir fá merkingu og halda tengli í útgáfu frumheimildar og leyfi hennar. Vinsælir staðir bera sjálfstæð staðarspjöld sem byggja á Wikipediatenglum og Wikidata. Þau eru sótt þegar listinn er opnaður.
+
+Valfrjálsi þýðingarlesarinn keyrir enskt–íslenskt Marian-líkan á CPU. Hann tekur við enskum, opinberum heimildaúrdráttum í takmörkuðum skömmtum, endurnýtir þýðingar í minni og hafnar óbreyttum texta eða svörum sem breyta tölustöfum. Enginn API-lykill, áskrift eða fjarsending frá þýðingarlesaranum er nauðsynleg. Uppsetning notar líkanasafn og Python-söfn á tölvunni. [OPUS-MT en→is, Apache 2.0](https://huggingface.co/Helsinki-NLP/opus-mt-en-is) · [CTranslate2 og MarianMT](https://opennmt.net/CTranslate2/guides/transformers.html#marianmt)
+
+Á tölvu með leyfðum niðurhalsaðgangi má útbúa líkanamöppu með CTranslate2 og núverandi samhæfðum PyTorch og Transformers í einangruðu Python-umhverfi. Keyrið eftirfarandi þar. Geymið líkanið utan Git.
+
+```sh
+ct2-transformers-converter --model Helsinki-NLP/opus-mt-en-is \
+  --output_dir /slod/ad/opus-en-is-ct2 --quantization int8 --copy_files source.spm target.spm
+python3 tests/nearby/device-server.py --lan --translation-model /slod/ad/opus-en-is-ct2
+```
+
+Keyrslan þarf `ctranslate2` og `sentencepiece`. Opnið `/sources/` í Safari. Lesþjónustan `live-discovery.py` tekur við sömu `--translation-model` stillingu og afhendir `POST /nearby-translate` á sama þjónustusvæði og `/nearby-live`. Látið reverse proxy vísa báðum slóðum í lesþjónustuna við samþykkta einangraða prófun. Biðjið um fróðleik fyrir þekkt heimildadæmi og berið nöfn, staðhæfingar, dagsetningar og merkingar saman við frumheimildir. Nákvæmni og hraði eiginlegs líkans bíða raunprófa vegna lokaðs niðurhals í Codex Cloud.
+
 ## Viðbótarveitur
 
 Geoapify leiðarprófið reiknar leið milli tveggja valinna opinberra punkta. Prófið athugar samhengi línunnar, fjarlægð, endapunkta og skýrt val á göngu eða hjóli. Prófið losar engin raunveruleg ferðagögn til veitunnar.

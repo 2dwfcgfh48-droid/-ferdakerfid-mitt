@@ -27,6 +27,10 @@
   async function run(options = {}) {
     const {records={Q100:place('Q100')}, name=stop.name, category='sights'} = options;
     const requests=[];
+    const monument=place('Q200',{longitude:20.01});
+    monument.labels={is:{value:'Prufuhringleikahús'}};
+    monument.sitelinks={iswiki:{title:'Prufuhringleikahús'}};
+    monument.claims.P31=[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:{id:'Q7362268'}}}}];
     window.fetch = async (input, fetchOptions) => {
       const url = new URL(input), args = url.searchParams;
       const is = url.hostname === 'is.wikipedia.org', wd = url.hostname === 'www.wikidata.org';
@@ -35,20 +39,35 @@
       if (fetchOptions.credentials !== 'omit' || args.has('latitude') || args.has('longitude')) {
         throw Error('Request must omit trip data and credentials');
       }
+      if (url.pathname.endsWith('/nearby-translate')) {
+        if (!options.translation) return new Response('',{status:404});
+        const request = JSON.parse(fetchOptions.body);
+        if (fetchOptions.method !== 'POST' || Object.keys(request).join() !== 'texts') throw Error('Unexpected translation request');
+        return Response.json({language:'is',texts:request.texts.map(()=>options.translation)});
+      }
       if (wd) {
         if (entityId && fetchOptions.headers) throw Error('Unexpected preflight on EntityData');
         if (entityId && options.entityFailure) return new Response('',{status:500});
         if (entityId || args.get('action') === 'wbgetentities') {
           const id = entityId || args.get('ids');
-          return Response.json({entities:{[id]:records[id]||countries[id]}});
+          return Response.json({entities:{[id]:records[id]||countries[id]||(id==='Q200'?monument:undefined)}});
         }
         if (options.searchLag) return Response.json({error:{code:'maxlag'}});
         return Response.json({search:Object.keys(records).map(id=>({id}))});
       }
       const title = args.get('titles');
+      if (options.landmark && args.get('prop')?.includes('coordinates')) {
+        return Response.json({query:{pages:[{ns:0,pageprops:{wikibase_item:'Q200'},
+          coordinates:[{globe:'earth',lat:40,lon:20.01}],pageviews:{sample:20}}]}});
+      }
+      if (title==='Prufuhringleikahús') return Response.json({query:{rightsinfo,pages:[
+        {ns:0,pageid:29,title,pageprops:{wikibase_item:'Q200'}},
+      ]}});
+      if (args.get('pageid')==='29') return Response.json({parse:{pageid:29,revid:903,
+        text:'<p>Prufuhringleikahús er minnismerki í þessum bæ. Það var byggt á árunum 1871 til 1875.</p>'}});
       if (options.localFailure && is && title === 'Íslensk heimild') return new Response('',{status:429});
       const foundPage = {ns:0,pageid:17,title,pageprops:{wikibase_item:'Q100'}};
-      if (args.get('action') === 'parse') return Response.json({parse:{pageid:17,revid:is?901:902,text:article}});
+      if (args.get('action') === 'parse') return Response.json({parse:{pageid:17,revid:is?901:902,text:options.article||article}});
       const pages = args.get('generator') === 'search' || title === 'Íslensk heimild' || title === 'English source' ||
         (title === stop.name && !options.searchOnly) ? [foundPage] : [];
       return Response.json({query:{pages,rightsinfo}});
@@ -60,7 +79,15 @@
       host.querySelector('details').open=true;
       for(let i=0;i<400;i++){
         const body=host.querySelector('.nearby-culture-body');
-        if(body.textContent.trim()&&!body.hasAttribute('aria-busy')) return {html:body.innerHTML,requests};
+        if(body.textContent.trim()&&!body.hasAttribute('aria-busy')){
+          if(options.landmark){
+            body.querySelectorAll('.nearby-culture-section')[1].open=true;
+            for(let n=0;n<180&&!body.querySelector('.nearby-landmark-item');n++)await new Promise(resolve=>setTimeout(resolve,25));
+          }
+          return {html:body.innerHTML,requests,sections:[...body.querySelectorAll('.nearby-culture-section')].map(section=>({
+            title:section.querySelector('summary').textContent,copy:section.querySelector('[lang]')?.textContent,
+          }))};
+        }
         await new Promise(resolve=>setTimeout(resolve,25));
       }
       throw Error('Unfinished culture request');
@@ -68,7 +95,7 @@
   }
   try {
     const local=await run({localFailure:true});
-    assert(local.html.includes('oldid=902'), 'English article after local 429');
+    assert(local.html.includes('oldid=902')&&!local.html.includes('A verified sample'), 'English citation without English prose after local 429');
     assert(local.requests.some(([,method])=>method==='Q38') && !local.requests.some(([,method])=>method==='Q43'),
       'Preferred country wins over historical records');
     const alternative=await run({entityFailure:true});
@@ -87,6 +114,30 @@
     assert(!wrongCoordinates.html.includes('<h4>'),'Distant coordinates rejected');
     const ambiguous=await run({searchOnly:true,records:{Q100:place('Q100'),Q101:place('Q101')}});
     assert(!ambiguous.html.includes('<h4>'),'Two matching search candidates rejected');
+    const translated=await run({localFailure:true,translation:'Íslensk þýðing um stofnun borgarinnar.'});
+    assert(translated.sections[0].copy==='Íslensk þýðing um stofnun borgarinnar.'&&
+      translated.html.includes('Vélþýtt úr ensku')&&translated.html.includes('oldid=902'),'Translated prose and attributed original');
+    const history='Uppruni borgarinnar hefur verið rannsakaður með fornleifauppgreftri.';
+    const dedup=await run({article:'<h2>History</h2><p>'+history+'</p><h2>Culture</h2><p>'+history+
+      '</p><h2>Architecture</h2><p>Þetta er almennur málsgreinartexti um byggingar í borginni.</p>'});
+    assert(dedup.sections.filter(section=>section.copy===history).length===1,'Same prose appears in one section');
+    assert(!dedup.sections[1].copy&&!dedup.html.includes('almennur málsgreinartexti'),'Architecture prose cannot fill the landmark list');
+    const food=await run({category:'food',article:'<h2>Cuisine</h2><p>Upplýsingar um kaffi koma fyrir í þessari málsgrein um matargerð.</p>'+
+      '<h2>Wine</h2><p>Upplýsingar um eiginlega vínhefð svæðisins eru í þessum kafla.</p>'});
+    assert(food.sections[0].copy.includes('matargerð')&&food.sections[1].copy.includes('vínhefð'),
+      'Food and drink use separate subjects');
+    const events=await run({category:'events',article:'<h2>Festivals</h2><p>Þessi frásögn lýsir sögu staðbundinnar hátíðar í bænum.</p>'+
+      '<h3>Economy</h3><p>Þessi almenna málsgrein fjallar um verðlag og skattlagningu.</p>'+
+      '<h2>Markets</h2><p>Hér er rakin saga markaðarins og fyrri verslunar í bænum.</p>'});
+    assert(events.sections[0].copy.includes('hátíðar')&&events.sections[2].copy.includes('markaðarins')&&
+      !events.html.includes('skattlagningu'),'Festivals and markets use their own headings');
+    const outdoors=await run({category:'outdoors',article:'<h2>Landscape</h2><p>Hér er lýst giljum og fjallshlíðum sem móta útsýnið.</p>'+
+      '<h2>Cycling</h2><p>Hér liggur söguleg hjólaleið meðfram gömlu járnbrautinni.</p>'});
+    assert(outdoors.sections[0].copy.includes('fjallshlíðum')&&outdoors.sections[1].copy.includes('hjólaleið')&&
+      !outdoors.sections[2].copy,'Landscape and cycling remain separate from guided tours');
+    const landmarks=await run({landmark:true,article:'<h2>Architecture</h2><p><a href="/wiki/Prufuhringleikahús">Prufuhringleikahús</a> er dæmi úr almennum kafla um byggingar.</p>'});
+    assert(landmarks.html.includes('nearby-landmark-item')&&landmarks.html.includes('oldid=903')&&
+      landmarks.html.includes('byggt á árunum 1871 til 1875'),'Landmark has its own verified history and citation');
     report.textContent='PASS '+checks;
   } catch(error) {report.textContent='FAIL '+error.message;}
 })();

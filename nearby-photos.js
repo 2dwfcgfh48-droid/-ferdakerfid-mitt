@@ -52,7 +52,7 @@ function metadata(data,file,compactAuthor=false){
  if(!author||!match||license!=='CC '+match[1].toUpperCase()+' '+match[2]||text(m.Restrictions?.value))return null;
  return {file,pageid:p.pageid,url:thumb.href,source:source.href,author,license,licenseUrl:url.href,credit:text(m.Attribution?.value)||text(m.Credit?.value)};
 }
-function mount({host,thumbnailWidth=240}){
+function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
  const cache=new Map();let queue=[],running=false,epoch=0,active=null,blockedUntil=0,lastCall=0,notice=null;
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);const job=jobs.get(e.target);if(job){jobs.delete(e.target);queue.push(job)}}pump()},{rootMargin:'120px'}):null;
  let jobs=new WeakMap();
@@ -99,12 +99,20 @@ function mount({host,thumbnailWidth=240}){
     }
     showReference(reference);
    }
-   const files=values(entity,'P18').filter(f=>typeof f==='string'&&f.length<=250&&!/[|#\u0000-\u001f]/.test(f));
+   const validFile=f=>typeof f==='string'&&f.length<=250&&!/[|#\u0000-\u001f]/.test(f);
+   const files=values(entity,'P18').filter(validFile);
+   const normal=(entity.claims?.P18||[]).filter(claim=>claim.rank==='normal'&&claim.mainsnak?.snaktype==='value')
+    .map(claim=>claim.mainsnak.datavalue?.value).filter(validFile);
    // Ambiguous image statements are not resolved by guessing.
-   if(files.length===1){const file=files[0],info=await api('commons.wikimedia.org',{action:'query',formatversion:'2',titles:'File:'+file,prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:thumbnailWidth===960?'960':'240',iiextmetadatalanguage:'en'},signal);photo=metadata(info,file,thumbnailWidth===960);
+   if(files.length===1){
+    const candidates=allowSecondaryImage&&normal.length===1&&normal[0]!==files[0]?[files[0],normal[0]]:files;
+    for(const file of candidates){
+    const info=await api('commons.wikimedia.org',{action:'query',formatversion:'2',titles:'File:'+file,prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:thumbnailWidth===960?'960':'240',iiextmetadatalanguage:'en'},signal);photo=metadata(info,file,thumbnailWidth===960);
     if(photo){const media=await api('commons.wikimedia.org',{action:'wbgetentities',ids:'M'+photo.pageid,props:'claims'},signal),e=media.entities?.['M'+photo.pageid];
      if(e?.id!=='M'+photo.pageid||e.type!=='mediainfo')photo=null;
      else {const depicts=values(e,'P180').map(x=>x?.id).filter(qid);if(depicts.length&&!depicts.includes(place.wikidata))photo=null}
+    }
+    if(photo)break;
     }
    }
   }
@@ -141,5 +149,5 @@ function mount({host,thumbnailWidth=240}){
   reset(){epoch++;active?.abort();queue=[];jobs=new WeakMap();observer?.disconnect();notice?.remove();notice=null}
  };
 }
-window.NearbyPhotos={mount};
+window.NearbyPhotos={mount,historicalFacts};
 })();
