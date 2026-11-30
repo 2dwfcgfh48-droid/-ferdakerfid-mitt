@@ -42,10 +42,24 @@
     input.dispatchEvent(new Event('change'));
   }
   let points = [], focused = false, backendCalls = 0, sameOriginCalls = 0;
-  let fail = false, hold = false, release, alter, generated = [];
-  let enrichmentCalls = 0;
+  let fail = false, hold = false, release, alter, generated = [], liveRows = null;
+  let enrichmentCalls = 0, liveCalls = 0, backendBroken = false;
   window.fetch = async (url, options) => {
     url = new URL(url);
+    if (url.pathname.endsWith('/nearby-live')) {
+      if (url.origin !== location.origin || options.credentials !== 'omit' ||
+          options.referrerPolicy !== 'no-referrer' ||
+          [...url.searchParams.keys()].sort().join(',') !== 'category,country,lat,lon,radius') {
+        throw new Error('Unexpected live discovery request');
+      }
+      if (liveRows === null || fail) return new Response('', {status:503});
+      if (url.searchParams.get('lat') !== '60.39' || url.searchParams.get('lon') !== '5.32') {
+        throw new Error('Unrounded live discovery coordinates');
+      }
+      liveCalls++;
+      return Response.json({version:1, reviewedOn:'2026-11-29', items:liveRows,
+        feeds:{windy:'network_error'}, calendarAvailable:false});
+    }
     if (url.hostname === 'www.wikidata.org' && url.searchParams.get('ids') === 'Q42') {
       enrichmentCalls++;
       if (options.credentials !== 'omit' || url.searchParams.has('latitude')) throw new Error('Private enrichment request');
@@ -71,6 +85,7 @@
     host, button, context: () => ({owner:'fixture', tripId:'fixture', stopId:stop.id, stops:[stop]}),
     request: async () => {
       backendCalls++;
+      if (backendBroken) return {error:'Hermd þjónustuvilla'};
       return {results:[{id:'existing', name:'Fyrri staðaleit', latitude:stop.latitude, longitude:stop.longitude}]};
     },
     showPoints: (items, zoom) => { points = items; focused = zoom; },
@@ -164,6 +179,22 @@
     }
     assert(enrichmentCalls === 1 && cards()[0].textContent.includes('Fróðleikur á íslensku'),
            'The exact entity did not produce an Icelandic reference');
+    stop = {id:'bergen', label:'Bergen', latitude:60.39137, longitude:5.32243, country_code:'NO'};
+    discovery.contextChanged();
+    const publicItem = {latitude:60.39, longitude:5.32, country:'NO', validUntil:'2026-12-06'};
+    liveRows = [
+      {...publicItem, id:'camera', provider:'windy', kind:'webcam', source:'https://www.windy.com/webcams/42',
+        name:'Skráð vél', stale:true, listsLive:true},
+      {...publicItem, id:'place', provider:'geoapify_sights', kind:'sight',
+        source:'https://www.openstreetmap.org/node/42', name:'Staður í varaleit'},
+    ];
+    choose('webcams'); await settled();
+    assert(names()[0] === 'Skráð vél' && cards()[0].textContent.includes('Eldri skráning') &&
+           cards()[0].textContent.includes('lifandi spilara') && status().includes('Hluti gagna'),
+           'Stale webcam fallback lacked status or attribution');
+    back(); backendBroken = true; choose('sights'); await settled();
+    assert(names()[0] === 'Staður í varaleit' && liveCalls === 2 && backendCalls === 2,
+           'Existing request did not fall back to a coordinate-based query');
     document.querySelector('#report').textContent = 'PASS ' + checks;
   } catch (error) {
     document.querySelector('#report').textContent = 'FAIL ' + error.message;

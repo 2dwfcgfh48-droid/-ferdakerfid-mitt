@@ -4,6 +4,8 @@
 
   const dataUrl = new URL('./nearby-reviewed.json?v=1', document.currentScript.src);
   const generatedUrl = new URL('./nearby-generated.json', document.currentScript.src);
+  const liveUrl = new URL('./nearby-live', document.currentScript.src);
+  let liveUnavailable = false;
   const authorities = {
     FR: ['www.paris.fr'],
     FI: ['www.hel.fi', 'palvelukartta.hel.fi'],
@@ -33,6 +35,9 @@
   }
 
   function generatedSource(row) {
+    if (row.provider === 'windy' && row.kind === 'webcam') {
+      return sourceUrl(row.source, ['www.windy.com', 'windy.com']);
+    }
     if (row.provider === 'paris_events' && row.kind === 'event' && row.country === 'FR') {
       return sourceUrl(row.source, ['www.paris.fr']);
     }
@@ -46,7 +51,13 @@
       geoapify_bicycles: ['bicycle_rental'],
       geoapify_boats: ['boat_rental'],
       geoapify_nature: ['nature_reserve'],
+      geoapify_sights: ['sight'],
+      geoapify_food: ['food'],
+      geoapify_practical: ['practical'],
     };
+    if (row.provider === 'opentripmap' && row.kind === 'sight') {
+      return sourceUrl(row.source, ['opentripmap.com']);
+    }
     if (!osm || !Object.hasOwn(kinds, row.provider) || !kinds[row.provider].includes(row.kind) ||
         !/^\/(node|way|relation)\/[1-9][0-9]*$/.test(new URL(osm).pathname)) return null;
     return osm;
@@ -61,8 +72,9 @@
     const seen = new Set();
     let expired = false;
     for (const row of data.items) {
-      if (!row || (country && row.country !== country) ||
-          typeof row.country !== 'string' || !/^[A-Z]{2}$/.test(row.country) ||
+      const countryOptional = generated && ['windy', 'opentripmap'].includes(row?.provider);
+      if (!row || (country && row.country !== country && !(countryOptional && row.country === '')) ||
+          typeof row.country !== 'string' || (!/^[A-Z]{2}$/.test(row.country) && !countryOptional) ||
           typeof row.id !== 'string' || !/^[a-z0-9-]+$/.test(row.id) || seen.has(row.id) ||
           typeof row.name !== 'string' || !row.name.trim() ||
           !Number.isFinite(row.latitude) || Math.abs(row.latitude) > 90 ||
@@ -74,7 +86,8 @@
       const isMarket = row.kind === 'market';
       if (category === 'events') {
         if ((!isEvent && !isMarket) || (subtype !== 'all' && row.kind !== subtype)) continue;
-      } else if (category !== 'outdoors' || !outdoorKinds.includes(row.kind)) {
+      } else if (category === 'outdoors' ? !outdoorKinds.includes(row.kind)
+        : row.kind !== ({webcams:'webcam', sights:'sight', food:'food', practical:'practical'})[category]) {
         continue;
       }
       const distance = query.distanceTo([row.longitude, row.latitude]);
@@ -101,7 +114,8 @@
         id: 'reviewed-' + row.id, name: row.name.trim(), address: row.address,
         latitude: row.latitude, longitude: row.longitude, kind: row.kind, source, tickets,
         dates, range, lengthKm: Number.isFinite(row.lengthKm) && row.lengthKm > 0 ? row.lengthKm : null,
-        distance, provider: generated ? row.provider : null,
+        distance, provider: generated ? row.provider : null, stale: row.stale === true,
+        listsLive: row.listsLive === true,
         wikidata: generated && typeof row.wikidata === 'string' && /^Q[1-9][0-9]{0,14}$/.test(row.wikidata)
           ? row.wikidata : null,
       });
@@ -116,33 +130,80 @@
     return response.json();
   }
 
+  async function queryLive(query, signal) {
+    if (liveUnavailable || !query.center) return null;
+    const [lon, lat] = query.center;
+    const url = new URL(liveUrl);
+    url.search = new URLSearchParams({
+      category:query.category, lat:lat.toFixed(2), lon:lon.toFixed(2), radius:String(query.radiusKm),
+      country:/^[A-Z]{2}$/.test(query.country) ? query.country : '',
+    });
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    if (signal?.aborted) cancel();
+    signal?.addEventListener('abort', cancel, {once:true});
+    const timeout = setTimeout(cancel, 8000);
+    try {
+      const response = await fetch(url, {signal:controller.signal, credentials:'omit', redirect:'error',
+        cache:'no-store', referrerPolicy:'no-referrer'});
+      if (response.status === 404) {
+        liveUnavailable = true;
+        return null;
+      }
+      if (!response.ok) throw new Error('Live discovery is unavailable');
+      return await response.json();
+    } finally {
+      clearTimeout(timeout);
+      signal?.removeEventListener('abort', cancel);
+    }
+  }
+
   function sameListing(first, second) {
     if (first.kind !== second.kind) return false;
     if (first.dates || second.dates) {
       return first.source === second.source && second.dates?.every(day => first.dates?.includes(day));
     }
     if (first.source === second.source) return true;
-    if (first.kind !== 'market' || first.range || second.range) return false;
+    if (!['market', 'sight', 'food', 'practical'].includes(first.kind) || first.range || second.range) return false;
     const name = row => row.name.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-    return name(first) === name(second) && Math.abs(first.latitude - second.latitude) < 0.001 &&
-      Math.abs(first.longitude - second.longitude) < 0.001;
+    const tolerance = first.kind === 'market' ? 0.001 : 0.0005;
+    return name(first) === name(second) && Math.abs(first.latitude - second.latitude) < tolerance &&
+      Math.abs(first.longitude - second.longitude) < tolerance;
   }
 
   async function search(query, signal) {
     const day = today();
-    const catalogs = await Promise.allSettled([dataUrl, generatedUrl].map(async (url, index) =>
-      select(await load(url, signal), query, day, index === 1)));
+    const hasSnapshots = ['events', 'outdoors'].includes(query.category);
+    const jobs = [];
+    if (hasSnapshots) jobs.push(load(dataUrl, signal).then(data => select(data, query, day)));
+    jobs.push((async () => {
+      const live = await queryLive(query, signal);
+      if (!live) return null;
+      const partial = Object.values(live.feeds || {}).some(status => !['ok', 'empty'].includes(status));
+      const utcDay = new Date().toISOString().slice(0, 10);
+      return {...select(live, query, utcDay, true), partial, calendarAvailable: live.calendarAvailable === true};
+    })());
+    if (hasSnapshots) jobs.push(load(generatedUrl, signal).then(data => select(data, query, day, true)));
+    const catalogs = await Promise.allSettled(jobs);
     if (signal?.aborted) throw signal.reason;
-    const available = catalogs.filter(result => result.status === 'fulfilled').map(result => result.value);
+    const available = catalogs.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);
+    if (!available.length && catalogs.every(result => result.status === 'fulfilled')) {
+      return {results:[], unavailable:true};
+    }
     if (!available.length) throw new Error('Discovery catalogues are unavailable');
     const results = [];
     for (const catalog of available) {
       for (const row of catalog.results) {
-        if (!results.some(existing => sameListing(existing, row))) results.push(row);
+        const duplicate = results.findIndex(existing => sameListing(existing, row));
+        if (duplicate === -1) results.push(row);
+        else if (results[duplicate].stale && !row.stale) results[duplicate] = row;
       }
     }
     results.sort((a, b) => a.distance - b.distance || a.id.localeCompare(b.id));
-    return {results, expired: available.some(catalog => catalog.expired), partial: available.length < catalogs.length};
+    return {results, expired: available.some(catalog => catalog.expired),
+      calendarAvailable: available.some(catalog => catalog.calendarAvailable) ||
+        results.some(row => row.kind === 'event'),
+      partial: catalogs.some(result => result.status === 'rejected') || available.some(catalog => catalog.partial)};
   }
 
   window.NearbyReviewed = {search, isDay, today};

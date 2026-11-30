@@ -281,3 +281,45 @@ python -m http.server 8765 --bind 127.0.0.1
 Öll 16 Python-prófin stóðust. `/tests/nearby/reviewed.html` skilaði 24 staðnum athugunum við 320, 393 og 1280 px í Chromium. Þar var meðal annars prófuð ný borg með stýrðu svari, tvítekningar, afmörkun heimilda, biluð skrá og val íslensks fróðleiks. `/tests/nearby/coverage.html` skilaði aftur 114 staðnum athugunum við hverja þessara breidda. Kortaviðbrögð voru prófuð með hermdum kortakrókum. Raun-iPhone/iPad bíður. Skönnun á breytingunum fann engin leynigildi. Breytingarnar eru í appskrám Uppgötva, opinberri gagnaskrá, prófunarforritum og þessari stöðuskrá.
 
 Sjálfvirk söfnun er keyranleg á hvaða skilgreindu opinberu hnitum sem er. Regluleg keyrsla, samfelld Evrópu- eða heimsþekja og sjálfvirk leit frá ósöfnuðum áfangastað bíða áfram. Leiðarflokkurinn þarf vélræna leiðaveitu og raunpróf á leiðarlínu. Borgarviðburðir bíða fyrsta heppnaða auðkennislausa API-svars, og markaðsdagar og miðaframboð bíða prófa. Staðir, matur, vefmyndavélar og hagnýt þjónusta halda stöðu fyrri lota. Breytingunum var ýtt eingöngu á vinnugrein. Engin birting, sameining, Supabase-breyting eða skrif í ferðagögn.
+
+## Lota 9 — leit á óþekktum áfangastað og regluleg endurnýjun, 30. nóvember 2026
+
+Byggt á `45e678e`. Lesin voru vinnuskjölin og tengdar reglur um gagnaveitur, gæði og varðveislu. Lota 9 bætir við staðbundinni, lesvarinni HTTP-prófunarþjónustu með sama uppruna og appið. Hún endurnýtir fyrirliggjandi veitupróf og söfnunarkóða.
+
+### Virkni og takmörk
+
+- Nýr áfangastaður getur fengið lifandi leit þegar notandi opnar flokk. Endapunkturinn `nearby-live` notar flokk, hnit námunduð í tvo aukastafi, radíus og valfrjálsan landakóða. Hann tekur ekki við ferða- eða notandaauðkenni, vafrakökum eða óumbeðnum vefslóðum. Vafrinn síar aftur með nákvæmum radíus. GPS-hnit fara ekki um þessa nýju leið. API-lyklar eru áfram eingöngu í ferli þjónustunnar.
+- Viðburðir, útivist og vefmyndavélar geta leitað um nýju þjónustuna. Fyrirliggjandi aðalleit staða, matar og hagnýtrar þjónustu heldur forgangi. Almenn leit án undirsíu getur notað nýju varaleitina við villu eða tómt svar. Fyrirliggjandi flokkasíur og síðuskipting fá sama flæði og áður.
+- Hvort tveggja, yfirfarin skrá og sjálfvirk skrá, er áfram tiltækt fyrir viðburði og útivist. Markaðsstaðir eru sýndir með eigin merkingu þegar dagsett dagskrá er ótiltæk. Skrá um lifandi spilara frá Windy segir aðeins frá því sem veitan skráir. Appið heldur hinum samþykktu merkingum fyrir skráðan stað, upphafspunkt leiðar og leigu.
+- Skyndiminnið geymir allt að 128 veitu-/svæðissamsetningar í vinnsluminni. Bakgrunnskeyrsla athugar á mínútu fresti hvort endurnýja þurfi svæði sem voru notuð síðasta sólarhring, allt að fjögur í hverri umferð. Ferskleiki er eftir veitu, til dæmis 5 mínútur hjá Windy og 6 klukkustundir hjá Geoapify. Tóm svör eru vistuð í 10 mínútur. Við bilun eru eldri færslur merktar og birtar fram að hörðum gildismörkum. Stjórnun leyfir 18 köll á mínútu og 240 á UTC-sólarhring á hvert veitulyklasvið á hvert ferli. Samhliða sóknir á sömu samsetningu eru sameinaðar og HTTP 429 virkjar bið með `Retry-After` þegar það fylgir. Teljarar og skyndiminni lifa innan ferlisins.
+- Heimildaleit Wikimedia nýtist nú einnig fyrir fyrirliggjandi staðaleit þegar færslan inniheldur Wikidata-auðkenni. Fyrri samsvörun á nafni, auðkenni og hnitum gildir, ásamt leyfis- og höfundarskilyrðum Commons. Fróðleikstengill velur íslensku fyrst og merkir ensku sérstaklega. Breytingin bætir tenglum við staðfesta heimild og felur ekki í sér sjálfvirka ritun sögu.
+
+### Raunpróf
+
+Prófuð voru fjögur ný sýnisleitarsvæði án borgarlista í kóðanum. Tölurnar eru gildar færslur úr staðbundna endapunktinum fyrir 5 km leit með 1 km öryggisauka vegna námundunar. Vafrinn beitir síðan nákvæma radíusnum. Þetta er úrtak með gæðasíun á auðkenni, flokkun, hnit og heimild.
+
+| Svæði | Áhugaverðir staðir | Markaðsstaðir | Matur og drykkur | Útivist og leigur | Vefmyndavélar | Hagnýtt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Innsbruck | 25 | 4 | 25 | 25 | 24 | 16 |
+| Funchal | 25 | 4 | 14 | 3 | 4 | 7 |
+| Bergen | 25 | 1 | 25 | 25 | 22 | 18 |
+| Montevideo | 25 | 14 | 25 | 8 | 1 | 21 |
+
+Aðskilið raunpróf í Innsbruck með Geoapify ótiltækt skilaði 22 staðafærslum frá OpenTripMap. Auðkenni og radíus voru prófuð. Sýnishorn úr sama flæði var endurkeyrt í Chromium með staðbundnu sama-uppruna tengi í stað hermdrar veitu. Raunflæðið birti markaðsstaði og Windy-skráningar og merkti vantaða dagsetta dagskrá.
+
+Ný tilraun í Overpass á leyfðu léni, með venjulegri POST-beiðni, náði CONNECT 200 en fékk HTTP 406. Dagsetta viðburðaúrtakið bíður enn aðgangs að Paris Data og Helsinki Linked Events. Skráning Fáilte Ireland gefur til kynna opið leyfi og staðsetningar- og dagsetningarreiti. Niðurhalsendapunktur hennar og opna Come Alone-veitan fengu CONNECT 403 í vinnuvélinni og voru því látin bíða framhaldsprófa. Leiguskráningar og friðlýst svæði ná yfir hluta útivistar. Vélrænar gönguleiðir þurfa heppnað leiðarpróf og heimildastaðfestingu. [Fáilte Ireland](https://data.gov.ie/en_GB/dataset/dbb0dc5c-370e-48d4-a89b-650cd7cead4f/resource/61b9eab1-45a6-41be-9c4b-80496b544de0), [Come Alone](https://comealone.app/developers/), [OpenTripMap](https://dev.opentripmap.org/product)
+
+### Endurkeyrsla
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py'
+node --check nearby-discovery.js
+node --check nearby-reviewed.js
+git diff --check
+PYTHONDONTWRITEBYTECODE=1 python tests/nearby/live-discovery.py --port 8766
+curl 'http://127.0.0.1:8766/nearby-live?category=events&lat=47.27&lon=11.40&radius=5&country=AT'
+```
+
+21 Python-próf stóðust, m.a. samhliða beiðnir, kvótaþak, HTTP 429, tómt svar, tímamörk, regluleg endurnýjun, hörð fyrning og OpenTripMap-varaleit. Chromium skilaði 26 stýrðum athugunum á nýja flæðinu, 114 fyrri varðveisluathugunum og 5 samþættum raunathugunum, hverju sinni við 320, 393 og 1280 px. Kortaviðbrögð voru prófuð með stýrðum kortakrókum og raun-iPhone/iPad þarf síðar.
+
+`live-discovery.py` hlustar aðeins á `127.0.0.1`. Staðbundið sama-uppruna tengi vísar `nearby-live` í þjónustuna. Núverandi stöðugi vefhýsill þarf samsvarandi leið fyrir virka söfnun, eða notar fyrirliggjandi skrár og veitur. Bakgrunnsuppfærsla er virk meðan þetta ferli er í gangi. Engin ný hýsing eða dreifing var virkjað. Full dagsett viðburðaþekja, almenn göngugögn og full sjálfvirk efnisþekja eru áfram opin. Breytingarnar takmarkast við vinnugreinina og leynigildaskönnun er framkvæmd fyrir ýtingu.

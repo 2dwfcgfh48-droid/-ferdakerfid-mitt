@@ -44,6 +44,12 @@ GEOAPIFY_LISTINGS = {
     'geoapify_nature': {'leisure.park.nature_reserve': 'nature_reserve'},
     'geoapify_bicycles': {'rental.bicycle': 'bicycle_rental'},
     'geoapify_boats': {'rental.boat': 'boat_rental'},
+    'geoapify_sights': {'tourism.sights': 'sight'},
+    'geoapify_food': {'catering': 'food'},
+    'geoapify_practical': {
+        'healthcare.pharmacy': 'practical', 'commercial.supermarket': 'practical',
+        'service.financial.atm': 'practical', 'amenity.toilet': 'practical',
+    },
 }
 EXPECTED_COUNTRIES = {
     'rome': ('it', 'va'), 'vatican': ('va', 'it'), 'naples': ('it',), 'trieste': ('it',),
@@ -237,6 +243,7 @@ def normalize(provider, data, center, radius, start, end, expected_countries=())
                     continue
                 kinds = [kind for value, kind in GEOAPIFY_LISTINGS[provider].items() if value in classes]
                 country = props['country_code'].lower()
+                kinds = list(dict.fromkeys(kinds))
                 if not kinds or not re.fullmatch(r'[a-z]{2}', country) or (
                     expected_countries and country not in expected_countries
                 ):

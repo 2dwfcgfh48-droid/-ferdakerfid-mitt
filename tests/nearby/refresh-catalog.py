@@ -4,6 +4,7 @@ import argparse
 import datetime as dt
 import fcntl
 import hashlib
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
@@ -95,7 +96,9 @@ def collect(provider, area, radius, today, fetch, env):
         if provider in MUNICIPAL:
             count, rows = municipal_items(provider, payload, country, center, radius, today, end)
         else:
-            count, places = probe['normalize'](provider, payload, center, radius, today, end, (country,))
+            count, places = probe['normalize'](
+                provider, payload, center, radius, today, end, (country,) if country else (),
+            )
             rows = [
                 {'name': p['name'], 'latitude': p['latitude'], 'longitude': p['longitude'],
                  'source': p['source'], 'kind': kind, 'country': p['country'].upper(),
@@ -104,7 +107,7 @@ def collect(provider, area, radius, today, fetch, env):
             ]
     except urllib.error.HTTPError as error:
         return f'http_{error.code}', []
-    except (urllib.error.URLError, TimeoutError):
+    except (OSError, HTTPException):
         return 'network_error', []
     except (TypeError, ValueError, KeyError, AttributeError):
         return 'invalid_response', []
