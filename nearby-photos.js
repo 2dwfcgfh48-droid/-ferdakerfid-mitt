@@ -39,7 +39,35 @@ function historicalFacts(entity){
  }
  return facts;
 }
-function metadata(data,file,compactAuthor=false){
+function creditName(raw,full){
+ const template=document.createElement('template');template.innerHTML=raw;
+ const names=[...new Set([...template.content.querySelectorAll('a[href]')].flatMap(a=>{
+  const href=a.getAttribute('href');
+  try{
+   const url=new URL(href,'https://commons.wikimedia.org'),label=a.textContent.trim();
+   const authorLink=a.relList.contains('author')||
+    (url.hostname==='commons.wikimedia.org'&&url.pathname.startsWith('/wiki/User:'))||
+    (['www.flickr.com','flickr.com'].includes(url.hostname)&&/^\/people\/[^/]+\/?$/.test(url.pathname));
+   return authorLink&&href&&url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&label.length>1&&label.length<=88?[label]:[];
+  }catch{return []}
+ }))];
+ return names.length===1?names[0]:full.length<=88?full:'';
+}
+function creditLinks(fields){
+ const links=new Map();
+ for(const raw of fields){
+  if(typeof raw!=='string'||raw.length>20000)continue;
+  const frame=document.createElement('template');frame.innerHTML=raw;
+  for(const a of frame.content.querySelectorAll('a[href]')){
+   try{
+    const url=new URL(a.getAttribute('href'),'https://commons.wikimedia.org'),label=a.textContent.replace(/\s+/g,' ').trim();
+    if(url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&label)links.set(url.href,label);
+   }catch{}
+  }
+ }
+ return [...links];
+}
+function metadata(data,file){
  const pages=data?.query?.pages;if(!Array.isArray(pages)||pages.length!==1)return null;
  const p=pages[0],i=p.imageinfo?.[0],m=i?.extmetadata||{};
  if(p.missing||p.invalid||p.ns!==6||p.title?.replaceAll('_',' ')!=='File:'+file.replaceAll('_',' ')||!Number.isInteger(p.pageid)||!['image/jpeg','image/png','image/webp'].includes(i?.mime))return null;
@@ -47,10 +75,15 @@ function metadata(data,file,compactAuthor=false){
  if(!source||!thumb||!source.pathname.startsWith('/wiki/File:')||!thumb.pathname.startsWith('/wikipedia/commons/'))return null;
  let sourceFile;try{sourceFile=decodeURIComponent(source.pathname.slice('/wiki/File:'.length)).replaceAll('_',' ')}catch{return null}
  if(sourceFile!==file.replaceAll('_',' '))return null;
- let author=text(m.Artist?.value);if(compactAuthor&&author.length>300){const t=document.createElement('template');t.innerHTML=m.Artist.value;const names=[...new Set([...t.content.querySelectorAll('a[title^="User:"]')].filter(a=>{try{const u=new URL(a.getAttribute('href'),'https://commons.wikimedia.org');return u.protocol==='https:'&&u.hostname==='commons.wikimedia.org'&&u.pathname.startsWith('/wiki/User:')}catch{return false}}).map(a=>a.textContent.trim()).filter(Boolean))];if(names.length!==1)return null;author=names[0]}const license=text(m.LicenseShortName?.value),url=https(m.LicenseUrl?.value,'creativecommons.org');
+ const fullAuthor=text(m.Artist?.value),license=text(m.LicenseShortName?.value),url=https(m.LicenseUrl?.value,'creativecommons.org');
  const match=url?.pathname.match(/^\/licenses\/(by|by-sa)\/(1\.0|2\.0|2\.5|3\.0|4\.0)\/?$/);
- if(!author||!match||license!=='CC '+match[1].toUpperCase()+' '+match[2]||text(m.Restrictions?.value))return null;
- return {file,pageid:p.pageid,url:thumb.href,source:source.href,author,license,licenseUrl:url.href,credit:text(m.Attribution?.value)||text(m.Credit?.value)};
+ if(!fullAuthor||!match||license!=='CC '+match[1].toUpperCase()+' '+match[2]||text(m.Restrictions?.value))return null;
+ const author=creditName(m.Artist.value,fullAuthor);
+ const fields=[m.Artist?.value,m.Attribution?.value,m.Credit?.value,m.CopyrightNotice?.value];
+ const details=[...new Set([fullAuthor,...fields.slice(1)]
+  .map(value=>value===fullAuthor?fullAuthor:text(value)).filter(value=>value&&value!==author))];
+ const title=text(m.ObjectName?.value)||file;
+ return {file,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links:creditLinks(fields),license,licenseUrl:url.href};
 }
 function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
  const cache=new Map();let queue=[],running=false,epoch=0,active=null,blockedUntil=0,lastCall=0,notice=null;
@@ -107,7 +140,7 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
    if(files.length===1){
     const candidates=allowSecondaryImage&&normal.length===1&&normal[0]!==files[0]?[files[0],normal[0]]:files;
     for(const file of candidates){
-    const info=await api('commons.wikimedia.org',{action:'query',formatversion:'2',titles:'File:'+file,prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:thumbnailWidth===960?'960':'240',iiextmetadatalanguage:'en'},signal);photo=metadata(info,file,thumbnailWidth===960);
+    const info=await api('commons.wikimedia.org',{action:'query',formatversion:'2',titles:'File:'+file,prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:thumbnailWidth===960?'960':'240',iiextmetadatalanguage:'en'},signal);photo=metadata(info,file);
     if(photo){const media=await api('commons.wikimedia.org',{action:'wbgetentities',ids:'M'+photo.pageid,props:'claims'},signal),e=media.entities?.['M'+photo.pageid];
      if(e?.id!=='M'+photo.pageid||e.type!=='mediainfo')photo=null;
      else {const depicts=values(e,'P180').map(x=>x?.id).filter(qid);if(depicts.length&&!depicts.includes(place.wikidata))photo=null}
@@ -122,10 +155,22 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
   const {overview,card,own}=job;if(own!==epoch||!overview.isConnected||host.hidden)return;
   const image=new Image();image.className='nearby-place-photo';image.width=104;image.height=78;image.alt='';image.decoding='async';image.referrerPolicy='no-referrer';
   image.onload=()=>{if(own!==epoch||!overview.isConnected||host.hidden)return;const frame=document.createElement('span');frame.className='nearby-photo-frame';frame.append(image);overview.prepend(frame);overview.classList.add('nearby-result-with-photo');
-   const credit=document.createElement('p');credit.className='notice nearby-photo-credit';
+   const credit=document.createElement('details');credit.className='notice nearby-photo-credit';
+   const line=document.createElement('summary');
    const link=(label,url)=>{const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
-   credit.append(link('Mynd: '+photo.author,photo.source),document.createTextNode(' · '),link(photo.license,photo.licenseUrl));
-   if(photo.credit)credit.append(document.createTextNode(' · '+photo.credit));card.append(credit);
+   line.append(document.createTextNode(photo.author?'Mynd: '+photo.author:'Myndahöfundar'),
+    document.createTextNode(' · '),link(photo.license,photo.licenseUrl),document.createTextNode(' · '),link('Heimild',photo.source));
+   credit.append(line);
+   const notes=document.createElement('p');notes.append(link(photo.title,photo.source),document.createTextNode(' · Smámynd.'));
+   credit.append(notes);
+   for(const detail of photo.details){const p=document.createElement('p');p.textContent=detail;credit.append(p)}
+   const extras=photo.links.filter(([url])=>url!==photo.source&&url!==photo.licenseUrl);
+   if(extras.length){
+    const p=document.createElement('p');
+    extras.forEach(([url,label],i)=>{if(i)p.append(document.createTextNode(' · '));p.append(link(label,url))});
+    credit.append(p);
+   }
+   card.append(credit);
   };
   image.onerror=()=>{if(own===epoch&&overview.isConnected)problem()};image.src=photo.url;
  }

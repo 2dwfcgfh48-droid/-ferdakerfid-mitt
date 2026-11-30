@@ -48,7 +48,8 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'se
        "img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
 SOURCES_CSP = CSP.replace(
     "connect-src 'self'", "connect-src 'self' https://is.wikipedia.org https://en.wikipedia.org "
-    "https://www.wikidata.org https://commons.wikimedia.org"
+    "https://www.wikidata.org https://commons.wikimedia.org "
+    + " ".join(f"https://{lang}.wikipedia.org" for lang in sorted(translation['LANGUAGES'] - {'en'}))
 ).replace("img-src 'self' data:", "img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org")
 
 
@@ -151,13 +152,12 @@ def local_address():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8765)
-    parser.add_argument('--translation-model', type=Path)
+    translation['add_options'](parser)
     parser.add_argument('--lan', action='store_true', help='Listen on IPv4 network interfaces for Safari testing.')
     args = parser.parse_args()
     bind = '0.0.0.0' if args.lan else '127.0.0.1'
     with ThreadingHTTPServer((bind, args.port), DeviceHandler) as server:
-        if args.translation_model:
-            server.translator = translation['LocalTranslator'].from_directory(args.translation_model)
+        server.translator = translation['configure'](args)
         address = local_address() if args.lan else bind
         url = f'http://{address or "<Wi-Fi IP tölvunnar>"}:{server.server_port}/{ENTRY_PAGE}'
         print(f'Opna í Safari: {url}', flush=True)

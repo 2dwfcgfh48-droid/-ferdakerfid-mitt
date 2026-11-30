@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="is">
+<meta charset="utf-8">
+<title>Myndatilvísun í Uppgötva</title>
+<p id="report">RUNNING</p>
+<section id="host"></section>
+<script src="../../nearby-photos.js"></script>
+<script>
+(async () => {
+ const report=document.querySelector('#report'),host=document.querySelector('#host');
+ const source='https://commons.wikimedia.org/wiki/File:Fixture.png';
+ const thumb='https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Fixture.png';
+ const license='https://creativecommons.org/licenses/by-sa/4.0/';
+ const name='Prufuhöfundur';
+ const attribution='Sérstök nafngift frá rétthafa.';
+ const long='Fullur texti myndatilvísunar með útskýringum fyrir endurnotkun réttindanna. '.repeat(3);
+ const claim=value=>[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value}}}];
+ const entity={id:'Q40',type:'item',labels:{is:{value:'Prufustaður'}},claims:{
+  P625:claim({latitude:1,longitude:2,globe:'http://www.wikidata.org/entity/Q2'}),P18:claim('Fixture.png'),
+ }};
+ window.fetch=async input=>{
+  const url=new URL(input);
+  if(url.searchParams.get('action')==='wbgetentities')return Response.json({entities:{M42:{id:'M42',type:'mediainfo'}}});
+  return Response.json({query:{pages:[{ns:6,pageid:42,title:'File:Fixture.png',imageinfo:[{
+   mime:'image/png',descriptionurl:source,thumburl:thumb,extmetadata:{
+    Artist:{value:'<a href="//commons.wikimedia.org/wiki/User:Fixture" title="User:Fixture">'+name+'</a> '+long},
+    LicenseShortName:{value:'CC BY-SA 4.0'},LicenseUrl:{value:license},
+    Attribution:{value:attribution+' <a href="https://example.org/credit">Viðbótarheimild</a>'},
+    CopyrightNotice:{value:'© Prufuhöfundur'},ObjectName:{value:'Prufumynd'},
+   },
+  }]}]}});
+ };
+ const pixel='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+ window.Image=function(){
+  const image=document.createElement('img');
+  Object.defineProperty(image,'src',{set:()=>image.setAttribute('src',pixel)});
+  return image;
+ };
+ try{
+  let checks=0;
+  function check(condition,label){if(!condition)throw Error(label);checks++}
+  const card=document.createElement('article');card.textContent='Prufustaður';host.append(card);
+  window.NearbyPhotos.mount({host}).watch({wikidata:'Q40',name:'Prufustaður',latitude:1,longitude:2},card,card,entity);
+  for(let i=0;i<100&&!host.querySelector('.nearby-photo-credit');i++)await new Promise(resolve=>setTimeout(resolve,25));
+  const details=host.querySelector('.nearby-photo-credit');
+  check(details?.tagName==='DETAILS'&&!details.open,'Full credit starts collapsed');
+  const summary=details.querySelector('summary');
+  check(summary.textContent.includes(name)&&!summary.textContent.includes(long.trim()),'Name stays concise');
+  check([...summary.querySelectorAll('a')].map(a=>a.href).join('|')===license+'|'+source,'Direct licence and source links');
+  details.open=true;
+  check(details.textContent.includes(attribution)&&details.textContent.includes(long.trim())&&
+   details.textContent.includes('© Prufuhöfundur')&&details.textContent.includes('Prufumynd'),'All credit fields retained');
+  check(Boolean(details.querySelector('a[href="https://example.org/credit"]')),'Additional attribution link retained');
+  report.textContent='PASS '+checks;
+ }catch(error){report.textContent='FAIL '+error.message}
+})();
+</script>

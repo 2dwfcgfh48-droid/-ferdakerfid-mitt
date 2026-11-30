@@ -55,7 +55,7 @@ Keyrið `culture.html` af staðbundnum kyrrstæðum HTTP-miðlara til að prófa
 
 Án þýðingarþjóns birtir sýnin tiltækt íslenskt efni og tengil í frumheimild þegar íslensk þýðing vantar. Íslenska Wikipedia hefur forgang. Þýddir úrdrættir fá merkingu og halda tengli í útgáfu frumheimildar og leyfi hennar. Vinsælir staðir bera sjálfstæð staðarspjöld sem byggja á Wikipediatenglum og Wikidata. Þau eru sótt þegar listinn er opnaður.
 
-Valfrjálsi þýðingarlesarinn keyrir enskt–íslenskt Marian-líkan á CPU. Hann tekur við enskum, opinberum heimildaúrdráttum í takmörkuðum skömmtum, endurnýtir þýðingar í minni og hafnar óbreyttum texta eða svörum sem breyta tölustöfum. Enginn API-lykill, áskrift eða fjarsending frá þýðingarlesaranum er nauðsynleg. Uppsetning notar líkanasafn og Python-söfn á tölvunni. [OPUS-MT en→is, Apache 2.0](https://huggingface.co/Helsinki-NLP/opus-mt-en-is) · [CTranslate2 og MarianMT](https://opennmt.net/CTranslate2/guides/transformers.html#marianmt)
+Valfrjálsi þýðingarlesarinn styður staðbundin Marian-líkön á CPU og Azure Translator sem óháða varaleið með fyrirliggjandi F0-aðgangi. Hann vinnur með stutta opinbera heimildaúrdrætti í takmörkuðum skömmtum. Óbreyttur texti, breyttir tölustafir og brottfall verndaðra sérnafna valda höfnun. Þýðingar með samþykktum formathugunum nýtast úr skyndiminni og, með `--translation-cache`, úr staðbundnu SQLite-skyndiminni eftir endurræsingu. Aðeins niðurstöður og hakkgildi textans vistast. Heimildartenglar eru varðveittir í vafranum. [OPUS-MT en→is, Apache 2.0](https://huggingface.co/Helsinki-NLP/opus-mt-en-is) · [CTranslate2 og MarianMT](https://opennmt.net/CTranslate2/guides/transformers.html#marianmt)
 
 Á tölvu með leyfðum niðurhalsaðgangi má útbúa líkanamöppu með CTranslate2 og núverandi samhæfðum PyTorch og Transformers í einangruðu Python-umhverfi. Keyrið eftirfarandi þar. Geymið líkanið utan Git.
 
@@ -65,7 +65,11 @@ ct2-transformers-converter --model Helsinki-NLP/opus-mt-en-is \
 python3 tests/nearby/device-server.py --lan --translation-model /slod/ad/opus-en-is-ct2
 ```
 
-Keyrslan þarf `ctranslate2` og `sentencepiece`. Opnið `/sources/` í Safari. Lesþjónustan `live-discovery.py` tekur við sömu `--translation-model` stillingu og afhendir `POST /nearby-translate` á sama þjónustusvæði og `/nearby-live`. Látið reverse proxy vísa báðum slóðum í lesþjónustuna við samþykkta einangraða prófun. Biðjið um fróðleik fyrir þekkt heimildadæmi og berið nöfn, staðhæfingar, dagsetningar og merkingar saman við frumheimildir. Nákvæmni og hraði eiginlegs líkans bíða raunprófa vegna lokaðs niðurhals í Codex Cloud.
+Keyrslan þarf `ctranslate2` og `sentencepiece`. Fleiri staðbundnar leiðir má skrá með `--translation-pair it=/slod/ad/it-is` og `--translation-pair es=/slod/ad/es-is` ef bein og yfirfarin Marian-líkön fyrir þessi pör eru tiltæk. Valfrjálst `--translation-review` notar staðbundið `reynir-correct` og hafnar niðurstöðu með sterkri ábendingu um rangt fall. Verkfærið breytir textanum aldrei sjálft. Nýjustu prófuðu Python-pakkarnir fyrir þessa valfrjálsu yfirferð nota Python 3.10 eða nýrra. [GreynirCorrect](https://github.com/mideind/GreynirCorrect)
+
+Virkja má fyrirliggjandi Azure Translator F0 með `--translation-azure-f0 --translation-cache /slod/ad/translation.sqlite3` og `AZURE_TRANSLATOR_F0_KEY` á þjóninum. `AZURE_TRANSLATOR_REGION` má bæta við ef lykillinn krefst svæðis. Beiðnir í Azure hafa sjálfstætt þak við 100.000 stafi á UTC-mánuði í þeirri SQLite-skrá. Staðbundið líkan hefur forgang þegar báðar leiðir eru virkar. F0 er valið við stofnun Azure-tilfangs. Lesþjónustan stofnar engin tilföng eða áskriftir. [Azure Translator F0](https://azure.microsoft.com/en-us/pricing/details/translator/)
+
+Opnið `/sources/` í Safari. Lesþjónustan `live-discovery.py` tekur við sömu þýðingarstillingum og afhendir `POST /nearby-translate` á sama þjónustusvæði og `/nearby-live`. Látið reverse proxy vísa báðum slóðum í lesþjónustuna við samþykkta einangraða prófun. Berið nöfn, staðhæfingar, dagsetningar og merkingar saman við frumheimildir áður en þýðingaraðgangur er settur í samfellda notkun. Raunprófun OPUS-MT í Codex Cloud bíður niðurhalsheimildar og Azure-próf bíður fyrirliggjandi F0-lykils.
 
 ## Viðbótarveitur
 

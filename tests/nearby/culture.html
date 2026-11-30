@@ -25,7 +25,8 @@
   let checks = 0;
   function assert(value, label) { if (!value) throw Error(label); checks++; }
   async function run(options = {}) {
-    const {records={Q100:place('Q100')}, name=stop.name, category='sights'} = options;
+    const {records={Q100:place('Q100')}, name=stop.name, category='sights', countryCode=stop.country_code} = options;
+    if(options.foreign)records.Q100.sitelinks[options.foreign+'wiki']={title:'Foreign source'};
     const requests=[];
     const monument=place('Q200',{longitude:20.01});
     monument.labels={is:{value:'Prufuhringleikahús'}};
@@ -42,7 +43,12 @@
       if (url.pathname.endsWith('/nearby-translate')) {
         if (!options.translation) return new Response('',{status:404});
         const request = JSON.parse(fetchOptions.body);
-        if (fetchOptions.method !== 'POST' || Object.keys(request).join() !== 'texts') throw Error('Unexpected translation request');
+        if (fetchOptions.method !== 'POST' || !Array.isArray(request.texts) || !Array.isArray(request.names)) {
+          throw Error('Unexpected translation request');
+        }
+        if(options.foreign&&(request.source!==options.foreign||!request.names.includes('Antonio Rossi'))) {
+          throw Error('Foreign text lost language or protected name');
+        }
         return Response.json({language:'is',texts:request.texts.map(()=>options.translation)});
       }
       if (wd) {
@@ -64,7 +70,11 @@
         {ns:0,pageid:29,title,pageprops:{wikibase_item:'Q200'}},
       ]}});
       if (args.get('pageid')==='29') return Response.json({parse:{pageid:29,revid:903,
-        text:'<p>Prufuhringleikahús er minnismerki í þessum bæ. Það var byggt á árunum 1871 til 1875.</p>'}});
+        text:'<p>Prufuhringleikahús er minnismerki í þessum bæ. Það var byggt á árunum 1871 til 1875. Það var notað fyrir samkomur og tók 10.000 gesti í sæti.</p>'}});
+      if(title==='Foreign source')return Response.json({query:{rightsinfo,pages:[
+        {ns:0,pageid:31,title,pageprops:{wikibase_item:'Q100'}},
+      ]}});
+      if(args.get('pageid')==='31')return Response.json({parse:{pageid:31,revid:904,text:options.foreignArticle}});
       if (options.localFailure && is && title === 'Íslensk heimild') return new Response('',{status:429});
       const foundPage = {ns:0,pageid:17,title,pageprops:{wikibase_item:'Q100'}};
       if (args.get('action') === 'parse') return Response.json({parse:{pageid:17,revid:is?901:902,text:options.article||article}});
@@ -75,7 +85,7 @@
     const host=document.createElement('div');document.body.append(host);
     const panel=window.NearbyCulture.mount({host});
     try {
-      panel.show(category,{...stop,name},'test');
+      panel.show(category,{...stop,name,country_code:countryCode},'test');
       host.querySelector('details').open=true;
       for(let i=0;i<400;i++){
         const body=host.querySelector('.nearby-culture-body');
@@ -83,6 +93,10 @@
           if(options.landmark){
             body.querySelectorAll('.nearby-culture-section')[1].open=true;
             for(let n=0;n<180&&!body.querySelector('.nearby-landmark-item');n++)await new Promise(resolve=>setTimeout(resolve,25));
+            body.querySelectorAll('.nearby-culture-section')[2].open=true;
+            for(let n=0;n<180&&!body.querySelectorAll('.nearby-culture-section')[2].querySelector('[lang]');n++){
+              await new Promise(resolve=>setTimeout(resolve,25));
+            }
           }
           return {html:body.innerHTML,requests,sections:[...body.querySelectorAll('.nearby-culture-section')].map(section=>({
             title:section.querySelector('summary').textContent,copy:section.querySelector('[lang]')?.textContent,
@@ -138,6 +152,25 @@
     const landmarks=await run({landmark:true,article:'<h2>Architecture</h2><p><a href="/wiki/Prufuhringleikahús">Prufuhringleikahús</a> er dæmi úr almennum kafla um byggingar.</p>'});
     assert(landmarks.html.includes('nearby-landmark-item')&&landmarks.html.includes('oldid=903')&&
       landmarks.html.includes('byggt á árunum 1871 til 1875'),'Landmark has its own verified history and citation');
+    assert(landmarks.sections[2].copy?.includes('10.000 gesti')&&!landmarks.sections[2].copy.includes('1875'),
+      'Cultural example draws a distinct local sentence with numbers intact');
+    const bilingual=[
+      ['it','IT','Q38','Storia','La città fu costruita nel 1870 secondo il progetto di'],
+      ['es','ES','Q29','Historia','La ciudad fue construida en 1870 según el proyecto de'],
+    ];
+    for(const [foreign,countryCode,country,heading,statement] of bilingual){
+      const result=await run({foreign,countryCode,localFailure:true,
+        records:{Q100:place('Q100',{country})},translation:'Borgin var byggð árið 1870 eftir uppdrætti Antonio Rossi.',
+        foreignArticle:'<h2>'+heading+'</h2><h3>1870</h3><p>'+statement+' <a href="/wiki/Antonio_Rossi">Antonio Rossi</a>.</p>'});
+      assert(result.html.includes('oldid=904')&&result.sections[0].copy?.includes('Antonio Rossi')&&
+        result.html.includes(foreign==='it'?'Vélþýtt úr ítölsku':'Vélþýtt úr spænsku'),'Foreign source and names retained');
+    }
+    const contextual=await run({article:'<p>Prufuvík er borg og höfuðborg landshlutans.</p>'+
+      '<h2>History</h2><h3 id="Founding">Founding</h3><p>Borgin var stofnuð árið 1820 sem miðstöð verslunar við ströndina.'+
+      '<sup><a href="#cite_note-1">1</a></sup></p><ol class="references"><li id="cite_note-1">'+
+      '<a href="https://whc.unesco.org/en/list/91/">UNESCO</a></li></ol>'});
+    assert(contextual.sections[0].copy.includes('miðstöð verslunar')&&contextual.html.includes('whc.unesco.org/en/list/91/'),
+      'A dated historical subsection retains its institutional reference');
     report.textContent='PASS '+checks;
   } catch(error) {report.textContent='FAIL '+error.message;}
 })();

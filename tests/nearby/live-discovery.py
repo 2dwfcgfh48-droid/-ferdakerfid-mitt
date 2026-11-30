@@ -296,7 +296,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8766)
     parser.add_argument('--app-origin', type=https_origin)
-    parser.add_argument('--translation-model', type=Path)
+    translation['add_options'](parser)
     args = parser.parse_args()
     discovery = Discovery()
     stop = threading.Event()
@@ -308,8 +308,7 @@ def main():
     with ThreadingHTTPServer(('127.0.0.1', args.port), Handler) as server:
         server.discovery = discovery
         server.app_origin = args.app_origin
-        if args.translation_model:
-            server.translator = translation['LocalTranslator'].from_directory(args.translation_model)
+        server.translator = translation['configure'](args)
         threading.Thread(target=maintain, daemon=True).start()
         try:
             server.serve_forever()

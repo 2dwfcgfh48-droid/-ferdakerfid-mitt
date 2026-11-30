@@ -70,6 +70,8 @@
 .nearby-place-photo{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
 .nearby-photo-credit{padding:0 .85rem .7rem;overflow-wrap:anywhere}
 .nearby-photo-credit a{color:var(--accent)}
+.nearby-photo-credit>summary{cursor:pointer;line-height:1.5}
+.nearby-photo-credit>p{margin:.25em 0}
 
 /* Closed destination-background panel, scoped to discovery. */
 .nearby-culture{margin:.5rem 0 .85rem;border:1px solid var(--line);border-radius:.8rem;min-width:0;overflow-wrap:anywhere}
