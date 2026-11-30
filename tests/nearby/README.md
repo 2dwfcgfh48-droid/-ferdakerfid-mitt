@@ -26,15 +26,17 @@ curl -i -H 'Origin: https://2dwfcgfh48-droid.github.io' \
 
 ## Safari-prufa á iPhone og iPad
 
-Á eigin tölvu á sama, treysta Wi-Fi-neti og prófunartækið, keyrið úr rót vinnugreinarinnar:
+Sækið og afþjappið [ZIP-skrá vinnugreinarinnar](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/archive/refs/heads/codex/hug-03-04-coverage.zip). Notið tölvu með Python 3 á sama trausta Wi-Fi-neti og tækið. Opnið Terminal í afþjappaðri möppu og keyrið:
 
 ```sh
-python tests/nearby/device-server.py --lan --port 8765
+python3 tests/nearby/device-server.py --lan
 ```
 
-Opnið `http://<innra-IP-tölvunnar>:8765/` í Safari. Tækjasýnin notar raunverulega Uppgötva-einingu og samþykkta stíla hennar ásamt tilbúnum áfangastöðum og þjónustusvörum. Kortaaðgerðir sýna stýrt úttak undir spjaldinu. Einangrunin gildir bæði á localhost og þegar LAN-hamur er valinn. Tækjasýnin les hvorki appforsíðuna, ferðagagnaskrár, API-lykla né fjartengingar.
+Opnið slóðina sem birtist við **Opna í Safari** á iPhone eða iPad. Tækjasýnin notar raunverulega Uppgötva-einingu og samþykkta stíla hennar ásamt tilbúnum áfangastöðum og þjónustusvörum. Kortaaðgerðir sýna stýrt úttak undir spjaldinu. Einangrunin gildir bæði á localhost og þegar LAN-hamur er valinn. Tækjasýnin les hvorki appforsíðuna, ferðagagnaskrár, API-lykla né fjartengingar. Ef tölvan er á VPN eða með fleiri nettengi skaltu nota Wi-Fi-vistfang tölvunnar með `:8765` í stað slóðarinnar sem birtist.
 
 - Opnið alla sex flokkana og prófið dagaval, radíus, opnun færslu, kortahnapp, afturleið og lokun. Prófið bæði lóðrétta og lárétta stöðu.
+- Prófunarferðin inniheldur Napólí, Róm, Costa Adeje á Tenerife, Garda og Kaupmannahöfn. Í Napólí og Kaupmannahöfn má prófa yfirfarna matarkaflann. París er aukastopp fyrir dagsettan prufuviðburð.
+- Í útivistarflokknum má opna skráða prufugönguleið eða prufuhjólaleið. Sérstaki fellikaflinn undir spjaldinu sýnir hvernig hermd reiknuð leið frá A til B er merkt.
 - Veljið eldri gögn, tómt svar, kvóta og þjónustuvillu í fellivalinu. Prófið að loka spjaldinu meðan seint svar er í vinnslu og opna aftur.
 - Ytri hnappar sýna heiti aðgerðar í prófunarúttakinu. Þetta leyfir að skoða viðmótið án þess að yfirgefa prófunarsýnina.
 - Stöðvið ferlið með Ctrl+C þegar prófun lýkur. Í skýjaumhverfinu var aðeins SSH-port tiltækt. LAN-hamur hér er fyrir tölvu sem prófunartækið getur náð til.
@@ -51,3 +53,5 @@ PYTHONDONTWRITEBYTECODE=1 python tests/nearby/route-probe.py \
 ```
 
 Wikimedia-leitarprófið fyrir skráðar leiðir má prófa með `NEARBY_ENABLE_WIKI_TRAILS=1` á lesþjónustunni þegar kvótaskilyrði leyfa. Það krefst ótvíræðrar tegundar og samsvarandi hnita á Wikipedia og Wikidata. Kortamerkið er tilvísunarpunktur og heimildin fylgir. Gagnaleið er sjálfgefið óvirk meðan samfelld raunprófun hennar bíður.
+
+OpenAgenda-lesarinn tekur við JSON-lista í `NEARBY_OPENAGENDA` á þjóninum. Skrá þarf opinbert dagskrárauðkenni `uid`, `country`, `lat`, `lon`, `radius_m`, útgefanda í `publisher` og staðfest `license` með gildinu `Licence Ouverte 2.0`. Bæta má við yfirfarinni dagskrá án breytinga á appkóðanum. Geymið engan lykil í stillingunni. Raunprófun í skýjaumhverfinu fékk CONNECT 403. [OpenAgenda JSON-útflutningur](https://developers.openagenda.com/en/evenements/export-json/)

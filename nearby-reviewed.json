@@ -23,6 +23,7 @@
       "address": "Boulevard Richard Lenoir, Paris",
       "latitude": 48.855255,
       "longitude": 2.37008,
+      "marketDays": [4, 7],
       "validUntil": "2027-01-31",
       "source": "https://www.paris.fr/lieux/marche-bastille-5477"
     },

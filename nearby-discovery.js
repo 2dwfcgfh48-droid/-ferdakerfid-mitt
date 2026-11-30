@@ -7,6 +7,7 @@ const reviewedKinds={event:'Viðburður',market:'Markaður',walking:'Gönguleið
  bicycle_rental:'Hjólaleiga',boat_rental:'Bátaleiga',nature_reserve:'Friðlýst náttúrusvæði',
  walking_trail:'Skráð gönguleið',bicycle_trail:'Skráð hjólaleið',
  webcam:'Vefmyndavél',sight:'Áhugaverður staður',food:'Matur og drykkur',practical:'Hagnýt þjónusta'};
+const marketWeekdays=['mánudaga','þriðjudaga','miðvikudaga','fimmtudaga','föstudaga','laugardaga','sunnudaga'];
 const cuisineOptions=[['indian','Indverskur'],['nepalese','Nepalskur'],['japanese','Japanskur'],['sushi','Sushi'],['mexican','Mexíkóskur'],['lebanese','Líbanskur'],['moroccan','Marokkóskur'],['italian','Ítalskur'],['steak_house','Steikhús'],['regional','Staðbundinn matur']];
 const hasCategory=(p,key)=>(Array.isArray(p.categories)?p.categories:[]).some(c=>typeof c==='string'&&(c===key||c.startsWith(key+'.')));
 const safe=v=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
@@ -160,7 +161,11 @@ function mount({host,button,context,request,showPoints,clearPoints}){
      const day=value=>value.split('-').reverse().join('.');
      if(p.dates)body.append(node('p',p.dates.map(day).join(', '),'notice'));
      if(p.range)body.append(node('p',p.range.map(day).join(' – '),'notice'));
-     if(p.kind==='market'&&!p.range)body.append(node('p','Sjá opnunardaga hjá markaðinum.','notice'));
+     if(p.kind==='market'&&!p.range&&!p.marketDays?.length)body.append(node('p','Sjá opnunardaga hjá markaðinum.','notice'));
+     if(p.marketDays?.length){
+      const days=p.marketDays.map(day=>marketWeekdays[day-1]).join(', ');
+      body.append(node('p','Venjuleg markaðsdagskrá: '+days+'. Sjá frávik hjá markaðinum.','notice'));
+     }
      if(p.kind==='walking'&&p.lengthKm)body.append(node('p','Leiðarlengd: '+p.lengthKm.toLocaleString('is-IS')+' km.','notice'));
      if(p.stale)body.append(node('p','Eldri skráning. Ekki tókst að uppfæra hana.','notice'));
      if(p.kind==='webcam'&&p.listsLive)body.append(node('p','Veitan skráir lifandi spilara.','notice'));
@@ -173,6 +178,7 @@ function mount({host,button,context,request,showPoints,clearPoints}){
     const publicLinks=[['Heimild ↗',p.source],['Opinberir miðar ↗',p.tickets]];
     if(p.provider==='helsinki_events')publicLinks.push(['Linked Events · CC BY 4.0','https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta']);
     if(p.provider==='paris_events')publicLinks.push(['Paris Data · ODbL','https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/']);
+    if(p.provider==='openagenda')publicLinks.push([p.publisher+' · Licence Ouverte 2.0','https://www.etalab.gouv.fr/licence-ouverte-open-licence/']);
     if(p.provider==='windy')publicLinks.push(['Webcams provided by Windy.com','https://www.windy.com/']);
     if(p.provider==='opentripmap')publicLinks.push(['OpenTripMap','https://opentripmap.com/']);
     for(const [label,link] of publicKind?publicLinks:[['Vefsíða ↗',p.website]]){

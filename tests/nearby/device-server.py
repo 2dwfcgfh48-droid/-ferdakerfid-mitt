@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import runpy
+import socket
 import time
 import urllib.parse
 
@@ -20,6 +21,8 @@ FILES = {
     'nearby-reviewed.js': (ROOT / 'nearby-reviewed.js', 'text/javascript; charset=utf-8'),
     'nearby-discovery.js': (ROOT / 'nearby-discovery.js', 'text/javascript; charset=utf-8'),
     'nearby-discovery.css': (ROOT / 'nearby-discovery.css', 'text/css; charset=utf-8'),
+    'nearby-culture.js': (ROOT / 'nearby-culture.js', 'text/javascript; charset=utf-8'),
+    'nearby-food-data.js': (ROOT / 'nearby-food-data.js', 'text/javascript; charset=utf-8'),
 }
 ROWS = {
     'events': [
@@ -30,6 +33,7 @@ ROWS = {
         ('geoapify_nature', 'nature_reserve', 'Prufunáttúrusvæði', 'https://www.openstreetmap.org/way/42'),
         ('geoapify_bicycles', 'bicycle_rental', 'Prufuhjólaleiga', 'https://www.openstreetmap.org/node/44'),
         ('wiki_trails', 'walking_trail', 'Prufugönguleið', 'https://en.wikipedia.org/?curid=42'),
+        ('wiki_trails', 'bicycle_trail', 'Prufuhjólaleið', 'https://en.wikipedia.org/?curid=43'),
     ],
     'webcams': [('windy', 'webcam', 'Prufumyndavél', 'https://www.windy.com/webcams/42')],
     'sights': [('geoapify_sights', 'sight', 'Prufustaður', 'https://www.openstreetmap.org/node/45')],
@@ -37,7 +41,7 @@ ROWS = {
     'practical': [('geoapify_practical', 'practical', 'Prufuþjónusta', 'https://www.openstreetmap.org/node/47')],
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
-       "img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+       "img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
 
 
 def fixture(scenario, category, area):
@@ -114,6 +118,15 @@ class DeviceHandler(BaseHTTPRequestHandler):
             self.reply(404, b'{}')
 
 
+def local_address():
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as network:
+            network.connect(('192.0.2.1', 9))
+            return network.getsockname()[0]
+    except OSError:
+        return None
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8765)
@@ -121,4 +134,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     bind = '0.0.0.0' if args.lan else '127.0.0.1'
     with ThreadingHTTPServer((bind, args.port), DeviceHandler) as server:
+        address = local_address() if args.lan else bind
+        print(f'Opna í Safari: http://{address or "<Wi-Fi IP tölvunnar>"}:{server.server_port}/', flush=True)
         server.serve_forever()

@@ -72,7 +72,8 @@ def main():
     waypoints = '|'.join(f'{lat},{lon}' for lat, lon in (args.start, args.end))
     url = probe['url']('https://api.geoapify.com/v1/routing', waypoints=waypoints, mode=args.mode, apiKey=key)
     try:
-        print(check_route(probe['read_json'](url, {}), args.start, args.end))
+        checked = check_route(probe['read_json'](url, {}), args.start, args.end)
+        print({'kind': 'calculated_route', 'mode': args.mode, **checked})
     except urllib.error.HTTPError as error:
         parser.exit(1, f'Provider returned HTTP {error.code}\n')
     except (OSError, TypeError, ValueError, KeyError, IndexError):

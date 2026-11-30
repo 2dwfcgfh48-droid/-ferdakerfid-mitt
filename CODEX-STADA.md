@@ -359,3 +359,39 @@ GitHub staðfesti `main` sem sjálfgefna grein. Fyrri skjöl tilgreina GitHub Pa
 - `node --check` fyrir breyttar JavaScript-skrár og `git diff --check` stóðust.
 - Fyrirliggjandi `reviewed.html` skilaði 27 og `coverage.html` 114 staðnum Chromium-athugunum við hverja breidd, 320, 393 og 1280 px. Einangraða tækjasýnin skilaði 11 athugunum við hverja breidd, 393, 768 og 1024 px. Hún var prófuð í Chromium. Raunpróf á Safari í iPhone og iPad bíður.
 - Lota 10 er afmörkuð við vinnugreinina. Engin hýsing, dreifing, sameining, áskrift, Supabase-breyting eða skrif í raunveruleg ferðagögn.
+
+## Lota 11 — prófunarferð, dönsk matarmenning og opnar dagskrár, 30. nóvember 2026
+
+Byggt á `ad7b3ce`. Wikimedia-flæði, fyrirliggjandi veitupróf, einangraða tækjasýnin og varðveisluflæði voru endurnýtt. Gildandi ákvarðanir um íslenskt efni, myndir, framboð og HUG-03/04 voru hafðar til hliðsjónar. Sérstök afhending Vinnsluspjalls 6 er áfram ótiltæk.
+
+### Gagnaveitur og leiðir
+
+- OpenAgenda-lesari hefur verið tengdur valfrjálst við lesþjónustuna. Hann tekur við yfirförnum opinberum dagskrám úr þjónustustillingu án breytinga á borgarlista í vafranum. Gögn þurfa skráðan útgefanda, opinbert leyfi, samsvarandi dagskrárauðkenni, gild hnit og staðfestan staðardag. Niðurfelldar, ósamsvarandi og óljósar margra daga færslur eru felldar út. Útgefandi og heimild fylgja niðurstöðu. Prófin herma gilt svið, leyfi og nákvæma dagsetningu. JSON-útflutningurinn fékk CONNECT 403 við raunpróf og sjálfgefin þjónusta er án slíkra dagskráa. [OpenAgenda JSON-útflutningur](https://developers.openagenda.com/en/evenements/export-json/), [Bordeaux Métropole](https://openagenda.com/fr/bordeaux-metropole)
+- Lifandi viðburðagögn Livesic, ferðaþjónustugögn Open Data Hub og hjólaleitarendapunktur Cycling Commons voru könnuð sem nýjar veitur. Vinnuvélin fékk CONNECT 403 fyrir hvert sýniskall. Eyjarstjórn Tenerife gefur út merktar göngu- og hjólaleiðir á GeoJSON-sniði. CONNECT 403 hindraði CKAN-raunpróf. Gagnaveiturnar eru skráðar sem næstu kostir út frá birtum skjölum. [Livesic](https://livesic.com/datos-abiertos), [Open Data Hub](https://docs.opendatahub.com/use-data/content-api/reference/), [Cycling Commons](https://cyclingcommons.org/developers), [Leiðaskrá Tenerife](https://datos.tenerife.es/es/datos/conjuntos-de-datos/itinerarios-de-la-isla-de-tenerife)
+- Wikipedia og Wikidata gefa ólík hnit fyrir Laugaveg/Q151268. Fyrri gæðareglan útilokaði þá niðurstöðu í nýju raunprófi. Skráð leið heldur tilvísunarpunkti og heimild. Reiknuð leið á milli punkta fær sérstaka tegund og ferðamáta í leiðarprófinu. Geoapify-hjólaleit frá Garda í átt að Bardolino skilaði 3.800 m samfelldri línu með 146 hnitapunktum og 26/16 m fráviki í endum.
+- Marché Bastille birtir staðfesta venjulega opnunardaga með tilvísun til markaðarins fyrir frávik. Venjuleg vikudagskrá fær áfram aðra merkingu en dagsettur viðburður. [Markaður Bastille](https://www.paris.fr/lieux/marche-bastille-5477)
+
+### Raunúrtak allra sex flokka
+
+Raunúrtak beint í lesþjónustuna með 5 km leit og 1 km námundunarauka. Tölurnar sýna færslur sem stóðust vélsíun. Mantova var valin með hnitum og landskóða utan skilgreinds borgarlista.
+
+| Áfangastaður | Staðir | Markaðsstaðir | Matur | Útivist og leigur | Vefmyndavélar | Hagnýtt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Napólí | 25 | 11 | 24 | 1 | 5 | 15 |
+| Róm | 25 | 19 | 25 | 6 | 9 | 18 |
+| Costa Adeje, Tenerife | 14 | 7 | 25 | 12 | 3 | 10 |
+| Garda | 10 | 1 | 25 | 6 | 6 | 6 |
+| Kaupmannahöfn | 25 | 6 | 24 | 23 | 0 | 14 |
+| Mantova | 25 | 0 | 22 | 4 | 1 | 17 |
+
+Windy skilaði tómu svari í Kaupmannahöfn. Markaðsveita skilaði færslum sem stóðust ekki síun í Mantova. Útivistarniðurstöður eru leigur og náttúrusvæði í þessu fylki. Dagsett dagskrá var óstaðfest í raunúrtakinu.
+
+### Menning, myndir og tækjapróf
+
+Nýr yfirfarinn Kaupmannahafnarkafli í `nearby-food-data.js` fjallar á íslensku um smørrebrød, frikadeller, flæskesteg og snaps/akvavit. Opinberir matseðlar Schønnemann styðja afmarkaðar upplýsingar um stað og drykki. Tvær Commons-myndir voru skoðaðar og fylgja með höfundi og leyfi. Myndirnar sýna viðkomandi rétt. Próf með samanburði við `ad7b3ce` staðfesti óbreytt Napólí-efni og allar átta fyrri myndaskráningar. SHA-256 gildi allra tíu JPEG-mynda stemma. [VisitDenmark](https://www.visitdenmark.com/denmark/things-to-do/eat-drink/traditional-danish-food), [Schønnemann](https://www.restaurantschonnemann.dk/en/menu/), [Smørrebrød, Nillerdk](https://commons.wikimedia.org/wiki/File:Sm%C3%B8rrebr%C3%B8d_4.jpg), [Frikadeller, Kenneth Jorgensen](https://commons.wikimedia.org/wiki/File:Frikadeller.jpg)
+
+Einangraða prófunarferðin nær til Napólí, Rómar, Tenerife, Garda, Kaupmannahafnar og Parísar. Hún notar samþykktu Uppgötva-eininguna, tilbúin veitusvör og innfelldu matarmyndirnar. Hún sýnir skráða leið í leitinni og hermda reiknaða leið í sérstöku prófi. LAN-hýsing á tölvu sem er á sama Wi-Fi og Safari-tækið er ókeypis og krefst engrar opinberrar birtingar. `python3 tests/nearby/device-server.py --lan` birtir slóðina. [Prófunarleiðbeiningar](tests/nearby/README.md)
+
+### Lokaprófanir
+
+`PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py'` skilaði 28 staðnum prófum. `node --check`, JSON-lestur og `git diff --check` stóðust. Chromium skilaði 27 stýrðum athugunum á yfirförnu flæði og 114 varðveisluathugunum við hverja af breiddunum 320, 393 og 1280 px. Einangraða tækjasýnin skilaði 20 athugunum við hverja af breiddunum 393, 768 og 1024 px. Raunpróf á iPhone og iPad bíða. Lokaskönnun fer fram fyrir ýtingu. Vinnan er eingöngu á GitHub-vinnugreininni. Engin opinber birting, gjaldskyld þjónusta, sameining, breyting á Supabase eða skrif í raunveruleg ferðagögn.

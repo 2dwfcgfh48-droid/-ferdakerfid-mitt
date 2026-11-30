@@ -124,7 +124,8 @@
     assert(cards().length === 0 && status().includes('gilt dagabil'), 'Invalid date range was used');
     setValue(to, '2026-12-06'); await settled();
     filter('market'); await settled();
-    assert(cards().length === 1 && cards()[0].textContent.includes('Sjá opnunardaga'), 'Undated market lost its notice');
+    assert(cards().length === 1 && cards()[0].textContent.includes('fimmtudaga, sunnudaga') &&
+           cards()[0].textContent.includes('Sjá frávik'), 'Reviewed market lost its regular-day notice');
     back(); choose('outdoors'); await settled();
     assert(cards().length === 1 && cards()[0].textContent.includes('Leiðarlengd: ' +
            (4.5).toLocaleString('is-IS') + ' km.') && host.querySelector('.nearby-dates').hidden,

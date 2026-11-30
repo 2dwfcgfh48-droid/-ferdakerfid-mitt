@@ -22,6 +22,7 @@ import urllib.parse
 
 catalog = runpy.run_path(str(Path(__file__).with_name('refresh-catalog.py')))
 wiki_trails = runpy.run_path(str(Path(__file__).with_name('wiki-trails.py')))
+openagenda = runpy.run_path(str(Path(__file__).with_name('openagenda-feed.py')))
 probe = catalog['probe']
 SOURCES = {
     'sights': ('geoapify_sights', 'opentripmap'),
@@ -98,6 +99,7 @@ class Discovery:
         self.fetch = fetch
         self.clock = clock
         self.env = env
+        self.agendas = openagenda['configured_feeds'](env.get('NEARBY_OPENAGENDA', ''))
         self.lock = threading.Lock()
         self.cache = OrderedDict()
         self.inflight = set()
@@ -122,7 +124,7 @@ class Discovery:
 
     def feed(self, source, area, radius, interactive=True):
         key = source, area, radius
-        quota = probe['KEYS'].get(source, source)
+        quota = 'openagenda' if source in self.agendas else probe['KEYS'].get(source, source)
         now = self.clock()
         with self.lock:
             entry = self.cache.get(key)
@@ -163,11 +165,14 @@ class Discovery:
         try:
             if source == 'wiki_trails':
                 status, items = wiki_trails['collect'](area, radius, day, fetch)
+            elif source in self.agendas:
+                status, items = openagenda['collect'](self.agendas[source], area, radius, day, fetch)
             else:
                 status, items = collect(source, provider_area, radius, day, fetch, self.env)
             finished = self.clock()
             with self.lock:
-                fresh, keep = WINDOWS.get(source, (1800, 7200) if source in catalog['MUNICIPAL']
+                calendar = source in catalog['MUNICIPAL'] or source in self.agendas
+                fresh, keep = WINDOWS.get(source, (1800, 7200) if calendar
                                           else (21600, 172800))
                 used = max((entry or {}).get('used', 0), now if interactive else 0)
                 if status in OK:
@@ -202,6 +207,14 @@ class Discovery:
         if category == 'events':
             sources += tuple(source for source, (cc, anchor, _) in catalog['MUNICIPAL'].items()
                              if area[0] in ('', cc) and probe['distance'](anchor, *area[1:]) < radius + 20000)
+            nearby_agendas = []
+            for source, feed in self.agendas.items():
+                if area[0] not in ('', feed['area'][0]):
+                    continue
+                distance = probe['distance'](feed['area'][1:], *area[1:])
+                if distance <= radius + feed['radius']:
+                    nearby_agendas.append((distance, source))
+            sources += tuple(source for _, source in sorted(nearby_agendas)[:2])
         if category == 'outdoors' and self.env.get('NEARBY_ENABLE_WIKI_TRAILS') == '1':
             sources += ('wiki_trails',)
         if category == 'sights':
@@ -217,8 +230,9 @@ class Discovery:
             statuses[source] = status
             entries.extend(dict(row, stale=stale) for row in rows)
         day = dt.datetime.fromtimestamp(self.clock(), dt.timezone.utc).date()
+        calendars = (*catalog['MUNICIPAL'], *self.agendas)
         return {'version': 1, 'reviewedOn': day.isoformat(), 'items': entries, 'feeds': statuses,
-                'calendarAvailable': any(statuses.get(source) in OK for source in catalog['MUNICIPAL'])}
+                'calendarAvailable': any(statuses.get(source) in OK for source in calendars)}
 
     def refresh_due(self):
         now = self.clock()

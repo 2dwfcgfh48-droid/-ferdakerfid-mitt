@@ -46,6 +46,10 @@
   }
 
   function generatedSource(row) {
+    if (row.provider === 'openagenda' && row.kind === 'event' && typeof row.publisher === 'string' &&
+        row.publisher.trim() && row.publisher.length <= 160) {
+      return sourceUrl(row.source, ['openagenda.com', 'www.openagenda.com']);
+    }
     if (row.provider === 'wiki_trails' && ['walking_trail', 'bicycle_trail'].includes(row.kind)) {
       const source = sourceUrl(row.source, ['en.wikipedia.org']);
       if (!source) return null;
@@ -126,13 +130,17 @@
         range = [row.start, row.end];
       }
       const tickets = isEvent ? sourceUrl(row.tickets, ['www.billetterie-parismusees.paris.fr']) : null;
+      const marketDays = !generated && isMarket && Array.isArray(row.marketDays) &&
+        row.marketDays.every(day => Number.isInteger(day) && day >= 1 && day <= 7)
+        ? [...new Set(row.marketDays)].sort() : [];
       seen.add(row.id);
       results.push({
         id: 'reviewed-' + row.id, name: row.name.trim(), address: row.address,
         latitude: row.latitude, longitude: row.longitude, kind: row.kind, source, tickets,
-        dates, range, lengthKm: Number.isFinite(row.lengthKm) && row.lengthKm > 0 ? row.lengthKm : null,
+        dates, range, marketDays, lengthKm: Number.isFinite(row.lengthKm) && row.lengthKm > 0 ? row.lengthKm : null,
         distance, provider: generated ? row.provider : null, stale: row.stale === true,
         listsLive: row.listsLive === true,
+        publisher: row.provider === 'openagenda' ? row.publisher : null,
         wikidata: generated && typeof row.wikidata === 'string' && /^Q[1-9][0-9]{0,14}$/.test(row.wikidata)
           ? row.wikidata : null,
       });

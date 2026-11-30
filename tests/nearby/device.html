@@ -5,7 +5,7 @@
 <title>Ferðakerfið Mitt — tækjapróf</title>
 <link rel="stylesheet" href="./nearby-discovery.css">
 <h1>Uppgötva nágrennið — tækjapróf</h1>
-<p>Tilbúin gögn. Engin innskráning. Ábendingar á korti birtast fyrir neðan spjaldið.</p>
+<p>Tilbúin ferð og tilbúin leitarniðurstaða. Veldu áfangastað inni í Uppgötva.</p>
 <label>Svör prófunarþjónustu
   <select id="scenario">
     <option value="fresh">Ný gögn</option>
@@ -19,7 +19,16 @@
 <button id="open" type="button">Uppgötva nágrennið</button>
 <section id="panel"></section>
 <p><output id="points" aria-live="polite"></output></p>
+<details id="route-example">
+  <summary>Prófa reiknaða leið milli punkta</summary>
+  <p>Þetta er sérstök hermd leið frá prufupunkti A til prufupunkts B.</p>
+  <button type="button" id="walk-example">Ganga</button>
+  <button type="button" id="bike-example">Hjóla</button>
+  <p><output id="route-output" aria-live="polite"></output></p>
+</details>
 <script src="./nearby-reviewed.js"></script>
+<script src="./nearby-food-data.js"></script>
+<script src="./nearby-culture.js"></script>
 <script src="./nearby-discovery.js"></script>
 <script src="./device.js"></script>
 </html>
