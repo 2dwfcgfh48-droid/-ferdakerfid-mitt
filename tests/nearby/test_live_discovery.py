@@ -1,9 +1,11 @@
 import datetime as dt
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 import runpy
 from threading import Event, Thread
 import unittest
 import urllib.error
+import urllib.request
 
 
 live = runpy.run_path(str(Path(__file__).with_name('live-discovery.py')))
@@ -108,3 +110,43 @@ class LiveDiscoveryTest(unittest.TestCase):
         result = service.search('sights', AREA, RADIUS)
         self.assertEqual(result['feeds'], {'geoapify_sights': 'empty', 'opentripmap': 'ok'})
         self.assertEqual(result['items'][0]['source'], 'https://opentripmap.com/en/card/Q42')
+
+    def test_cors_denies_unrecognized_origin_before_an_upstream_call(self):
+        origin = 'https://app.example.invalid'
+        calls = []
+        def fetch(*_):
+            calls.append(True)
+            return self.market()
+        service = self.service(fetch)
+        with ThreadingHTTPServer(('127.0.0.1', 0), live['Handler']) as server:
+            server.app_origin = live['https_origin'](origin)
+            server.discovery = service
+            thread = Thread(target=server.serve_forever, kwargs={'poll_interval':0.01})
+            thread.start()
+            try:
+                endpoint = (f'http://127.0.0.1:{server.server_port}/nearby-live'
+                            '?category=events&country=AT&lat=47.27&lon=11.40&radius=5')
+                for headers in ({}, {'Origin': origin + '.other.invalid'}):
+                    with self.assertRaises(urllib.error.HTTPError) as rejected:
+                        urllib.request.urlopen(urllib.request.Request(endpoint, headers=headers), timeout=3)
+                    self.assertEqual(rejected.exception.code, 403)
+                self.assertEqual(calls, [])
+                with urllib.request.urlopen(urllib.request.Request(endpoint, headers={'Origin':origin}),
+                                            timeout=3) as response:
+                    self.assertEqual(response.headers['Access-Control-Allow-Origin'], origin)
+                    self.assertEqual(response.headers['Vary'], 'Origin')
+                    self.assertNotIn('Access-Control-Allow-Credentials', response.headers)
+                    self.assertIn(b'Fixture', response.read())
+                self.assertEqual(len(calls), 1)
+            finally:
+                server.shutdown()
+                thread.join()
+
+    def test_experimental_trail_source_accounts_for_both_calls_and_respects_cooldown(self):
+        def limited(endpoint, *_):
+            raise urllib.error.HTTPError(endpoint, 429, '', {'Retry-After':'1800'}, None)
+        service = self.service(limited, {'NEARBY_ENABLE_WIKI_TRAILS':'1'})
+        self.assertEqual(service.search('outdoors', AREA, RADIUS)['feeds']['wiki_trails'], 'http_429')
+        self.assertEqual(service.counters['minute']['wiki_trails'], 2)
+        another = ('se', 59.33, 18.07)
+        self.assertEqual(service.search('outdoors', another, RADIUS)['feeds']['wiki_trails'], 'cooldown')

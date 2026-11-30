@@ -2,6 +2,7 @@
 <html lang="is">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="nearby-live-endpoint" content="https://live.example.invalid/nearby-live">
 <title>Uppgötva nágrennið — yfirfarnar færslur</title>
 <link rel="stylesheet" href="../../nearby-discovery.css">
 <button id="open">Uppgötva</button>
@@ -47,7 +48,7 @@
   window.fetch = async (url, options) => {
     url = new URL(url);
     if (url.pathname.endsWith('/nearby-live')) {
-      if (url.origin !== location.origin || options.credentials !== 'omit' ||
+      if (url.origin !== 'https://live.example.invalid' || options.credentials !== 'omit' ||
           options.referrerPolicy !== 'no-referrer' ||
           [...url.searchParams.keys()].sort().join(',') !== 'category,country,lat,lon,radius') {
         throw new Error('Unexpected live discovery request');
@@ -63,10 +64,16 @@
     if (url.hostname === 'www.wikidata.org' && url.searchParams.get('ids') === 'Q42') {
       enrichmentCalls++;
       if (options.credentials !== 'omit' || url.searchParams.has('latitude')) throw new Error('Private enrichment request');
+      const year = value => ({rank:'normal', mainsnak:{snaktype:'value', datavalue:{value:{
+        time:'+' + value + '-01-01T00:00:00Z', precision:9,
+        calendarmodel:'http://www.wikidata.org/entity/Q1985727',
+      }}}});
+      const cited = {...year(1793), references:[{snaks:{P248:[{datavalue:{value:{id:'Q7'}}}]}}]};
       return Response.json({entities:{Q42:{id:'Q42',type:'item',labels:{en:{value:'Prufumarkaður'}},
         claims:{P625:[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:{
           globe:'http://www.wikidata.org/entity/Q2', latitude:46.0569, longitude:14.5058,
-        }}}}]},sitelinks:{iswiki:{title:'Prufumarkaður'},enwiki:{title:'Fixture market'}}}}});
+        }}}}],P571:[cited],P1619:[year(1900),year(1901)]},
+        sitelinks:{iswiki:{title:'Prufumarkaður'},enwiki:{title:'Fixture market'}}}}});
     }
     const isGenerated = url.pathname.endsWith('/nearby-generated.json') && !url.search;
     const isReviewed = url.pathname.endsWith('/nearby-reviewed.json') && url.search === '?v=1';
@@ -179,6 +186,8 @@
     }
     assert(enrichmentCalls === 1 && cards()[0].textContent.includes('Fróðleikur á íslensku'),
            'The exact entity did not produce an Icelandic reference');
+    assert(cards()[0].querySelector('a[href="https://www.wikidata.org/wiki/Q42#P571"]')?.textContent.includes('1793') &&
+           !cards()[0].textContent.includes('1900'), 'Unambiguous cited history was not distinguished from other claims');
     stop = {id:'bergen', label:'Bergen', latitude:60.39137, longitude:5.32243, country_code:'NO'};
     discovery.contextChanged();
     const publicItem = {latitude:60.39, longitude:5.32, country:'NO', validUntil:'2026-12-06'};

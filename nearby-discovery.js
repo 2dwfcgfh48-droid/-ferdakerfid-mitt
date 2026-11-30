@@ -5,6 +5,7 @@ const active=new Set(['sights','food','practical']);
 const filters={sights:[['all','Allt'],['historic','Sögustaðir'],['museums','Söfn'],['churches','Kirkjur']],food:[['all','Allt'],['restaurants','Veitingastaðir'],['wine','Vínbarir'],['cafes','Kaffihús']],practical:[['all','Allt'],['pharmacy','💊 Apótek'],['medical','🏥 Læknisþjónusta'],['dentist','🦷 Tannlæknar'],['atm','🏧 Hraðbankar'],['groceries','🛒 Matvöruverslanir'],['toilets','🚻 Almenningssalerni'],['hairdresser','💇 Hárgreiðsla'],['luggage','🧳 Farangursgeymsla',true],['water','🚰 Drykkjarvatn'],['charging','🔌 Hleðslustöðvar'],['bikerepair','🛠️ Hjólaviðgerðir',true]]};
 const reviewedKinds={event:'Viðburður',market:'Markaður',walking:'Gönguleið',
  bicycle_rental:'Hjólaleiga',boat_rental:'Bátaleiga',nature_reserve:'Friðlýst náttúrusvæði',
+ walking_trail:'Skráð gönguleið',bicycle_trail:'Skráð hjólaleið',
  webcam:'Vefmyndavél',sight:'Áhugaverður staður',food:'Matur og drykkur',practical:'Hagnýt þjónusta'};
 const cuisineOptions=[['indian','Indverskur'],['nepalese','Nepalskur'],['japanese','Japanskur'],['sushi','Sushi'],['mexican','Mexíkóskur'],['lebanese','Líbanskur'],['moroccan','Marokkóskur'],['italian','Ítalskur'],['steak_house','Steikhús'],['regional','Staðbundinn matur']];
 const hasCategory=(p,key)=>(Array.isArray(p.categories)?p.categories:[]).some(c=>typeof c==='string'&&(c===key||c.startsWith(key+'.')));
@@ -135,8 +136,10 @@ function mount({host,button,context,request,showPoints,clearPoints}){
       :data.expired?'Yfirferð gagna fyrir þessa leit er útrunnin.':'Engar yfirfarnar færslur fyrir þessa leit.';
     if(results.length&&data.expired)status.textContent+=' Eldri færslum var sleppt.';
     if(data.partial)status.textContent+=' Hluti gagna er óaðgengilegur.';
+    if(data.quotaLimited)status.textContent+=' Veita hefur tímabundið takmarkað leit vegna kvóta.';
     if(key==='events'&&subtype!=='market'&&!data.calendarAvailable)status.textContent+=' Dagsett dagskrá er ekki tiltæk fyrir þessa leit.';
     if(results.some(p=>p.stale))status.textContent+=' Eldri færslur eru merktar.';
+    if(!results.length&&data.retryable&&!data.quotaLimited){retry=true;more.hidden=false}
     return;
    }
    status.textContent='Sóttir staðir: '+results.length+'. Heildarfjöldi óþekktur.';
@@ -150,6 +153,7 @@ function mount({host,button,context,request,showPoints,clearPoints}){
  }
  function addResult(p,center,usesReviewed){const card=node('article',null,'nearby-result');card.dataset.nearbyResult=p.id;const details=node('details'),overview=node('summary',null,'nearby-result-overview'),body=node('div',null,'nearby-result-details');const copy=node('span',null,'nearby-result-copy');copy.append(node('strong',p.name));overview.append(copy);
     const publicKind=usesReviewed?reviewedKinds[p.kind]:null;
+    const trailReference=usesReviewed&&p.provider==='wiki_trails';
     const km=Number.isFinite(p.distance_m)?(p.distance_m<1000?p.distance_m+' m':(p.distance_m/1000).toLocaleString('is-IS',{maximumFractionDigits:1})+' km'):'';const meta=[km?km+' frá leitarmiðju':'',publicKind||kind(p)].filter(Boolean).join(' · ');if(meta)copy.append(node('span',meta,'notice'));
     details.append(overview,body);card.append(details);if(p.address)body.append(node('p',p.address,'notice'));
     if(publicKind){
@@ -160,11 +164,12 @@ function mount({host,button,context,request,showPoints,clearPoints}){
      if(p.kind==='walking'&&p.lengthKm)body.append(node('p','Leiðarlengd: '+p.lengthKm.toLocaleString('is-IS')+' km.','notice'));
      if(p.stale)body.append(node('p','Eldri skráning. Ekki tókst að uppfæra hana.','notice'));
      if(p.kind==='webcam'&&p.listsLive)body.append(node('p','Veitan skráir lifandi spilara.','notice'));
+     if(trailReference)body.append(node('p','Kortapunktur er tilvísun. Sjá nánar í heimildinni.','notice'));
     }
     const labels=(Array.isArray(p.cuisines)?p.cuisines:[]).map(c=>cuisineOptions.find(x=>x[0]===c)?.[1]).filter(Boolean);if(labels.length)body.append(node('p',labels.join(' · '),'notice'));
     const actions=node('div',null,'nearby-actions');const map=node('button','Sýna á korti','btn small');map.type='button';map.onclick=()=>showPoints([p],true);actions.append(map);
     const url=new URL('https://www.google.com/maps/dir/');url.searchParams.set('api','1');url.searchParams.set('destination',p.latitude+','+p.longitude);url.searchParams.set('origin',center[1]+','+center[0]);url.searchParams.set('travelmode',mode.value);
-    const nav=node('a','Leiðsögn í Google Maps ↗','btn small');nav.href=url.href;nav.target='_blank';nav.rel='noopener noreferrer';actions.append(nav);
+    if(!trailReference){const nav=node('a','Leiðsögn í Google Maps ↗','btn small');nav.href=url.href;nav.target='_blank';nav.rel='noopener noreferrer';actions.append(nav)}
     const publicLinks=[['Heimild ↗',p.source],['Opinberir miðar ↗',p.tickets]];
     if(p.provider==='helsinki_events')publicLinks.push(['Linked Events · CC BY 4.0','https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta']);
     if(p.provider==='paris_events')publicLinks.push(['Paris Data · ODbL','https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/']);

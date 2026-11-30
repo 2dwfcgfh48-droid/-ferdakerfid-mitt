@@ -21,6 +21,7 @@ import urllib.parse
 
 
 catalog = runpy.run_path(str(Path(__file__).with_name('refresh-catalog.py')))
+wiki_trails = runpy.run_path(str(Path(__file__).with_name('wiki-trails.py')))
 probe = catalog['probe']
 SOURCES = {
     'sights': ('geoapify_sights', 'opentripmap'),
@@ -49,6 +50,17 @@ def parse_query(query):
     rounded = round(lat, 2), round(lon, 2)
     # The client still applies its exact radius. Add a margin for the rounded centre.
     return category, (country.lower(), *rounded), math.ceil(radius / 5) * 5000 + 1000
+
+
+def https_origin(value):
+    try:
+        parsed = urllib.parse.urlsplit(value)
+        if (parsed.scheme == 'https' and parsed.hostname and
+                parsed.netloc == parsed.hostname and value == 'https://' + parsed.hostname):
+            return value
+    except ValueError:
+        pass
+    raise argparse.ArgumentTypeError('Expected an exact HTTPS origin without a path or port')
 
 
 def collect_special(source, area, radius, day, fetch, env):
@@ -94,7 +106,7 @@ class Discovery:
         self.windows = {'minute': None, 'day': None}
         self.pool = ThreadPoolExecutor(max_workers=4)
 
-    def spend(self, quota, now):
+    def spend(self, quota, now, cost=1):
         if now < self.cooldowns.get(quota, 0):
             return 'cooldown'
         for window, duration in (('minute', 60), ('day', 86400)):
@@ -102,10 +114,10 @@ class Discovery:
             if self.windows[window] != period:
                 self.counters[window].clear()
                 self.windows[window] = period
-        if any(self.counters[window][quota] >= cap for window, cap in BUDGETS.items()):
+        if any(self.counters[window][quota] + cost > cap for window, cap in BUDGETS.items()):
             return 'budget'
         for counter in self.counters.values():
-            counter[quota] += 1
+            counter[quota] += cost
         return None
 
     def feed(self, source, area, radius, interactive=True):
@@ -124,7 +136,7 @@ class Discovery:
                 return self.cached(entry, now, 'pending')
             if quota in probe['KEYS'].values() and not self.env.get(quota, '').strip():
                 return self.cached(entry, now, 'missing_key')
-            stop = self.spend(quota, now)
+            stop = self.spend(quota, now, cost=2 if source == 'wiki_trails' else 1)
             if stop:
                 return self.cached(entry, now, stop)
             self.inflight.add(key)
@@ -149,7 +161,10 @@ class Discovery:
         collect = collect_special if source in ('windy', 'opentripmap') else catalog['collect']
         provider_area = (catalog['MUNICIPAL'][source][0], *area[1:]) if source in catalog['MUNICIPAL'] else area
         try:
-            status, items = collect(source, provider_area, radius, day, fetch, self.env)
+            if source == 'wiki_trails':
+                status, items = wiki_trails['collect'](area, radius, day, fetch)
+            else:
+                status, items = collect(source, provider_area, radius, day, fetch, self.env)
             finished = self.clock()
             with self.lock:
                 fresh, keep = WINDOWS.get(source, (1800, 7200) if source in catalog['MUNICIPAL']
@@ -187,6 +202,8 @@ class Discovery:
         if category == 'events':
             sources += tuple(source for source, (cc, anchor, _) in catalog['MUNICIPAL'].items()
                              if area[0] in ('', cc) and probe['distance'](anchor, *area[1:]) < radius + 20000)
+        if category == 'outdoors' and self.env.get('NEARBY_ENABLE_WIKI_TRAILS') == '1':
+            sources += ('wiki_trails',)
         if category == 'sights':
             first = self.feed(sources[0], area, radius)
             responses = (first,) if first[1] and not first[2] else (first, self.feed(sources[1], area, radius))
@@ -221,6 +238,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self.path.startswith('/nearby-live?'):
             self.send_error(404)
             return
+        app_origin = getattr(self.server, 'app_origin', None)
+        if app_origin and self.headers.get_all('Origin') != [app_origin]:
+            self.send_error(403)
+            return
         target = urllib.parse.urlsplit(self.path)
         try:
             if len(target.query) > 160:
@@ -235,6 +256,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Cache-Control', 'no-store')
+        if app_origin:
+            self.send_header('Access-Control-Allow-Origin', app_origin)
+            self.send_header('Vary', 'Origin')
         self.send_header('Content-Length', str(len(data)))
         self.end_headers()
         try:
@@ -246,6 +270,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8766)
+    parser.add_argument('--app-origin', type=https_origin)
     args = parser.parse_args()
     discovery = Discovery()
     stop = threading.Event()
@@ -256,6 +281,7 @@ def main():
 
     with ThreadingHTTPServer(('127.0.0.1', args.port), Handler) as server:
         server.discovery = discovery
+        server.app_origin = args.app_origin
         threading.Thread(target=maintain, daemon=True).start()
         try:
             server.serve_forever()

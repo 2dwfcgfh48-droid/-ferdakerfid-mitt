@@ -1,0 +1,53 @@
+# Uppgötva nágrennið — hýsing og tækjapróf
+
+## Tenging við vefinn
+
+Ferðakerfið hefur GitHub Pages-birtingu samkvæmt verkefnasögunni. GitHub Pages keyrir kyrrstæðar skrár. Python-lesþjónustan þarf keyrandi ferli. Sjálfstæð HTTPS-þjónusta á fyrirliggjandi hýsli getur tengst Pages án breytinga á Supabase. Við sömu hýsingu dugar að beina beiðni um `nearby-live` í lesþjónustuna. Staðfestið núverandi birtingarstillingu í GitHub áður en breyting á hýsingu er tekin í notkun. [GitHub Pages og takmarkanir](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
+
+Ódýrasta fyrirkomulagið er eitt lesferli á þegar tiltækum HTTPS-hýsli. GitHub Pages heldur áfram að afhenda appskrárnar. Engin hýsing eða áskrift var stofnuð fyrir þessa vinnugrein.
+
+1. Keyrið lesferlið á lokaðri lykkjutengingu. Tengið tiltæk veituleynigildi aðeins við ferlið á hýsli. Geoapify, OpenTripMap og Windy nota `GEOAPIFY_API_KEY`, `OPENTRIPMAP_API_KEY` og `WINDY_API_KEY`.
+2. Fyrir sjálfstætt lén er aðeins nákvæmur HTTPS-uppruni appsins samþykktur. Ef skráður appuppruni er `https://2dwfcgfh48-droid.github.io` er prófunarskipunin hér að neðan.
+3. Takið eingöngu við HTTPS GET á afmörkuðu `/nearby-live` beiðnislóðinni og beinið því á staðbundna lesferlið. Takmarkið umferð einnig í framhliðinni. Sleppið skráningu á fyrirspurnarstrengnum. Notið eitt ferli á hvert veitulyklasvið á prófunarstigi svo köllunarteljarar og fyrning gildi fyrir alla umferð þess.
+4. Fyrir samþykkta prufubirtingu má setja HTTPS-slóð viðkomandi `/nearby-live` endapunkts í `nearby-live-endpoint` meta-reitinn í viðkomandi prufuafriti. Eina gildið sem fer í HTML er opinber beiðnislóð. Tómur reitur notar sama uppruna. Útgáfa sem fær 404 notar fyrirliggjandi gagnaleiðir.
+5. Við lok prufu má tæma meta-reitinn aftur. Viðbótarflæðið sendir námunduð hnit og leitarstillingar. Upprunatakmörkun í vafra er CORS-vörn og API-kvótavörn þarf áfram á þjóni.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python tests/nearby/live-discovery.py --port 8766 \
+  --app-origin https://2dwfcgfh48-droid.github.io
+```
+
+Prófið fyrst með tilbúnum áfangastöðum. Á vélinni sem keyrir þjónustuna má kanna hvort réttur uppruni fái svar og annar uppruni fái 403. Skiptið út upprunanum ef staðfest Pages-lén er annað.
+
+```sh
+curl -i -H 'Origin: https://2dwfcgfh48-droid.github.io' \
+  'http://127.0.0.1:8766/nearby-live?category=events&lat=45.90&lon=6.13&radius=5&country=FR'
+```
+
+## Safari-prufa á iPhone og iPad
+
+Á eigin tölvu á sama, treysta Wi-Fi-neti og prófunartækið, keyrið úr rót vinnugreinarinnar:
+
+```sh
+python tests/nearby/device-server.py --lan --port 8765
+```
+
+Opnið `http://<innra-IP-tölvunnar>:8765/` í Safari. Tækjasýnin notar raunverulega Uppgötva-einingu og samþykkta stíla hennar ásamt tilbúnum áfangastöðum og þjónustusvörum. Kortaaðgerðir sýna stýrt úttak undir spjaldinu. Einangrunin gildir bæði á localhost og þegar LAN-hamur er valinn. Tækjasýnin les hvorki appforsíðuna, ferðagagnaskrár, API-lykla né fjartengingar.
+
+- Opnið alla sex flokkana og prófið dagaval, radíus, opnun færslu, kortahnapp, afturleið og lokun. Prófið bæði lóðrétta og lárétta stöðu.
+- Veljið eldri gögn, tómt svar, kvóta og þjónustuvillu í fellivalinu. Prófið að loka spjaldinu meðan seint svar er í vinnslu og opna aftur.
+- Ytri hnappar sýna heiti aðgerðar í prófunarúttakinu. Þetta leyfir að skoða viðmótið án þess að yfirgefa prófunarsýnina.
+- Stöðvið ferlið með Ctrl+C þegar prófun lýkur. Í skýjaumhverfinu var aðeins SSH-port tiltækt. LAN-hamur hér er fyrir tölvu sem prófunartækið getur náð til.
+
+## Viðbótarveitur
+
+Geoapify leiðarprófið reiknar leið milli tveggja valinna opinberra punkta. Prófið athugar samhengi línunnar, fjarlægð, endapunkta og skýrt val á göngu eða hjóli. Prófið losar engin raunveruleg ferðagögn til veitunnar.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python tests/nearby/route-probe.py \
+  --mode hike --start 46.556675,11.765165 --end 46.549250,11.793963
+PYTHONDONTWRITEBYTECODE=1 python tests/nearby/route-probe.py \
+  --mode bicycle --start 47.774732,9.027492 --end 47.789538,9.0549636
+```
+
+Wikimedia-leitarprófið fyrir skráðar leiðir má prófa með `NEARBY_ENABLE_WIKI_TRAILS=1` á lesþjónustunni þegar kvótaskilyrði leyfa. Það krefst ótvíræðrar tegundar og samsvarandi hnita á Wikipedia og Wikidata. Kortamerkið er tilvísunarpunktur og heimildin fylgir. Gagnaleið er sjálfgefið óvirk meðan samfelld raunprófun hennar bíður.

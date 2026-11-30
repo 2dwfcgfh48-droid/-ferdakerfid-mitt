@@ -323,3 +323,39 @@ curl 'http://127.0.0.1:8766/nearby-live?category=events&lat=47.27&lon=11.40&radi
 21 Python-próf stóðust, m.a. samhliða beiðnir, kvótaþak, HTTP 429, tómt svar, tímamörk, regluleg endurnýjun, hörð fyrning og OpenTripMap-varaleit. Chromium skilaði 26 stýrðum athugunum á nýja flæðinu, 114 fyrri varðveisluathugunum og 5 samþættum raunathugunum, hverju sinni við 320, 393 og 1280 px. Kortaviðbrögð voru prófuð með stýrðum kortakrókum og raun-iPhone/iPad þarf síðar.
 
 `live-discovery.py` hlustar aðeins á `127.0.0.1`. Staðbundið sama-uppruna tengi vísar `nearby-live` í þjónustuna. Núverandi stöðugi vefhýsill þarf samsvarandi leið fyrir virka söfnun, eða notar fyrirliggjandi skrár og veitur. Bakgrunnsuppfærsla er virk meðan þetta ferli er í gangi. Engin ný hýsing eða dreifing var virkjað. Full dagsett viðburðaþekja, almenn göngugögn og full sjálfvirk efnisþekja eru áfram opin. Breytingarnar takmarkast við vinnugreinina og leynigildaskönnun er framkvæmd fyrir ýtingu.
+
+## Lota 10 — leiðir, heimildastudd saga og tækjaprófun, 30. nóvember 2026
+
+Byggt á `771d22c` á `codex/hug-03-04-coverage`. Lesin voru vinnuskjölin og viðeigandi ákvæði verkefnalista um heimildir, göngu- og hjólaleiðir og varðveislu. Sérstök afhending Vinnsluspjalls 6 var áfram ótiltæk.
+
+### Veitur og gögn
+
+- Geoapify Routing stóðst tvö raunpróf með tveimur opinberum endapunktum í hvoru. Gönguleið í Dólómítafjöllum var 3.949 m, með 268 línumótum og 31/12 m fráviki við endapunkta. Hjólaleið við Konstanz var 4.738 m, með 195 línumótum og 26/146 m fráviki. Nýtt prófunartól hafnar rofinni línu, ógildum hnitum, of miklu fráviki frá tiltækum endapunktum og ósamræmi í lengd. Þetta sannreynir reiknaðar leiðarlínur á sýnisstöðum. Aðgengi, öryggi og opinber leiðamerking standa utan prófsins. [Geoapify Routing](https://apidocs.geoapify.com/docs/routing/routing/)
+- Viðbótarleið sem notar Wikipedia og Wikidata fyrir skráðar göngu- og hjólaleiðir er útfærð sem stillanleg prufa. Hún krefst skýrrar Wikidata-tegundar og samsvörunar hnita við Wikipedia. Tilvísunarpunktur í appi fær heimild og sérstaka merkingu. Raunleit skilaði frambjóðendum og Wikidata-tegundir voru lesnar fyrir Laugaveg, West Highland Way og EV6. Enda-í-enda keyrslan fékk HTTP 429. Prufan er óvirk sjálfgefið og notar tvö kvótaköll þegar hún er virkjuð. [Wikidata Laugavegur](https://www.wikidata.org/wiki/Q151268), [Wikidata EV6](https://www.wikidata.org/wiki/Q3060537)
+- OpenAgenda birtir dagsetningar og staðsetningu, meðal annars fyrir opinber dagskrársöfn Toulouse og Bordeaux. Birtur gagnastaðall er tiltækur en API-aðgangur fékk CONNECT 403. Markaðsskrá Brussel inniheldur staðsetningar og skráða opnunartíma. Sama netgátt stöðvaði vélrænt próf. Menningarstaðaskrá Brussel er staðaskrá og staðfestir enga viðburðadagsetningu. Fyrri varaleiðir halda áfram. [OpenAgenda JSON](https://developers.openagenda.com/en/evenements/export-json/), [Toulouse](https://openagenda.com/en/toulouse), [Markaðir Brussel](https://opendata.brussels.be/explore/assets/marches-plein-air-vbx/view/)
+
+Nýtt raunúrtak á tveimur áfangastöðum sem standa utan borgarlista. Tölurnar eru samþykktar færslur við þjónustuendapunkt fyrir 5 km leit með 1 km námundunarauka. Nákvæm fjarlægð er áfram síuð í viðmótinu.
+
+| Áfangastaður | Staðir | Markaðsstaðir | Matur | Útivist og leigur | Vefmyndavélar | Hagnýtt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Aarhus | 25 | 1 | 25 | 6 | 5 | 11 |
+| Valparaíso | 25 | 5 | 25 | 6 | 2 | 17 |
+
+Markaðsfærslur gefa ekki dagsetta dagskrá. Hermipróf ná til reglulegrar endurnýjunar, samhliða beiðna, tóms svars, útrunninna gagna, villu og kvótatakmörkunar. Viðmótið sýnir nú kvótastöðu sérstaklega og býður handvirka endurtilraun þegar leitin er tóm vegna tímabundinnar þjónustuvillu.
+
+### Staðarsaga og heimildir
+
+Nákvæm samsvörun á Wikidata-auðkenni, heiti og hnitum opnar fyrir hnitmiðaðar íslenskar staðreyndalínur um upphaf eða opinbera opnun. Aðeins ótvírætt ár með tilvitnun í heimild er birt. Færslan vísar í nákvæma Wikidata-eigind. Ósamhljóða ár og dagsetningar án heimilda birtast ekki. Fyrirliggjandi myndasíun fyrir rétt viðfangsefni, höfund, leyfi og uppruna heldur sér. Wikidata-raunsvör fyrir Louvre og Eiffelturninn sýndu tímasetningar með heimildum. Íslensk heiti og tilvísanir voru prófuð í vafra með stýrðum svörum. [Louvre P1619](https://www.wikidata.org/wiki/Q19675#P1619), [Eiffelturninn P571](https://www.wikidata.org/wiki/Q243#P571)
+
+### Hýsing og einangrað umhverfi
+
+GitHub staðfesti `main` sem sjálfgefna grein. Fyrri skjöl tilgreina GitHub Pages. Opinbera Pages-slóðin fékk CONNECT 403 frá vinnuvélinni og núverandi Pages-birtingarstilling var ótiltæk í GitHub-tenglinum. Kyrrstæð Pages-hýsing styður ekki Python-lesferlið. Þessi grein bætir við valfrjálsum HTTPS-endapunkti í HTML og nákvæmri CORS-afmörkun í lesþjónustunni. Lyklarnir eru eingöngu á þjóninum. Núverandi HTML-reitur er tómur og heldur sama uppruna. Hægt er að tengja þjónustu á fyrirliggjandi HTTPS-hýsli síðar án breytinga á Supabase. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
+
+`tests/nearby/device-server.py` og tækjasýnin endurnýta raunverulega Uppgötva-einingu og stíla með tilbúnum áfangastöðum. Serverinn afhendir eingöngu leyfðar prófunarskrár, setur CSP með söfnun innan eigin uppruna og hafnar appforsíðu og `.git`-slóðum. Hann býður staðbundinn ham og sérstaklega valinn LAN-ham fyrir Safari á eigin tölvu og tæki á sama neti. Engar viðskiptatengingar, innskráning eða lyklar eru nauðsynleg. Kortaviðbrögð eru hermd. Uppsetning og prófskref eru í `tests/nearby/README.md`.
+
+### Lokaprófanir
+
+- `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py'` skilaði 26 staðnum prófum. Viðbæturnar ná til leiðarlína, samræmingar Wikipedia/Wikidata, CORS gegn röngum uppruna og tækjaprófunargagna.
+- `node --check` fyrir breyttar JavaScript-skrár og `git diff --check` stóðust.
+- Fyrirliggjandi `reviewed.html` skilaði 27 og `coverage.html` 114 staðnum Chromium-athugunum við hverja breidd, 320, 393 og 1280 px. Einangraða tækjasýnin skilaði 11 athugunum við hverja breidd, 393, 768 og 1024 px. Hún var prófuð í Chromium. Raunpróf á Safari í iPhone og iPad bíður.
+- Lota 10 er afmörkuð við vinnugreinina. Engin hýsing, dreifing, sameining, áskrift, Supabase-breyting eða skrif í raunveruleg ferðagögn.

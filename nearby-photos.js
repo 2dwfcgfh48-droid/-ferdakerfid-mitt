@@ -15,6 +15,30 @@ function matches(place,e){
   const r=x=>x*Math.PI/180,h=Math.sin(r(c.latitude-place.latitude)/2)**2+Math.cos(r(c.latitude))*Math.cos(r(place.latitude))*Math.sin(r(c.longitude-place.longitude)/2)**2;return 12742000*Math.asin(Math.sqrt(Math.min(1,h)))<=250;
  });
 }
+function historicalFacts(entity){
+ const facts=[];
+ for(const [property,label] of [['P571','Upphafsár samkvæmt heimild'],['P1619','Ár opinberrar opnunar']]){
+  const dates=values(entity,property);
+  const years=dates.map(date=>{
+   const match=typeof date?.time==='string'&&date.time.match(/^\+(\d{4})-/);
+   return date?.precision>=9&&date.calendarmodel==='http://www.wikidata.org/entity/Q1985727'&&match
+    ?Number(match[1]):null;
+  });
+  const year=years[0];
+  if(!year||year>new Date().getFullYear()||!years.every(value=>value===year))continue;
+  const valid=(entity.claims?.[property]||[]).filter(claim=>claim.rank!=='deprecated'&&claim.mainsnak?.snaktype==='value');
+  const preferred=valid.some(claim=>claim.rank==='preferred')?valid.filter(claim=>claim.rank==='preferred'):valid;
+  const cited=preferred.some(claim=>claim.references?.some(reference=>
+   reference.snaks?.P248?.some(snak=>qid(snak.datavalue?.value?.id))||
+   reference.snaks?.P854?.some(snak=>{
+    try{const url=new URL(snak.datavalue?.value);return url.protocol==='https:'&&!url.username&&!url.password}
+    catch{return false}
+   })
+  ));
+  if(cited)facts.push({label:label+': '+year, url:'https://www.wikidata.org/wiki/'+entity.id+'#'+property});
+ }
+ return facts;
+}
 function metadata(data,file,compactAuthor=false){
  const pages=data?.query?.pages;if(!Array.isArray(pages)||pages.length!==1)return null;
  const p=pages[0],i=p.imageinfo?.[0],m=i?.extmetadata||{};
@@ -55,12 +79,13 @@ function mount({host,thumbnailWidth=240}){
   if(matches(place,entity)){
    if(showReference){
     const article=['iswiki','enwiki'].find(site=>typeof entity.sitelinks?.[site]?.title==='string'&&entity.sitelinks[site].title.trim());
+    reference={article:null,facts:historicalFacts(entity)};
     if(article){
      const title=encodeURIComponent(entity.sitelinks[article].title.trim().replaceAll(' ','_'));
-     reference={url:'https://'+article.slice(0,2)+'.wikipedia.org/wiki/'+title,
+     reference.article={url:'https://'+article.slice(0,2)+'.wikipedia.org/wiki/'+title,
       label:article==='iswiki'?'Fróðleikur á íslensku ↗':'Fróðleikur á ensku ↗'};
-     showReference(reference);
     }
+    showReference(reference);
    }
    const files=values(entity,'P18').filter(f=>typeof f==='string'&&f.length<=250&&!/[|#\u0000-\u001f]/.test(f));
    // Ambiguous image statements are not resolved by guessing.
@@ -90,8 +115,15 @@ function mount({host,thumbnailWidth=240}){
  return {
   watch(place,overview,card,entity,referenceTarget){if(!qid(place.wikidata))return;const job={place,overview,card,entity,own:epoch};
    if(referenceTarget)job.showReference=reference=>{if(job.own!==epoch||!referenceTarget.isConnected||host.hidden)return;
-    const link=document.createElement('a');link.className='btn small';link.href=reference.url;link.textContent=reference.label;
-    link.target='_blank';link.rel='noopener noreferrer';referenceTarget.append(link);
+    const add=(item,target)=>{
+     const link=document.createElement('a');link.href=item.url;link.textContent=item.label;
+     link.target='_blank';link.rel='noopener noreferrer';target.append(link);return link;
+    };
+    if(reference.article)add(reference.article,referenceTarget).className='btn small';
+    for(const fact of reference.facts){
+     const line=document.createElement('p');line.className='notice';add(fact,line);
+     referenceTarget.before(line);
+    }
    };
    if(observer){jobs.set(overview,job);observer.observe(overview)}else overview.parentElement.addEventListener('toggle',()=>{if(overview.parentElement.open&&job.own===epoch){queue.push(job);pump()}},{once:true})},
   reset(){epoch++;active?.abort();queue=[];jobs=new WeakMap();observer?.disconnect();notice?.remove();notice=null}

@@ -4,13 +4,24 @@
 
   const dataUrl = new URL('./nearby-reviewed.json?v=1', document.currentScript.src);
   const generatedUrl = new URL('./nearby-generated.json', document.currentScript.src);
-  const liveUrl = new URL('./nearby-live', document.currentScript.src);
+  const localLiveUrl = new URL('./nearby-live', document.currentScript.src);
+  const liveUrl = configuredLiveUrl(document.querySelector('meta[name="nearby-live-endpoint"]')?.content);
   let liveUnavailable = false;
   const authorities = {
     FR: ['www.paris.fr'],
     FI: ['www.hel.fi', 'palvelukartta.hel.fi'],
   };
-  const outdoorKinds = ['walking', 'bicycle_rental', 'boat_rental', 'nature_reserve'];
+  const outdoorKinds = ['walking', 'walking_trail', 'bicycle_trail', 'bicycle_rental', 'boat_rental', 'nature_reserve'];
+
+  function configuredLiveUrl(value) {
+    if (!value) return localLiveUrl;
+    try {
+      const url = new URL(value);
+      if (url.protocol === 'https:' && !url.port && !url.username && !url.password &&
+          !url.search && !url.hash && url.pathname.endsWith('/nearby-live')) return url;
+    } catch {}
+    return localLiveUrl;
+  }
 
   function isDay(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -35,6 +46,12 @@
   }
 
   function generatedSource(row) {
+    if (row.provider === 'wiki_trails' && ['walking_trail', 'bicycle_trail'].includes(row.kind)) {
+      const source = sourceUrl(row.source, ['en.wikipedia.org']);
+      if (!source) return null;
+      const url = new URL(source);
+      return url.pathname === '/' && /^\?curid=[1-9]\d*$/.test(url.search) ? source : null;
+    }
     if (row.provider === 'windy' && row.kind === 'webcam') {
       return sourceUrl(row.source, ['www.windy.com', 'windy.com']);
     }
@@ -72,7 +89,7 @@
     const seen = new Set();
     let expired = false;
     for (const row of data.items) {
-      const countryOptional = generated && ['windy', 'opentripmap'].includes(row?.provider);
+      const countryOptional = generated && ['windy', 'opentripmap', 'wiki_trails'].includes(row?.provider);
       if (!row || (country && row.country !== country && !(countryOptional && row.country === '')) ||
           typeof row.country !== 'string' || (!/^[A-Z]{2}$/.test(row.country) && !countryOptional) ||
           typeof row.id !== 'string' || !/^[a-z0-9-]+$/.test(row.id) || seen.has(row.id) ||
@@ -179,9 +196,14 @@
     jobs.push((async () => {
       const live = await queryLive(query, signal);
       if (!live) return null;
-      const partial = Object.values(live.feeds || {}).some(status => !['ok', 'empty'].includes(status));
+      const statuses = Object.values(live.feeds || {});
+      const partial = statuses.some(status => !['ok', 'empty'].includes(status));
+      const quotaLimited = statuses.some(status => ['http_429', 'cooldown', 'budget'].includes(status));
+      const retryable = statuses.some(status => ['network_error', 'invalid_response', 'invalid_items'].includes(status) ||
+        /^http_5\d\d$/.test(status));
       const utcDay = new Date().toISOString().slice(0, 10);
-      return {...select(live, query, utcDay, true), partial, calendarAvailable: live.calendarAvailable === true};
+      return {...select(live, query, utcDay, true), partial, quotaLimited, retryable,
+        calendarAvailable: live.calendarAvailable === true};
     })());
     if (hasSnapshots) jobs.push(load(generatedUrl, signal).then(data => select(data, query, day, true)));
     const catalogs = await Promise.allSettled(jobs);
@@ -200,10 +222,13 @@
       }
     }
     results.sort((a, b) => a.distance - b.distance || a.id.localeCompare(b.id));
+    const missing = catalogs.some(result => result.status === 'rejected');
     return {results, expired: available.some(catalog => catalog.expired),
       calendarAvailable: available.some(catalog => catalog.calendarAvailable) ||
         results.some(row => row.kind === 'event'),
-      partial: catalogs.some(result => result.status === 'rejected') || available.some(catalog => catalog.partial)};
+      partial: missing || available.some(catalog => catalog.partial),
+      quotaLimited: available.some(catalog => catalog.quotaLimited),
+      retryable: missing || available.some(catalog => catalog.retryable)};
   }
 
   window.NearbyReviewed = {search, isDay, today};
