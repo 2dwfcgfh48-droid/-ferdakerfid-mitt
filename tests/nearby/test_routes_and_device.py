@@ -1,7 +1,13 @@
 import datetime as dt
+from http.client import HTTPConnection
+import json
 from pathlib import Path
+import re
 import runpy
+from threading import Thread
 import unittest
+from unittest.mock import patch
+from urllib.parse import urljoin
 
 
 HERE = Path(__file__).parent
@@ -49,3 +55,68 @@ class RouteAndDeviceTest(unittest.TestCase):
             self.assertRegex(row['id'], r'^[a-z0-9-]+$')
         self.assertNotIn('index.html', device['FILES'])
         self.assertIn("connect-src 'self'", device['CSP'])
+
+
+class DeviceHTTPTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = device['ThreadingHTTPServer'](('127.0.0.1', 0), device['DeviceHandler'])
+        cls.addClassCleanup(cls.server.server_close)
+        thread = Thread(target=cls.server.serve_forever, kwargs={'poll_interval': 0.01}, daemon=True)
+        thread.start()
+        cls.addClassCleanup(thread.join)
+        cls.addClassCleanup(cls.server.shutdown)
+
+    def request(self, path, method='GET'):
+        connection = HTTPConnection('127.0.0.1', self.server.server_port, timeout=5)
+        try:
+            connection.request(method, path)
+            response = connection.getresponse()
+            return response.status, dict(response.getheaders()), response.read()
+        finally:
+            connection.close()
+
+    def test_entry_pages_and_assets(self):
+        for page in ('/', '/uppgotva-tengiprof.html', '/fresh/', '/stale/'):
+            with self.subTest(page=page):
+                status, headers, html = self.request(page)
+                self.assertEqual((status, headers['Content-Type']), (200, 'text/html; charset=utf-8'))
+                self.assertEqual(headers['Cache-Control'], 'no-store')
+                self.assertIn(b'<title>Fer', html)
+                status, head_headers, body = self.request(page, 'HEAD')
+                self.assertEqual((status, head_headers['Content-Length'], body), (200, str(len(html)), b''))
+                assets = re.findall(r'(?:src|href)="(\./[^"]+\.(?:js|css))"', html.decode())
+                self.assertEqual(len(assets), 6)
+                for asset in assets:
+                    status, headers, body = self.request(urljoin(page, asset))
+                    mime = 'text/css' if asset.endswith('.css') else 'text/javascript'
+                    self.assertEqual((status, headers['Content-Type']), (200, mime + '; charset=utf-8'))
+                    self.assertTrue(body)
+
+    def test_fixture_routes_and_isolation(self):
+        query = '?category=events&lat=48.85&lon=2.35&radius=5&country=FR'
+        for prefix, stale in (('/', False), ('/stale/', True)):
+            with self.subTest(prefix=prefix):
+                status, headers, body = self.request(prefix + 'nearby-live' + query)
+                self.assertEqual((status, headers['Content-Type']), (200, 'application/json'))
+                self.assertEqual(json.loads(body)['items'][0]['stale'], stale)
+                for catalog in ('nearby-reviewed.json?v=1', 'nearby-generated.json'):
+                    status, _, body = self.request(prefix + catalog)
+                    self.assertEqual((status, json.loads(body)['items']), (200, []))
+        status, headers, body = self.request('/empty')
+        self.assertEqual((status, headers['Location'], headers['Content-Length'], body), (302, '/empty/', '0', b''))
+        self.assertEqual(self.request('/outage/nearby-live' + query)[0], 503)
+        for path in ('/index.html', '/fresh/index.html', '/.git/config', '/fresh/../index.html'):
+            status, headers, _ = self.request(path)
+            self.assertEqual((status, headers['Content-Type']), (404, 'text/plain; charset=utf-8'))
+
+    def test_peer_disconnect_is_handled_without_hiding_other_errors(self):
+        handler = object.__new__(device['DeviceHandler'])
+        for error in (ConnectionResetError, BrokenPipeError):
+            handler.close_connection = False
+            with patch.object(device['BaseHTTPRequestHandler'], 'handle', side_effect=error):
+                handler.handle()
+            self.assertTrue(handler.close_connection)
+        with patch.object(device['BaseHTTPRequestHandler'], 'handle', side_effect=ValueError):
+            with self.assertRaises(ValueError):
+                handler.handle()

@@ -395,3 +395,16 @@ Einangraða prófunarferðin nær til Napólí, Rómar, Tenerife, Garda, Kaupman
 ### Lokaprófanir
 
 `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py'` skilaði 28 staðnum prófum. `node --check`, JSON-lestur og `git diff --check` stóðust. Chromium skilaði 27 stýrðum athugunum á yfirförnu flæði og 114 varðveisluathugunum við hverja af breiddunum 320, 393 og 1280 px. Einangraða tækjasýnin skilaði 20 athugunum við hverja af breiddunum 393, 768 og 1024 px. Raunpróf á iPhone og iPad bíða. Lokaskönnun fer fram fyrir ýtingu. Vinnan er eingöngu á GitHub-vinnugreininni. Engin opinber birting, gjaldskyld þjónusta, sameining, breyting á Supabase eða skrif í raunveruleg ferðagögn.
+
+## Viðgerð á LAN-tækjaprófi, 30. nóvember 2026
+
+Grunncommit `ba622aa`. Notandi komst að þjóninum á raunverulegum iPhone en fékk tómt JSON í Safari á `/` og `/uppgotva-tengiprof.html`. MacBook með Python 3.9.6 skráði einnig `ConnectionResetError` (errno 54).
+
+Á grunncommit endurgerði HTTP-próf `404 application/json` með `{}` á `/uppgotva-tengiprof.html`. `/` svaraði með 302 og eftir áframsendingu skilaði `/fresh/` HTML í vinnuumhverfinu. Tóma svarið á `/` var ekki endurgert þar. Stýrt TCP-rof við lestur hauslína endurgerði sams konar undantekningu á Linux (errno 104). Fyrri villumeðhöndlun náði aðeins til skrifa á svarbol.
+
+- `tests/nearby/device-server.py` skilar nú einangruðu HTML beint á `/` og `/uppgotva-tengiprof.html`. Hlutfallslegar slóðir að JavaScript, CSS og tilbúnum gögnum virka bæði frá inngönguslóðunum og undir sviðsmyndum. `HEAD` skilar réttum hausum. Þjónninn afgreiðir eðlilegt tengingarrof í beiðnimeðhöndlun og heldur áfram að svara.
+- `tests/nearby/device.js` notar nú `new Response(...)` fyrir hermd Wikimedia-svör, svo þau virki í vöfrum án `Response.json()`. `tests/nearby/test_routes_and_device.py` prófar HTTP-svör, MIME-gerðir, tengingarrof og lokun á slóðum að appforsíðu og `.git`. `tests/nearby/README.md` skráir uppfærð ræsiskref og slóð.
+- `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/nearby -p 'test_*.py'` skilaði 31 staðnu prófi í Python 3.12.14. Í Python 3.9.6 stóðust öll sex prófin í `test_routes_and_device.py`. Ræst var með `--lan` í 3.9.6 og athugað að báðar inngönguslóðir og `/fresh/` skiluðu HTTP 200 og réttu HTML. Stýrt TCP-rof skilaði engri villurakningu og næstu beiðnir tókust. Fjögur eldri dagsetningapróf veitusvara brugðust í heildarsafninu á 3.9.6, bæði á grunncommit og eftir viðgerð.
+- Chromium með `Response.json()` fjarlægt skilaði 20 staðnum athugunum á tækjasýninni við hverja breidd, 393, 768 og 1024 px, gegn þjóninum á Python 3.9.6. Fyrirliggjandi `reviewed.html` skilaði 27 og `coverage.html` 114 staðnum athugunum við hverja breidd, 320, 393 og 1280 px. `node --check tests/nearby/device.js` og `git diff --check` stóðust.
+
+Næsta staðfesting er endurpróf á iPhone í Safari eftir að eldri þjónn hefur verið stöðvaður og ný útgáfa ræst með `python3 tests/nearby/device-server.py --lan`. Slóð á MacBook með sama Wi-Fi-vistfang er `http://10.0.1.65:8765/uppgotva-tengiprof.html`. Fyrirsögnin er **Uppgötva nágrennið — tækjapróf**.

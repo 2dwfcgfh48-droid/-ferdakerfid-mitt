@@ -26,13 +26,15 @@ curl -i -H 'Origin: https://2dwfcgfh48-droid.github.io' \
 
 ## Safari-prufa á iPhone og iPad
 
-Sækið og afþjappið [ZIP-skrá vinnugreinarinnar](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/archive/refs/heads/codex/hug-03-04-coverage.zip). Notið tölvu með Python 3 á sama trausta Wi-Fi-neti og tækið. Opnið Terminal í afþjappaðri möppu og keyrið:
+Stöðvið eldri prófunarþjón með Ctrl+C. Sækið og afþjappið [nýjustu ZIP-skrá vinnugreinarinnar](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/archive/refs/heads/codex/hug-03-04-coverage.zip). Notið tölvu með Python 3.9.6 eða nýrri útgáfu á sama trausta Wi-Fi-neti og tækið. Opnið Terminal í nýju afþjöppuðu möppunni og keyrið:
 
 ```sh
 python3 tests/nearby/device-server.py --lan
 ```
 
-Opnið slóðina sem birtist við **Opna í Safari** á iPhone eða iPad. Tækjasýnin notar raunverulega Uppgötva-einingu og samþykkta stíla hennar ásamt tilbúnum áfangastöðum og þjónustusvörum. Kortaaðgerðir sýna stýrt úttak undir spjaldinu. Einangrunin gildir bæði á localhost og þegar LAN-hamur er valinn. Tækjasýnin les hvorki appforsíðuna, ferðagagnaskrár, API-lykla né fjartengingar. Ef tölvan er á VPN eða með fleiri nettengi skaltu nota Wi-Fi-vistfang tölvunnar með `:8765` í stað slóðarinnar sem birtist.
+Opnið slóðina sem birtist við **Opna í Safari** á iPhone eða iPad. Ef Wi-Fi-vistfang tölvunnar er `10.0.1.65` er slóðin [http://10.0.1.65:8765/uppgotva-tengiprof.html](http://10.0.1.65:8765/uppgotva-tengiprof.html). Síðan birtir fyrirsögnina **Uppgötva nágrennið — tækjapróf**. Ef tölvan er á VPN eða með fleiri nettengi má skipta IP-tölunni út fyrir Wi-Fi-vistfang tölvunnar.
+
+Tækjasýnin notar raunverulega Uppgötva-einingu og samþykkta stíla hennar ásamt tilbúnum áfangastöðum og þjónustusvörum. Kortaaðgerðir sýna stýrt úttak undir spjaldinu. Einangrunin gildir bæði á localhost og þegar LAN-hamur er valinn. Tækjasýnin les hvorki appforsíðuna, ferðagagnaskrár, API-lykla né fjartengingar.
 
 - Opnið alla sex flokkana og prófið dagaval, radíus, opnun færslu, kortahnapp, afturleið og lokun. Prófið bæði lóðrétta og lárétta stöðu.
 - Prófunarferðin inniheldur Napólí, Róm, Costa Adeje á Tenerife, Garda og Kaupmannahöfn. Í Napólí og Kaupmannahöfn má prófa yfirfarna matarkaflann. París er aukastopp fyrir dagsettan prufuviðburð.

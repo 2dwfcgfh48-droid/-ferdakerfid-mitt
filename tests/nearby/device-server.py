@@ -15,8 +15,10 @@ live = runpy.run_path(str(Path(__file__).with_name('live-discovery.py')))
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / 'tests/nearby'
 SCENARIOS = {'fresh', 'empty', 'outage', 'stale', 'limited', 'delayed'}
+ENTRY_PAGE = 'uppgotva-tengiprof.html'
 FILES = {
     '': (FIXTURES / 'device.html', 'text/html; charset=utf-8'),
+    ENTRY_PAGE: (FIXTURES / 'device.html', 'text/html; charset=utf-8'),
     'device.js': (FIXTURES / 'device.js', 'text/javascript; charset=utf-8'),
     'nearby-reviewed.js': (ROOT / 'nearby-reviewed.js', 'text/javascript; charset=utf-8'),
     'nearby-discovery.js': (ROOT / 'nearby-discovery.js', 'text/javascript; charset=utf-8'),
@@ -69,33 +71,38 @@ def fixture(scenario, category, area):
 
 
 class DeviceHandler(BaseHTTPRequestHandler):
+    def handle(self):
+        try:
+            super().handle()
+        except (BrokenPipeError, ConnectionResetError):
+            # Safari can abandon a request before the response body is written.
+            self.close_connection = True
+
     def log_message(self, *_):
         pass
 
-    def reply(self, status, body, mime='application/json'):
+    def reply(self, status, body, mime='application/json', *, location=None):
         self.send_response(status)
         self.send_header('Content-Security-Policy', CSP)
         self.send_header('Content-Type', mime)
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', str(len(body)))
+        if location:
+            self.send_header('Location', location)
         self.end_headers()
-        try:
+        if self.command != 'HEAD':
             self.wfile.write(body)
-        except (BrokenPipeError, ConnectionResetError):
-            pass
 
     def do_GET(self):
         target = urllib.parse.urlsplit(self.path)
-        if target.path == '/' or target.path[1:] in SCENARIOS:
-            self.send_response(302)
-            self.send_header('Location', '/fresh/' if target.path == '/' else target.path + '/')
-            self.end_headers()
-            return
-        scope, _, name = target.path.lstrip('/').partition('/')
-        if scope not in SCENARIOS:
-            self.reply(404, b'{}')
-            return
+        scope, separator, name = target.path[1:].partition('/')
+        if scope in SCENARIOS:
+            if not separator:
+                self.reply(302, b'', 'text/plain; charset=utf-8', location=target.path + '/')
+                return
+        else:
+            scope, name = 'fresh', target.path[1:]
         if name in FILES:
             path, mime = FILES[name]
             self.reply(200, path.read_bytes(), mime)
@@ -115,7 +122,9 @@ class DeviceHandler(BaseHTTPRequestHandler):
                 time.sleep(3)
             self.reply(200, json.dumps(fixture(scope, category, area)).encode())
         else:
-            self.reply(404, b'{}')
+            self.reply(404, b'Not found.\n', 'text/plain; charset=utf-8')
+
+    do_HEAD = do_GET
 
 
 def local_address():
@@ -135,5 +144,6 @@ if __name__ == '__main__':
     bind = '0.0.0.0' if args.lan else '127.0.0.1'
     with ThreadingHTTPServer((bind, args.port), DeviceHandler) as server:
         address = local_address() if args.lan else bind
-        print(f'Opna í Safari: http://{address or "<Wi-Fi IP tölvunnar>"}:{server.server_port}/', flush=True)
+        url = f'http://{address or "<Wi-Fi IP tölvunnar>"}:{server.server_port}/{ENTRY_PAGE}'
+        print(f'Opna í Safari: {url}', flush=True)
         server.serve_forever()

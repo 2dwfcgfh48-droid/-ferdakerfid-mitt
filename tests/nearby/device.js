@@ -23,13 +23,16 @@
   };
   const wikiFetch = window.fetch.bind(window);
   const wikiClaim = value => [{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value}}}];
+  const jsonResponse = data => new Response(JSON.stringify(data), {
+    headers: {'Content-Type':'application/json'},
+  });
   window.fetch = (target, options) => {
     const url = new URL(target, location.href);
     const args = url.searchParams;
     if (['is.wikipedia.org', 'en.wikipedia.org'].includes(url.hostname)) {
       const match = Object.entries(demoCities).find(([, entry]) => entry.stop.name === args.get('titles'));
       const pages = match ? [{ns:0, pageid:Number(match[0].slice(1)), pageprops:{wikibase_item:match[0]}}] : [];
-      return Promise.resolve(Response.json({query:{pages}}));
+      return Promise.resolve(jsonResponse({query:{pages}}));
     }
     if (url.hostname === 'www.wikidata.org' && args.get('action') === 'wbgetentities') {
       const entities = {};
@@ -44,9 +47,9 @@
           entities[id] = {id,type:'item',claims:{P297:wikiClaim(id==='Q38'?'IT':'DK')}};
         }
       }
-      return Promise.resolve(Response.json({entities}));
+      return Promise.resolve(jsonResponse({entities}));
     }
-    if (url.origin !== location.origin) return Promise.resolve(Response.json({search:[]}));
+    if (url.origin !== location.origin) return Promise.resolve(jsonResponse({search:[]}));
     return wikiFetch(target, options);
   };
   const points = document.getElementById('points');
