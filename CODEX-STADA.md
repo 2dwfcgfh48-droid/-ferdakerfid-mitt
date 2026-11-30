@@ -408,3 +408,38 @@ Grunncommit `ba622aa`. Notandi komst að þjóninum á raunverulegum iPhone en f
 - Chromium með `Response.json()` fjarlægt skilaði 20 staðnum athugunum á tækjasýninni við hverja breidd, 393, 768 og 1024 px, gegn þjóninum á Python 3.9.6. Fyrirliggjandi `reviewed.html` skilaði 27 og `coverage.html` 114 staðnum athugunum við hverja breidd, 320, 393 og 1280 px. `node --check tests/nearby/device.js` og `git diff --check` stóðust.
 
 Næsta staðfesting er endurpróf á iPhone í Safari eftir að eldri þjónn hefur verið stöðvaður og ný útgáfa ræst með `python3 tests/nearby/device-server.py --lan`. Slóð á MacBook með sama Wi-Fi-vistfang er `http://10.0.1.65:8765/uppgotva-tengiprof.html`. Fyrirsögnin er **Uppgötva nágrennið — tækjapróf**.
+
+## Sjálfvirk heimildatenging áfangastaða — 30. nóvember 2026
+
+Grunncommit `28d421a`. Notandi staðfesti að LAN-prófun opnaðist á iPhone og að Napólí og Kaupmannahöfn virkuðu í sýninni. Róm fékk skilaboðin „Ekki tókst að tengja áfangastaðinn örugglega við heimild.“ Fyrra samþykki Napólí, þar á meðal afmörkuð U158-01-staðfesting, er viðmið. Sérstök afhending Vinnsluspjalls 6 var áfram ótiltæk.
+
+### Orsök og breytingar
+
+- Sjálfgefna tækjasýnin hermdi aðeins Wikimedia-auðkenni Napólí og Kaupmannahafnar. Róm gat því ekki fengið auðkenni þar. Í raunprófi gaf íslenska Wikipedia `Q220` og Wikidata EntityData staðfesti nafnið Róm, nálæg hnit og Ítalíu sem land með forgangsyfirlýsingu. Wikidata Action API svaraði `maxlag` fyrir tafða WDQS-þjónustu. Ensk Wikipedia fann Costa Adeje þar sem íslensk grein fannst ekki.
+- `nearby-culture.js` reynir staðfestan Wikipedia-titil á íslensku og ensku, síðan afmarkaða Wikidata-nafnaleit á báðum tungumálum og enskan Wikipedia-leitarvísitölu þegar leitin gefur enga staðfesta samsvörun. Bein auðkennisgögn koma frá opinberu Wikidata EntityData með einfaldri CORS-beiðni. `wbgetentities` er varaleið við villu í gagnasvarinu. Nafn, auðkenni, land og heildstæð jarðhnit halda áfram að vera skilyrði. Styttra nafn úr kommuaðgreindu heiti krefst einnig skýrrar svæðistilvísunar í lýsingu Wikidata og hnits innan 2 km. Tvíræðar niðurstöður eru felldar út. Engin borgarregla var sett í appið.
+- Fróðleikslesari getur haldið áfram á ensku við bilun í íslenskri heimild og merkir tungumál. HTTP 429/503 stöðvar köll á viðkomandi lén og `maxlag` stöðvar viðkomandi API. `nearby-photos.js` hafði sömu háðni við `wbgetentities` við staðarmyndir og notar nú sama beina gagnasnið með varaleið. Fyrri 250 m regla fyrir staðarmynd, myndaleyfi, höfundur og staðfesting viðfangsefnis gilda áfram. `index.html` uppfærir skyndiminnisvísanir þessara tveggja skráa. Yfirfarið Napólí-efni og CSS eru óbreytt.
+- Afmörkuð `/sources/` tækjasýn sækir raunheimildir og leyfir Wikimedia-lénin sem kóðinn notar. Hún notar tilbúna áfangastaði og hermir staðaleit og kortaaðgerðir. Sjálfgefinn hermir heldur staðbundnu gagnaneti. Sjá [tækjaprófun](tests/nearby/README.md).
+
+### Staðfest raunpróf
+
+Chromium við 393 px sótti raunveruleg Wikipedia-, Wikidata- og Commons-svör úr `/sources/`. Engar svörunarbætur eða heimildagögn voru hermd fyrir þennan hluta. Chromium þurfti undanþágu fyrir TLS-vottorð Cloud-netgáttar í prófunarkeyrslunni. Vefkóðinn notar áfram hefðbundna TLS-sannprófun.
+
+| Áfangastaður | Staðfest Wikidata-auðkenni | Fróðleikur í Áhugaverðum stöðum | Mynd birt |
+| --- | --- | --- | --- |
+| Róm | `Q220` | 4 kaflar, íslenska og enska | Já í sérprófi |
+| Trieste | `Q546` | 4 kaflar, íslenska og enska | Já |
+| Búdapest | `Q1781` | 4 kaflar, íslenska og enska | Óstaðfest |
+| Madríd | `Q2807` | 4 kaflar, íslenska og enska | Já |
+| Costa Adeje, Tenerife | `Q2998365` | 2 kaflar á ensku | Já |
+| Tókýó | `Q1490` | 4 kaflar, íslenska og enska | Já |
+| Montevideo | `Q1335` | 4 kaflar, íslenska og enska | Óstaðfest |
+
+Sérpróf í Róm staðfesti að sameiginlegi auðkennarinn skilaði mynd og heimildastuddum texta í öllum fjórum fróðleikssýnum. Áhugaverðir staðir sýndu 4 kafla, Viðburðir og markaðir 1, Matur og drykkur 2 og Afþreying og útivist 1. Napólí sýndi áfram 7 yfirfarin matar-/drykkjaatriði með mynd og Kaupmannahöfn 4 með mynd. Sýndar heimildir eru m.a. [Róm á íslensku](https://is.wikipedia.org/w/index.php?oldid=1985405), [Róm á ensku](https://en.wikipedia.org/w/index.php?oldid=1388505652) og [Costa Adeje á ensku](https://en.wikipedia.org/w/index.php?oldid=1256581602). Almennir heimildaúrdrættir staðfesta hvorki dagsetta viðburði né matseðla. Nýir áfangastaðir eru áfram mislangt frá efnisviðmiði Napólí.
+
+Vefmyndavélar og Hagnýtt nálægt mér hafa engan fróðleikskafla sem kallar á áfangastaðaauðkennarann. Afmarkað raunpróf gegn lesþjónustunni, 5 km með 1 km námundunarauka, skilaði gildum færslum í öllum sex leitarflokkum. Í röð staðir/markaðsstaðir/matur/útivist/myndavélar/hagnýtt voru þær **25/25/25/29/25/9 í Madríd** og **25/8/25/25/25/15 í Tókýó**. Tvær útivistarveitur voru tómar í Tókýó og hjólaleigur skiluðu færslum. Dagskrárþekja, skráðar leiðalínur, undirflokkar aðalleitar og virk spilun eru áfram utan þess prófs.
+
+### Hermipróf og næsta staðfesting
+
+- `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/nearby -p 'test_*.py'` skilaði 31 staðnu prófi á 3.12.14. Sex leiða- og tækjapróf stóðust á 3.9.6. `node --check` og `git diff --check` stóðust.
+- Í Chromium við 320, 393 og 1280 px stóðust `culture.html` 9, `reviewed.html` 27 og `coverage.html` 114 athuganir á hverri breidd. Ný fróðleikspróf ná til staðfests svæðisheitis, röngs lands og hnita, tvíræðni, enskrar varagreinar við 429 og sjálfstæðrar leitar við `maxlag`. Tækjahermirinn stóðst 20 athuganir við hverja breidd 393, 768 og 1024 px með `Response.json()` fjarlægt.
+- Næsta raunstaðfesting er Róm í Safari á uppfærðu `/sources/` á iPhone. iPhone-próf notanda fyrir viðgerðina gildir um fyrri herminn. Engar breytingar á `main`, opinberri birtingu, Supabase eða raunferðagögnum.

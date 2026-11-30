@@ -57,12 +57,16 @@ function mount({host,thumbnailWidth=240}){
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);const job=jobs.get(e.target);if(job){jobs.delete(e.target);queue.push(job)}}pump()},{rootMargin:'120px'}):null;
  let jobs=new WeakMap();
  function problem(){if(notice||host.hidden)return;notice=document.createElement('p');notice.className='notice nearby-photo-status';notice.textContent='Ekki tókst að sækja staðarmyndir. Staðalistinn er áfram aðgengilegur.';const anchor=host.querySelector('.nearby-results');if(anchor)anchor.after(notice);else host.append(notice)}
- async function api(site,params,signal){
+ function api(site,params,signal){
+  const u=new URL('https://'+site+'/w/api.php');u.search=new URLSearchParams({...params,format:'json',origin:'*',maxlag:'5'});
+  return read(u,signal);
+ }
+ async function read(u,signal){
   const wait=Math.max(0,300-(Date.now()-lastCall));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));if(signal.aborted)throw new DOMException('Aborted','AbortError');
   if(Date.now()<blockedUntil)throw Error('cooldown');lastCall=Date.now();
-  const u=new URL('https://'+site+'/w/api.php');u.search=new URLSearchParams({...params,format:'json',origin:'*',maxlag:'5'});
+  const headers=u.pathname==='/w/api.php'?{'Api-User-Agent':AGENT}:undefined;
   const timeout=setTimeout(()=>active?.abort(),25000);
-  try{const r=await fetch(u.href,{signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{'Api-User-Agent':AGENT}});
+  try{const r=await fetch(u.href,{signal,credentials:'omit',referrerPolicy:'no-referrer',headers});
    if(r.status===429||r.status===503){const raw=r.headers.get('Retry-After'),seconds=Number(raw),date=Date.parse(raw);blockedUntil=Date.now()+Math.min(3600000,Math.max(60000,Number.isFinite(seconds)&&seconds>0?seconds*1000:Number.isFinite(date)?date-Date.now():60000));throw Error('cooldown')}
    if(!r.ok)throw Error('provider');
    const reader=r.body?.getReader();if(!reader)throw Error('empty');let size=0;const parts=[];
@@ -70,11 +74,19 @@ function mount({host,thumbnailWidth=240}){
    const bytes=new Uint8Array(size);let offset=0;for(const p of parts){bytes.set(p,offset);offset+=p.byteLength}const d=JSON.parse(new TextDecoder().decode(bytes));if(d.error){if(d.error.code==='maxlag'||d.error.code==='ratelimited')blockedUntil=Date.now()+60000;throw Error('provider')}return d;
   }finally{clearTimeout(timeout)}
  }
+ async function record(id,props,signal){
+  try{
+   const url=new URL('https://www.wikidata.org/wiki/Special:EntityData/'+id+'.json');
+   const value=(await read(url,signal)).entities?.[id];
+   if(value?.id===id&&value.type==='item')return value;
+  }catch(error){if(signal.aborted||Date.now()<blockedUntil)throw error}
+  return (await api('www.wikidata.org',{action:'wbgetentities',ids:id,...props},signal)).entities?.[id];
+ }
  async function load(place,signal,knownEntity,showReference){
   const key=JSON.stringify([place.wikidata,place.name,place.latitude,place.longitude,Boolean(showReference)]),saved=cache.get(key);
   if(saved&&saved.until>Date.now()){if(saved.reference)showReference?.(saved.reference);return saved.value}
   const props=showReference?{props:'labels|aliases|claims|sitelinks',sitefilter:'iswiki|enwiki'}:{props:'labels|aliases|claims'};
-  const entity=knownEntity||((await api('www.wikidata.org',{action:'wbgetentities',ids:place.wikidata,...props},signal)).entities?.[place.wikidata]);
+  const entity=knownEntity||await record(place.wikidata,props,signal);
   let photo=null,reference=null;
   if(matches(place,entity)){
    if(showReference){

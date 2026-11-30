@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="is">
+<meta charset="utf-8">
+<title>Stýrt heimildapróf Uppgötva</title>
+<pre id="report">RUNNING</pre>
+<script src="../../nearby-culture.js"></script>
+<script>
+(async () => {
+  const report = document.querySelector('#report');
+  const stop = {name:'Prufuvík', latitude:40, longitude:20, country_code:'IT'};
+  const place = (id, {country='Q38', longitude=20, description='resort in Prufuey'} = {}) => {
+    const claim = (value, rank='normal') => ({
+      rank, mainsnak:{snaktype:'value', datavalue:{value}},
+    });
+    return {id,type:'item',labels:{en:{value:stop.name}},descriptions:{en:{value:description}},
+      sitelinks:{iswiki:{title:'Íslensk heimild'},enwiki:{title:'English source'}},
+      claims:{P17:[claim({id:country}, 'preferred'),claim({id:'Q43'})],
+        P625:[claim({globe:'http://www.wikidata.org/entity/Q2',latitude:40,longitude})]}};
+  };
+  const countries = Object.fromEntries([['Q38','IT'],['Q29','ES']].map(([id,code]) => [
+    id, {id,type:'item',claims:{P297:[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:code}}}]}},
+  ]));
+  const article = '<h2>History</h2><p>A verified sample about the founding of the city with a source revision.</p>';
+  const rightsinfo = {url:'https://creativecommons.org/licenses/by-sa/4.0/'};
+  let checks = 0;
+  function assert(value, label) { if (!value) throw Error(label); checks++; }
+  async function run(options = {}) {
+    const {records={Q100:place('Q100')}, name=stop.name, category='sights'} = options;
+    const requests=[];
+    window.fetch = async (input, fetchOptions) => {
+      const url = new URL(input), args = url.searchParams;
+      const is = url.hostname === 'is.wikipedia.org', wd = url.hostname === 'www.wikidata.org';
+      const entityId = url.pathname.match(/\/(Q\d+)\.json$/)?.[1];
+      requests.push([url.hostname,entityId||args.get('action'),args.get('titles')]);
+      if (fetchOptions.credentials !== 'omit' || args.has('latitude') || args.has('longitude')) {
+        throw Error('Request must omit trip data and credentials');
+      }
+      if (wd) {
+        if (entityId && fetchOptions.headers) throw Error('Unexpected preflight on EntityData');
+        if (entityId && options.entityFailure) return new Response('',{status:500});
+        if (entityId || args.get('action') === 'wbgetentities') {
+          const id = entityId || args.get('ids');
+          return Response.json({entities:{[id]:records[id]||countries[id]}});
+        }
+        if (options.searchLag) return Response.json({error:{code:'maxlag'}});
+        return Response.json({search:Object.keys(records).map(id=>({id}))});
+      }
+      const title = args.get('titles');
+      if (options.localFailure && is && title === 'Íslensk heimild') return new Response('',{status:429});
+      const foundPage = {ns:0,pageid:17,title,pageprops:{wikibase_item:'Q100'}};
+      if (args.get('action') === 'parse') return Response.json({parse:{pageid:17,revid:is?901:902,text:article}});
+      const pages = args.get('generator') === 'search' || title === 'Íslensk heimild' || title === 'English source' ||
+        (title === stop.name && !options.searchOnly) ? [foundPage] : [];
+      return Response.json({query:{pages,rightsinfo}});
+    };
+    const host=document.createElement('div');document.body.append(host);
+    const panel=window.NearbyCulture.mount({host});
+    try {
+      panel.show(category,{...stop,name},'test');
+      host.querySelector('details').open=true;
+      for(let i=0;i<400;i++){
+        const body=host.querySelector('.nearby-culture-body');
+        if(body.textContent.trim()&&!body.hasAttribute('aria-busy')) return {html:body.innerHTML,requests};
+        await new Promise(resolve=>setTimeout(resolve,25));
+      }
+      throw Error('Unfinished culture request');
+    } finally {panel.reset();host.remove();}
+  }
+  try {
+    const local=await run({localFailure:true});
+    assert(local.html.includes('oldid=902'), 'English article after local 429');
+    assert(local.requests.some(([,method])=>method==='Q38') && !local.requests.some(([,method])=>method==='Q43'),
+      'Preferred country wins over historical records');
+    const alternative=await run({entityFailure:true});
+    assert(alternative.html.includes('oldid=901')&&alternative.requests.some(([,method])=>method==='wbgetentities'),
+      'Entity data has an Action API fallback');
+    const wikipedia=await run({searchOnly:true,searchLag:true});
+    assert(wikipedia.html.includes('oldid=901')&&wikipedia.requests.filter(([,method])=>method==='wbsearchentities').length===1,
+      'Article search works when Wikidata search has maxlag');
+    const qualified=await run({name:'Prufuvík, Prufuey'});
+    assert(qualified.html.includes('oldid=901'),'Verified nearby qualifier');
+    const wrongQualifier=await run({name:'Prufuvík, Önnur eyja'});
+    assert(!wrongQualifier.html.includes('<h4>'),'Wrong qualifier rejected');
+    const wrongCountry=await run({records:{Q100:place('Q100',{country:'Q29'})}});
+    assert(!wrongCountry.html.includes('<h4>'),'Wrong country rejected');
+    const wrongCoordinates=await run({records:{Q100:place('Q100',{longitude:23})}});
+    assert(!wrongCoordinates.html.includes('<h4>'),'Distant coordinates rejected');
+    const ambiguous=await run({searchOnly:true,records:{Q100:place('Q100'),Q101:place('Q101')}});
+    assert(!ambiguous.html.includes('<h4>'),'Two matching search candidates rejected');
+    report.textContent='PASS '+checks;
+  } catch(error) {report.textContent='FAIL '+error.message;}
+})();
+</script>
+</html>

@@ -61,7 +61,7 @@
       return Response.json({version:1, reviewedOn:'2026-11-29', items:liveRows,
         feeds:{windy:'network_error'}, calendarAvailable:false});
     }
-    if (url.hostname === 'www.wikidata.org' && url.searchParams.get('ids') === 'Q42') {
+    if (url.hostname === 'www.wikidata.org' && url.pathname === '/wiki/Special:EntityData/Q42.json') {
       enrichmentCalls++;
       if (options.credentials !== 'omit' || url.searchParams.has('latitude')) throw new Error('Private enrichment request');
       const year = value => ({rank:'normal', mainsnak:{snaktype:'value', datavalue:{value:{

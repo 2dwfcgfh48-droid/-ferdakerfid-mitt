@@ -14,7 +14,7 @@ import urllib.parse
 live = runpy.run_path(str(Path(__file__).with_name('live-discovery.py')))
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / 'tests/nearby'
-SCENARIOS = {'fresh', 'empty', 'outage', 'stale', 'limited', 'delayed'}
+SCENARIOS = {'fresh', 'empty', 'outage', 'stale', 'limited', 'delayed', 'sources'}
 ENTRY_PAGE = 'uppgotva-tengiprof.html'
 FILES = {
     '': (FIXTURES / 'device.html', 'text/html; charset=utf-8'),
@@ -24,6 +24,7 @@ FILES = {
     'nearby-discovery.js': (ROOT / 'nearby-discovery.js', 'text/javascript; charset=utf-8'),
     'nearby-discovery.css': (ROOT / 'nearby-discovery.css', 'text/css; charset=utf-8'),
     'nearby-culture.js': (ROOT / 'nearby-culture.js', 'text/javascript; charset=utf-8'),
+    'nearby-photos.js': (ROOT / 'nearby-photos.js', 'text/javascript; charset=utf-8'),
     'nearby-food-data.js': (ROOT / 'nearby-food-data.js', 'text/javascript; charset=utf-8'),
 }
 ROWS = {
@@ -44,6 +45,10 @@ ROWS = {
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
        "img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+SOURCES_CSP = CSP.replace(
+    "connect-src 'self'", "connect-src 'self' https://is.wikipedia.org https://en.wikipedia.org "
+    "https://www.wikidata.org https://commons.wikimedia.org"
+).replace("img-src 'self' data:", "img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org")
 
 
 def fixture(scenario, category, area):
@@ -81,9 +86,9 @@ class DeviceHandler(BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
 
-    def reply(self, status, body, mime='application/json', *, location=None):
+    def reply(self, status, body, mime='application/json', *, location=None, csp=CSP):
         self.send_response(status)
-        self.send_header('Content-Security-Policy', CSP)
+        self.send_header('Content-Security-Policy', csp)
         self.send_header('Content-Type', mime)
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Cache-Control', 'no-store')
@@ -105,7 +110,7 @@ class DeviceHandler(BaseHTTPRequestHandler):
             scope, name = 'fresh', target.path[1:]
         if name in FILES:
             path, mime = FILES[name]
-            self.reply(200, path.read_bytes(), mime)
+            self.reply(200, path.read_bytes(), mime, csp=SOURCES_CSP if scope == 'sources' else CSP)
         elif name in {'nearby-reviewed.json', 'nearby-generated.json'}:
             today = dt.datetime.now(dt.timezone.utc).date().isoformat()
             self.reply(200, json.dumps({'version': 1, 'reviewedOn': today, 'items': []}).encode())

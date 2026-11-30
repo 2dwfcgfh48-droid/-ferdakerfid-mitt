@@ -34,14 +34,22 @@ python3 tests/nearby/device-server.py --lan
 
 Opnið slóðina sem birtist við **Opna í Safari** á iPhone eða iPad. Ef Wi-Fi-vistfang tölvunnar er `10.0.1.65` er slóðin [http://10.0.1.65:8765/uppgotva-tengiprof.html](http://10.0.1.65:8765/uppgotva-tengiprof.html). Síðan birtir fyrirsögnina **Uppgötva nágrennið — tækjapróf**. Ef tölvan er á VPN eða með fleiri nettengi má skipta IP-tölunni út fyrir Wi-Fi-vistfang tölvunnar.
 
-Tækjasýnin notar raunverulega Uppgötva-einingu og samþykkta stíla hennar ásamt tilbúnum áfangastöðum og þjónustusvörum. Kortaaðgerðir sýna stýrt úttak undir spjaldinu. Einangrunin gildir bæði á localhost og þegar LAN-hamur er valinn. Tækjasýnin les hvorki appforsíðuna, ferðagagnaskrár, API-lykla né fjartengingar.
+Tækjasýnin notar raunverulega Uppgötva-einingu og samþykkta stíla hennar ásamt tilbúnum áfangastöðum og þjónustusvörum. Kortaaðgerðir sýna stýrt úttak undir spjaldinu. Einangrunin gildir bæði á localhost og þegar LAN-hamur er valinn. Sjálfgefna sýnin vinnur eingöngu með staðbundin prufugögn og afhendir aðeins leyfðar prófunarskrár.
 
 - Opnið alla sex flokkana og prófið dagaval, radíus, opnun færslu, kortahnapp, afturleið og lokun. Prófið bæði lóðrétta og lárétta stöðu.
-- Prófunarferðin inniheldur Napólí, Róm, Costa Adeje á Tenerife, Garda og Kaupmannahöfn. Í Napólí og Kaupmannahöfn má prófa yfirfarna matarkaflann. París er aukastopp fyrir dagsettan prufuviðburð.
+- Prófunarferðin inniheldur Napólí, Róm, Costa Adeje á Tenerife, Garda og Kaupmannahöfn. Í sjálfgefna herminum fá Napólí og Kaupmannahöfn stýrð auðkenningarsvör fyrir yfirfarna matarkafla. París er aukastopp fyrir dagsettan prufuviðburð.
 - Í útivistarflokknum má opna skráða prufugönguleið eða prufuhjólaleið. Sérstaki fellikaflinn undir spjaldinu sýnir hvernig hermd reiknuð leið frá A til B er merkt.
 - Veljið eldri gögn, tómt svar, kvóta og þjónustuvillu í fellivalinu. Prófið að loka spjaldinu meðan seint svar er í vinnslu og opna aftur.
 - Ytri hnappar sýna heiti aðgerðar í prófunarúttakinu. Þetta leyfir að skoða viðmótið án þess að yfirgefa prófunarsýnina.
 - Stöðvið ferlið með Ctrl+C þegar prófun lýkur. Í skýjaumhverfinu var aðeins SSH-port tiltækt. LAN-hamur hér er fyrir tölvu sem prófunartækið getur náð til.
+
+### Raunheimildir í Safari
+
+Veljið **Raunheimildir fyrir fróðleik** í fellivalinu eða opnið `/sources/` á sama prófunarþjóni. Ef MacBook er enn á `10.0.1.65` er slóðin [http://10.0.1.65:8765/sources/](http://10.0.1.65:8765/sources/).
+
+Opnið **Uppgötva nágrennið**, veljið **Róm**, opnið **Áhugaverðir staðir** og ýtið á **Kynntu þér áfangastaðinn**. Þar eiga að birtast heimildatenglar og fróðleikur. Endurtakið eftir þörfum á Trieste, Búdapest, Madríd, Costa Adeje, Tókýó eða Montevideo. Prófunin notar tilbúna áfangastaði og sækir raunheimildir úr Wikipedia, Wikidata og Commons. Staðaleit, kortaaðgerðir og dagsett viðburðasvör eru hermd í þessum ham.
+
+Keyrið `culture.html` af staðbundnum kyrrstæðum HTTP-miðlara til að prófa varaleiðir og höfnun á röngu landi, hnitum og tvíræðni án veitukalla.
 
 ## Viðbótarveitur
 

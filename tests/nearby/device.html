@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="./nearby-discovery.css">
 <h1>Uppgötva nágrennið — tækjapróf</h1>
 <p>Tilbúin ferð og tilbúin leitarniðurstaða. Veldu áfangastað inni í Uppgötva.</p>
+<p id="source-note" hidden>Fróðleikur og myndir eru sótt beint til Wikimedia. Staðaleit og kortaaðgerðir nota áfram prófunargögn.</p>
 <label>Svör prófunarþjónustu
   <select id="scenario">
     <option value="fresh">Ný gögn</option>
@@ -14,6 +15,7 @@
     <option value="stale">Eldri gögn</option>
     <option value="limited">Kvóti fullnýttur</option>
     <option value="delayed">Seint svar</option>
+    <option value="sources">Raunheimildir fyrir fróðleik</option>
   </select>
 </label>
 <button id="open" type="button">Uppgötva nágrennið</button>
@@ -28,6 +30,7 @@
 </details>
 <script src="./nearby-reviewed.js"></script>
 <script src="./nearby-food-data.js"></script>
+<script src="./nearby-photos.js"></script>
 <script src="./nearby-culture.js"></script>
 <script src="./nearby-discovery.js"></script>
 <script src="./device.js"></script>

@@ -12,6 +12,7 @@ const qid=q=>typeof q==='string'&&/^Q[1-9][0-9]{0,14}$/.test(q);
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
 const fold=s=>clean(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const name=s=>fold(s).replace(/[^\p{L}\p{N}]/gu,'');
+const words=s=>fold(s).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const values=(e,p)=>{const a=(e?.claims||{})[p]||[],live=a.filter(x=>x.rank!=='deprecated'&&x.mainsnak?.snaktype==='value');return (live.some(x=>x.rank==='preferred')?live.filter(x=>x.rank==='preferred'):live).map(x=>x.mainsnak.datavalue?.value)};
 const coords=e=>values(e,'P625').filter(c=>c?.globe==='http://www.wikidata.org/entity/Q2'&&Number.isFinite(c.latitude)&&Number.isFinite(c.longitude)&&Math.abs(c.latitude)<=90&&Math.abs(c.longitude)<=180);
 const distance=(a,b)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(a.latitude-b.latitude)/2)**2+Math.cos(r(a.latitude))*Math.cos(r(b.latitude))*Math.sin(r(a.longitude-b.longitude)/2)**2;return 12742000*Math.asin(Math.sqrt(Math.min(1,h)))};
@@ -31,30 +32,65 @@ function mount({host}){
  const outer=document.createElement('details');outer.className='nearby-culture';outer.hidden=true;
  const title=document.createElement('summary'),body=document.createElement('div');body.className='nearby-culture-body';outer.append(title,body);host.append(outer);
  const photos=window.NearbyPhotos?.mount({host:body,thumbnailWidth:960});
- let category=null,stop=null,stamp='',epoch=0,controller=null,loaded=false,blockedUntil=0,lastCall=0;
- const identities=new Map(),articles=new Map(),countries=new Map();
+ let category=null,stop=null,stamp='',epoch=0,controller=null,loaded=false,lastCall=0;
+ const identities=new Map(),articles=new Map(),countries=new Map(),items=new Map(),cooldowns=new Map();
  const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
  const link=(text,url)=>{const e=node('a',text);e.href=url;e.target='_blank';e.rel='noopener noreferrer';return e};
  function cache(map,key,value){map.set(key,{value,until:Date.now()+3600000});if(map.size>40)map.delete(map.keys().next().value);return value}
  function get(map,key){const c=map.get(key);return c?.until>Date.now()?c.value:undefined}
- async function api(site,params,signal){
-  if(Date.now()<blockedUntil)throw Error('cooldown');const delay=Math.max(0,300-(Date.now()-lastCall));if(delay)await new Promise(r=>setTimeout(r,delay));if(signal.aborted)throw new DOMException('Aborted','AbortError');lastCall=Date.now();
-  const url=new URL('https://'+site+'/w/api.php');url.search=new URLSearchParams({...params,format:'json',formatversion:'2',origin:'*',maxlag:'5'});const active=controller,timer=setTimeout(()=>active?.abort(),25000);
-  try{const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',headers:{'Api-User-Agent':AGENT},signal});if(r.status===429||r.status===503){const raw=r.headers.get('Retry-After'),s=Number(raw),d=Date.parse(raw);blockedUntil=Date.now()+Math.min(3600000,Math.max(60000,s>0?s*1000:Number.isFinite(d)?d-Date.now():60000));throw Error('cooldown')}if(!r.ok)throw Error('provider');
+ async function read(url,signal){
+  const site=url.hostname;
+  if([site,site+url.pathname].some(key=>Date.now()<(cooldowns.get(key)||0)))throw Error('cooldown');
+  const delay=Math.max(0,300-(Date.now()-lastCall));if(delay)await new Promise(r=>setTimeout(r,delay));
+  if(signal.aborted)throw new DOMException('Aborted','AbortError');lastCall=Date.now();
+  const request=new AbortController(),cancel=()=>request.abort();
+  signal.addEventListener('abort',cancel,{once:true});
+  const timer=setTimeout(cancel,8000);
+  const headers=url.pathname==='/w/api.php'?{'Api-User-Agent':AGENT}:undefined;
+  try{const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',headers,signal:request.signal});if(r.status===429||r.status===503){const raw=r.headers.get('Retry-After'),s=Number(raw),d=Date.parse(raw);cooldowns.set(site,Date.now()+Math.min(3600000,Math.max(60000,s>0?s*1000:Number.isFinite(d)?d-Date.now():60000)));throw Error('cooldown')}if(!r.ok)throw Error('provider');
    const reader=r.body?.getReader();if(!reader)throw Error('empty');let size=0;const parts=[];try{for(;;){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>2500000)throw Error('large');parts.push(value)}}finally{await reader.cancel().catch(()=>{})}
-   const bytes=new Uint8Array(size);let at=0;for(const p of parts){bytes.set(p,at);at+=p.byteLength}const d=JSON.parse(new TextDecoder().decode(bytes));if(d.error){if(['maxlag','ratelimited'].includes(d.error.code))blockedUntil=Date.now()+60000;throw Error('provider')}return d;
-  }finally{clearTimeout(timer)}
+   const bytes=new Uint8Array(size);let at=0;for(const p of parts){bytes.set(p,at);at+=p.byteLength}const d=JSON.parse(new TextDecoder().decode(bytes));if(d.error){
+    if(d.error.code==='maxlag')cooldowns.set(site+url.pathname,Date.now()+60000);
+    if(d.error.code==='ratelimited')cooldowns.set(site,Date.now()+60000);
+    throw Error('provider')
+   }return d;
+  }finally{clearTimeout(timer);signal.removeEventListener('abort',cancel)}
  }
- async function entities(ids,signal){const d=await api('www.wikidata.org',{action:'wbgetentities',ids:ids.join('|'),props:'labels|aliases|claims|sitelinks'},signal);return d.entities||{}}
+ function api(site,params,signal){
+  const url=new URL('https://'+site+'/w/api.php');
+  url.search=new URLSearchParams({...params,format:'json',formatversion:'2',origin:'*',maxlag:'5'});
+  return read(url,signal);
+ }
+ async function entity(id,signal){
+  const saved=get(items,id);if(saved)return saved;
+  const url=new URL('https://www.wikidata.org/wiki/Special:EntityData/'+id+'.json');
+  const value=(await read(url,signal)).entities?.[id];
+  if(value?.id!==id||value.type!=='item')throw Error('invalid item');
+  return cache(items,id,value);
+ }
  async function countryMatches(entity,code,signal){
   const ids=values(entity,'P17').map(x=>x?.id).filter(qid);if(!ids.length||ids.length>5)return false;
-  const missing=ids.filter(id=>get(countries,id)===undefined);if(missing.length){const data=await entities(missing,signal);for(const id of missing)cache(countries,id,data[id]?.id===id&&data[id]?.type==='item'?values(data[id],'P297').filter(v=>typeof v==='string'):[])}
+  for(const id of new Set(ids))if(get(countries,id)===undefined){
+   const record=await entityRecord(id,signal);
+   cache(countries,id,values(record,'P297').filter(v=>typeof v==='string'));
+  }
   const codes=ids.flatMap(id=>get(countries,id)||[]);return codes.includes(code)&&codes.every(c=>c===code);
  }
- function matches(entity,s,q){
-  if(entity?.id!==q||!qid(entity?.id)||entity.type!=='item'||!Number.isFinite(s.latitude)||!Number.isFinite(s.longitude)||Math.abs(s.latitude)>90||Math.abs(s.longitude)>180)return false;
+ async function entityRecord(id,signal){
+  try{return await entity(id,signal)}catch(error){
+   if(signal.aborted||Date.now()<(cooldowns.get('www.wikidata.org')||0))throw error;
+   const response=await api('www.wikidata.org',{action:'wbgetentities',ids:id,props:'labels|aliases|descriptions|claims|sitelinks'},signal);
+   const value=response.entities?.[id];
+   if(value?.id!==id||value.type!=='item')throw error;
+   return cache(items,id,value);
+  }
+ }
+ function matches(entity,s,title,qualifier){
   const names=[...Object.values(entity.labels||{}),...Object.values(entity.aliases||{}).flat()].map(x=>name(x?.value));
-  const points=coords(entity);return name(s.name).length>1&&names.includes(name(s.name))&&points.length>0&&points.every(p=>distance(p,s)<=15000);
+  const points=coords(entity);
+  if(!names.includes(name(title))||!points.length||points.length!==values(entity,'P625').length)return false;
+  if(qualifier&&!Object.values(entity.descriptions||{}).some(d=>(' '+words(d?.value)+' ').includes(' '+qualifier+' ')))return false;
+  return points.every(p=>distance(p,s)<=(qualifier?2000:15000));
  }
  async function page(lang,title,signal){
   if(typeof title!=='string'||title.length>250||/[|\u0000-\u001f]/.test(title))return null;
@@ -64,16 +100,67 @@ function mount({host}){
  }
  async function identify(s,signal){
   const key=JSON.stringify([s.name,s.latitude,s.longitude,s.country_code]),saved=get(identities,key);if(saved!==undefined)return saved;
-  const code=String(s.country_code||'').toUpperCase();if(!/^[A-Z]{2}$/.test(code))return null;
-  const checked=new Set();
-  for(const lang of ['is','en']){
-   const p=await page(lang,s.name,signal);if(!p)continue;const q=p.pageprops.wikibase_item;if(checked.has(q))continue;checked.add(q);const e=(await entities([q],signal))[q];
-   if(matches(e,s,q)&&await countryMatches(e,code,signal))return cache(identities,key,e);
+  const code=String(s.country_code||'').toUpperCase(),title=clean(s.name);
+  if(!/^[A-Z]{2}$/.test(code)||name(title).length<2||title.length>200||/[|\u0000-\u001f]/.test(title)||
+     !Number.isFinite(s.latitude)||!Number.isFinite(s.longitude)||Math.abs(s.latitude)>90||Math.abs(s.longitude)>180)return null;
+  let failure;
+  async function attempt(run){
+   try{return await run()}catch(error){if(signal.aborted)throw error;failure=error;return null}
   }
-  const search=await api('www.wikidata.org',{action:'wbsearchentities',search:s.name,language:'is',uselang:'is',type:'item',limit:'5'},signal),ids=(search.search||[]).map(x=>x.id).filter(qid).filter(q=>!checked.has(q));
-  if(!ids.length)return cache(identities,key,null);const found=await entities(ids,signal),valid=[];
-  for(const q of ids){const e=found[q];if(matches(e,s,q)&&await countryMatches(e,code,signal))valid.push(e)}
-  return cache(identities,key,valid.length===1?valid[0]:null);
+  const languages=['is','en'];
+  const parts=title.split(',').map(clean);
+  const candidates=[{title,qualifier:''}];
+  if(parts.length===2&&name(parts[0]).length>1&&words(parts[1]).length>=3){
+   candidates.push({title:parts[0],qualifier:words(parts[1])});
+  }
+  const checks=candidates.map(candidate=>{
+   const checked=new Map();
+   const check={title:candidate.title,unavailable:false,verify(id){
+    if(!checked.has(id))checked.set(id,(async()=>{
+     try{
+      const record=await entityRecord(id,signal);
+      return matches(record,s,candidate.title,candidate.qualifier)&&await countryMatches(record,code,signal)?record:null;
+     }catch(error){if(signal.aborted)throw error;failure=error;check.unavailable=true;return null}
+    })());
+    return checked.get(id);
+   }};
+   return check;
+  });
+  for(const check of checks){
+   for(const lang of languages){
+    const p=await attempt(()=>page(lang,check.title,signal));
+    const match=p&&await check.verify(p.pageprops.wikibase_item);
+    if(match)return cache(identities,key,{entity:match,title:check.title});
+   }
+  }
+  for(const check of checks){
+   const ids=new Set();
+   for(const lang of languages){
+    const result=await attempt(()=>api('www.wikidata.org',{action:'wbsearchentities',search:check.title,language:lang,uselang:lang,type:'item',limit:'5'},signal));
+    for(const row of (result?.search||[]).slice(0,5))if(qid(row?.id))ids.add(row.id);
+   }
+   const verified=[];
+   for(const id of ids){
+    const match=await check.verify(id);
+    if(match)verified.push(match);
+    if(verified.length>1)return cache(identities,key,null);
+   }
+   // Article search is independent of the Wikidata search index.
+   if(!verified.length){
+    const result=await attempt(()=>api('en.wikipedia.org',{action:'query',generator:'search',gsrsearch:check.title,gsrnamespace:'0',gsrlimit:'5',prop:'pageprops'},signal));
+    for(const p of (result?.query?.pages||[]).slice(0,5)){
+     const id=p.pageprops?.wikibase_item;
+     if(p.ns!==0||p.pageprops?.disambiguation!==undefined||!qid(id)||ids.has(id))continue;
+     ids.add(id);
+     const match=await check.verify(id);
+     if(match)verified.push(match);
+     if(verified.length>1)return cache(identities,key,null);
+    }
+   }
+   if(verified.length===1&&!check.unavailable)return cache(identities,key,{entity:verified[0],title:check.title});
+  }
+  if(failure)throw failure;
+  return cache(identities,key,null);
  }
  async function article(entity,lang,signal){
   const title=entity.sitelinks?.[lang+'wiki']?.title;if(!title)return null;const key=entity.id+'|'+lang,saved=get(articles,key);if(saved!==undefined)return saved;
@@ -166,7 +253,7 @@ function mount({host}){
   sources.append(node('p','Íslenskar samantektir byggðar á tengdum heimildum. Heiti réttar eða drykkjar opnar heimildina. Myndir sýna viðkomandi mat eða drykk; þær staðfesta ekki framboð veitingastaða.','notice'));
   const list=node('ul');for(const image of credits.values()){const li=node('li');li.append(link(typeof image.title==='string'?image.title.replace(/^File:/,''):(image.alt||'Mynd'),image.source),document.createTextNode(' · '+image.author+' · '),link(image.license,image.licenseUrl));if(image.credit&&image.credit!=='Own work')li.append(document.createTextNode(' · '+image.credit));list.append(li)}sources.append(list);body.append(sources);
  }
- function render(entity,is,en,own,fallbackFailed=false){
+ function render(entity,matchedTitle,is,en,own,fallbackFailed=false){
   const config=CONFIG[category];body.replaceChildren();const hero=node('div',null,'nearby-culture-hero'),picture=node('div');hero.append(picture);body.append(hero);
   body.append(node('h4',stop.label||stop.name));
   if(category==='food')body.append(node('p','Yfirfarin íslensk matar- og drykkjakynning er ekki tilbúin fyrir þennan áfangastað. Hér fyrir neðan er tiltækt heimildaefni.','notice'));
@@ -178,20 +265,24 @@ function mount({host}){
    else {if(source.lang!=='is')section.append(node('p','Frumtexti á ensku frá Wikipedia.','notice'));const text=node('p',limited(rows.map(r=>r.text).join('\n\n')));text.lang=source.lang;section.append(text);const attribution=node('p',null,'notice nearby-culture-source');attribution.append(link('Texti: höfundar Wikipedia · '+(source.lang==='is'?'íslenska':'enska'),source.revision+(rows[0].anchor?'#'+encodeURIComponent(rows[0].anchor):'')),document.createTextNode(' · Styttur úrdráttur · '),link('CC BY-SA',source.license));section.append(attribution)}body.append(section);
   }
   const primary=is||en;if(primary)body.append(link('Lesa meira á Wikipedia ↗',primary.url));
-  const p=coords(entity)[0];if(p&&own===epoch)photos?.watch({wikidata:entity.id,name:stop.name,latitude:p.latitude,longitude:p.longitude},picture,hero,entity);
+  const p=coords(entity)[0];if(p&&own===epoch)photos?.watch({wikidata:entity.id,name:matchedTitle,latitude:p.latitude,longitude:p.longitude},picture,hero,entity);
  }
  async function load(){
   if(!outer.open||loaded||!CONFIG[category])return;const own=epoch;controller=new AbortController();const current=controller;body.replaceChildren(node('p','Sæki fróðleik um áfangastaðinn…','notice'));body.setAttribute('aria-busy','true');
   try{
    if(!stop?.name){body.replaceChildren(node('p','Veldu skráðan áfangastað til að lesa um hann.','notice'));return}
-   const e=await identify(stop,current.signal);if(own!==epoch||!outer.open)return;
-   if(!e){body.replaceChildren(node('p','Ekki tókst að tengja áfangastaðinn örugglega við heimild. Þú getur áfram notað staðaleitina.','notice'));return}
+   const identity=await identify(stop,current.signal);if(own!==epoch||!outer.open)return;
+   if(!identity){body.replaceChildren(node('p','Ekki tókst að tengja áfangastaðinn örugglega við heimild. Þú getur áfram notað staðaleitina.','notice'));return}
+   const {entity:e,title:matchedTitle}=identity;
    const food=category==='food'?reviewedFood(e):null;if(food){renderFood(food);loaded=true;return}
-   const is=await article(e,'is',current.signal);if(own!==epoch||!outer.open)return;let en=null;
-   let fallbackFailed=false;if(CONFIG[category].groups.some((g,i)=>!pick(is,g,category,i).length)){try{en=await article(e,'en',current.signal)}catch(error){if(!is)throw error;fallbackFailed=true}}
+   let is=null,en=null,localError,fallbackFailed=false;
+   try{is=await article(e,'is',current.signal)}catch(error){if(current.signal.aborted)throw error;localError=error}
+   if(own!==epoch||!outer.open)return;
+   if(CONFIG[category].groups.some((g,i)=>!pick(is,g,category,i).length)){try{en=await article(e,'en',current.signal)}catch(error){if(!is||current.signal.aborted)throw error;fallbackFailed=true}}
+   if(!is&&!en&&localError)throw localError;
    if(own!==epoch||!outer.open)return;if(!is&&!en){body.replaceChildren(node('p','Fróðleikur fannst ekki í tiltækum heimildum fyrir þennan áfangastað.','notice'));return}
-   render(e,is,en,own,fallbackFailed);if(fallbackFailed)body.append(node('p','Íslenska heimildin er sýnd. Ekki tókst að sækja viðbótarefni á ensku.','notice'));loaded=true;
-  }catch(e){if(own===epoch&&outer.open)body.replaceChildren(node('p',Date.now()<blockedUntil?'Heimildaveitan takmarkar sókn tímabundið. Prófaðu aftur síðar.':'Ekki tókst að sækja fróðleik. Lokaðu kaflanum og opnaðu aftur til að reyna á ný.','notice'))}
+   render(e,matchedTitle,is,en,own,fallbackFailed);if(fallbackFailed)body.append(node('p','Íslenska heimildin er sýnd. Ekki tókst að sækja viðbótarefni á ensku.','notice'));loaded=true;
+  }catch(e){if(own===epoch&&outer.open)body.replaceChildren(node('p',[...cooldowns.values()].some(until=>until>Date.now())?'Heimildaveitan takmarkar sókn tímabundið. Prófaðu aftur síðar.':'Ekki tókst að sækja fróðleik. Lokaðu kaflanum og opnaðu aftur til að reyna á ný.','notice'))}
   finally{if(own===epoch){controller=null;body.removeAttribute('aria-busy')}}
  }
  function clear(){epoch++;controller?.abort();controller=null;photos?.reset();loaded=false;body.replaceChildren();body.classList.remove('nearby-food-body','nearby-food-no-hero');body.removeAttribute('aria-busy')}

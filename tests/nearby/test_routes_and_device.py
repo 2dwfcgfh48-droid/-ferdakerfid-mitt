@@ -77,7 +77,7 @@ class DeviceHTTPTest(unittest.TestCase):
             connection.close()
 
     def test_entry_pages_and_assets(self):
-        for page in ('/', '/uppgotva-tengiprof.html', '/fresh/', '/stale/'):
+        for page in ('/', '/uppgotva-tengiprof.html', '/fresh/', '/stale/', '/sources/'):
             with self.subTest(page=page):
                 status, headers, html = self.request(page)
                 self.assertEqual((status, headers['Content-Type']), (200, 'text/html; charset=utf-8'))
@@ -86,7 +86,7 @@ class DeviceHTTPTest(unittest.TestCase):
                 status, head_headers, body = self.request(page, 'HEAD')
                 self.assertEqual((status, head_headers['Content-Length'], body), (200, str(len(html)), b''))
                 assets = re.findall(r'(?:src|href)="(\./[^"]+\.(?:js|css))"', html.decode())
-                self.assertEqual(len(assets), 6)
+                self.assertEqual(len(assets), 7)
                 for asset in assets:
                     status, headers, body = self.request(urljoin(page, asset))
                     mime = 'text/css' if asset.endswith('.css') else 'text/javascript'
@@ -109,6 +109,10 @@ class DeviceHTTPTest(unittest.TestCase):
         for path in ('/index.html', '/fresh/index.html', '/.git/config', '/fresh/../index.html'):
             status, headers, _ = self.request(path)
             self.assertEqual((status, headers['Content-Type']), (404, 'text/plain; charset=utf-8'))
+        self.assertNotIn('wikidata.org', self.request('/')[1]['Content-Security-Policy'])
+        self.assertIn('https://www.wikidata.org', self.request('/sources/')[1]['Content-Security-Policy'])
+        self.assertNotIn('supabase', self.request('/sources/')[1]['Content-Security-Policy'])
+        self.assertEqual(self.request('/sources/index.html')[0], 404)
 
     def test_peer_disconnect_is_handled_without_hiding_other_errors(self):
         handler = object.__new__(device['DeviceHandler'])

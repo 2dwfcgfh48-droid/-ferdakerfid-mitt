@@ -3,6 +3,8 @@
 
   const scenario = document.getElementById('scenario');
   const current = location.pathname.split('/')[1];
+  const liveSources = current === 'sources';
+  document.getElementById('source-note').hidden = !liveSources;
   if ([...scenario.options].some(option => option.value === current)) scenario.value = current;
   scenario.addEventListener('change', () => {
     location.href = new URL('../' + scenario.value + '/', location.href).href;
@@ -15,6 +17,13 @@
     ['garda','Garda',45.577,10.707,'IT'],
     ['copenhagen','Kaupmannahöfn',55.6761,12.5683,'DK'],
     ['paris','París',48.8566,2.3522,'FR'],
+    ...(liveSources ? [
+      ['trieste','Trieste',45.6495,13.7768,'IT'],
+      ['budapest','Búdapest',47.4979,19.0402,'HU'],
+      ['madrid','Madríd',40.4168,-3.7038,'ES'],
+      ['tokyo','Tókýó',35.6762,139.6503,'JP'],
+      ['montevideo','Montevideo',-34.9011,-56.1645,'UY'],
+    ] : []),
   ].map(([id,name,latitude,longitude,country_code]) =>
     ({id,name,latitude,longitude,country_code,label:name+' · prufustaður'}));
   const demoCities = {
@@ -26,7 +35,7 @@
   const jsonResponse = data => new Response(JSON.stringify(data), {
     headers: {'Content-Type':'application/json'},
   });
-  window.fetch = (target, options) => {
+  if (!liveSources) window.fetch = (target, options) => {
     const url = new URL(target, location.href);
     const args = url.searchParams;
     if (['is.wikipedia.org', 'en.wikipedia.org'].includes(url.hostname)) {
@@ -34,9 +43,10 @@
       const pages = match ? [{ns:0, pageid:Number(match[0].slice(1)), pageprops:{wikibase_item:match[0]}}] : [];
       return Promise.resolve(jsonResponse({query:{pages}}));
     }
-    if (url.hostname === 'www.wikidata.org' && args.get('action') === 'wbgetentities') {
+    const entityId = url.pathname.match(/^\/wiki\/Special:EntityData\/(Q\d+)\.json$/)?.[1];
+    if (url.hostname === 'www.wikidata.org' && (entityId || args.get('action') === 'wbgetentities')) {
       const entities = {};
-      for (const id of (args.get('ids') || '').split('|')) {
+      for (const id of (entityId || args.get('ids') || '').split('|')) {
         const location = demoCities[id];
         if (location) {
           const {name,latitude,longitude} = location.stop;
