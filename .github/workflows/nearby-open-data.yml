@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/nearby-open-data.yml
       - tests/nearby/open-data-probe.py
+      - tests/nearby/swiss-trails.py
   workflow_dispatch:
 
 permissions:
