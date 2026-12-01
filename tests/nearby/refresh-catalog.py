@@ -36,7 +36,7 @@ def area_arg(value):
 
 
 def local_day(value, zone):
-    timestamp = dt.datetime.fromisoformat(value)
+    timestamp = probe['parse_timestamp'](value)
     if timestamp.utcoffset() is None:
         raise ValueError('Expected timezone-aware timestamp')
     return timestamp.astimezone(ZoneInfo(zone)).date()

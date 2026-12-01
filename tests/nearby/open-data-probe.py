@@ -56,6 +56,7 @@ def main():
     today = dt.datetime.now(dt.timezone.utc).date()
     routes = runpy.run_path(str(Path(__file__).with_name('swiss-trails.py')))
     local = runpy.run_path(str(Path(__file__).with_name('local-open-data.py')))
+    calendar = runpy.run_path(str(Path(__file__).with_name('refresh-catalog.py')))
     toulouse = 'data.toulouse-metropole.fr'
     brussels = 'opendata.brussels.be'
     def search(host, query):
@@ -80,6 +81,14 @@ def main():
         status, items = local['collect'](source, (country, *center), 6000, today, routes['probe']['read_json'])
         print(json.dumps({'provider': source, 'status': status,
                           'count': len(items), 'samples': items[:3]}, ensure_ascii=False), flush=True)
+    status, items = local['collect']('toulouse_events', ('fr', 43.6045, 1.4440), 6000,
+                                     dt.date(2026, 1, 29), routes['probe']['read_json'])
+    print(json.dumps({'historical_provider': 'toulouse_events', 'status': status,
+                      'count': len(items), 'samples': items[:2]}, ensure_ascii=False), flush=True)
+    for source, (country, center, _) in calendar['MUNICIPAL'].items():
+        status, items = calendar['collect'](source, (country, *center), 6000, today, routes['probe']['read_json'], {})
+        print(json.dumps({'provider': source, 'status': status,
+                          'count': len(items), 'samples': items[:2]}, ensure_ascii=False), flush=True)
     with ThreadPoolExecutor(max_workers=4) as pool:
         for result in pool.map(sample, targets.items()):
             print(json.dumps(result, ensure_ascii=False), flush=True)

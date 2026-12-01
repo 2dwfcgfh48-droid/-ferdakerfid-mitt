@@ -134,6 +134,12 @@ def read_json(endpoint, headers):
         return json.loads(payload)
 
 
+def parse_timestamp(value):
+    if isinstance(value, str) and value.endswith('Z'):
+        value = value[:-1] + '+00:00'
+    return dt.datetime.fromisoformat(value)
+
+
 def candidate(provider, row):
     if provider in SNAPSHOTS:
         date = dt.date.fromisoformat(row['date']) if provider == 'reviewed_calendar' else None
@@ -164,7 +170,7 @@ def candidate(provider, row):
             raise ValueError('OpenTripMap ID')
         return props['name'], lat, lon, f'https://opentripmap.com/en/card/{xid}', None, None
     if provider == 'paris_events':
-        timestamp = dt.datetime.fromisoformat(row['date_start'])
+        timestamp = parse_timestamp(row['date_start'])
         if timestamp.tzinfo is None:
             raise ValueError('event time zone')
         point = row['lat_lon']
