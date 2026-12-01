@@ -197,14 +197,20 @@
         name:'Skráð vél', stale:true, listsLive:true},
       {...publicItem, id:'place', provider:'geoapify_sights', kind:'sight',
         source:'https://www.openstreetmap.org/node/42', name:'Staður í varaleit'},
+      {...publicItem, id:'wiki', provider:'wiki_sights', kind:'sight', wikidata:'Q43',
+        source:'https://en.wikipedia.org/?curid=43', name:'Staðfestur minjastaður'},
+      {...publicItem, id:'wiki-invalid', provider:'wiki_sights', kind:'sight', wikidata:'Q44',
+        source:'https://en.wikipedia.org/?curid=44&extra=1', name:'Ógild heimild'},
     ];
     choose('webcams'); await settled();
     assert(names()[0] === 'Skráð vél' && cards()[0].textContent.includes('Eldri skráning') &&
            cards()[0].textContent.includes('lifandi spilara') && status().includes('Hluti gagna'),
            'Stale webcam fallback lacked status or attribution');
     back(); backendBroken = true; choose('sights'); await settled();
-    assert(names()[0] === 'Staður í varaleit' && liveCalls === 2 && backendCalls === 2,
+    assert(names().includes('Staður í varaleit') && liveCalls === 2 && backendCalls === 2,
            'Existing request did not fall back to a coordinate-based query');
+    assert(names().includes('Staðfestur minjastaður') && !names().includes('Ógild heimild'),
+           'Wikipedia fallback did not distinguish safe and invalid source records');
     document.querySelector('#report').textContent = 'PASS ' + checks;
   } catch (error) {
     document.querySelector('#report').textContent = 'FAIL ' + error.message;

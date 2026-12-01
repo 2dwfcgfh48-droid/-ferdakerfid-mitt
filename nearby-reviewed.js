@@ -50,7 +50,9 @@
         row.publisher.trim() && row.publisher.length <= 160) {
       return sourceUrl(row.source, ['openagenda.com', 'www.openagenda.com']);
     }
-    if (row.provider === 'wiki_trails' && ['walking_trail', 'bicycle_trail'].includes(row.kind)) {
+    if ((row.provider === 'wiki_trails' && ['walking_trail', 'bicycle_trail'].includes(row.kind)) ||
+        (row.provider === 'wiki_sights' && row.kind === 'sight' && /^[A-Z]{2}$/.test(row.country) &&
+         /^Q[1-9]\d{0,14}$/.test(row.wikidata))) {
       const source = sourceUrl(row.source, ['en.wikipedia.org']);
       if (!source) return null;
       const url = new URL(source);

@@ -489,3 +489,43 @@ Grunncommit `a57e1b8`. Notandi staðfesti sjálfvirka staðaleit, sjálfstæð s
 - Raunpróf í Chromium við 393 px notaði Wikipedia, Wikidata og Commons. Róm sýndi íslenskt samhengi um hlutverk borgarinnar, notkun Colosseum fyrir skylmingar og arfsagnir um stofnun Rómar. Colosseum, Forum Romanum og Pantheon sýndu stök spjöld með myndum og heimildum. Söguhluti Pantheon sýndi minjaskráningu. Í myndalínu borgarmyndar birtist „Bert Kaufmann“ og full skráning var áfram í fellihluta. Prado fékk opinbera friðlýsingartilvísun. Í Madríd og Tókýó vantaði enn íslenskt efni í suma kafla. Napólí sýndi áfram sjö yfirfarin matar- og drykkjaratriði með myndum. Undanþága vegna vottorðs Cloud-netgáttar var bundin við Chromium-prófunina.
 - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/nearby -p 'test_*.py'` skilaði 35 staðnum prófum. Sjö leiða- og tækjapróf stóðust á 3.9.6. Python-prófin ná meðal annars til varaleiðar við breytt ártal, varðveislu sérnafna, atómísks Azure-þaks og skyndiminnis eftir endurræsingu. `culture.html` 20, `photo-credit.html` 5, `reviewed.html` 27 og `coverage.html` 114 stýrðar athuganir stóðust við 320, 393 og 1280 px. Tækjahermirinn skilaði 20 staðnum athugunum á hverri breidd 393, 768 og 1024 px.
 - Endurpróf á iPhone á nýjum myndatilvísunum og menningardæmum bíður. Lifandi app, Supabase og raunferðagögn voru utan keyrslunnar.
+
+## Raunpróf þýðinga og staðfest varaleit — 1. desember 2026
+
+Grunncommit `82e152f` á `codex/hug-03-04-coverage`. Þessi lota notar einangruðu lesþjónustuna og sjálfvirkar vafraprófanir. Fyrri iPhone-staðfesting gildir um commit `a57e1b8`.
+
+### Staðfest í raunkeyrslum
+
+- Þrjár óháðar ókeypis þýðingarvélar keyrðu á föstum útgáfum í GitHub Actions. OPUS-MT og HPLT voru prófaðar úr ensku og M2M100 úr ensku, frönsku, spænsku og japönsku. GreynirCorrect 4.3.1 fór yfir raunsvör og þau voru borin saman við frumtexta með tilliti til beyginga, sérnafna, ártala og merkingar. Engin vél náði efnisgæðaviðmiði Napólí í þessum sýnum. [Fyrsta keyrsla](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/46712142294) · [Samanburður þriggja véla](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/46712811647)
+
+| Vél | Stóðst hert sjálfvirkt próf | Niðurstaða efnisyfirferðar |
+| --- | ---: | --- |
+| OPUS-MT | 0 af 3 | Ruglaði saman lýðveldi og keisaraveldi, þýddi heimsminjastað sem safn og sleppti hæð. |
+| M2M100 | 1 af 6 | Felldi brott merkingu þjóðsagnar, skemmdi sérnafn Prado og skilaði stirðum texta með röngum beygingum. Eina sýnið sem fór í gegn innihélt „steiltorð“. |
+| HPLT | 1 af 3 | Eina sýnið sem fór í gegn varðveitti tölurnar en var stirð íslenska. Hin sýnin misstu sögulegt samhengi. |
+
+- Reglur um söguleg hugtök og hæðarmál voru hertar og útgáfa þýðingarskyndiminnis hækkuð. Röng niðurstaða reynir næstu stilltu veitu. Samþykkt svör eru endurnýtt í minni og valfrjálsu SQLite-skyndiminni. Nægilegt íslenskt frumefni hefur forgang. Varaleiðin sýnir íslenska vöntunarmerkingu og tengil ef gilt íslenskt efni fæst ekki. Þrjár samanburðarvélar voru virkjaðar í prófunum. Sjálfvirk birting úr þeim bíður frekara gæðamats. Þýðingarlyklar og áskriftir voru óþarfar í samanburðinum.
+- Ný lykillaus varaleit í Wikipedia og Wikidata tekur við þegar Geoapify og OpenTripMap skila engu fersku um vinsæla staði. Hún sannreynir staðartegund, tvö hnit, leitarradíus og landskóða. Hún notar sameiginlegan kvóta með Wikimedia-leiðaleit, með allt að níu köllum á leit, og skilar Wikidata-auðkenni í fyrirliggjandi lesferli fyrir fróðleik og myndir. Raunpróf með lykilbundnar veitur óvirkar staðfesti Colosseum og hof Venusar og Rómar í Róm og Tókýó-turninn og Zōjō-ji í Tókýó. Engin borgarskrá stýrir leitinni.
+- Hnitaleit innan 5 km á fjórum áfangastöðum skilaði eftirfarandi staðfestum fjölda. Geoapify skilaði staðaskráningum og Windy skráðum vefmyndavélum.
+
+| Áfangastaður | Vinsælir staðir | Viðburðir og markaðir | Matur og drykkur | Útivist | Vefmyndavélar | Hagnýtt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Trieste | 25 | 6 | 24 | 20 | 11 | 18 |
+| Reykjavík | 25 | 1 | 25 | 15 | 18 | 10 |
+| Höfðaborg | 25 | 5 | 25 | 4 | 3 | 23 |
+| Tókýó | 25 | 8 | 25 | 25 | 25 | 15 |
+
+- Viðburðadálkurinn telur markaðsskráningar án dagsettrar dagskrár. Útivistartölurnar lýsa skráðum leigum og friðlýstum svæðum eftir staðsetningu. Þær staðfesta enga nafngreinda leið. Myndavélatölurnar staðfesta skráningu. Virkt myndstreymi var utan þessarar mælingar.
+
+### Hermiprófanir og varðveisla
+
+- `browser-matrix.mjs` stóðst 40 sjálfvirkar Chromium-athuganir á hverri breidd 320, 393, 768 og 1280 px. Napólí, Róm, Tenerife, Garda, Kaupmannahöfn og París fóru í gegnum alla sex undirflokkana. Stýrð svör prófuðu dagsetta dagskrá, tóm gögn, bilun, kvóta og úrelt gögn. Kortastýringar og yfirflæði voru jafnframt skoðuð.
+- `reviewed.html` stóðst 28, `coverage.html` 114, `culture.html` 20 og `photo-credit.html` 5 athuganir við 320, 393 og 1280 px. Staðfest var að leyfileg Wikimedia-heimild birtist og óleyfileg gagnaslóð sé síuð frá. Samþykkta Napólí-efnið er varðveitt. Python-prófin voru 37. Sjö leiða- og tækjapróf stóðust á Python 3.9.6. Prófanir ná til þýðingarskyndiminnis eftir endurræsingu, kvóta, úreltra niðurstaðna og rangra landa og hnita. [Prófunarskipanir](tests/nearby/README.md)
+
+### Óstaðfest og ólokið í forgangsröð
+
+1. Mæla fleiri raunhæfar þýðingarleiðir og stærra sýni miðað við staðbundna sögu og menningu. Málfarsyfirferð ein greinir ekki merkingarbreytingar. Azure F0 bíður tiltæks aðgangs. Fleiri sjálfvirkar þýðingar í appinu bíða gæðastaðfestingar.
+2. Auka staðfesta þekju fyrir dagsetta viðburði og markaðsdagskrá, sérstaklega í Evrópu. OpenAgenda fékk CONNECT 403 í skýjaumhverfinu. Dagsett stýrð sýni frá París staðfesta birtingarleiðina.
+3. Bæta sjálfstæðum, staðfestum varaveitum fyrir nafngreindar göngu- og hjólaleiðir. Overpass svaraði 502 við stöðukalli og 406 við afmarkaðri fyrirspurn. Skráðar leiðir skulu áfram aðgreindar frá reiknuðum leiðum og hjólaleigum.
+4. Mæla hversu oft heimild, mynd og viðeigandi íslenskur fróðleikur fylgja hverjum undirflokki. Dýptin er breytileg milli áfangastaða. Óháðar varaveitur fyrir mat, hagnýta staði og vefmyndavélar utan staðfestrar þekju eru áfram óstaðfestar.
+5. Sjálfvirk WebKit-prófun stöðvaðist í ræsingu þar sem WebKitNetworkProcess vantaði á kerfisslóð. Tækjaprófun þessarar útgáfu bíður heildstæðrar lokaprófunar. Engin útgáfa, sameining við main eða breyting á Supabase og raunferðagögnum fór fram.

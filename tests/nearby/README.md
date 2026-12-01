@@ -69,7 +69,19 @@ Keyrslan þarf `ctranslate2` og `sentencepiece`. Fleiri staðbundnar leiðir má
 
 Virkja má fyrirliggjandi Azure Translator F0 með `--translation-azure-f0 --translation-cache /slod/ad/translation.sqlite3` og `AZURE_TRANSLATOR_F0_KEY` á þjóninum. `AZURE_TRANSLATOR_REGION` má bæta við ef lykillinn krefst svæðis. Beiðnir í Azure hafa sjálfstætt þak við 100.000 stafi á UTC-mánuði í þeirri SQLite-skrá. Staðbundið líkan hefur forgang þegar báðar leiðir eru virkar. F0 er valið við stofnun Azure-tilfangs. Lesþjónustan stofnar engin tilföng eða áskriftir. [Azure Translator F0](https://azure.microsoft.com/en-us/pricing/details/translator/)
 
-Opnið `/sources/` í Safari. Lesþjónustan `live-discovery.py` tekur við sömu þýðingarstillingum og afhendir `POST /nearby-translate` á sama þjónustusvæði og `/nearby-live`. Látið reverse proxy vísa báðum slóðum í lesþjónustuna við samþykkta einangraða prófun. Berið nöfn, staðhæfingar, dagsetningar og merkingar saman við frumheimildir áður en þýðingaraðgangur er settur í samfellda notkun. Raunprófun OPUS-MT í Codex Cloud bíður niðurhalsheimildar og Azure-próf bíður fyrirliggjandi F0-lykils.
+Opnið `/sources/` í Safari. Lesþjónustan `live-discovery.py` tekur við sömu þýðingarstillingum og afhendir `POST /nearby-translate` á sama þjónustusvæði og `/nearby-live`. Látið reverse proxy vísa báðum slóðum í lesþjónustuna við samþykkta einangraða prófun. Berið nöfn, staðhæfingar, dagsetningar og merkingar saman við frumheimildir áður en þýðingaraðgangur er settur í samfellda notkun. OPUS-MT var keyrt í afmörkuðum GitHub Actions-samanburði. Azure-próf bíður fyrirliggjandi F0-lykils.
+
+## Sjálfvirk próf
+
+`browser-matrix.mjs` keyrir sex leitarflokka á sex tilbúnum áfangastöðum við 320, 393, 768 og 1280 px í Chromium. Hún tekur einnig fyrir tómt svar, bilun, eldri gögn og kvótaþrot. Ræsið `python3 tests/nearby/device-server.py` samhliða og keyrið með Playwright í Node-umhverfinu.
+
+```sh
+node tests/nearby/browser-matrix.mjs http://127.0.0.1:8765/
+```
+
+Þýðingarsamanburðurinn `translation-benchmark.py` notar sömu opinberu dæmin fyrir `opus`, `m2m100` og `hplt`. GitHub Actions framkvæmir hann á venjulegum Linux-keyrslum fyrir opinberu vinnugreinina. Úttakið skráir líkan, útgáfu, tíma, frumheimild, formathuganir og GreynirCorrect-ábendingar. Samþykkt á formathugun er milliniðurstaða. Merking og læsileiki þarfnast samanburðar við frumheimild áður en líkan er valið.
+
+Þegar bæði Geoapify og OpenTripMap skila engum ferskum áhugaverðum stöðum getur lesþjónustan sótt afmarkaða Wikipedia-varaleit fyrir áfangastað með landakóða. Skilyrðin eru skráð Wikidata-tegund, sami ISO-landakóði, samsvarandi hnit og niðurstaða innan leitarsvæðis. Wiki-leitir á staði og gönguleiðir nota sameiginlegt köllunarþak.
 
 ## Viðbótarveitur
 

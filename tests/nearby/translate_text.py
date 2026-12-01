@@ -21,10 +21,10 @@ MAX_BATCH = 8
 MAX_BODY = 28_000
 LANGUAGES = {'en', 'it', 'es', 'fr', 'de', 'pt', 'da', 'hu', 'ja', 'nl', 'sv'}
 AZURE_LIMIT = 100_000
-RULESET = 'icelandic-164'
+RULESET = 'icelandic-165'
 HISTORICAL_TERMS = (
     (r'\b(?:republic|république|república|repubblica)\b', r'lýðveld'),
-    (r'\b(?:empire|imperio|impero)\b', r'veldi|keisaradæm'),
+    (r'\b(?:empire|imperio|impero)\b', r'(?<!lýð)veld[ia]|keisaradæm'),
     (r'\b(?:according to legend|selon la légende|según la leyenda|secondo la leggenda)\b',
      r'þjóðsög|þjóðsögn|arfsögn|sagan segir|munnmæl|samkvæmt sög'),
     (r'(?<!\w)(?:b\.?\s*c\.?(?:e\.?)?|av\.\s*j\.-c\.|a\.\s*c\.)(?!\w)',

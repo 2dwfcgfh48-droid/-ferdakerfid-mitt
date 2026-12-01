@@ -147,6 +147,42 @@ class LiveDiscoveryTest(unittest.TestCase):
             raise urllib.error.HTTPError(endpoint, 429, '', {'Retry-After':'1800'}, None)
         service = self.service(limited, {'NEARBY_ENABLE_WIKI_TRAILS':'1'})
         self.assertEqual(service.search('outdoors', AREA, RADIUS)['feeds']['wiki_trails'], 'http_429')
-        self.assertEqual(service.counters['minute']['wiki_trails'], 2)
+        self.assertEqual(service.counters['minute']['wikimedia'], 2)
         another = ('se', 59.33, 18.07)
         self.assertEqual(service.search('outdoors', another, RADIUS)['feeds']['wiki_trails'], 'cooldown')
+
+    def test_wikimedia_sights_require_landmark_type_country_and_agreeing_coordinates(self):
+        def claim(value):
+            return {'rank': 'normal', 'mainsnak': {'snaktype': 'value', 'datavalue': {'value': value}}}
+
+        _, lat, lon = AREA
+        item = {'id': 'Q42', 'type': 'item', 'claims': {
+            'P31': [claim({'id': 'Q23413'})],
+            'P17': [claim({'id': 'Q40'})],
+            'P625': [claim({'latitude': lat, 'longitude': lon, 'globe': 'http://www.wikidata.org/entity/Q2'})],
+        }}
+        country = {'id': 'Q40', 'type': 'item', 'claims': {'P297': [claim('AT')]}}
+        pages = [{'ns': 0, 'title': 'Fixture castle', 'pageid': 91, 'pageprops': {'wikibase_item': 'Q42'},
+                  'coordinates': [{'lat': lat, 'lon': lon, 'globe': 'earth'}]}]
+        calls = []
+
+        def fetch(endpoint, _headers):
+            calls.append(endpoint)
+            if 'wikipedia.org' in endpoint:
+                return {'query': {'pages': pages}}
+            qid = endpoint.split('/')[-1].removesuffix('.json')
+            return {'entities': {qid: {'Q42': item, 'Q40': country}[qid]}}
+
+        service = self.service(fetch, {})
+        result = service.search('sights', AREA, RADIUS)
+        self.assertEqual(result['feeds'], {
+            'geoapify_sights': 'missing_key', 'opentripmap': 'missing_key', 'wiki_sights': 'ok',
+        })
+        self.assertEqual((result['items'][0]['source'], result['items'][0]['country']),
+                         ('https://en.wikipedia.org/?curid=91', 'AT'))
+        self.assertEqual(service.search('sights', AREA, RADIUS), result)
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(service.counters['minute']['wikimedia'], 9)
+        self.assertEqual(self.service(fetch, {}).search('sights', ('it', lat, lon), RADIUS)['items'], [])
+        pages[0]['coordinates'][0]['lat'] += 0.01
+        self.assertEqual(self.service(fetch, {}).search('sights', AREA, RADIUS)['items'], [])

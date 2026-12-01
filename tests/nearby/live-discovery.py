@@ -37,6 +37,7 @@ OK = {'ok', 'empty'}
 BUDGETS = {'minute': 18, 'day': 240}  # Calls per credential.
 WINDOWS = {'windy': (300, 900), 'opentripmap': (21600, 86400)}
 MAX_CACHE = 128
+WIKI_COST = {'wiki_trails': 2, 'wiki_sights': wiki_trails['SIGHT_CALLS']}
 
 
 def parse_query(query):
@@ -125,7 +126,8 @@ class Discovery:
 
     def feed(self, source, area, radius, interactive=True):
         key = source, area, radius
-        quota = 'openagenda' if source in self.agendas else probe['KEYS'].get(source, source)
+        quota = 'wikimedia' if source in WIKI_COST else (
+            'openagenda' if source in self.agendas else probe['KEYS'].get(source, source))
         now = self.clock()
         with self.lock:
             entry = self.cache.get(key)
@@ -139,7 +141,7 @@ class Discovery:
                 return self.cached(entry, now, 'pending')
             if quota in probe['KEYS'].values() and not self.env.get(quota, '').strip():
                 return self.cached(entry, now, 'missing_key')
-            stop = self.spend(quota, now, cost=2 if source == 'wiki_trails' else 1)
+            stop = self.spend(quota, now, cost=WIKI_COST.get(source, 1))
             if stop:
                 return self.cached(entry, now, stop)
             self.inflight.add(key)
@@ -166,6 +168,8 @@ class Discovery:
         try:
             if source == 'wiki_trails':
                 status, items = wiki_trails['collect'](area, radius, day, fetch)
+            elif source == 'wiki_sights':
+                status, items = wiki_trails['collect_sights'](area, radius, day, fetch)
             elif source in self.agendas:
                 status, items = openagenda['collect'](self.agendas[source], area, radius, day, fetch)
             else:
@@ -222,6 +226,9 @@ class Discovery:
             first = self.feed(sources[0], area, radius)
             responses = (first,) if first[1] and not first[2] else (first, self.feed(sources[1], area, radius))
             sources = sources[:len(responses)]
+            if area[0] and not any(rows and not stale for _, rows, stale in responses):
+                sources += ('wiki_sights',)
+                responses += (self.feed('wiki_sights', area, radius),)
         else:
             futures = [self.pool.submit(self.feed, source, area, radius) for source in sources]
             responses = tuple(future.result() for future in futures)
