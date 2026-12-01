@@ -125,8 +125,9 @@ function articleText(html){
  return {intro,entries,landmarks:[...landmarks].sort((a,b)=>b[1]-a[1]).slice(0,38).map(([title])=>title)};
 }
 let reviewedCatalogue,catalogueRetry=0;
-async function reviewedNotes(id,category,country){
- if(!qid(id)||!category||Date.now()<catalogueRetry)return [];
+async function reviewedNotes(id,category,country,place){
+ const key=place?.source||id;
+ if((!place&&!qid(id))||typeof key!=='string'||!category||Date.now()<catalogueRetry)return [];
  if(!reviewedCatalogue){
   reviewedCatalogue=(async()=>{
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);
@@ -139,9 +140,10 @@ async function reviewedNotes(id,category,country){
     if(data?.version!==1||!Array.isArray(data.items))return null;
     const byId=new Map();
     for(const item of data.items){
-     if(!qid(item?.qid))continue;
-     const items=byId.get(item.qid)||[];
-     items.push(item);byId.set(item.qid,items);
+     const id=qid(item?.qid)?item.qid:item?.listing?.url;
+     if(typeof id!=='string')continue;
+     const items=byId.get(id)||[];
+     items.push(item);byId.set(id,items);
     }
     return byId;
    }catch{return null}
@@ -151,7 +153,9 @@ async function reviewedNotes(id,category,country){
  const rows=await reviewedCatalogue;
  if(!rows){reviewedCatalogue=null;catalogueRetry=Date.now()+60000;return []}
  const today=new Date().toISOString().slice(0,10);
- return (rows.get(id)||[]).filter(row=>row.category===category&&
+ return (rows.get(key)||[]).filter(row=>row.category===category&&
+  (!place||(row.qid===null&&!row.section&&row.listing?.url===key&&
+   Number.isFinite(row.listing.latitude)&&Number.isFinite(row.listing.longitude)&&distance(row.listing,place)<=250))&&
   (!country||row.country===country)&&/^[A-Z]{2}$/.test(row.country)&&
   /^\d{4}-\d{2}-\d{2}$/.test(row.reviewedOn)&&row.reviewedOn<=today&&
   typeof row.text==='string'&&row.text.length>=35&&row.text.length<=750&&
@@ -159,7 +163,17 @@ async function reviewedNotes(id,category,country){
   row.sources.length<=4&&row.sources.every(item=>typeof item?.label==='string'&&item.label.length<=90&&
    (institutionalSource(item.url)?.url===item.url||/^https:\/\/www\.wikidata\.org\/wiki\/Q[1-9][0-9]{0,14}(?:#P[1-9][0-9]*)?$/.test(item.url)||
     /^https:\/\/[a-z]{2,3}\.wikipedia\.org\/w\/index\.php\?oldid=[1-9]\d{0,15}$/.test(item.url)||
-    item.url==='https://kyoto-honnouji.jp/en/pages/about'))).slice(0,12);
+    /^https:\/\/ich\.unesco\.org\/en\/RL\/[a-z0-9-]+-[0-9]{5}$/.test(item.url)||
+    /^https:\/\/schweizmobil\.ch\/en\/cycling-in-switzerland\/route-[1-9][0-9]*\/stage-[1-9][0-9]*$/.test(item.url)||
+    [
+     'https://kyoto-honnouji.jp/en/pages/about',
+     'https://www.wien.info/en/dine-drink/viennese-cuisine/recipes/meat-fish/schnitzel-357484',
+     'https://www.wien.info/en/livable-vienna/water-in-vienna/viennese-water-364316',
+     'https://www.wien.info/en/see-do/sights-from-a-to-z/city-hall-343230',
+     'https://www.wien.gv.at/en/content/webcam-city-hall','https://www.wien.gv.at/en/leisure/rathauspark',
+     'https://www.wien.gv.at/en/environment/watersupply',
+     'https://www.myswitzerland.com/en-us/experiences/route/aare-route-8_03/',
+    ].includes(item.url)))).slice(0,12);
 }
 function mount({host}){
  const outer=document.createElement('details');outer.className='nearby-culture';outer.hidden=true;

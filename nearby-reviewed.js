@@ -16,6 +16,7 @@
   const detailKinds = {
     geoapify_food: ['restaurant', 'cafe', 'bar', 'pub', 'fast_food'],
     geoapify_practical: ['pharmacy', 'supermarket', 'atm', 'toilet'],
+    vienna_water: ['drinking_water'],
   };
 
   function configuredLiveUrl(value) {
@@ -62,6 +63,13 @@
       if (!source) return null;
       const url = new URL(source);
       return url.pathname === '/' && /^\?curid=[1-9]\d*$/.test(url.search) ? source : null;
+    }
+    if (row.provider === 'vienna_water' && row.country === 'AT' && row.kind === 'practical') {
+      const source = sourceUrl(row.source, ['data.wien.gv.at']);
+      if (!source) return null;
+      const url = new URL(source);
+      const query = /^\?service=WFS&version=2\.0\.0&request=GetFeature&typeNames=ogdwien%3ATRINKBRUNNENOGD&outputFormat=application%2Fjson&srsName=EPSG%3A4326&CQL_FILTER=OBJECTID%3D[1-9][0-9]*$/;
+      return url.pathname === '/daten/geo' && query.test(url.search) && !url.hash ? source : null;
     }
     if (row.provider === 'brest_trails' && row.country === 'FR' && row.kind === 'walking_trail') {
       const source = sourceUrl(row.source, ['geo.brest-metropole.fr']);
@@ -153,6 +161,8 @@
         : row.kind !== ({webcams:'webcam', sights:'sight', food:'food', practical:'practical'})[category]) {
         continue;
       }
+      if (category === 'practical' && subtype === 'water' &&
+          (row.provider !== 'vienna_water' || row.detailKind !== 'drinking_water')) continue;
       const distance = query.distanceTo([row.longitude, row.latitude]);
       if (!Number.isFinite(distance) || distance > query.radiusKm * 1000) continue;
       if (day < data.reviewedOn || day > row.validUntil) {

@@ -22,6 +22,7 @@ import urllib.parse
 
 catalog = runpy.run_path(str(Path(__file__).with_name('refresh-catalog.py')))
 local_data = runpy.run_path(str(Path(__file__).with_name('local-open-data.py')))
+vienna_water = runpy.run_path(str(Path(__file__).with_name('vienna-water.py')))
 brest_trails = runpy.run_path(str(Path(__file__).with_name('brest-trails.py')))
 swiss_trails = runpy.run_path(str(Path(__file__).with_name('swiss-trails.py')))
 wiki_trails = runpy.run_path(str(Path(__file__).with_name('wiki-trails.py')))
@@ -100,8 +101,9 @@ def collect_special(source, area, radius, day, fetch, env):
 
 
 class Discovery:
-    def __init__(self, fetch=probe['read_json'], clock=time.time, env=os.environ):
+    def __init__(self, fetch=probe['read_json'], clock=time.time, env=os.environ, evidence=None):
         self.fetch = fetch
+        self.evidence = evidence
         self.clock = clock
         self.env = env
         self.agendas = openagenda['configured_feeds'](env.get('NEARBY_OPENAGENDA', ''))
@@ -182,6 +184,8 @@ class Discovery:
                 status, items = wiki_trails['collect_sights'](area, radius, day, fetch)
             elif source in local_data['SOURCES']:
                 status, items = local_data['collect'](source, area, radius, day, fetch)
+            elif source == 'vienna_water':
+                status, items = vienna_water['collect'](area, radius, day, fetch)
             elif source == 'brest_trails':
                 status, items = brest_trails['collect'](area, radius, day, fetch)
             elif source in swiss_trails['LAYERS']:
@@ -243,6 +247,9 @@ class Discovery:
                 if distance <= radius + feed['radius']:
                     nearby_agendas.append((distance, source))
             sources += tuple(source for _, source in sorted(nearby_agendas)[:2])
+        if category == 'practical' and area[0] == 'at' and (
+                probe['distance'](vienna_water['ANCHOR'], *area[1:]) <= radius + 16000):
+            sources += ('vienna_water',)
         if category == 'outdoors' and area[0] == 'fr' and (
                 probe['distance'](brest_trails['ANCHOR'], *area[1:]) <= radius + 20000):
             sources += ('brest_trails',)
@@ -266,6 +273,8 @@ class Discovery:
             statuses[source] = status
             entries.extend(dict(row, stale=stale) for row in rows)
         day = dt.datetime.fromtimestamp(self.clock(), dt.timezone.utc).date()
+        if self.evidence is not None:
+            self.evidence.try_capture(category, entries, day)
         calendars = (*catalog['MUNICIPAL'], *self.agendas, 'helsinki_future_events')
         return {'version': 1, 'reviewedOn': day.isoformat(), 'items': entries, 'feeds': statuses,
                 'calendarAvailable': statuses.get('toulouse_events') == 'ok' or
@@ -331,10 +340,16 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8766)
+    parser.add_argument('--knowledge-evidence', type=Path,
+                        help='Store public discovery candidates in a local SQLite queue.')
     parser.add_argument('--app-origin', type=https_origin)
     translation['add_options'](parser)
     args = parser.parse_args()
-    discovery = Discovery()
+    evidence = None
+    if args.knowledge_evidence:
+        queue = runpy.run_path(str(Path(__file__).with_name('knowledge_evidence.py')))
+        evidence = queue['EvidenceQueue'](args.knowledge_evidence)
+    discovery = Discovery(evidence=evidence)
     stop = threading.Event()
 
     def maintain():

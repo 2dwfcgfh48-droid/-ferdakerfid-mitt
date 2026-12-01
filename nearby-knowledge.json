@@ -17,6 +17,21 @@
       ]
     },
     {
+      "id": "vienna-wiener-schnitzel",
+      "qid": "Q1741",
+      "country": "AT",
+      "category": "food",
+      "section": "Dæmigerðir réttir",
+      "text": "Í klassísku Wiener Schnitzel er þunn kálfakjötsneið hjúpuð hveiti, eggi og brauðmylsnu og síðan steikt. Í matreiðslubókum frá Vín má finna uppskriftir að réttinum allt frá átjándu öld.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Ferðamálastofa Vínar",
+          "url": "https://www.wien.info/en/dine-drink/viennese-cuisine/recipes/meat-fish/schnitzel-357484"
+        }
+      ]
+    },
+    {
       "id": "arles-amphitheatre",
       "qid": "Q181189",
       "country": "FR",
@@ -88,6 +103,81 @@
         {
           "label": "Opinber saga Honnō-ji hofsins",
           "url": "https://kyoto-honnouji.jp/en/pages/about"
+        }
+      ]
+    },
+    {
+      "id": "valencia-fallas",
+      "qid": "Q8818",
+      "country": "ES",
+      "category": "events",
+      "section": "Viðburðir og hátíðir",
+      "text": "Á Fallas-hátíðinni fagna íbúar Valensíu komu vorsins með stórum höggmyndasamstæðum. Listafólk og handverksfólk skapar fígúrur sem skopast meðal annars að fréttnæmum samfélagsmálum. Verkin eru brennd í lok hátíðarinnar.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "UNESCO · Fallas-hátíðin",
+          "url": "https://ich.unesco.org/en/RL/fallas-of-valencia-00859"
+        }
+      ]
+    },
+    {
+      "id": "aare-route-spiez-bern",
+      "qid": null,
+      "listing": {
+        "url": "https://api3.geo.admin.ch/rest/services/api/MapServer/ch.astra.veloland/8.03?lang=de",
+        "latitude": 46.94797,
+        "longitude": 7.450324
+      },
+      "country": "CH",
+      "category": "outdoors",
+      "section": "",
+      "text": "Hjólaleiðin meðfram Aare tengir Spiez og Bern á þessum áfanga. Leiðin liggur hjá Thun og fylgir síðan Aare inn í Bern.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "SchweizMobil · leið 8",
+          "url": "https://schweizmobil.ch/en/cycling-in-switzerland/route-8/stage-3"
+        }
+      ]
+    },
+    {
+      "id": "vienna-water-fountain-7297790",
+      "qid": null,
+      "listing": {
+        "url": "https://data.wien.gv.at/daten/geo?service=WFS&version=2.0.0&request=GetFeature&typeNames=ogdwien%3ATRINKBRUNNENOGD&outputFormat=application%2Fjson&srsName=EPSG%3A4326&CQL_FILTER=OBJECTID%3D7297790",
+        "latitude": 48.20824326,
+        "longitude": 16.36237579
+      },
+      "country": "AT",
+      "category": "practical",
+      "section": "",
+      "text": "Brunnurinn er í opinberri drykkjarbrunnaskrá Vínar. Vatnskerfi borgarinnar fær lindarvatn úr Ölpunum og nýtir hæðarmun til að leiða vatnið til borgarinnar.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Vatnsveita Vínarborgar",
+          "url": "https://www.wien.gv.at/en/environment/watersupply"
+        }
+      ]
+    },
+    {
+      "id": "vienna-rathauspark-camera",
+      "qid": null,
+      "listing": {
+        "url": "https://windy.com/webcams/1183133145",
+        "latitude": 48.21029,
+        "longitude": 16.36127
+      },
+      "country": "AT",
+      "category": "webcams",
+      "section": "",
+      "text": "Í myndavélaskránni er útsýnið kennt við ráðhúsið í Vín og garðinn fyrir framan það. Rathausplatz liggur milli tveggja nær samhverfra hluta garðsins og þar eru meðal annars haldnir jólamarkaðir.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Vínarborg · Rathauspark",
+          "url": "https://www.wien.gv.at/en/leisure/rathauspark"
         }
       ]
     }

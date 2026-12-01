@@ -116,3 +116,26 @@ python3 tests/nearby/knowledge-base.py merge /tmp/yfirfarid.json
 ```
 
 Hnitaleitin notar opin Wikimedia-gögn og takmarkast við fjóra umsækjendur eftir nálægð og merkimiðum. `--search-result` tekur opinbert lesþjónustusvar með `items` úr hvaða undirflokki sem er og tekur eingöngu út nafn, flokk, heimild og gilt auðkenni. Codex sannreynir auðkenni og frumheimildir og semur íslenskan texta áður en útbúin er yfirfarin JSON-færsla. `merge` sannreynir lögun, dagsetningu og samþykktar upprunaslóðir og uppfærir útgáfuskrána atómt. Sami texti er endurnýttur á milli notenda og keyrslna með einni afmörkuðu lesbeiðni á vafrasetu. Nýjar færslur eru yfirfarnar á vinnugrein. Kóðinn hefur enga sjálfvirka hýsingu, veituáskrift eða greiðsluleið.
+
+### Opinber gögn í biðröð og samanburður á Free-líkönum
+
+Til að safna opinberum færslum sem þegar birtast úr staðaleit má ræsa einangruðu lesþjónustuna með staðbundinni SQLite-skrá. Gagnasöfnun fylgir staðaleit að völdum áfangastað. Skráin geymir upprunatengil, nafn, flokk og valfrjálst Wikidata-auðkenni. Samþykkt efni fer áfram gegnum yfirferð og `merge`.
+
+```sh
+python3 tests/nearby/live-discovery.py --knowledge-evidence /tmp/nearby-evidence.sqlite3
+python3 tests/nearby/knowledge-base.py prepare --queue /tmp/nearby-evidence.sqlite3
+```
+
+`hosted-writing-benchmark.py` metur föstu opinberu sýnin með GreynirCorrect, talnaathugun, efnisathugunum og óháðri yfirferð. Venjuleg keyrsla sendir engin köll. Fyrir raunpróf þarf sérstakan Free-aðgang án greiðslutengingar. Virk notkunarmörk þarf að staðfesta í stjórnborði veitunnar áður en keyrt er. Færið lykla í Codex Cloud Secrets og stillið afmarkaðan HTTPS-netaðgang fyrir samsvarandi lén.
+
+- Gemini notar `GEMINI_API_KEY` úr óreikningsbundnu Free-verkefni í Google AI Studio og `generativelanguage.googleapis.com`. [Nýir lyklar](https://aistudio.google.com/apikey) · [Gjaldtaka](https://ai.google.dev/gemini-api/docs/billing)
+- Groq notar `GROQ_API_KEY` úr Free-verkefni í Groq Console og `api.groq.com`. [Nýir lyklar](https://console.groq.com/keys) · [Mörk](https://console.groq.com/docs/rate-limits)
+- Cloudflare notar `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID` af Workers Free-reikningi og `api.cloudflare.com`. Notið Workers AI REST API-sniðmátið á afmörkuðum reikningi. Sé sérsniðinn lykill búinn til birtir Cloudflare kröfur um bæði Workers AI Read og Edit. [Uppsetning REST API](https://developers.cloudflare.com/workers-ai/get-started/rest-api/)
+
+```sh
+python3 tests/nearby/hosted-writing-benchmark.py --verified-free gemini --budget-file /tmp/nearby-ai-budget.sqlite3
+```
+
+Bætið `--verified-free groq` eða `--verified-free cloudflare` við fyrir staðfesta Free-reikninga. Notið sömu SQLite-skrá í öllum keyrslum til að verja þakið sem er fjórar fyrirfram fráteknar beiðnir fyrir hverja veitu á UTC-sólarhring. Kóðinn stöðvar við fyrsta ófullnægjandi HTTP-svar og notar engar gjaldskyldar varaleiðir. Stillingin staðfestir að stjórnandi hafi kannað óreikningsbundinn Free-reikning. Lyklar sjálfir segja ekkert um greiðslustöðu. Prófunarforritið er aðskilið frá appinu.
+
+Vistið raunprófsúttak í staðbundna JSONL-skrá. Að lokinni yfirferð á frumheimild og texta má nota `--select-results` með `--approved-digests` sem vísar í JSON-fylki af samþykktum svarauðkennum. Valið notar næsta svar sem hefur nákvæmlega samþykkt auðkenni og stenst talna- og efnisathuganir. Engin netköll fylgja valinu.

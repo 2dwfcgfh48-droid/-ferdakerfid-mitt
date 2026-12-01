@@ -8,7 +8,7 @@ const reviewedKinds={event:'Viðburður',market:'Markaður',walking:'Gönguleið
  walking_trail:'Skráð gönguleið',bicycle_trail:'Skráð hjólaleið',
  webcam:'Vefmyndavél',sight:'Áhugaverður staður',food:'Matur og drykkur',practical:'Hagnýt þjónusta'};
 const listingDetails={restaurant:'Veitingastaður',cafe:'Kaffihús',bar:'Bar',pub:'Krá',fast_food:'Skyndibitastaður',
- pharmacy:'Apótek',supermarket:'Matvöruverslun',atm:'Hraðbanki',toilet:'Almenningssalerni'};
+ pharmacy:'Apótek',supermarket:'Matvöruverslun',atm:'Hraðbanki',toilet:'Almenningssalerni',drinking_water:'Drykkjarvatn'};
 const marketWeekdays=['mánudaga','þriðjudaga','miðvikudaga','fimmtudaga','föstudaga','laugardaga','sunnudaga'];
 const cuisineOptions=[['indian','Indverskur'],['nepalese','Nepalskur'],['japanese','Japanskur'],['sushi','Sushi'],['mexican','Mexíkóskur'],['lebanese','Líbanskur'],['moroccan','Marokkóskur'],['italian','Ítalskur'],['steak_house','Steikhús'],['regional','Staðbundinn matur']];
 const hasCategory=(p,key)=>(Array.isArray(p.categories)?p.categories:[]).some(c=>typeof c==='string'&&(c===key||c.startsWith(key+'.')));
@@ -103,7 +103,9 @@ function mount({host,button,context,request,showPoints,clearPoints}){
     try{
      data=await request({trip_id:ctx.tripId,category:key,center,radius_km:expected.radiusKm,subtype:expected.subtype,offset:expected.offset,...(key==='food'?{cuisines:expected.cuisines}:{})},current.signal);
     }catch(error){originalError=error}
-    if(reviewed&&publicQuery.center&&!append&&expected.subtype==='all'&&!expected.cuisines.length&&
+    const publicSubtype=expected.subtype==='all'||
+      (key==='practical'&&expected.subtype==='water'&&publicQuery.country==='AT');
+    if(reviewed&&publicQuery.center&&!append&&publicSubtype&&!expected.cuisines.length&&
        (originalError||data?.error||Array.isArray(data?.results)&&!data.results.length&&!data.page?.has_more)&&
        !current.signal.aborted){
      try{
@@ -183,6 +185,7 @@ function mount({host,button,context,request,showPoints,clearPoints}){
     if(p.provider==='openagenda')publicLinks.push([p.publisher+' · Licence Ouverte 2.0','https://www.etalab.gouv.fr/licence-ouverte-open-licence/']);
     if(p.provider==='toulouse_events')publicLinks.push(['Toulouse Métropole · Licence Ouverte 2.0','https://data.toulouse-metropole.fr/explore/dataset/agenda-des-manifestations-culturelles-so-toulouse/']);
     if(p.provider==='brussels_markets')publicLinks.push(['Brussels Open Data · CC BY 4.0','https://opendata.brussels.be/explore/dataset/marches-alimentaires-region-bruxelloise/']);
+    if(p.provider==='vienna_water')publicLinks.push(['Vínarborg · CC BY 4.0','https://www.data.gv.at/katalog/datasets/2ed52078-7e55-40ea-8036-0d89118a06f4']);
     if(p.provider==='brest_trails')publicLinks.push(['Brest Métropole · opin landupplýsingagögn','https://www.data.gouv.fr/datasets/les-donnees-geographiques-publiques-de-brest-metropole']);
     if(p.provider==='swiss_trails')publicLinks.push(['SchweizMobil · geo.admin.ch','https://www.geo.admin.ch/']);
     if(p.provider==='windy')publicLinks.push(['Webcams provided by Windy.com','https://www.windy.com/']);
@@ -191,7 +194,21 @@ function mount({host,button,context,request,showPoints,clearPoints}){
      const href=safe(link);if(!href)continue;
      const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a);
     }
-    body.append(actions);list.append(card);if(p.wikidata)photos?.watch({...p,knowledgeCategory:category},overview,card,undefined,actions);return card;
+    body.append(actions);list.append(card);
+    if(usesReviewed&&['webcams','outdoors','practical'].includes(category)&&p.source){
+     window.NearbyCulture?.reviewedNotes?.(null,category,p.country,p)?.then(notes=>{
+      if(!actions.isConnected||host.hidden)return;
+      for(const note of notes){
+       const line=node('p',note.text,'notice');line.lang='is';
+       for(const source of note.sources){
+        const item=node('a',source.label);item.href=source.url;item.target='_blank';item.rel='noopener noreferrer';
+        line.append(document.createTextNode(' '),item);
+       }
+       actions.before(line);
+      }
+     }).catch(()=>{});
+    }
+    if(p.wikidata)photos?.watch({...p,knowledgeCategory:category},overview,card,undefined,actions);return card;
  }
  function reset(){culture?.reset();opened=false;gps=null;home();host.hidden=true;button.setAttribute('aria-expanded','false')}
  function open(){opened=true;host.hidden=false;button.setAttribute('aria-expanded','true');refresh();view(null);close.focus({preventScroll:true})}

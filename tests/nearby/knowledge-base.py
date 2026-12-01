@@ -30,6 +30,11 @@ KNOWN_SOURCE = {
     'www.boe.es': r'/boe/dias/\d{4}/\d{2}/\d{2}/pdfs/[A-Z0-9-]+\.pdf',
     'kunishitei.bunka.go.jp': r'/heritage/detail/\d+/\d+',
     'www.wikidata.org': r'/wiki/Q[1-9]\d{0,14}',
+    'ich.unesco.org': r'/en/RL/[a-z0-9-]+-[0-9]{5}',
+    'www.wien.info': r'/en/(?:dine-drink/viennese-cuisine/recipes/meat-fish/schnitzel-357484|livable-vienna/water-in-vienna/viennese-water-364316|see-do/sights-from-a-to-z/city-hall-343230)',
+    'www.wien.gv.at': r'/en/(?:content/webcam-city-hall|environment/watersupply|leisure/rathauspark)',
+    'schweizmobil.ch': r'/en/cycling-in-switzerland/route-[1-9][0-9]*/stage-[1-9][0-9]*',
+    'www.myswitzerland.com': r'/en-us/experiences/route/aare-route-8_03/',
     'kyoto-honnouji.jp': r'/en/pages/about',
 }
 KINDS = {
@@ -50,14 +55,33 @@ def source_url(value):
     return not u.fragment or (u.hostname == 'www.wikidata.org' and re.fullmatch(r'P[1-9]\d*', u.fragment))
 
 
+def valid_listing(listing, category):
+    if not isinstance(listing, dict) or set(listing) != {'url', 'latitude', 'longitude'}:
+        return False
+    lat, lon = listing['latitude'], listing['longitude']
+    if not (type(lat) in (int, float) and type(lon) in (int, float) and -90 <= lat <= 90 and -180 <= lon <= 180):
+        return False
+    patterns = {
+        'webcams': r'https://(?:www\.)?windy\.com/webcams/[1-9][0-9]*',
+        'outdoors': r'https://api3\.geo\.admin\.ch/rest/services/api/MapServer/ch\.astra\.(?:wanderland|veloland)/[1-9][0-9]*\.[0-9]+\?lang=de',
+        'practical': (r'https://data\.wien\.gv\.at/daten/geo\?service=WFS&version=2\.0\.0&request=GetFeature'
+                      r'&typeNames=ogdwien%3ATRINKBRUNNENOGD&outputFormat=application%2Fjson'
+                      r'&srsName=EPSG%3A4326&CQL_FILTER=OBJECTID%3D[1-9][0-9]*'),
+    }
+    return (isinstance(listing['url'], str) and category in patterns and
+            bool(re.fullmatch(patterns[category], listing['url'])))
+
+
 def validate(note, today):
     required = {'id', 'qid', 'country', 'category', 'section', 'text', 'sources', 'reviewedOn'}
-    if not isinstance(note, dict) or set(note) != required:
+    if not isinstance(note, dict) or set(note) not in (required, required | {'listing'}):
         raise ValueError('Expected a reviewed note with the catalogue fields')
-    if any(not isinstance(note[key], str) for key in required - {'sources'}):
+    if any(not isinstance(note[key], str) for key in required - {'sources', 'qid'}):
         raise ValueError('Expected text metadata in the reviewed note')
     day = dt.date.fromisoformat(note['reviewedOn'])
-    if (day.isoformat() != note['reviewedOn'] or day > today or not QID.fullmatch(note['qid']) or
+    identity_valid = (note.get('qid') is None and not note['section'] and valid_listing(note.get('listing'), note['category'])
+                      if 'listing' in note else isinstance(note['qid'], str) and QID.fullmatch(note['qid']))
+    if (day.isoformat() != note['reviewedOn'] or day > today or not identity_valid or
             not re.fullmatch(r'[A-Z]{2}', note['country']) or
             not re.fullmatch(r'[a-z0-9-]{1,80}', note['id']) or note['category'] not in SECTIONS or
             note['section'] and note['section'] not in SECTIONS[note['category']] or
@@ -79,7 +103,7 @@ def merge(previous, reviewed, today):
     entries = {}
     for note in [*previous['items'], *reviewed]:
         validate(note, today)
-        key = note['qid'], note['category'], note['section'], note['id']
+        key = note['qid'] or note['listing']['url'], note['category'], note['section'], note['id']
         old = entries.get(key)
         if old and note['reviewedOn'] < old['reviewedOn']:
             raise ValueError('Revisions may not predate the current review')
@@ -139,6 +163,7 @@ def main():
     source = draft.add_mutually_exclusive_group(required=True)
     source.add_argument('--area', type=area_arg)
     source.add_argument('--search-result', type=Path)
+    source.add_argument('--queue', type=Path)
     revise = commands.add_parser('merge')
     revise.add_argument('reviewed', type=Path)
     revise.add_argument('--catalogue', type=Path, default=CATALOGUE)
@@ -147,6 +172,11 @@ def main():
     if args.command == 'prepare':
         if args.area:
             output = prepare(args.area, today, probe['read_json'])
+        elif args.queue:
+            if not args.queue.is_file():
+                parser.error('Queue path must refer to an existing SQLite file')
+            queue = runpy.run_path(str(HERE / 'knowledge_evidence.py'))['EvidenceQueue'](args.queue)
+            output = {'status': 'pending_review', 'candidates': queue.entries()}
         else:
             rows = json.loads(args.search_result.read_text(encoding='utf-8'))['items']
             output = {'status': 'saved_search', 'candidates': list(candidates(rows))}

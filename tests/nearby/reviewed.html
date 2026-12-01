@@ -48,6 +48,14 @@
   let enrichmentCalls = 0, liveCalls = 0, backendBroken = false;
   window.fetch = async (url, options) => {
     url = new URL(url);
+    if (url.pathname.endsWith('/nearby-knowledge.json')) {
+      return Response.json({version:1,items:[{
+        qid:null,country:'NO',category:'webcams',section:'',reviewedOn:'2026-11-29',
+        text:'Yfirfarið samhengi á spjaldi með réttri myndavél.',
+        listing:{url:'https://www.windy.com/webcams/42',latitude:60.39,longitude:5.32},
+        sources:[{label:'Opinber varanleg heimild',url:'https://is.wikipedia.org/w/index.php?oldid=42'}],
+      }]});
+    }
     if (url.pathname.endsWith('/nearby-live')) {
       if (url.origin !== 'https://live.example.invalid' || options.credentials !== 'omit' ||
           options.referrerPolicy !== 'no-referrer' ||
@@ -55,7 +63,7 @@
         throw new Error('Unexpected live discovery request');
       }
       if (liveRows === null || fail) return new Response('', {status:503});
-      const rounded = {bergen:['60.39','5.32'], bern:['46.95','7.45'], brest:['48.39','-4.49'], brussels:['50.85','4.35']}[stop.id];
+      const rounded = {bergen:['60.39','5.32'], bern:['46.95','7.45'], brest:['48.39','-4.49'], brussels:['50.85','4.35'], vienna:['48.21','16.37']}[stop.id];
       if (!rounded || url.searchParams.get('lat') !== rounded[0] || url.searchParams.get('lon') !== rounded[1]) {
         throw new Error('Unrounded live discovery coordinates');
       }
@@ -212,6 +220,12 @@
     assert(names()[0] === 'Skráð vél' && cards()[0].textContent.includes('Eldri skráning') &&
            cards()[0].textContent.includes('lifandi spilara') && status().includes('Hluti gagna'),
            'Stale webcam fallback lacked status or attribution');
+    for(let i=0;i<50&&!cards()[0].textContent.includes('Yfirfarið samhengi');i++)
+      await new Promise(resolve=>setTimeout(resolve,20));
+    const mismatched = await window.NearbyCulture.reviewedNotes(null,'webcams','NO',
+      {source:'https://www.windy.com/webcams/42',latitude:60.49,longitude:5.32});
+    assert(cards()[0].textContent.includes('Yfirfarið samhengi') && !mismatched.length,
+           'Reviewed listing notes require an exact URL and close coordinates');
     back(); backendBroken = true; choose('sights'); await settled();
     assert(names().includes('Staður í varaleit') && liveCalls === 2 && backendCalls === 2,
            'Existing request did not fall back to a coordinate-based query');
@@ -246,6 +260,18 @@
     choose('events'); await settled();
     assert(cards().some(card => card.textContent.includes('Venjuleg markaðsdagskrá: fimmtudaga')),
            'Recurring market weekday was not labelled separately');
+    stop = {id:'vienna', label:'Vín', latitude:48.21, longitude:16.37, country_code:'AT'};
+    const fountain = {id:'water', country:'AT', latitude:48.21, longitude:16.37, validUntil:'2026-12-06',
+      provider:'vienna_water', kind:'practical', detailKind:'drinking_water', name:'Drykkjarbrunnur',
+      source:'https://data.wien.gv.at/daten/geo?service=WFS&version=2.0.0&request=GetFeature&typeNames=ogdwien%3ATRINKBRUNNENOGD&outputFormat=application%2Fjson&srsName=EPSG%3A4326&CQL_FILTER=OBJECTID%3D7297790'};
+    liveRows = [fountain,
+      {...fountain,id:'forged-water',name:'Rangur vatnsgjafi',source:fountain.source+'&extra=1'},
+      {...fountain,id:'pharmacy',name:'Apótek',provider:'geoapify_practical',detailKind:'pharmacy',
+       source:'https://www.openstreetmap.org/node/63'}];
+    discovery.contextChanged();
+    choose('practical'); await settled(); filter('water'); await settled();
+    assert(names().length===1&&names()[0]==='Drykkjarbrunnur'&&cards()[0].textContent.includes('Drykkjarvatn')&&
+      cards()[0].textContent.includes('CC BY 4.0'), 'Vienna water filter must validate and attribute exact sources');
     document.querySelector('#report').textContent = 'PASS ' + checks;
   } catch (error) {
     document.querySelector('#report').textContent = 'FAIL ' + error.message;
