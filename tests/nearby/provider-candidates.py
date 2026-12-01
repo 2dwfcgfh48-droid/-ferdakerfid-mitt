@@ -33,7 +33,7 @@ def inspect(job):
                     example['feature_id'] = row.get('id')
                     geometry = row.get('geometry') or {}
                     example['geometry'] = geometry.get('type')
-                    if name == 'vienna_fountains':
+                    if name.startswith('vienna_fountains'):
                         example['coordinates'] = geometry.get('coordinates')
                         example['properties'] = list(properties)
                 examples.append(example)
@@ -68,8 +68,9 @@ def main():
                          count=6, outputFormat='application/json', srsName='EPSG:4326',
                          bbox='48.197,16.35,48.22,16.39,EPSG:4326')
     jobs = [
-        ('vienna_fountains', water, 'features',
-         ('OBJECTID', 'TYP_NUM', 'BEZEICHNUNG', 'ADRESSE', 'SAISON', 'STANDORT', 'INBETRIEB')),
+        *((name, url, 'features', ('OBJECTID', 'TYP_NUM', 'BEZEICHNUNG', 'ADRESSE', 'SAISON', 'STANDORT', 'INBETRIEB'))
+          for name, url in (('vienna_fountains_lon_lat', water.replace('48.197%2C16.35%2C48.22%2C16.39', '16.35%2C48.197%2C16.39%2C48.22')),
+                            ('vienna_fountains_unbounded_sample', water.split('&bbox=', 1)[0]))),
         ('helsinki_control', probe['url'](HELSINKI, **hparams), 'data', hfields),
         ('helsinki_targeted', probe['prepare']('helsinki_events', 'events', (60.17, 24.94), 6000,
                                                today, today+dt.timedelta(days=30), '')[0], 'data', hfields),
