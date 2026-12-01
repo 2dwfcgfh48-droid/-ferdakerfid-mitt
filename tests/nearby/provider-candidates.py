@@ -1,0 +1,78 @@
+"""Bounded live diagnostics for candidate public discovery providers."""
+
+from concurrent.futures import ThreadPoolExecutor
+import datetime as dt
+import json
+from pathlib import Path
+import runpy
+from urllib.error import HTTPError
+
+
+probe = runpy.run_path(str(Path(__file__).with_name('provider-probe.py')))
+BREST = 'https://geo.brest-metropole.fr/arcgis/rest/services/public/GPB_PTL/MapServer/'
+HELSINKI = 'https://api.hel.fi/linkedevents/v1/event/'
+
+
+def inspect(job):
+    name, endpoint, key, fields = job
+    try:
+        payload = probe['read_json'](endpoint, {})
+        rows = payload.get(key, []) if isinstance(payload, dict) else payload
+        summary = {'source': name, 'counts': len(rows), 'keys': list(payload)[:15]
+                   if isinstance(payload, dict) else []}
+        if isinstance(rows, list):
+            examples = []
+            for row in rows[:8]:
+                if not isinstance(row, dict):
+                    continue
+                properties = row.get('properties') or row
+                example = {field: properties.get(field) for field in fields}
+                if 'location' in fields and isinstance(example['location'], dict):
+                    example['location'] = {field: example['location'].get(field) for field in ('id','position')}
+                if 'geometry' in row:
+                    geometry = row.get('geometry') or {}
+                    example['geometry'] = geometry.get('type')
+                examples.append(example)
+            summary.update(sample=examples, fields=list(rows[0]) if rows and isinstance(rows[0], dict) else [])
+        if isinstance(payload, dict) and 'error' in payload:
+            summary['provider_error'] = payload['error']
+        if name.startswith('helsinki'):
+            catalog = runpy.run_path(str(Path(__file__).with_name('refresh-catalog.py')))
+            today = dt.datetime.now(dt.timezone.utc).date()
+            _, accepted = catalog['municipal_items']('helsinki_events', payload, 'fi',
+                                                     (60.17, 24.94), 6000, today,
+                                                     today + dt.timedelta(days=30))
+            summary['accepted'] = len(accepted)
+        return summary
+    except HTTPError as error:
+        return {'source': name, 'http': error.code}
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return {'source': name, 'error': type(error).__name__}
+
+
+def main():
+    today = dt.datetime.now(dt.timezone.utc).date()
+    hparams = dict(start=str(today), end=str(today+dt.timedelta(days=30)), include='location', page_size=50)
+    hfields = ('id', 'start_time', 'end_time', 'event_status', 'super_event_type','location')
+    bparams = dict(f='geojson', where="DESIG IS NOT NULL", outSR=4326, inSR=4326,
+                   geometryType='esriGeometryEnvelope', geometry='-4.58,48.34,-4.35,48.47',
+                   spatialRel='esriSpatialRelIntersects', resultRecordCount=12)
+    jobs = [
+        ('helsinki_control', probe['url'](HELSINKI, **hparams), 'data', hfields),
+        ('helsinki_bbox', probe['url'](HELSINKI, **hparams, bbox='24.83,60.115,25.05,60.225',
+                                     sort='start_time', super_event_type='none'), 'data', hfields),
+        ('brest_segments', probe['url'](BREST+'2011005/query', **bparams, outFields='OBJECTID,DESIG,CLASSE'),
+         'features', ('OBJECTID','DESIG','CLASSE')),
+        ('brest_circuits', probe['url'](BREST+'2011006/query', **bparams, outFields='OBJECTID_12,DESIG,TYPE'),
+         'features', ('OBJECTID_12','DESIG','TYPE')),
+        ('france_events', probe['url']('https://france-evasion-regions.com/api/open/evenements.json',
+                                       departement='31', limit=3), 'events',
+         ('id','name','title','source','start','end','date_debut','date_fin','latitude','longitude')),
+    ]
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        for result in pool.map(inspect, jobs):
+            print(json.dumps(result, ensure_ascii=False), flush=True)
+
+
+if __name__ == '__main__':
+    main()
