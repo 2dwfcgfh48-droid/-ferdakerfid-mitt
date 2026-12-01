@@ -1,0 +1,49 @@
+[
+  {
+    "id": "rome-historic-centre",
+    "subject": "Söguleg miðborg Rómar",
+    "facts": [
+      "Rome was the centre of the Roman Republic and later of the Roman Empire.",
+      "The Pantheon and the Roman forums are ancient monuments in the historic centre on the World Heritage List."
+    ],
+    "checks": ["Róm", "lýðveld", "(?<!lýð)veld[ia]|keisaradæm", "Pantheon", "torg|forum", "heimsminja"],
+    "numbers": [],
+    "sources": ["https://whc.unesco.org/en/list/91/"],
+    "reviewed": "Róm var miðstöð rómverska lýðveldisins og síðar Rómaveldis. Í sögulegu miðborginni má enn sjá minjar frá fornöld, meðal annars Pantheon og rómversku torgin. Þessar minjar eru hluti af svæðinu sem er á heimsminjaskrá UNESCO."
+  },
+  {
+    "id": "rome-foundation-legend",
+    "subject": "Stofnsögn Rómar",
+    "facts": [
+      "Selon la tradition, Romulus et Remus sont au cœur du récit de fondation de Rome.",
+      "La date traditionnelle de la fondation est 753 av. J.-C. C'est une date légendaire."
+    ],
+    "checks": ["Róm", "Romulus|Rómúlus", "Remus|Remús", "þjóðsög|arfsög|sögn|samkvæmt hefð|sagan segir", "f\\.\\s*Kr\\.|fyrir Krist"],
+    "numbers": ["753"],
+    "sources": ["https://whc.unesco.org/en/list/91/"],
+    "reviewed": "Rómúlus og Remus eru í miðju arfsagnarinnar um stofnun Rómar. Í þeirri hefð er stofnun borgarinnar miðuð við árið 753 f.Kr."
+  },
+  {
+    "id": "prado-protection",
+    "subject": "Museo Nacional del Prado",
+    "facts": [
+      "En 1962 se declaró monumento histórico-artístico el edificio del Museo Nacional del Prado."
+    ],
+    "checks": ["Museo Nacional del Prado", "söguleg|sögu", "list", "bygging|hús", "friðlýs|vernd|minj"],
+    "numbers": ["1962"],
+    "sources": ["https://www.boe.es/boe/dias/1962/03/09/pdfs/A03311-03313.pdf"],
+    "reviewed": "Vernd Prado-safnsins nær líka til hússins sem geymir safnkostinn. Árið 1962 var bygging Museo Nacional del Prado friðlýst á Spáni vegna sögulegs og listræns gildis."
+  },
+  {
+    "id": "tokyo-tower",
+    "subject": "Tókýó-turninn (Tokyo Tower)",
+    "facts": [
+      "東京タワーは1958年に建てられた。高さは333メートル。",
+      "鉄骨の塔で、2013年に登録有形文化財に登録された。"
+    ],
+    "checks": ["Tókýó|Tokyo", "stál", "bygg|reis|reist", "skrá", "menningarminj|menningarverðm"],
+    "numbers": ["1958", "2013", "333"],
+    "sources": ["https://kunishitei.bunka.go.jp/heritage/detail/101/00009591"],
+    "reviewed": "Tókýó-turninn er 333 metra hár stálturn frá 1958. Hann var skráður á japönsku menningarminjaskrána árið 2013."
+  }
+]
