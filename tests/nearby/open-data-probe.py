@@ -37,7 +37,7 @@ def sample(item):
                          'first_path': ((row.get('geometry') or {}).get('coordinates') or [])[:1][0][:2]
                          if (row.get('geometry') or {}).get('coordinates') else []} for row in rows]
             if name == 'swiss_feature':
-                rows = [{key: value for key, value in data.items() if key != 'geometry'}]
+                rows = [{key: value for key, value in data.get('feature', {}).items() if key != 'geometry'}]
             if name in ('toulouse_events', 'brussels_markets'):
                 rows = [{key: value if not isinstance(value, str) else value[:160]
                          for key, value in row.items()} for row in rows]
@@ -55,6 +55,7 @@ def sample(item):
 def main():
     today = dt.datetime.now(dt.timezone.utc).date()
     routes = runpy.run_path(str(Path(__file__).with_name('swiss-trails.py')))
+    local = runpy.run_path(str(Path(__file__).with_name('local-open-data.py')))
     toulouse = 'data.toulouse-metropole.fr'
     brussels = 'opendata.brussels.be'
     def search(host, query):
@@ -75,6 +76,10 @@ def main():
             status, items = routes['collect'](layer, area, 6000, today, routes['probe']['read_json'])
             print(json.dumps({'city': city, 'layer': layer, 'status': status,
                               'count': len(items), 'samples': items[:2]}, ensure_ascii=False), flush=True)
+    for source, (country, center) in local['SOURCES'].items():
+        status, items = local['collect'](source, (country, *center), 6000, today, routes['probe']['read_json'])
+        print(json.dumps({'provider': source, 'status': status,
+                          'count': len(items), 'samples': items[:3]}, ensure_ascii=False), flush=True)
     with ThreadPoolExecutor(max_workers=4) as pool:
         for result in pool.map(sample, targets.items()):
             print(json.dumps(result, ensure_ascii=False), flush=True)
