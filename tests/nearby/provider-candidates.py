@@ -60,7 +60,7 @@ def main():
     jobs = [
         ('helsinki_control', probe['url'](HELSINKI, **hparams), 'data', hfields),
         ('helsinki_bbox', probe['url'](HELSINKI, **hparams, bbox='24.83,60.115,25.05,60.225',
-                                     sort='start_time', super_event_type='none'), 'data', hfields),
+                                     sort='-start_time', super_event_type='none', data_source='helsinki'), 'data', hfields),
         ('brest_segments', probe['url'](BREST+'2011005/query', **bparams, outFields='OBJECTID,DESIG,CLASSE'),
          'features', ('OBJECTID','DESIG','CLASSE')),
         ('brest_circuits', probe['url'](BREST+'2011006/query', **bparams, outFields='OBJECTID_12,DESIG,TYPE'),
@@ -69,6 +69,13 @@ def main():
                                        departement='31', limit=3), 'events',
          ('id','name','title','source','start','end','date_debut','date_fin','latitude','longitude')),
     ]
+    trails = runpy.run_path(str(Path(__file__).with_name('brest-trails.py')))
+    for area_name, center in (('Brest', (48.39, -4.49)), ('Plougastel', (48.37, -4.37))):
+        status, items = trails['collect'](('fr', *center), 6000, today, probe['read_json'])
+        print(json.dumps({'source': 'brest_normalized', 'area': area_name, 'status': status,
+                          'counts': {kind: sum(row['kind'] == kind for row in items)
+                                     for kind in trails['KINDS'].values()},
+                          'sample': items[:5]}, ensure_ascii=False), flush=True)
     with ThreadPoolExecutor(max_workers=5) as pool:
         for result in pool.map(inspect, jobs):
             print(json.dumps(result, ensure_ascii=False), flush=True)

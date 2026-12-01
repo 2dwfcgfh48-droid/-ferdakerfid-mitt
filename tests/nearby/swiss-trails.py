@@ -28,26 +28,6 @@ def identify_url(layer, lat, lon, radius):
     )
 
 
-def nearest_vertex(geometry, center, radius):
-    kind, coordinates = geometry['type'], geometry['coordinates']
-    if kind not in ('LineString', 'MultiLineString'):
-        return None
-    paths = [coordinates] if kind == 'LineString' else coordinates
-    best = None
-    closest = radius
-    for path in paths:
-        if len(path) < 2:
-            continue
-        for lon, lat in path:
-            if not (type(lon) in (int, float) and type(lat) in (int, float) and
-                    5.8 <= lon <= 10.6 and 45.7 <= lat <= 47.9):
-                continue
-            distance = probe['distance'](center, lat, lon)
-            if distance <= closest:
-                best, closest = (lat, lon), distance
-    return best
-
-
 def collect(layer, area, radius, day, fetch):
     country, lat, lon = area
     if country != 'ch' or not (5.8 <= lon <= 10.6 and 45.7 <= lat <= 47.9):
@@ -75,7 +55,8 @@ def collect(layer, area, radius, day, fetch):
                     type(number) is not int or str(number) != identifier.split('.')[0] or
                     not isinstance(name, str) or not 2 <= len(name.strip()) <= 200):
                 continue
-            point = nearest_vertex(row['geometry'], (lat, lon), min(radius, 6000))
+            point = probe['nearest_route_vertex'](row['geometry'], (lat, lon), min(radius, 6000),
+                                                  (5.8, 45.7, 10.6, 47.9))
             if point is None:
                 continue
             items.append({

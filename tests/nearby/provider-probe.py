@@ -134,6 +134,27 @@ def read_json(endpoint, headers):
         return json.loads(payload)
 
 
+def nearest_route_vertex(geometry, center, radius, bounds):
+    west, south, east, north = bounds
+    kind, coordinates = geometry['type'], geometry['coordinates']
+    if kind not in ('LineString', 'MultiLineString'):
+        return None
+    paths = [coordinates] if kind == 'LineString' else coordinates
+    best = None
+    closest = radius
+    for path in paths:
+        if len(path) < 2:
+            continue
+        for lon, lat in path:
+            if not (type(lon) in (int, float) and type(lat) in (int, float) and
+                    west <= lon <= east and south <= lat <= north):
+                continue
+            separation = distance(center, lat, lon)
+            if separation <= closest:
+                best, closest = (lat, lon), separation
+    return best
+
+
 def parse_timestamp(value):
     if isinstance(value, str) and value.endswith('Z'):
         value = value[:-1] + '+00:00'
