@@ -50,7 +50,8 @@ def main():
     torch.set_num_threads(4)
     model_id = MODELS[args.engine]
     started = monotonic()
-    tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=False)
+    # The AMI model card identifies the original Qwen tokenizer as its tokenizer.
+    tokenizer = AutoTokenizer.from_pretrained(MODELS['qwen3'], trust_remote_code=False)
     model = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.bfloat16,
                                                  trust_remote_code=False).eval()
     print(json.dumps({'model': model_id, 'revision': model.config._commit_hash,
