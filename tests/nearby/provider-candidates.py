@@ -30,6 +30,7 @@ def inspect(job):
                 if 'location' in fields and isinstance(example['location'], dict):
                     example['location'] = {field: example['location'].get(field) for field in ('id','position')}
                 if 'geometry' in row:
+                    example['feature_id'] = row.get('id')
                     geometry = row.get('geometry') or {}
                     example['geometry'] = geometry.get('type')
                 examples.append(example)
@@ -43,6 +44,7 @@ def inspect(job):
                                                      (60.17, 24.94), 6000, today,
                                                      today + dt.timedelta(days=30))
             summary['accepted'] = len(accepted)
+            summary['local_days'] = sorted({day for event in accepted for day in event['dates']})
         return summary
     except HTTPError as error:
         return {'source': name, 'http': error.code}
@@ -54,13 +56,13 @@ def main():
     today = dt.datetime.now(dt.timezone.utc).date()
     hparams = dict(start=str(today), end=str(today+dt.timedelta(days=30)), include='location', page_size=50)
     hfields = ('id', 'start_time', 'end_time', 'event_status', 'super_event_type','location')
-    bparams = dict(f='geojson', where="DESIG IS NOT NULL", outSR=4326, inSR=4326,
+    bparams = dict(f='geojson', where="DESIG IS NOT NULL AND DESIG <> 'Autre'", outSR=4326, inSR=4326,
                    geometryType='esriGeometryEnvelope', geometry='-4.58,48.34,-4.35,48.47',
                    spatialRel='esriSpatialRelIntersects', resultRecordCount=12)
     jobs = [
         ('helsinki_control', probe['url'](HELSINKI, **hparams), 'data', hfields),
-        ('helsinki_bbox', probe['url'](HELSINKI, **hparams, bbox='24.83,60.115,25.05,60.225',
-                                     sort='-start_time', super_event_type='none', data_source='helsinki'), 'data', hfields),
+        ('helsinki_targeted', probe['prepare']('helsinki_events', 'events', (60.17, 24.94), 6000,
+                                               today, today+dt.timedelta(days=30), '')[0], 'data', hfields),
         ('brest_segments', probe['url'](BREST+'2011005/query', **bparams, outFields='OBJECTID,DESIG,CLASSE'),
          'features', ('OBJECTID','DESIG','CLASSE')),
         ('brest_circuits', probe['url'](BREST+'2011006/query', **bparams, outFields='OBJECTID_12,DESIG,TYPE'),

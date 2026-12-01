@@ -7,6 +7,7 @@ on:
       - .github/workflows/nearby-open-data.yml
       - tests/nearby/open-data-probe.py
       - tests/nearby/provider-candidates.py
+      - tests/nearby/provider-probe.py
       - tests/nearby/swiss-trails.py
       - tests/nearby/brest-trails.py
       - tests/nearby/local-open-data.py

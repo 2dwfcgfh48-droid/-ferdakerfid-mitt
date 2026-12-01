@@ -58,7 +58,7 @@ def municipal_items(provider, payload, country, center, radius, first, last):
             else:
                 ident = row['id']
                 if (not re.fullmatch(r'helsinki:[a-z0-9]+', ident) or
-                        row['event_status'] != 'EventScheduled' or row.get('super_event_type')):
+                        row['event_status'] != 'EventScheduled' or row.get('super_event_type') or row.get('deleted')):
                     continue
                 name = row['name'].get('fi') or row['name'].get('en') or row['name'].get('sv')
                 if row['location']['position']['type'] != 'Point':

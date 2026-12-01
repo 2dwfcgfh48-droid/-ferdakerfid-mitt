@@ -101,8 +101,12 @@ def prepare(provider, category, center, radius, start, end, key):
         return url('https://api.opentripmap.com/0.1/en/places/radius', lon=lon, lat=lat,
                    radius=radius, kinds='interesting_places', format='geojson', limit=25, apikey=key), {}
     if provider == 'helsinki_events':
+        lat_pad = radius / 110_000
+        lon_pad = lat_pad / max(0.01, math.cos(math.radians(lat)))
+        box = f'{max(-180, lon-lon_pad)},{max(-90, lat-lat_pad)},{min(180, lon+lon_pad)},{min(90, lat+lat_pad)}'
         return url('https://api.hel.fi/linkedevents/v1/event/', start=start, end=end,
-                   include='location', page_size=50), {}
+                   include='location', page_size=50, bbox=box, sort='start_time', max_duration='24h',
+                   data_source='helsinki', super_event_type='none'), {}
     if provider in ('paris_events', 'paris_markets'):
         base = 'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/'
         if provider == 'paris_markets':
