@@ -124,6 +124,43 @@ function articleText(html){
  }
  return {intro,entries,landmarks:[...landmarks].sort((a,b)=>b[1]-a[1]).slice(0,38).map(([title])=>title)};
 }
+let reviewedCatalogue,catalogueRetry=0;
+async function reviewedNotes(id,category,country){
+ if(!qid(id)||!category||Date.now()<catalogueRetry)return [];
+ if(!reviewedCatalogue){
+  reviewedCatalogue=(async()=>{
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);
+   try{
+    const response=await fetch(new URL('./nearby-knowledge.json',assetBase),{
+     credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal,
+    });
+    if(!response.ok)return null;
+    const data=await response.json();
+    if(data?.version!==1||!Array.isArray(data.items))return null;
+    const byId=new Map();
+    for(const item of data.items){
+     if(!qid(item?.qid))continue;
+     const items=byId.get(item.qid)||[];
+     items.push(item);byId.set(item.qid,items);
+    }
+    return byId;
+   }catch{return null}
+   finally{clearTimeout(timer)}
+  })();
+ }
+ const rows=await reviewedCatalogue;
+ if(!rows){reviewedCatalogue=null;catalogueRetry=Date.now()+60000;return []}
+ const today=new Date().toISOString().slice(0,10);
+ return (rows.get(id)||[]).filter(row=>row.category===category&&
+  (!country||row.country===country)&&/^[A-Z]{2}$/.test(row.country)&&
+  /^\d{4}-\d{2}-\d{2}$/.test(row.reviewedOn)&&row.reviewedOn<=today&&
+  typeof row.text==='string'&&row.text.length>=35&&row.text.length<=750&&
+  typeof row.section==='string'&&Array.isArray(row.sources)&&row.sources.length>0&&
+  row.sources.length<=4&&row.sources.every(item=>typeof item?.label==='string'&&item.label.length<=90&&
+   (institutionalSource(item.url)?.url===item.url||/^https:\/\/www\.wikidata\.org\/wiki\/Q[1-9][0-9]{0,14}(?:#P[1-9][0-9]*)?$/.test(item.url)||
+    /^https:\/\/[a-z]{2,3}\.wikipedia\.org\/w\/index\.php\?oldid=[1-9]\d{0,15}$/.test(item.url)||
+    item.url==='https://kyoto-honnouji.jp/en/pages/about'))).slice(0,12);
+}
 function mount({host}){
  const outer=document.createElement('details');outer.className='nearby-culture';outer.hidden=true;
  const title=document.createElement('summary'),body=document.createElement('div');body.className='nearby-culture-body';outer.append(title,body);host.append(outer);
@@ -300,7 +337,7 @@ function mount({host}){
   return attribution;
  }
  function factLine(note){
-  const p=node('p',note.text);
+  const p=node('p',note.text);p.lang='is';
   for(const source of note.sources)p.append(document.createTextNode(' '),link(source.label,source.url));
   return p;
  }
@@ -362,10 +399,17 @@ function mount({host}){
    return null;
   });
  }
- async function localized(groups,is,foreignSources,signal){
+ async function localized(groups,is,foreignSources,signal,reviewed){
   const local=selectRows(is,groups,new Set());
   const seen=new Set(local.filter(Boolean).flatMap(row=>textKeys(row.text)));
-  const rows=local.slice();
+  const rows=local.map((row,index)=>{
+   if(row)return row;
+   const note=reviewed.find(item=>item.section===groups[index][0]&&
+    !textKeys(item.text).some(key=>seen.has(key)));
+   if(!note)return null;
+   for(const key of textKeys(note.text))seen.add(key);
+   return {...note,reviewed:true};
+  });
   for(const source of foreignSources.filter(Boolean)){
    const foreign=selectRows(source,groups.map((group,i)=>rows[i]?.text?[]:group),new Set());
    const texts=await translate(foreign.filter(Boolean),signal);
@@ -430,6 +474,11 @@ function mount({host}){
      let description=summary?{text:excerpt(summary),source:native,anchor:''}:null;
      let story=history?{...history,text:excerpt(history.text),source:native}:
       dated?{text:excerpt(dated),source:native,anchor:''}:null;
+     if(!story){
+      const notes=await reviewedNotes(place.id,'sights',country);
+      const note=notes.find(row=>!row.section);
+      if(note)story={...note,reviewed:true};
+     }
      if(!translationUnavailable&&(!description||!story)){
       for(const lang of [SOURCE_LANG[country],'en'].filter(Boolean)){
        let foreign=null;
@@ -485,7 +534,8 @@ function mount({host}){
      copy.append(heading,node('p',description?.text||localDescription||type+' · '+stop.name));
      if(description)copy.append(sourceCredit(description.source,description.anchor,description.translated,description.sources));
      const dates=node('details',null,'nearby-food-detail');dates.append(node('summary','Saga'));
-     if(story)dates.append(node('p',story.text),sourceCredit(story.source,story.anchor,story.translated,story.sources));
+     if(story?.reviewed)dates.append(factLine(story));
+     else if(story)dates.append(node('p',story.text),sourceCredit(story.source,story.anchor,story.translated,story.sources));
      for(const fact of facts){const p=node('p');p.append(link(fact.label,fact.url));dates.append(p)}
      for(const note of heritage)dates.append(factLine(note));
      if(!story&&!facts.length&&!heritage.length)dates.append(node('p','Heimildastaðfest saga á íslensku fannst ekki.','notice'));
@@ -619,7 +669,10 @@ function mount({host}){
    const section=node('details',null,'nearby-culture-section'),heading=node('summary',group[0]);section.open=index===0;section.append(heading);
    if(!group[1])mountLandmarks(section,entity,is,en,signal,own);
    else if(row?.text){
-    const text=node('p',row.text);text.lang='is';section.append(text,sourceCredit(row.source,row.anchor,row.translated,row.sources));
+    if(row.reviewed)section.append(factLine(row));
+    else{
+     const text=node('p',row.text);text.lang='is';section.append(text,sourceCredit(row.source,row.anchor,row.translated,row.sources));
+    }
    }else{
     if(group[0]!=='Vissir þú að?'||!heritage.length){
      section.append(node('p',row?'Íslensk þýðing á þessum kafla er ekki tiltæk.':'Viðeigandi fróðleikur á íslensku fannst ekki.','notice'));
@@ -641,10 +694,13 @@ function mount({host}){
    if(!identity){body.replaceChildren(node('p','Ekki tókst að tengja áfangastaðinn örugglega við heimild. Þú getur áfram notað staðaleitina.','notice'));return}
    const {entity:e,title:matchedTitle}=identity;
    const food=category==='food'?reviewedFood(e):null;if(food){renderFood(food);loaded=true;return}
+   const reviewed=await reviewedNotes(e.id,category,String(stop.country_code||'').toUpperCase());
+   if(own!==epoch||!outer.open)return;
+   const groups=CONFIG[category].groups;
+   const foundReview=reviewed.some(note=>groups.some(group=>group[1]&&group[0]===note.section));
    let is=null,en=null,foreign=null,sourceError;
    try{is=await article(e,'is',current.signal)}catch(error){if(current.signal.aborted)throw error;sourceError=error}
    if(own!==epoch||!outer.open)return;
-   const groups=CONFIG[category].groups;
    if(category==='sights'||selectRows(is,groups,new Set()).some(row=>!row)){
     try{en=await article(e,'en',current.signal)}catch(error){if(current.signal.aborted)throw error;sourceError=error}
    }
@@ -652,9 +708,9 @@ function mount({host}){
    if(language&&!translationUnavailable&&selectRows(is,groups,new Set()).some((row,i)=>!row&&groups[i][1])){
     try{foreign=await article(e,language,current.signal)}catch(error){if(current.signal.aborted)throw error;sourceError=error}
    }
-   if(!is&&!en&&!foreign&&sourceError)throw sourceError;
-   if(own!==epoch||!outer.open)return;if(!is&&!en&&!foreign){body.replaceChildren(node('p','Fróðleikur fannst ekki í tiltækum heimildum fyrir þennan áfangastað.','notice'));return}
-   const rows=await localized(groups,is,[foreign,en],current.signal);
+   if(!is&&!en&&!foreign&&!foundReview&&sourceError)throw sourceError;
+   if(own!==epoch||!outer.open)return;if(!is&&!en&&!foreign&&!foundReview){body.replaceChildren(node('p','Fróðleikur fannst ekki í tiltækum heimildum fyrir þennan áfangastað.','notice'));return}
+   const rows=await localized(groups,is,[foreign,en],current.signal,reviewed);
    if(own!==epoch||!outer.open)return;
    render(e,matchedTitle,is,en||foreign,rows,current.signal,own);loaded=true;
   }catch(e){if(own===epoch&&outer.open)body.replaceChildren(node('p',[...cooldowns.values()].some(until=>until>Date.now())?'Heimildaveitan takmarkar sókn tímabundið. Prófaðu aftur síðar.':'Ekki tókst að sækja fróðleik. Lokaðu kaflanum og opnaðu aftur til að reyna á ný.','notice'))}
@@ -664,5 +720,5 @@ function mount({host}){
  outer.addEventListener('toggle',()=>{if(outer.open)load();else clear()});
  return {show(key,s,scope){const next=JSON.stringify([key,s?.id,s?.name,s?.latitude,s?.longitude,s?.country_code,scope]);if(next===stamp)return;stamp=next;clear();outer.open=false;category=CONFIG[key]?key:null;stop=s;outer.hidden=!category;title.replaceChildren();if(category){const [icon,...words]=CONFIG[key].title.split(' ');title.append(node('span',icon+' ','nearby-culture-icon'),node('span',words.join(' '),'nearby-culture-label'))}},reset(){stamp='';clear();outer.open=false;outer.hidden=true;category=null;stop=null}};
 }
-window.NearbyCulture={mount,heritageNotes};
+window.NearbyCulture={mount,heritageNotes,reviewedNotes};
 })();

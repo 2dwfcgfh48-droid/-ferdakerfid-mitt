@@ -24,6 +24,7 @@ FILES = {
     'nearby-reviewed.js': (ROOT / 'nearby-reviewed.js', 'text/javascript; charset=utf-8'),
     'nearby-discovery.js': (ROOT / 'nearby-discovery.js', 'text/javascript; charset=utf-8'),
     'nearby-discovery.css': (ROOT / 'nearby-discovery.css', 'text/css; charset=utf-8'),
+    'nearby-knowledge.json': (ROOT / 'nearby-knowledge.json', 'application/json; charset=utf-8'),
     'nearby-culture.js': (ROOT / 'nearby-culture.js', 'text/javascript; charset=utf-8'),
     'nearby-photos.js': (ROOT / 'nearby-photos.js', 'text/javascript; charset=utf-8'),
     'nearby-food-data.js': (ROOT / 'nearby-food-data.js', 'text/javascript; charset=utf-8'),

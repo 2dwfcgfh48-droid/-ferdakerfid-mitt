@@ -1,3 +1,4 @@
+import argparse
 import json
 from pathlib import Path
 import tempfile
@@ -7,6 +8,12 @@ import translate_text as translation
 
 
 class TranslationTest(unittest.TestCase):
+    def test_cloud_translation_cannot_start_under_zero_cost_rule(self):
+        parser = argparse.ArgumentParser()
+        translation.add_options(parser)
+        with self.assertRaisesRegex(ValueError, 'zero additional operating cost'):
+            translation.configure(parser.parse_args(['--translation-azure-f0']))
+
     def test_historical_distinctions_are_preserved_before_cache(self):
         cases = [
             ('The city became the centre of the Roman Republic and later the Roman Empire.',

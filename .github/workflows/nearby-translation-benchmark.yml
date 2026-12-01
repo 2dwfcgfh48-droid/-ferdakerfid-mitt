@@ -1,12 +1,6 @@
 name: Icelandic translation benchmark
 
 on:
-  push:
-    branches: [codex/hug-03-04-coverage]
-    paths:
-      - .github/workflows/nearby-translation-benchmark.yml
-      - tests/nearby/translation-benchmark.py
-      - tests/nearby/translate_text.py
   workflow_dispatch:
 
 permissions:

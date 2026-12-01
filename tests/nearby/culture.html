@@ -28,6 +28,7 @@
     const {records={Q100:place('Q100')}, name=stop.name, category='sights', countryCode=stop.country_code} = options;
     if(options.foreign)records.Q100.sitelinks[options.foreign+'wiki']={title:'Foreign source'};
     const requests=[];
+    const resolvedId=options.knowledge?'Q800':'Q100';
     const monument=place('Q200',{longitude:20.01});
     monument.labels={is:{value:'Prufuhringleikahús'}};
     monument.sitelinks={iswiki:{title:'Prufuhringleikahús'}};
@@ -40,6 +41,14 @@
       if (fetchOptions.credentials !== 'omit' || args.has('latitude') || args.has('longitude')) {
         throw Error('Request must omit trip data and credentials');
       }
+      if (url.pathname.endsWith('/nearby-knowledge.json')) return Response.json({version:1,items:[
+        {qid:'Q800',country:'IT',category:'sights',section:'Yfirlit og saga',reviewedOn:'2026-11-29',
+         text:'Yfirfarin íslensk samantekt um sögu staðarins með tilvísun.',
+         sources:[{label:'Heimsminjaskrá UNESCO',url:'https://whc.unesco.org/en/list/91/'}]},
+        {qid:'Q800',country:'IT',category:'sights',section:'Vissir þú að?',reviewedOn:'2026-11-29',
+         text:'Ósamþykktur texti um sögu staðarins með rangri tilvísun.',
+         sources:[{label:'Ógild slóð',url:'https://whc.unesco.org.invalid/en/list/91/'}]},
+      ]});
       if (url.pathname.endsWith('/nearby-translate')) {
         if (!options.translation) return new Response('',{status:404});
         const request = JSON.parse(fetchOptions.body);
@@ -62,6 +71,8 @@
         return Response.json({search:Object.keys(records).map(id=>({id}))});
       }
       const title = args.get('titles');
+      if(options.knowledge && args.get('action') === 'parse' && !options.keepNative)
+        return new Response('',{status:503});
       if (options.landmark && args.get('prop')?.includes('coordinates')) {
         return Response.json({query:{pages:[{ns:0,pageprops:{wikibase_item:'Q200'},
           coordinates:[{globe:'earth',lat:40,lon:20.01}],pageviews:{sample:20}}]}});
@@ -76,7 +87,7 @@
       ]}});
       if(args.get('pageid')==='31')return Response.json({parse:{pageid:31,revid:904,text:options.foreignArticle}});
       if (options.localFailure && is && title === 'Íslensk heimild') return new Response('',{status:429});
-      const foundPage = {ns:0,pageid:17,title,pageprops:{wikibase_item:'Q100'}};
+      const foundPage = {ns:0,pageid:17,title,pageprops:{wikibase_item:resolvedId}};
       if (args.get('action') === 'parse') return Response.json({parse:{pageid:17,revid:is?901:902,text:options.article||article}});
       const pages = args.get('generator') === 'search' || title === 'Íslensk heimild' || title === 'English source' ||
         (title === stop.name && !options.searchOnly) ? [foundPage] : [];
@@ -171,6 +182,13 @@
       '<a href="https://whc.unesco.org/en/list/91/">UNESCO</a></li></ol>'});
     assert(contextual.sections[0].copy.includes('miðstöð verslunar')&&contextual.html.includes('whc.unesco.org/en/list/91/'),
       'A dated historical subsection retains its institutional reference');
+    const reviewed=await run({knowledge:true,records:{Q800:place('Q800')}});
+    assert(reviewed.html.includes('Yfirfarin íslensk samantekt')&&reviewed.html.includes('whc.unesco.org/en/list/91/')&&
+      !reviewed.html.includes('Ósamþykktur texti'),'Reviewed material survives an outage and enforces source identity');
+    const native=await run({knowledge:true,keepNative:true,records:{Q800:place('Q800')},
+      article:'<h2>Saga</h2><p>Prufuvík var stofnuð sem miðstöð verslunar árið 1840. Borgin varð síðar miðpunktur menningar héraðsins.</p>'});
+    assert(native.html.includes('miðstöð verslunar')&&!native.html.includes('Yfirfarin íslensk samantekt'),
+      'Native Icelandic source keeps precedence over the local catalogue');
     report.textContent='PASS '+checks;
   } catch(error) {report.textContent='FAIL '+error.message;}
 })();

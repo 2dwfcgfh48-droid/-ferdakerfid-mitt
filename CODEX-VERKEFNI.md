@@ -5,7 +5,7 @@ Sjálfvirkni, gagnaveitur, gagnagæði, varaleiðir og endurnýtanleg próf fyri
 
 ## Sameiginlegar kröfur
 - Halda núverandi sex flísum, korti og síum (staðaval/GPS með samþykki, tími, 1–20 km). Sækja eftir þörfum; tímabundið upplýsingalag aðskilið frá bókunum. Engin sjálfvirk vistun í ferð, bókun eða veski.
-- Fleiri en ein prófuð heimild þar sem raunhæft. Varaleið við villu, tómu svari eða rýrnun; sameina og hreinsa tvítekningar. Greina gagnaskort frá þjónustubilun. Merkja eldri gögn; ekki búa til niðurstöður. Virða kvóta, leyfi, skilmála og persónuvernd. Engin gjaldtaka án samþykkis.
+- Fleiri en ein prófuð heimild þar sem raunhæft. Varaleið við villu, tómu svari eða rýrnun; sameina og hreinsa tvítekningar. Greina gagnaskort frá þjónustubilun. Merkja eldri gögn; ekki búa til niðurstöður. Virða kvóta, leyfi, skilmála og persónuvernd. Viðbótarrekstrarkostnaður er 0 kr. Velja aðeins nýjar veitur sem stöðvast við lok gjaldfrjáls kvóta. Engin sjálfvirk færsla í greiðsluáætlun eða gjaldskylda varaleið.
 - Staðfesta auðkenni, hnit, land, dagsetningar og heimildatengla. Myndir eiga að sýna rétt atriði, með leyfi og höfundarmerkingu; almenn svæðismynd má ekki þykjast vera nákvæm staðarmynd. Fróðleikur á íslensku eftir tiltækum staðfestum heimildum; ekki skálda sögu, opnunartíma eða framboð.
 
 ## Flokkar og rannsóknargrunnur (ekki fullyrðing um virkar tengingar)

@@ -5,7 +5,6 @@ from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
 import re
 import socket
@@ -214,12 +213,14 @@ def add_options(parser):
     parser.add_argument('--translation-pair', action='append', default=[], metavar='LANG=DIR')
     parser.add_argument('--translation-cache', type=Path)
     parser.add_argument('--translation-azure-f0', action='store_true',
-                        help='Use an existing Azure F0 resource as a fallback.')
+                        help='Legacy option. Hosted translation is disabled.')
     parser.add_argument('--translation-review', action='store_true',
                         help='Enable local GreynirCorrect grammar checks.')
 
 
-def configure(args, env=os.environ):
+def configure(args):
+    if args.translation_azure_f0:
+        raise ValueError('Hosted translation is disabled under the zero additional operating cost rule.')
     providers = []
     pairs = {'en': args.translation_model} if args.translation_model else {}
     for spec in args.translation_pair:
@@ -230,11 +231,6 @@ def configure(args, env=os.environ):
     for code, path in pairs.items():
         model = local_model(path)
         providers.append(({code}, lambda _, texts, model=model: model(texts)))
-    if args.translation_azure_f0:
-        key = env.get('AZURE_TRANSLATOR_F0_KEY', '').strip()
-        if not key or not args.translation_cache:
-            raise ValueError('Azure F0 requires AZURE_TRANSLATOR_F0_KEY and a local --translation-cache')
-        providers.append((LANGUAGES, azure_f0(args.translation_cache, key, env.get('AZURE_TRANSLATOR_REGION', ''))))
     reviewer = None
     if (providers or args.translation_cache) and args.translation_review:
         from reynir_correct import GreynirCorrectAPI

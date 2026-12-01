@@ -77,7 +77,7 @@ def route_items(pages, entities, center, radius, today):
     return typed_items(pages, entities, center, radius, today, TRAIL_TYPES, 'wiki_trails')
 
 
-def collect_sights(area, radius, day, fetch):
+def collect_sights(area, radius, day, fetch, evidence=None):
     country, lat, lon = area
     if not country:
         return 'empty', []
@@ -139,6 +139,8 @@ def collect_sights(area, radius, day, fetch):
                 countries[jurisdiction] = claims(entity(jurisdiction), 'P297')
             if countries[jurisdiction] == [country.upper()]:
                 matches.extend(dict(row, country=country.upper()) for row in rows)
+                if evidence is not None:
+                    evidence[qid] = item
         return ('ok' if matches else 'empty'), matches
     except urllib.error.HTTPError as error:
         return f'http_{error.code}', []

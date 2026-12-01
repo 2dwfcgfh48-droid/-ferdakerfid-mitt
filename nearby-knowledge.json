@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "prado-protection",
+      "qid": "Q160112",
+      "country": "ES",
+      "category": "sights",
+      "section": "",
+      "text": "Vernd Prado-safnsins nær líka til hússins sem geymir safnkostinn. Árið 1962 var bygging Museo Nacional del Prado friðlýst á Spáni vegna sögulegs og listræns gildis.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Stjórnartíðindi Spánar",
+          "url": "https://www.boe.es/boe/dias/1962/03/09/pdfs/A03311-03313.pdf"
+        }
+      ]
+    },
+    {
+      "id": "arles-amphitheatre",
+      "qid": "Q181189",
+      "country": "FR",
+      "category": "sights",
+      "section": "",
+      "text": "Hringleikahúsið í Arles er meðal elstu rómversku minjanna í borginni. Það er hluti af rómversku og rómönsku minjunum í Arles sem UNESCO skráði á heimsminjaskrá árið 1981.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Heimsminjaskrá UNESCO",
+          "url": "https://whc.unesco.org/en/list/164"
+        }
+      ]
+    },
+    {
+      "id": "tokyo-tower",
+      "qid": "Q183536",
+      "country": "JP",
+      "category": "sights",
+      "section": "",
+      "text": "Tókýó-turninn er 333 metra hár stálturn frá 1958. Hann var skráður á japönsku menningarminjaskrána árið 2013.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Menningarminjaskrá Japans",
+          "url": "https://kunishitei.bunka.go.jp/heritage/detail/101/00009591"
+        }
+      ]
+    },
+    {
+      "id": "rome-foundation-legend",
+      "qid": "Q220",
+      "country": "IT",
+      "category": "sights",
+      "section": "Vissir þú að?",
+      "text": "Rómúlus og Remus eru í miðju arfsagnarinnar um stofnun Rómar. Í þeirri hefð er stofnun borgarinnar miðuð við árið 753 f.Kr.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Heimsminjaskrá UNESCO",
+          "url": "https://whc.unesco.org/en/list/91/"
+        }
+      ]
+    },
+    {
+      "id": "rome-historic-centre",
+      "qid": "Q220",
+      "country": "IT",
+      "category": "sights",
+      "section": "Yfirlit og saga",
+      "text": "Róm var miðstöð rómverska lýðveldisins og síðar Rómaveldis. Í sögulegu miðborginni má enn sjá minjar frá fornöld, meðal annars Pantheon og rómversku torgin. Þessar minjar eru hluti af svæðinu sem er á heimsminjaskrá UNESCO.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Heimsminjaskrá UNESCO",
+          "url": "https://whc.unesco.org/en/list/91/"
+        }
+      ]
+    },
+    {
+      "id": "honnoji-temple",
+      "qid": "Q626535",
+      "country": "JP",
+      "category": "sights",
+      "section": "",
+      "text": "Honnō-ji hofið í Kyoto tengist árásinni á Oda Nobunaga árið 1582. Hofið brann í árásinni og var síðar endurreist á núverandi stað að fyrirmælum Toyotomi Hideyoshi.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Opinber saga Honnō-ji hofsins",
+          "url": "https://kyoto-honnouji.jp/en/pages/about"
+        }
+      ]
+    }
+  ]
+}

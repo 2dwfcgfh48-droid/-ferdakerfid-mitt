@@ -13,6 +13,11 @@
   };
   const outdoorKinds = ['walking', 'walking_trail', 'bicycle_trail', 'bicycle_rental', 'boat_rental', 'nature_reserve'];
 
+  const detailKinds = {
+    geoapify_food: ['restaurant', 'cafe', 'bar', 'pub', 'fast_food'],
+    geoapify_practical: ['pharmacy', 'supermarket', 'atm', 'toilet'],
+  };
+
   function configuredLiveUrl(value) {
     if (!value) return localLiveUrl;
     try {
@@ -173,10 +178,12 @@
       seen.add(row.id);
       results.push({
         id: 'reviewed-' + row.id, name: row.name.trim(), address: row.address,
-        latitude: row.latitude, longitude: row.longitude, kind: row.kind, source, tickets,
+        latitude: row.latitude, longitude: row.longitude, kind: row.kind, country: row.country, source, tickets,
         dates, range, marketDays, lengthKm: Number.isFinite(row.lengthKm) && row.lengthKm > 0 ? row.lengthKm : null,
         distance, provider: generated ? row.provider : null, stale: row.stale === true,
         listsLive: row.listsLive === true,
+        detailKind: generated && Object.hasOwn(detailKinds, row.provider) &&
+          detailKinds[row.provider].includes(row.detailKind) ? row.detailKind : null,
         publisher: row.provider === 'openagenda' ? row.publisher : null,
         wikidata: generated && typeof row.wikidata === 'string' && /^Q[1-9][0-9]{0,14}$/.test(row.wikidata)
           ? row.wikidata : null,

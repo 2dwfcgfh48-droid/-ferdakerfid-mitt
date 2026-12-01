@@ -67,7 +67,7 @@ python3 tests/nearby/device-server.py --lan --translation-model /slod/ad/opus-en
 
 Keyrslan þarf `ctranslate2` og `sentencepiece`. Fleiri staðbundnar leiðir má skrá með `--translation-pair it=/slod/ad/it-is` og `--translation-pair es=/slod/ad/es-is` ef bein og yfirfarin Marian-líkön fyrir þessi pör eru tiltæk. Valfrjálst `--translation-review` notar staðbundið `reynir-correct` og hafnar niðurstöðu með sterkri ábendingu um rangt fall. Verkfærið breytir textanum aldrei sjálft. Nýjustu prófuðu Python-pakkarnir fyrir þessa valfrjálsu yfirferð nota Python 3.10 eða nýrra. [GreynirCorrect](https://github.com/mideind/GreynirCorrect)
 
-Virkja má fyrirliggjandi Azure Translator F0 með `--translation-azure-f0 --translation-cache /slod/ad/translation.sqlite3` og `AZURE_TRANSLATOR_F0_KEY` á þjóninum. `AZURE_TRANSLATOR_REGION` má bæta við ef lykillinn krefst svæðis. Beiðnir í Azure hafa sjálfstætt þak við 100.000 stafi á UTC-mánuði í þeirri SQLite-skrá. Staðbundið líkan hefur forgang þegar báðar leiðir eru virkar. F0 er valið við stofnun Azure-tilfangs. Lesþjónustan stofnar engin tilföng eða áskriftir. [Azure Translator F0](https://azure.microsoft.com/en-us/pricing/details/translator/)
+Hýst vélþýðing er óvirk samkvæmt 0 kr. skilyrðinu. Lesþjónustan hafnar eldri `--translation-azure-f0` stillingu áður en lykill er sóttur eða beiðni send. Staðbundnar rannsóknarkeyrslur eru valfrjálsar.
 
 Opnið `/sources/` í Safari. Lesþjónustan `live-discovery.py` tekur við sömu þýðingarstillingum og afhendir `POST /nearby-translate` á sama þjónustusvæði og `/nearby-live`. Látið reverse proxy vísa báðum slóðum í lesþjónustuna við samþykkta einangraða prófun. Berið nöfn, staðhæfingar, dagsetningar og merkingar saman við frumheimildir áður en þýðingaraðgangur er settur í samfellda notkun. OPUS-MT var keyrt í afmörkuðum GitHub Actions-samanburði. Azure-próf bíður fyrirliggjandi F0-lykils.
 
@@ -103,3 +103,16 @@ OpenAgenda-lesarinn tekur við JSON-lista í `NEARBY_OPENAGENDA` á þjóninum. 
 ### Semja fróðleik úr staðfestum staðreyndum
 
 `grounded-writing.json` geymir fjögur afmörkuð efnisverkefni úr fyrri þýðingarsýnum, frumheimildir og yfirfarna íslenska texta. `grounded-writing.py ami` og `grounded-writing.py qwen3` bera saman samningu sömu sýna á CPU með `torch`, `transformers` og `reynir-correct`. GitHub Actions keyrir bæði líkön án þjónustulykils. Mat á tölum og efnisorðum gefur vísbendingar. Læsileiki og merking eru yfirfarin við frumheimildir áður en nokkuð er vistað sem yfirfarið.
+
+
+### Sameiginlegur fróðleiksgrunnur
+
+`nearby-knowledge.json` geymir yfirfarinn íslenskan fróðleik, staðfest Wikidata-auðkenni, flokk, land, dagsetningu yfirferðar og frumheimildir. `section` er tómt fyrir staðarspjald. Fyrir áfangastað skal nota samþykkta kaflafyrirsögn. Íslensk Wikipedia hefur forgang í fróðleiksköflunum og sami grunnur nýtist bæði staðaspjöldum og kennileitum. Sést engin örugg samsvörun heldur venjuleg uppgötvun áfram.
+
+```sh
+python3 tests/nearby/knowledge-base.py prepare --area fr,43.6767,4.6278
+python3 tests/nearby/knowledge-base.py prepare --search-result /tmp/opid-leitarsvar.json
+python3 tests/nearby/knowledge-base.py merge /tmp/yfirfarid.json
+```
+
+Hnitaleitin notar opin Wikimedia-gögn og takmarkast við fjóra umsækjendur eftir nálægð og merkimiðum. `--search-result` tekur opinbert lesþjónustusvar með `items` úr hvaða undirflokki sem er og tekur eingöngu út nafn, flokk, heimild og gilt auðkenni. Codex sannreynir auðkenni og frumheimildir og semur íslenskan texta áður en útbúin er yfirfarin JSON-færsla. `merge` sannreynir lögun, dagsetningu og samþykktar upprunaslóðir og uppfærir útgáfuskrána atómt. Sami texti er endurnýttur á milli notenda og keyrslna með einni afmörkuðu lesbeiðni á vafrasetu. Nýjar færslur eru yfirfarnar á vinnugrein. Kóðinn hefur enga sjálfvirka hýsingu, veituáskrift eða greiðsluleið.

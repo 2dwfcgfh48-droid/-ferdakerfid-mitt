@@ -51,6 +51,16 @@ GEOAPIFY_LISTINGS = {
         'service.financial.atm': 'practical', 'amenity.toilet': 'practical',
     },
 }
+LISTING_DETAIL = {
+    'geoapify_food': {
+        'catering.restaurant': 'restaurant', 'catering.cafe': 'cafe', 'catering.bar': 'bar',
+        'catering.pub': 'pub', 'catering.fast_food': 'fast_food',
+    },
+    'geoapify_practical': {
+        'healthcare.pharmacy': 'pharmacy', 'commercial.supermarket': 'supermarket',
+        'service.financial.atm': 'atm', 'amenity.toilet': 'toilet',
+    },
+}
 EXPECTED_COUNTRIES = {
     'rome': ('it', 'va'), 'vatican': ('va', 'it'), 'naples': ('it',), 'trieste': ('it',),
     'garda': ('it',), 'bol': ('hr',), 'costa-adeje': ('es',), 'budapest': ('hu',),
@@ -287,6 +297,10 @@ def normalize(provider, data, center, radius, start, end, expected_countries=())
                 source = f'https://www.openstreetmap.org/{osm_type}/{osm_id}'
                 identity = source
                 details = {'kinds': kinds, 'country': country}
+                choices = LISTING_DETAIL.get(provider, {})
+                categories = {choices[value] for value in classes if isinstance(value, str) and value in choices}
+                if len(categories) == 1:
+                    details['detailKind'] = categories.pop()
                 wikidata = raw.get('wikidata')
                 if isinstance(wikidata, str) and re.fullmatch(r'Q[1-9][0-9]{0,14}', wikidata):
                     details['wikidata'] = wikidata

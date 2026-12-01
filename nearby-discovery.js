@@ -7,6 +7,8 @@ const reviewedKinds={event:'Viðburður',market:'Markaður',walking:'Gönguleið
  bicycle_rental:'Hjólaleiga',boat_rental:'Bátaleiga',nature_reserve:'Friðlýst náttúrusvæði',
  walking_trail:'Skráð gönguleið',bicycle_trail:'Skráð hjólaleið',
  webcam:'Vefmyndavél',sight:'Áhugaverður staður',food:'Matur og drykkur',practical:'Hagnýt þjónusta'};
+const listingDetails={restaurant:'Veitingastaður',cafe:'Kaffihús',bar:'Bar',pub:'Krá',fast_food:'Skyndibitastaður',
+ pharmacy:'Apótek',supermarket:'Matvöruverslun',atm:'Hraðbanki',toilet:'Almenningssalerni'};
 const marketWeekdays=['mánudaga','þriðjudaga','miðvikudaga','fimmtudaga','föstudaga','laugardaga','sunnudaga'];
 const cuisineOptions=[['indian','Indverskur'],['nepalese','Nepalskur'],['japanese','Japanskur'],['sushi','Sushi'],['mexican','Mexíkóskur'],['lebanese','Líbanskur'],['moroccan','Marokkóskur'],['italian','Ítalskur'],['steak_house','Steikhús'],['regional','Staðbundinn matur']];
 const hasCategory=(p,key)=>(Array.isArray(p.categories)?p.categories:[]).some(c=>typeof c==='string'&&(c===key||c.startsWith(key+'.')));
@@ -153,7 +155,7 @@ function mount({host,button,context,request,showPoints,clearPoints}){
   finally{clearTimeout(timer);if(own===version){busy=false;controller=null;host.removeAttribute('aria-busy');more.disabled=false;more.textContent=retry?'Reyna aftur':'Sýna fleiri';syncMore()}}
  }
  function addResult(p,center,usesReviewed){const card=node('article',null,'nearby-result');card.dataset.nearbyResult=p.id;const details=node('details'),overview=node('summary',null,'nearby-result-overview'),body=node('div',null,'nearby-result-details');const copy=node('span',null,'nearby-result-copy');copy.append(node('strong',p.name));overview.append(copy);
-    const publicKind=usesReviewed?reviewedKinds[p.kind]:null;
+    const publicKind=usesReviewed?(listingDetails[p.detailKind]||reviewedKinds[p.kind]):null;
     const trailReference=usesReviewed&&['wiki_trails','swiss_trails','brest_trails'].includes(p.provider);
     const km=Number.isFinite(p.distance_m)?(p.distance_m<1000?p.distance_m+' m':(p.distance_m/1000).toLocaleString('is-IS',{maximumFractionDigits:1})+' km'):'';const meta=[km?km+' frá leitarmiðju':'',publicKind||kind(p)].filter(Boolean).join(' · ');if(meta)copy.append(node('span',meta,'notice'));
     details.append(overview,body);card.append(details);if(p.address)body.append(node('p',p.address,'notice'));
@@ -189,7 +191,7 @@ function mount({host,button,context,request,showPoints,clearPoints}){
      const href=safe(link);if(!href)continue;
      const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a);
     }
-    body.append(actions);list.append(card);if(p.wikidata)photos?.watch(p,overview,card,undefined,actions);return card;
+    body.append(actions);list.append(card);if(p.wikidata)photos?.watch({...p,knowledgeCategory:category},overview,card,undefined,actions);return card;
  }
  function reset(){culture?.reset();opened=false;gps=null;home();host.hidden=true;button.setAttribute('aria-expanded','false')}
  function open(){opened=true;host.hidden=false;button.setAttribute('aria-expanded','true');refresh();view(null);close.focus({preventScroll:true})}

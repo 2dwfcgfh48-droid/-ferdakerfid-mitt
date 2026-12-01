@@ -228,6 +228,23 @@ class ProviderProbeTest(unittest.TestCase):
                 self.assertEqual(result['sample'][0]['source'], 'https://www.openstreetmap.org/node/123')
                 self.assertIsNone(result['sample'][0]['date'])
 
+    def test_public_food_and_practical_details_require_an_unambiguous_class(self):
+        for provider, category, base, detail, conflict in (
+            ('geoapify_food', 'food', ['catering'], 'catering.cafe', 'catering.restaurant'),
+            ('geoapify_practical', 'practical', [], 'healthcare.pharmacy', 'service.financial.atm'),
+        ):
+            raw = {'osm_id': 321, 'osm_type': 'n'}
+            props = {'name': 'Sýni', 'country_code': 'it', 'categories': [*base, detail],
+                     'datasource': {'raw': raw}}
+            row = {'properties': props, 'geometry': {'coordinates': list(reversed(CENTER))}}
+            alternate = {**row, 'properties': {**props, 'categories': [*base, detail, conflict],
+                                                'datasource': {'raw': {**raw, 'osm_id': 322}}}}
+            result = self.attempt(provider, category, lambda *_: {'features': [row, alternate]},
+                                  {'GEOAPIFY_API_KEY': 'fixture'})
+            self.assertEqual(len(result['sample']), 2)
+            self.assertEqual(result['sample'][0]['detailKind'], detail.rsplit('.', 1)[-1])
+            self.assertNotIn('detailKind', result['sample'][1])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -103,7 +103,7 @@ def collect(provider, area, radius, today, fetch, env, first=None):
             rows = [
                 {'name': p['name'], 'latitude': p['latitude'], 'longitude': p['longitude'],
                  'source': p['source'], 'kind': kind, 'country': p['country'].upper(),
-                 **({'wikidata': p['wikidata']} if 'wikidata' in p else {})}
+                 **{key: p[key] for key in ('wikidata', 'detailKind') if key in p}}
                 for p in places for kind in p['kinds']
             ]
     except urllib.error.HTTPError as error:

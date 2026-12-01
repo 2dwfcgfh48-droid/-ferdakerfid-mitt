@@ -137,7 +137,7 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
   return depicts.includes(subject)||(!requireDepiction&&!depicts.length)?photo:null;
  }
  async function load(place,signal,knownEntity,showReference){
-  const key=JSON.stringify([place.wikidata,place.name,place.latitude,place.longitude,Boolean(showReference)]),saved=cache.get(key);
+  const key=JSON.stringify([place.wikidata,place.name,place.latitude,place.longitude,place.knowledgeCategory,Boolean(showReference)]),saved=cache.get(key);
   if(saved&&saved.until>Date.now()){if(saved.reference)showReference?.(saved.reference);return saved.value}
   const props=showReference?{props:'labels|aliases|claims|sitelinks',sitefilter:'iswiki|enwiki'}:{props:'labels|aliases|claims'};
   const entity=knownEntity||await record(place.wikidata,props,signal);
@@ -145,7 +145,8 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
   if(matches(place,entity)){
    if(showReference){
     const article=['iswiki','enwiki'].find(site=>typeof entity.sitelinks?.[site]?.title==='string'&&entity.sitelinks[site].title.trim());
-    reference={article:null,facts:historicalFacts(entity),
+    const notes=await window.NearbyCulture?.reviewedNotes(entity.id,place.knowledgeCategory,place.country)||[];
+    reference={article:null,facts:historicalFacts(entity),reviewed:notes.filter(note=>!note.section),
      heritage:window.NearbyCulture?.heritageNotes(entity)||[]};
     if(article){
      const title=encodeURIComponent(entity.sitelinks[article].title.trim().replaceAll(' ','_'));
@@ -216,7 +217,7 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
      const line=document.createElement('p');line.className='notice';add(fact,line);
      referenceTarget.before(line);
     }
-    for(const note of reference.heritage){
+    for(const note of [...reference.reviewed,...reference.heritage]){
      const line=document.createElement('p');line.className='notice';line.textContent=note.text;
      for(const source of note.sources){
       line.append(document.createTextNode(' '));add(source,line);
