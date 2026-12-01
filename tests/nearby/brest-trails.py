@@ -48,7 +48,8 @@ def collect(area, radius, day, fetch):
             identity, name = props['OBJECTID_12'], props['DESIG']
             if (props['TYPE'] not in WALKING or feature['type'] != 'Feature' or type(identity) is not int or identity < 1 or
                     feature['id'] != identity or not isinstance(name, str) or not 3 <= len(name.strip()) <= 100 or
-                    name.strip().lower() in ('autre', 'piéton', 'vélo/vtt', 'sans nom', 'inconnu')):
+                    name.strip().lower() in ('autre', 'piéton', 'vélo/vtt', 'sans nom', 'inconnu') or
+                    name.strip().lower().startswith(('trace gps', 'liaison '))):
                 continue
             point = probe['nearest_route_vertex'](feature['geometry'], (lat, lon), radius, BOUNDS)
             if not point:

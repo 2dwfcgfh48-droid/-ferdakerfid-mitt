@@ -40,8 +40,9 @@ def inspect(job):
         if name.startswith('helsinki'):
             catalog = runpy.run_path(str(Path(__file__).with_name('refresh-catalog.py')))
             today = dt.datetime.now(dt.timezone.utc).date()
+            start = today + dt.timedelta(days=name == 'helsinki_future')
             _, accepted = catalog['municipal_items']('helsinki_events', payload, 'fi',
-                                                     (60.17, 24.94), 6000, today,
+                                                     (60.17, 24.94), 6000, start,
                                                      today + dt.timedelta(days=30))
             summary['accepted'] = len(accepted)
             summary['local_days'] = sorted({day for event in accepted for day in event['dates']})
@@ -63,6 +64,9 @@ def main():
         ('helsinki_control', probe['url'](HELSINKI, **hparams), 'data', hfields),
         ('helsinki_targeted', probe['prepare']('helsinki_events', 'events', (60.17, 24.94), 6000,
                                                today, today+dt.timedelta(days=30), '')[0], 'data', hfields),
+        ('helsinki_future', probe['prepare']('helsinki_events', 'events', (60.17, 24.94), 6000,
+                                             today+dt.timedelta(days=1), today+dt.timedelta(days=30), '')[0],
+         'data', hfields),
         ('brest_segments', probe['url'](BREST+'2011005/query', **bparams, outFields='OBJECTID,DESIG,CLASSE'),
          'features', ('OBJECTID','DESIG','CLASSE')),
         ('brest_circuits', probe['url'](BREST+'2011006/query', **bparams, outFields='OBJECTID_12,DESIG,TYPE'),

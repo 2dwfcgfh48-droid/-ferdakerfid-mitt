@@ -81,20 +81,21 @@ def municipal_items(provider, payload, country, center, radius, first, last):
     return len(rows), accepted
 
 
-def collect(provider, area, radius, today, fetch, env):
+def collect(provider, area, radius, today, fetch, env, first=None):
     country, lat, lon = area
     center = lat, lon
     key_name = probe['KEYS'].get(provider)
     key = env.get(key_name, '').strip() if key_name else ''
     if key_name and not key:
         return 'missing_key', []
+    first = first or today
     end = today + dt.timedelta(days=30)
     category = 'events' if provider in MUNICIPAL or provider == 'geoapify_markets' else 'outdoors'
-    endpoint, headers = probe['prepare'](provider, category, center, radius, today, end, key)
+    endpoint, headers = probe['prepare'](provider, category, center, radius, first, end, key)
     try:
         payload = fetch(endpoint, headers)
         if provider in MUNICIPAL:
-            count, rows = municipal_items(provider, payload, country, center, radius, today, end)
+            count, rows = municipal_items(provider, payload, country, center, radius, first, end)
         else:
             count, places = probe['normalize'](
                 provider, payload, center, radius, today, end, (country,) if country else (),
