@@ -21,7 +21,17 @@ MAX_BATCH = 8
 MAX_BODY = 28_000
 LANGUAGES = {'en', 'it', 'es', 'fr', 'de', 'pt', 'da', 'hu', 'ja', 'nl', 'sv'}
 AZURE_LIMIT = 100_000
-RULESET = 'icelandic-163'
+RULESET = 'icelandic-164'
+HISTORICAL_TERMS = (
+    (r'\b(?:republic|république|república|repubblica)\b', r'lýðveld'),
+    (r'\b(?:empire|imperio|impero)\b', r'veldi|keisaradæm'),
+    (r'\b(?:according to legend|selon la légende|según la leyenda|secondo la leggenda)\b',
+     r'þjóðsög|þjóðsögn|arfsögn|sagan segir|munnmæl|samkvæmt sög'),
+    (r'(?<!\w)(?:b\.?\s*c\.?(?:e\.?)?|av\.\s*j\.-c\.|a\.\s*c\.)(?!\w)',
+     r'f\.\s*kr\.|fyrir krist'),
+    (r'\b(?:world heritage site|site du patrimoine mondial|patrimonio mundial)\b',
+     r'heimsminja(?!safn)|heimsminjaskrá'),
+)
 
 
 @contextmanager
@@ -126,6 +136,11 @@ def valid_translation(text, translated, names):
     if not isinstance(translated, str) or not translated.strip() or len(translated) > 1500:
         return False
     normalized = translated.casefold().strip()
+    if any(re.search(source, text, re.IGNORECASE) and not re.search(target, normalized)
+           for source, target in HISTORICAL_TERMS):
+        return False
+    if re.search(r'\ber\s+\d+(?:[.,]\d+)?\s+metra hæð\b', normalized):
+        return False
     return (normalized != text.casefold().strip() and
             re.findall(r'\d', text) == re.findall(r'\d', translated) and
             all(name.casefold() in normalized for name in names if name.casefold() in text.casefold()))

@@ -7,6 +7,24 @@ import translate_text as translation
 
 
 class TranslationTest(unittest.TestCase):
+    def test_historical_distinctions_are_preserved_before_cache(self):
+        cases = [
+            ('The city became the centre of the Roman Republic and later the Roman Empire.',
+             'Borgin varð miðstöð Rómaveldis og síðar Rómaveldis.',
+             'Borgin varð miðstöð rómverska lýðveldisins og síðar Rómaveldis.'),
+            ('Selon la légende, la ville fut fondée en 753 av. J.-C.',
+             'Borgin var stofnuð árið 753.',
+             'Sagan segir að borgin hafi verið stofnuð árið 753 f.Kr.'),
+            ('The ruins are part of a World Heritage site.',
+             'Rústirnar eru hluti af heimsminjasafni.',
+             'Rústirnar eru hluti af heimsminjasvæði.'),
+            ('塔は333メートルです。', 'Turninn er 333 metra hæð.', 'Turninn er 333 metra hár.'),
+        ]
+        for original, wrong, correct in cases:
+            with self.subTest(correct=correct):
+                self.assertFalse(translation.valid_translation(original, wrong, ()))
+                self.assertTrue(translation.valid_translation(original, correct, ()))
+
     def test_fallback_validates_names_dates_and_selected_language(self):
         first = []
         second = []

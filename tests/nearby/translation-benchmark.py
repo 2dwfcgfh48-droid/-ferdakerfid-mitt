@@ -8,7 +8,8 @@ from time import monotonic
 from translate_text import valid_translation
 
 
-MODELS = {'opus': 'Helsinki-NLP/opus-mt-en-is', 'm2m100': 'facebook/m2m100_418M'}
+MODELS = {'opus': 'Helsinki-NLP/opus-mt-en-is', 'm2m100': 'facebook/m2m100_418M',
+          'hplt': 'HPLT/translate-en-is-v1.0-hplt_opus'}
 CASES = (
     ('en', 'Pantheon and the Roman Forums are among the monuments of antiquity in the World Heritage site.',
      ('Pantheon',), 'https://whc.unesco.org/en/list/91/'),
@@ -42,7 +43,7 @@ def main():
     print(json.dumps({'model': model_id, 'revision': model.config._commit_hash,
                       'reviewer': version('reynir-correct')}, ensure_ascii=False), flush=True)
     for language, original, names, reference in CASES:
-        if args.engine == 'opus' and language != 'en':
+        if args.engine != 'm2m100' and language != 'en':
             continue
         generate = {'num_beams': 3, 'max_new_tokens': 180}
         if args.engine == 'm2m100':

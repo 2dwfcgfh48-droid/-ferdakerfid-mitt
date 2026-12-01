@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/nearby-translation-benchmark.yml
       - tests/nearby/translation-benchmark.py
+      - tests/nearby/translate_text.py
   workflow_dispatch:
 
 permissions:
@@ -23,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [opus, m2m100]
+        engine: [opus, m2m100, hplt]
     env:
       HF_HUB_DISABLE_TELEMETRY: '1'
       OMP_NUM_THREADS: '2'
