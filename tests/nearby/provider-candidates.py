@@ -75,8 +75,7 @@ def main():
     for area_name, center in (('Brest', (48.39, -4.49)), ('Plougastel', (48.37, -4.37))):
         status, items = trails['collect'](('fr', *center), 6000, today, probe['read_json'])
         print(json.dumps({'source': 'brest_normalized', 'area': area_name, 'status': status,
-                          'counts': {kind: sum(row['kind'] == kind for row in items)
-                                     for kind in trails['KINDS'].values()},
+                          'count': len(items),
                           'sample': items[:5]}, ensure_ascii=False), flush=True)
     with ThreadPoolExecutor(max_workers=5) as pool:
         for result in pool.map(inspect, jobs):
