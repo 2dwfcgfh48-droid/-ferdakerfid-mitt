@@ -91,6 +91,16 @@ def main():
         print(json.dumps({'source': 'brest_normalized', 'area': area_name, 'status': status,
                           'count': len(items),
                           'sample': items[:5]}, ensure_ascii=False), flush=True)
+    fountains = runpy.run_path(str(Path(__file__).with_name('vienna-water.py')))
+    status, rows = fountains['collect'](('at', 48.21, 16.37), 5000, today, probe['read_json'])
+    exact_match = None
+    if rows:
+        try:
+            exact_match = len(probe['read_json'](rows[0]['source'], {})['features'])
+        except (OSError, ValueError, KeyError):
+            exact_match = None
+    print(json.dumps({'source': 'vienna_normalized', 'status': status, 'count': len(rows),
+                      'exact_match': exact_match, 'sample': rows[:2]}, ensure_ascii=False), flush=True)
     with ThreadPoolExecutor(max_workers=5) as pool:
         for result in pool.map(inspect, jobs):
             print(json.dumps(result, ensure_ascii=False), flush=True)
