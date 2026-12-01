@@ -49,6 +49,8 @@ class OpenAgendaTest(unittest.TestCase):
         requests = []
         def fetch(url, headers):
             parsed = urlsplit(url)
+            if parsed.hostname == 'data.toulouse-metropole.fr':
+                return {'results': []}
             self.assertEqual(parsed.hostname, 'openagenda.com')
             self.assertEqual(parsed.path, '/agendas/42/events.json')
             requests.append(parsed.path)

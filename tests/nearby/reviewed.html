@@ -54,7 +54,8 @@
         throw new Error('Unexpected live discovery request');
       }
       if (liveRows === null || fail) return new Response('', {status:503});
-      if (url.searchParams.get('lat') !== '60.39' || url.searchParams.get('lon') !== '5.32') {
+      const rounded = {bergen:['60.39','5.32'], bern:['46.95','7.45'], brussels:['50.85','4.35']}[stop.id];
+      if (!rounded || url.searchParams.get('lat') !== rounded[0] || url.searchParams.get('lon') !== rounded[1]) {
         throw new Error('Unrounded live discovery coordinates');
       }
       liveCalls++;
@@ -211,6 +212,25 @@
            'Existing request did not fall back to a coordinate-based query');
     assert(names().includes('Staðfestur minjastaður') && !names().includes('Ógild heimild'),
            'Wikipedia fallback did not distinguish safe and invalid source records');
+    stop = {id:'bern', label:'Bern', latitude:46.95, longitude:7.45, country_code:'CH'};
+    const swiss = {id:'ch-cycle-8-03', country:'CH', latitude:46.95, longitude:7.45, validUntil:'2026-12-06',
+      provider:'swiss_trails', kind:'bicycle_trail', name:'Aare-Route',
+      source:'https://api3.geo.admin.ch/rest/services/api/MapServer/ch.astra.veloland/8.03?lang=de'};
+    liveRows = [swiss, {...swiss, id:'wrong-layer', name:'Röng leið', kind:'walking_trail'}];
+    discovery.contextChanged();
+    choose('outdoors'); await settled();
+    assert(names().includes('Aare-Route') && !names().includes('Röng leið'), 'Swiss layer type was not enforced');
+    const route = cards().find(card => card.textContent.includes('Aare-Route'));
+    assert(route.textContent.includes('Kortapunktur er tilvísun') &&
+           !route.querySelector('a[href*="google.com/maps/dir"]'), 'A track vertex was treated as a navigation destination');
+    stop = {id:'brussels', label:'Brussel', latitude:50.85, longitude:4.35, country_code:'BE'};
+    liveRows = [{id:'be-market', country:'BE', latitude:50.85, longitude:4.35, validUntil:'2026-12-06',
+      provider:'brussels_markets', kind:'market', name:'Marché Gourmet', marketDays:[4],
+      source:'https://marches.bruxelles.be/marches/marche-gourmet'}];
+    discovery.contextChanged();
+    choose('events'); await settled();
+    assert(cards().some(card => card.textContent.includes('Venjuleg markaðsdagskrá: fimmtudaga')),
+           'Recurring market weekday was not labelled separately');
     document.querySelector('#report').textContent = 'PASS ' + checks;
   } catch (error) {
     document.querySelector('#report').textContent = 'FAIL ' + error.message;

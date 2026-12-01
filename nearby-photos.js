@@ -86,7 +86,7 @@ function metadata(data,file){
  return {file,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links:creditLinks(fields),license,licenseUrl:url.href};
 }
 function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
- const cache=new Map();let queue=[],running=false,epoch=0,active=null,blockedUntil=0,lastCall=0,notice=null;
+ const cache=new Map();let queue=[],running=false,epoch=0,active=null,blockedUntil=0,lastCall=0,notice=null,depictionSearches=0;
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);const job=jobs.get(e.target);if(job){jobs.delete(e.target);queue.push(job)}}pump()},{rootMargin:'120px'}):null;
  let jobs=new WeakMap();
  function problem(){if(notice||host.hidden)return;notice=document.createElement('p');notice.className='notice nearby-photo-status';notice.textContent='Ekki tókst að sækja staðarmyndir. Staðalistinn er áfram aðgengilegur.';const anchor=host.querySelector('.nearby-results');if(anchor)anchor.after(notice);else host.append(notice)}
@@ -115,6 +115,20 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
   }catch(error){if(signal.aborted||Date.now()<blockedUntil)throw error}
   return (await api('www.wikidata.org',{action:'wbgetentities',ids:id,...props},signal)).entities?.[id];
  }
+ const validFile=f=>typeof f==='string'&&f.length>0&&f.length<=250&&!/[|#\u0000-\u001f]/.test(f);
+ async function checkedPhoto(file,subject,requireDepiction,signal){
+  const info=await api('commons.wikimedia.org',{action:'query',formatversion:'2',titles:'File:'+file,
+   prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:thumbnailWidth===960?'960':'240',
+   iiextmetadatalanguage:'en'},signal);
+  const photo=metadata(info,file);
+  if(!photo)return null;
+  const id='M'+photo.pageid;
+  const media=await api('commons.wikimedia.org',{action:'wbgetentities',ids:id,props:'claims'},signal);
+  const entity=media.entities?.[id];
+  if(entity?.id!==id||entity.type!=='mediainfo')return null;
+  const depicts=values(entity,'P180').map(value=>value?.id).filter(qid);
+  return depicts.includes(subject)||(!requireDepiction&&!depicts.length)?photo:null;
+ }
  async function load(place,signal,knownEntity,showReference){
   const key=JSON.stringify([place.wikidata,place.name,place.latitude,place.longitude,Boolean(showReference)]),saved=cache.get(key);
   if(saved&&saved.until>Date.now()){if(saved.reference)showReference?.(saved.reference);return saved.value}
@@ -132,20 +146,25 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
     }
     showReference(reference);
    }
-   const validFile=f=>typeof f==='string'&&f.length<=250&&!/[|#\u0000-\u001f]/.test(f);
    const files=values(entity,'P18').filter(validFile);
    const normal=(entity.claims?.P18||[]).filter(claim=>claim.rank==='normal'&&claim.mainsnak?.snaktype==='value')
     .map(claim=>claim.mainsnak.datavalue?.value).filter(validFile);
-   // Ambiguous image statements are not resolved by guessing.
-   if(files.length===1){
-    const candidates=allowSecondaryImage&&normal.length===1&&normal[0]!==files[0]?[files[0],normal[0]]:files;
-    for(const file of candidates){
-    const info=await api('commons.wikimedia.org',{action:'query',formatversion:'2',titles:'File:'+file,prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:thumbnailWidth===960?'960':'240',iiextmetadatalanguage:'en'},signal);photo=metadata(info,file);
-    if(photo){const media=await api('commons.wikimedia.org',{action:'wbgetentities',ids:'M'+photo.pageid,props:'claims'},signal),e=media.entities?.['M'+photo.pageid];
-     if(e?.id!=='M'+photo.pageid||e.type!=='mediainfo')photo=null;
-     else {const depicts=values(e,'P180').map(x=>x?.id).filter(qid);if(depicts.length&&!depicts.includes(place.wikidata))photo=null}
-    }
+   // Ambiguous image statements need independent evidence of the subject.
+   const primary=files.length===1?files:[];
+   if(primary.length&&allowSecondaryImage&&normal.length===1&&normal[0]!==files[0])primary.push(normal[0]);
+   for(const file of primary){
+    photo=await checkedPhoto(file,place.wikidata,false,signal);
     if(photo)break;
+   }
+   if(!photo&&depictionSearches<6&&!signal.aborted){
+    depictionSearches++;
+    const result=await api('commons.wikimedia.org',{action:'query',list:'search',srnamespace:'6',
+     srlimit:'2',srprop:'',srsearch:'haswbstatement:P180='+place.wikidata},signal);
+    for(const item of (result.query?.search||[]).slice(0,2)){
+     const file=item.ns===6&&typeof item.title==='string'&&item.title.startsWith('File:')&&item.title.slice(5);
+     if(!validFile(file)||primary.includes(file))continue;
+     photo=await checkedPhoto(file,place.wikidata,true,signal);
+     if(photo)break;
     }
    }
   }

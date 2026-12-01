@@ -154,7 +154,7 @@ function mount({host,button,context,request,showPoints,clearPoints}){
  }
  function addResult(p,center,usesReviewed){const card=node('article',null,'nearby-result');card.dataset.nearbyResult=p.id;const details=node('details'),overview=node('summary',null,'nearby-result-overview'),body=node('div',null,'nearby-result-details');const copy=node('span',null,'nearby-result-copy');copy.append(node('strong',p.name));overview.append(copy);
     const publicKind=usesReviewed?reviewedKinds[p.kind]:null;
-    const trailReference=usesReviewed&&p.provider==='wiki_trails';
+    const trailReference=usesReviewed&&['wiki_trails','swiss_trails'].includes(p.provider);
     const km=Number.isFinite(p.distance_m)?(p.distance_m<1000?p.distance_m+' m':(p.distance_m/1000).toLocaleString('is-IS',{maximumFractionDigits:1})+' km'):'';const meta=[km?km+' frá leitarmiðju':'',publicKind||kind(p)].filter(Boolean).join(' · ');if(meta)copy.append(node('span',meta,'notice'));
     details.append(overview,body);card.append(details);if(p.address)body.append(node('p',p.address,'notice'));
     if(publicKind){
@@ -179,6 +179,9 @@ function mount({host,button,context,request,showPoints,clearPoints}){
     if(p.provider==='helsinki_events')publicLinks.push(['Linked Events · CC BY 4.0','https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta']);
     if(p.provider==='paris_events')publicLinks.push(['Paris Data · ODbL','https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/']);
     if(p.provider==='openagenda')publicLinks.push([p.publisher+' · Licence Ouverte 2.0','https://www.etalab.gouv.fr/licence-ouverte-open-licence/']);
+    if(p.provider==='toulouse_events')publicLinks.push(['Toulouse Métropole · Licence Ouverte 2.0','https://data.toulouse-metropole.fr/explore/dataset/agenda-des-manifestations-culturelles-so-toulouse/']);
+    if(p.provider==='brussels_markets')publicLinks.push(['Brussels Open Data · CC BY 4.0','https://opendata.brussels.be/explore/dataset/marches-alimentaires-region-bruxelloise/']);
+    if(p.provider==='swiss_trails')publicLinks.push(['SchweizMobil · geo.admin.ch','https://www.geo.admin.ch/']);
     if(p.provider==='windy')publicLinks.push(['Webcams provided by Windy.com','https://www.windy.com/']);
     if(p.provider==='opentripmap')publicLinks.push(['OpenTripMap','https://opentripmap.com/']);
     for(const [label,link] of publicKind?publicLinks:[['Vefsíða ↗',p.website]]){

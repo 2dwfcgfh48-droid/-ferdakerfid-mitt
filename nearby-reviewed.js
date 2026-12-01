@@ -58,6 +58,34 @@
       const url = new URL(source);
       return url.pathname === '/' && /^\?curid=[1-9]\d*$/.test(url.search) ? source : null;
     }
+    if (row.provider === 'swiss_trails' && row.country === 'CH') {
+      const source = sourceUrl(row.source, ['api3.geo.admin.ch']);
+      if (!source) return null;
+      const url = new URL(source);
+      const match = /^\/rest\/services\/api\/MapServer\/ch\.astra\.(wanderland|veloland)\/[1-9][0-9]{0,3}\.[0-9]{1,3}$/.exec(url.pathname);
+      const kind = row.kind === 'walking_trail' ? 'wanderland' : row.kind === 'bicycle_trail' ? 'veloland' : null;
+      return match?.[1] === kind && url.search === '?lang=de' && !url.hash ? source : null;
+    }
+    if (row.provider === 'toulouse_events' && row.kind === 'event' && row.country === 'FR') {
+      const source = sourceUrl(row.source, ['data.toulouse-metropole.fr']);
+      if (!source) return null;
+      const url = new URL(source);
+      return url.pathname === '/explore/dataset/agenda-des-manifestations-culturelles-so-toulouse/table/' &&
+        /^\?refine\.identifiant=[A-Z0-9]{8,32}$/.test(url.search) && !url.hash ? source : null;
+    }
+    if (row.provider === 'brussels_markets' && row.kind === 'market' && row.country === 'BE') {
+      const source = sourceUrl(row.source, ['marches.bruxelles.be', 'markten.brussel.be', 'opendata.brussels.be']);
+      if (!source) return null;
+      const url = new URL(source);
+      if (url.hash) return null;
+      if (url.hostname === 'opendata.brussels.be') {
+        const keys = [...url.searchParams.keys()];
+        return url.pathname === '/explore/dataset/marches-alimentaires-region-bruxelloise/table/' &&
+          keys.length === 1 && keys[0] === 'refine.name_fr' && url.searchParams.get(keys[0]).length > 0 ? source : null;
+      }
+      return !url.search && (url.hostname === 'marches.bruxelles.be' ? /^\/marches\/[a-z0-9-]+\/?$/ :
+        /^\/markten\/[a-z0-9-]+\/?$/).test(url.pathname) ? source : null;
+    }
     if (row.provider === 'windy' && row.kind === 'webcam') {
       return sourceUrl(row.source, ['www.windy.com', 'windy.com']);
     }
@@ -132,7 +160,7 @@
         range = [row.start, row.end];
       }
       const tickets = isEvent ? sourceUrl(row.tickets, ['www.billetterie-parismusees.paris.fr']) : null;
-      const marketDays = !generated && isMarket && Array.isArray(row.marketDays) &&
+      const marketDays = (!generated || row.provider === 'brussels_markets') && isMarket && Array.isArray(row.marketDays) &&
         row.marketDays.every(day => Number.isInteger(day) && day >= 1 && day <= 7)
         ? [...new Set(row.marketDays)].sort() : [];
       seen.add(row.id);
@@ -228,7 +256,10 @@
       for (const row of catalog.results) {
         const duplicate = results.findIndex(existing => sameListing(existing, row));
         if (duplicate === -1) results.push(row);
-        else if (results[duplicate].stale && !row.stale) results[duplicate] = row;
+        else if (!row.stale && (results[duplicate].stale ||
+          (row.provider === 'brussels_markets' && results[duplicate].provider === 'geoapify_markets'))) {
+          results[duplicate] = row;
+        }
       }
     }
     results.sort((a, b) => a.distance - b.distance || a.id.localeCompare(b.id));

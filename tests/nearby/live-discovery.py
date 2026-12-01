@@ -21,6 +21,8 @@ import urllib.parse
 
 
 catalog = runpy.run_path(str(Path(__file__).with_name('refresh-catalog.py')))
+local_data = runpy.run_path(str(Path(__file__).with_name('local-open-data.py')))
+swiss_trails = runpy.run_path(str(Path(__file__).with_name('swiss-trails.py')))
 wiki_trails = runpy.run_path(str(Path(__file__).with_name('wiki-trails.py')))
 openagenda = runpy.run_path(str(Path(__file__).with_name('openagenda-feed.py')))
 translation = runpy.run_path(str(Path(__file__).with_name('translate_text.py')))
@@ -126,8 +128,13 @@ class Discovery:
 
     def feed(self, source, area, radius, interactive=True):
         key = source, area, radius
-        quota = 'wikimedia' if source in WIKI_COST else (
-            'openagenda' if source in self.agendas else probe['KEYS'].get(source, source))
+        quota = probe['KEYS'].get(source, source)
+        if source in WIKI_COST:
+            quota = 'wikimedia'
+        elif source in swiss_trails['LAYERS']:
+            quota = 'swiss_trails'
+        elif source in self.agendas:
+            quota = 'openagenda'
         now = self.clock()
         with self.lock:
             entry = self.cache.get(key)
@@ -170,13 +177,17 @@ class Discovery:
                 status, items = wiki_trails['collect'](area, radius, day, fetch)
             elif source == 'wiki_sights':
                 status, items = wiki_trails['collect_sights'](area, radius, day, fetch)
+            elif source in local_data['SOURCES']:
+                status, items = local_data['collect'](source, area, radius, day, fetch)
+            elif source in swiss_trails['LAYERS']:
+                status, items = swiss_trails['collect'](source, area, radius, day, fetch)
             elif source in self.agendas:
                 status, items = openagenda['collect'](self.agendas[source], area, radius, day, fetch)
             else:
                 status, items = collect(source, provider_area, radius, day, fetch, self.env)
             finished = self.clock()
             with self.lock:
-                calendar = source in catalog['MUNICIPAL'] or source in self.agendas
+                calendar = source in catalog['MUNICIPAL'] or source in self.agendas or source == 'toulouse_events'
                 fresh, keep = WINDOWS.get(source, (1800, 7200) if calendar
                                           else (21600, 172800))
                 used = max((entry or {}).get('used', 0), now if interactive else 0)
@@ -210,6 +221,8 @@ class Discovery:
     def search(self, category, area, radius):
         sources = SOURCES[category]
         if category == 'events':
+            sources += tuple(source for source, (cc, anchor) in local_data['SOURCES'].items()
+                             if area[0] in ('', cc) and probe['distance'](anchor, *area[1:]) < radius + 15000)
             sources += tuple(source for source, (cc, anchor, _) in catalog['MUNICIPAL'].items()
                              if area[0] in ('', cc) and probe['distance'](anchor, *area[1:]) < radius + 20000)
             nearby_agendas = []
@@ -220,6 +233,8 @@ class Discovery:
                 if distance <= radius + feed['radius']:
                     nearby_agendas.append((distance, source))
             sources += tuple(source for _, source in sorted(nearby_agendas)[:2])
+        if category == 'outdoors' and area[0] == 'ch':
+            sources += tuple(swiss_trails['LAYERS'])
         if category == 'outdoors' and self.env.get('NEARBY_ENABLE_WIKI_TRAILS') == '1':
             sources += ('wiki_trails',)
         if category == 'sights':
@@ -240,7 +255,8 @@ class Discovery:
         day = dt.datetime.fromtimestamp(self.clock(), dt.timezone.utc).date()
         calendars = (*catalog['MUNICIPAL'], *self.agendas)
         return {'version': 1, 'reviewedOn': day.isoformat(), 'items': entries, 'feeds': statuses,
-                'calendarAvailable': any(statuses.get(source) in OK for source in calendars)}
+                'calendarAvailable': statuses.get('toulouse_events') == 'ok' or
+                any(statuses.get(source) in OK for source in calendars)}
 
     def refresh_due(self):
         now = self.clock()

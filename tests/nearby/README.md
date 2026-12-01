@@ -79,9 +79,11 @@ Opnið `/sources/` í Safari. Lesþjónustan `live-discovery.py` tekur við söm
 node tests/nearby/browser-matrix.mjs http://127.0.0.1:8765/
 ```
 
-Þýðingarsamanburðurinn `translation-benchmark.py` notar sömu opinberu dæmin fyrir `opus`, `m2m100` og `hplt`. GitHub Actions framkvæmir hann á venjulegum Linux-keyrslum fyrir opinberu vinnugreinina. Úttakið skráir líkan, útgáfu, tíma, frumheimild, formathuganir og GreynirCorrect-ábendingar. Samþykkt á formathugun er milliniðurstaða. Merking og læsileiki þarfnast samanburðar við frumheimild áður en líkan er valið.
+Þýðingarsamanburðurinn `translation-benchmark.py` notar sömu opinberu dæmin fyrir `opus`, `m2m100`, `hplt`, `nllb` og `qwen`. GitHub Actions framkvæmir hann á venjulegum Linux-keyrslum fyrir opinberu vinnugreinina. Úttakið skráir líkan, útgáfu, tíma, frumheimild, formathuganir og GreynirCorrect-ábendingar. Samþykkt á formathugun er milliniðurstaða. Merking og læsileiki þarfnast samanburðar við frumheimild áður en líkan er valið.
 
 Þegar bæði Geoapify og OpenTripMap skila engum ferskum áhugaverðum stöðum getur lesþjónustan sótt afmarkaða Wikipedia-varaleit fyrir áfangastað með landakóða. Skilyrðin eru skráð Wikidata-tegund, sami ISO-landakóði, samsvarandi hnit og niðurstaða innan leitarsvæðis. Wiki-leitir á staði og gönguleiðir nota sameiginlegt köllunarþak.
+
+`open-data-probe.py` prófar opinbera útgefendur með lesköllum án lykla. Svissnesku leiðalögin sækja að hámarki 6 km, sannreyna feril og nota punkt á ferlinum sem kortatilvísun. Brussel bætir staðfestri vikudagskrá við markaðsspjöld. Toulouse les eingöngu nákvæma eins dags viðburði úr 30 daga glugga. Sögulega úrtakið í prófunarforritinu fer aðeins í prófunarúttak. GitHub Actions keyrir sýnatökuna á opinberu vinnugreininni.
 
 ## Viðbótarveitur
 

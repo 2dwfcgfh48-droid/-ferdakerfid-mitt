@@ -18,9 +18,16 @@
  const entity={id:'Q40',type:'item',labels:{is:{value:'Prufustaður'}},claims:{
   P625:claim({latitude:1,longitude:2,globe:'http://www.wikidata.org/entity/Q2'}),P18:claim('Fixture.png'),
  }};
+ let fallback=false, matched=false, searches=0;
  window.fetch=async input=>{
   const url=new URL(input);
-  if(url.searchParams.get('action')==='wbgetentities')return Response.json({entities:{M42:{id:'M42',type:'mediainfo'}}});
+  if(url.searchParams.get('list')==='search'){
+   searches++;
+   if(url.searchParams.get('srsearch')!=='haswbstatement:P180=Q40')throw Error('Unexpected search');
+   return Response.json({query:{search:[{ns:6,title:'File:Fixture.png'}]}});
+  }
+  if(url.searchParams.get('action')==='wbgetentities')return Response.json({entities:{M42:{id:'M42',type:'mediainfo',
+   statements:fallback?{P180:claim({id:matched?'Q40':'Q41'})}:{}}}});
   return Response.json({query:{pages:[{ns:6,pageid:42,title:'File:Fixture.png',imageinfo:[{
    mime:'image/png',descriptionurl:source,thumburl:thumb,extmetadata:{
     Artist:{value:'<a href="//commons.wikimedia.org/wiki/User:Fixture" title="User:Fixture">'+name+'</a> '+long},
@@ -51,6 +58,21 @@
   check(details.textContent.includes(attribution)&&details.textContent.includes(long.trim())&&
    details.textContent.includes('© Prufuhöfundur')&&details.textContent.includes('Prufumynd'),'All credit fields retained');
   check(Boolean(details.querySelector('a[href="https://example.org/credit"]')),'Additional attribution link retained');
+  fallback=true;
+  const noPreferred={...entity,claims:{P625:entity.claims.P625}};
+  const searchPhoto=async()=>{
+   const card=document.createElement('article');card.textContent='Prufustaður';host.append(card);
+   const finished=()=>card.querySelector('.nearby-photo-credit');
+   window.NearbyPhotos.mount({host}).watch({wikidata:'Q40',name:'Prufustaður',latitude:1,longitude:2},card,card,noPreferred);
+   return {card,finished};
+  };
+  const rejected=await searchPhoto();
+  await new Promise(resolve=>setTimeout(resolve,800));
+  check(searches===1&&!rejected.finished(),'Search results without exact structured depiction are rejected');
+  matched=true;
+  const accepted=await searchPhoto();
+  for(let i=0;i<100&&!accepted.finished();i++)await new Promise(resolve=>setTimeout(resolve,25));
+  check(searches===2&&Boolean(accepted.finished()),'Exact structured depiction with a valid licence renders');
   report.textContent='PASS '+checks;
  }catch(error){report.textContent='FAIL '+error.message}
 })();
