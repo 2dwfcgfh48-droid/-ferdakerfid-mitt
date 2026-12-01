@@ -9,6 +9,7 @@
 <section id="panel"></section>
 <pre id="report">RUNNING</pre>
 <script src="../../nearby-photos.js"></script>
+<script src="../../nearby-culture.js"></script>
 <script src="../../nearby-reviewed.js"></script>
 <script src="../../nearby-discovery.js"></script>
 <script>
@@ -54,7 +55,7 @@
         throw new Error('Unexpected live discovery request');
       }
       if (liveRows === null || fail) return new Response('', {status:503});
-      const rounded = {bergen:['60.39','5.32'], bern:['46.95','7.45'], brussels:['50.85','4.35']}[stop.id];
+      const rounded = {bergen:['60.39','5.32'], bern:['46.95','7.45'], brest:['48.39','-4.49'], brussels:['50.85','4.35']}[stop.id];
       if (!rounded || url.searchParams.get('lat') !== rounded[0] || url.searchParams.get('lon') !== rounded[1]) {
         throw new Error('Unrounded live discovery coordinates');
       }
@@ -73,7 +74,8 @@
       return Response.json({entities:{Q42:{id:'Q42',type:'item',labels:{en:{value:'Prufumarkaður'}},
         claims:{P625:[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:{
           globe:'http://www.wikidata.org/entity/Q2', latitude:46.0569, longitude:14.5058,
-        }}}}],P571:[cited],P1619:[year(1900),year(1901)]},
+        }}}}],P571:[cited],P1619:[year(1900),year(1901)],P1435:[{rank:'normal',mainsnak:{snaktype:'value',
+          datavalue:{value:{id:'Q9259'}}},references:[{snaks:{P854:[{datavalue:{value:'https://whc.unesco.org/en/list/91/'}}]}}]}]},
         sitelinks:{iswiki:{title:'Prufumarkaður'},enwiki:{title:'Fixture market'}}}}});
     }
     const isGenerated = url.pathname.endsWith('/nearby-generated.json') && !url.search;
@@ -190,6 +192,9 @@
            'The exact entity did not produce an Icelandic reference');
     assert(cards()[0].querySelector('a[href="https://www.wikidata.org/wiki/Q42#P571"]')?.textContent.includes('1793') &&
            !cards()[0].textContent.includes('1900'), 'Unambiguous cited history was not distinguished from other claims');
+    assert(cards()[0].querySelector('a[href="https://whc.unesco.org/en/list/91/"]') &&
+           cards()[0].textContent.includes('Staðurinn er á heimsminjaskrá UNESCO.'),
+           'A shared card lacked source-backed cultural heritage context');
     stop = {id:'bergen', label:'Bergen', latitude:60.39137, longitude:5.32243, country_code:'NO'};
     discovery.contextChanged();
     const publicItem = {latitude:60.39, longitude:5.32, country:'NO', validUntil:'2026-12-06'};
@@ -223,6 +228,16 @@
     const route = cards().find(card => card.textContent.includes('Aare-Route'));
     assert(route.textContent.includes('Kortapunktur er tilvísun') &&
            !route.querySelector('a[href*="google.com/maps/dir"]'), 'A track vertex was treated as a navigation destination');
+    stop = {id:'brest', label:'Brest', latitude:48.39, longitude:-4.49, country_code:'FR'};
+    const brest = {id:'brest-trail-467', country:'FR', latitude:48.39, longitude:-4.49, validUntil:'2026-12-06',
+      provider:'brest_trails', kind:'walking_trail', name:'Au fil de la Penfeld',
+      source:'https://geo.brest-metropole.fr/arcgis/rest/services/public/GPB_PTL/MapServer/2011006/query?objectIds=467&returnGeometry=false&f=pjson'};
+    liveRows = [brest, {...brest, id:'wrong-source', name:'Opið lag', source:brest.source.replace('2011006','2011005')}];
+    discovery.contextChanged();
+    choose('outdoors'); await settled();
+    assert(names().includes('Au fil de la Penfeld') && !names().includes('Opið lag') &&
+           !cards()[0].querySelector('a[href*="google.com/maps/dir"]'),
+           'Brest route source and reference point were not enforced');
     stop = {id:'brussels', label:'Brussel', latitude:50.85, longitude:4.35, country_code:'BE'};
     liveRows = [{id:'be-market', country:'BE', latitude:50.85, longitude:4.35, validUntil:'2026-12-06',
       provider:'brussels_markets', kind:'market', name:'Marché Gourmet', marketDays:[4],

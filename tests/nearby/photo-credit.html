@@ -18,7 +18,7 @@
  const entity={id:'Q40',type:'item',labels:{is:{value:'Prufustaður'}},claims:{
   P625:claim({latitude:1,longitude:2,globe:'http://www.wikidata.org/entity/Q2'}),P18:claim('Fixture.png'),
  }};
- let fallback=false, matched=false, searches=0;
+ let fallback=false, matched=false, searches=0, dedication=false, restricted=false;
  window.fetch=async input=>{
   const url=new URL(input);
   if(url.searchParams.get('list')==='search'){
@@ -31,7 +31,9 @@
   return Response.json({query:{pages:[{ns:6,pageid:42,title:'File:Fixture.png',imageinfo:[{
    mime:'image/png',descriptionurl:source,thumburl:thumb,extmetadata:{
     Artist:{value:'<a href="//commons.wikimedia.org/wiki/User:Fixture" title="User:Fixture">'+name+'</a> '+long},
-    LicenseShortName:{value:'CC BY-SA 4.0'},LicenseUrl:{value:license},
+    LicenseShortName:{value:dedication?'CC0':'CC BY-SA 4.0'},
+    LicenseUrl:{value:dedication?'http://creativecommons.org/publicdomain/zero/1.0/deed.en':license},
+    AttributionRequired:{value:dedication?'false':'true'},Restrictions:{value:restricted?'noncopyright control':''},
     Attribution:{value:attribution+' <a href="https://example.org/credit">Viðbótarheimild</a>'},
     CopyrightNotice:{value:'© Prufuhöfundur'},ObjectName:{value:'Prufumynd'},
    },
@@ -73,6 +75,15 @@
   const accepted=await searchPhoto();
   for(let i=0;i<100&&!accepted.finished();i++)await new Promise(resolve=>setTimeout(resolve,25));
   check(searches===2&&Boolean(accepted.finished()),'Exact structured depiction with a valid licence renders');
+  dedication=true;
+  const cc0=await searchPhoto();
+  for(let i=0;i<100&&!cc0.finished();i++)await new Promise(resolve=>setTimeout(resolve,25));
+  check(cc0.finished()?.querySelector('a[href="https://creativecommons.org/publicdomain/zero/1.0/"]'),
+   'An explicit CC0 dedication retained title and attribution');
+  restricted=true;
+  const unsuitable=await searchPhoto();
+  await new Promise(resolve=>setTimeout(resolve,800));
+  check(searches===4&&!unsuitable.finished(),'A CC0-labelled file with other restrictions was rejected');
   report.textContent='PASS '+checks;
  }catch(error){report.textContent='FAIL '+error.message}
 })();

@@ -5,6 +5,7 @@ import runpy
 from threading import Event, Thread
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 
 
@@ -75,6 +76,47 @@ class LiveDiscoveryTest(unittest.TestCase):
         self.now += 1000
         self.assertEqual(service.search('practical', AREA, RADIUS)['feeds'], {'geoapify_practical': 'cooldown'})
         self.assertEqual(len(calls), 2)
+
+    def test_helsinki_keeps_next_days_separate_from_a_saturated_first_page(self):
+        calls = []
+
+        def fetch(endpoint, _):
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(endpoint).query)
+            day, = query['start']
+            calls.append(day)
+            self.assertEqual(query['max_duration'], ['24h'])
+            self.assertIn('bbox', query)
+            if day == '2026-11-30':
+                raise TimeoutError()
+            return {'data': [{
+                'id': 'helsinki:tomorrow', 'name': {'fi': 'Valo'}, 'event_status': 'EventScheduled',
+                'start_time': day+'T15:00:00Z', 'end_time': day+'T16:00:00Z',
+                'location': {'position': {'type': 'Point', 'coordinates': [24.94, 60.17]}},
+            }]}
+
+        service = self.service(fetch, {})
+        area = ('fi', 60.17, 24.94)
+        result = service.search('events', area, RADIUS)
+        self.assertEqual(result['feeds']['helsinki_events'], 'network_error')
+        self.assertEqual(result['feeds']['helsinki_future_events'], 'ok')
+        self.assertTrue(result['calendarAvailable'])
+        self.assertEqual(result['items'][0]['dates'], ['2026-12-01'])
+        self.assertEqual([item['provider'] for item in result['items']], ['helsinki_events'])
+        service.search('events', area, RADIUS)
+        self.assertCountEqual(calls, ['2026-11-30', '2026-12-01'])
+
+    def test_brest_only_uses_named_walking_circuits_and_preserves_the_geoportal_link(self):
+        feature = {'type': 'Feature', 'id': 32, 'geometry': {
+            'type': 'LineString', 'coordinates': [[-4.480, 48.390], [-4.482, 48.392]]},
+            'properties': {'TYPE': 'Multi-usage - APIEDS', 'DESIG': 'Chemin du Moulin', 'OBJECTID_12': 32}}
+        raw_trace = {**feature, 'id': 33, 'properties': {
+            **feature['properties'], 'DESIG': 'trace gps (avec correction)', 'OBJECTID_12': 33}}
+        service = self.service(lambda *_: {'type': 'FeatureCollection', 'features': [feature, raw_trace]}, {})
+        result = service.search('outdoors', ('fr', 48.39, -4.49), RADIUS)
+        self.assertEqual(result['feeds']['brest_trails'], 'ok')
+        self.assertEqual([item['kind'] for item in result['items']], ['walking_trail'])
+        self.assertIn('/2011006/query?objectIds=32&returnGeometry=false&f=pjson', result['items'][0]['source'])
+        self.assertNotIn('brest_trails', service.search('outdoors', AREA, RADIUS)['feeds'])
 
     def test_budget_and_inflight_deduplicate_requests(self):
         started, done = Event(), Event()

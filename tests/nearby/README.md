@@ -99,3 +99,7 @@ PYTHONDONTWRITEBYTECODE=1 python tests/nearby/route-probe.py \
 Wikimedia-leitarprófið fyrir skráðar leiðir má prófa með `NEARBY_ENABLE_WIKI_TRAILS=1` á lesþjónustunni þegar kvótaskilyrði leyfa. Það krefst ótvíræðrar tegundar og samsvarandi hnita á Wikipedia og Wikidata. Kortamerkið er tilvísunarpunktur og heimildin fylgir. Gagnaleið er sjálfgefið óvirk meðan samfelld raunprófun hennar bíður.
 
 OpenAgenda-lesarinn tekur við JSON-lista í `NEARBY_OPENAGENDA` á þjóninum. Skrá þarf opinbert dagskrárauðkenni `uid`, `country`, `lat`, `lon`, `radius_m`, útgefanda í `publisher` og staðfest `license` með gildinu `Licence Ouverte 2.0`. Bæta má við yfirfarinni dagskrá án breytinga á appkóðanum. Geymið engan lykil í stillingunni. Raunprófun í skýjaumhverfinu fékk CONNECT 403. [OpenAgenda JSON-útflutningur](https://developers.openagenda.com/en/evenements/export-json/)
+
+### Semja fróðleik úr staðfestum staðreyndum
+
+`grounded-writing.json` geymir fjögur afmörkuð efnisverkefni úr fyrri þýðingarsýnum, frumheimildir og yfirfarna íslenska texta. `grounded-writing.py ami` og `grounded-writing.py qwen3` bera saman samningu sömu sýna á CPU með `torch`, `transformers` og `reynir-correct`. GitHub Actions keyrir bæði líkön án þjónustulykils. Mat á tölum og efnisorðum gefur vísbendingar. Læsileiki og merking eru yfirfarin við frumheimildir áður en nokkuð er vistað sem yfirfarið.

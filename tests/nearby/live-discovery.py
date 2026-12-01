@@ -22,6 +22,7 @@ import urllib.parse
 
 catalog = runpy.run_path(str(Path(__file__).with_name('refresh-catalog.py')))
 local_data = runpy.run_path(str(Path(__file__).with_name('local-open-data.py')))
+brest_trails = runpy.run_path(str(Path(__file__).with_name('brest-trails.py')))
 swiss_trails = runpy.run_path(str(Path(__file__).with_name('swiss-trails.py')))
 wiki_trails = runpy.run_path(str(Path(__file__).with_name('wiki-trails.py')))
 openagenda = runpy.run_path(str(Path(__file__).with_name('openagenda-feed.py')))
@@ -128,7 +129,8 @@ class Discovery:
 
     def feed(self, source, area, radius, interactive=True):
         key = source, area, radius
-        quota = probe['KEYS'].get(source, source)
+        municipal_source = 'helsinki_events' if source == 'helsinki_future_events' else source
+        quota = probe['KEYS'].get(source, municipal_source)
         if source in WIKI_COST:
             quota = 'wikimedia'
         elif source in swiss_trails['LAYERS']:
@@ -171,7 +173,8 @@ class Discovery:
 
         day = dt.datetime.fromtimestamp(now, dt.timezone.utc).date()
         collect = collect_special if source in ('windy', 'opentripmap') else catalog['collect']
-        provider_area = (catalog['MUNICIPAL'][source][0], *area[1:]) if source in catalog['MUNICIPAL'] else area
+        provider_area = ((catalog['MUNICIPAL'][municipal_source][0], *area[1:])
+                         if municipal_source in catalog['MUNICIPAL'] else area)
         try:
             if source == 'wiki_trails':
                 status, items = wiki_trails['collect'](area, radius, day, fetch)
@@ -179,15 +182,20 @@ class Discovery:
                 status, items = wiki_trails['collect_sights'](area, radius, day, fetch)
             elif source in local_data['SOURCES']:
                 status, items = local_data['collect'](source, area, radius, day, fetch)
+            elif source == 'brest_trails':
+                status, items = brest_trails['collect'](area, radius, day, fetch)
             elif source in swiss_trails['LAYERS']:
                 status, items = swiss_trails['collect'](source, area, radius, day, fetch)
             elif source in self.agendas:
                 status, items = openagenda['collect'](self.agendas[source], area, radius, day, fetch)
+            elif source == 'helsinki_future_events':
+                status, items = collect(municipal_source, provider_area, radius, day, fetch, self.env,
+                                        first=day + dt.timedelta(days=1))
             else:
                 status, items = collect(source, provider_area, radius, day, fetch, self.env)
             finished = self.clock()
             with self.lock:
-                calendar = source in catalog['MUNICIPAL'] or source in self.agendas or source == 'toulouse_events'
+                calendar = municipal_source in catalog['MUNICIPAL'] or source in self.agendas or source == 'toulouse_events'
                 fresh, keep = WINDOWS.get(source, (1800, 7200) if calendar
                                           else (21600, 172800))
                 used = max((entry or {}).get('used', 0), now if interactive else 0)
@@ -225,6 +233,8 @@ class Discovery:
                              if area[0] in ('', cc) and probe['distance'](anchor, *area[1:]) < radius + 15000)
             sources += tuple(source for source, (cc, anchor, _) in catalog['MUNICIPAL'].items()
                              if area[0] in ('', cc) and probe['distance'](anchor, *area[1:]) < radius + 20000)
+            if 'helsinki_events' in sources:
+                sources += ('helsinki_future_events',)
             nearby_agendas = []
             for source, feed in self.agendas.items():
                 if area[0] not in ('', feed['area'][0]):
@@ -233,6 +243,9 @@ class Discovery:
                 if distance <= radius + feed['radius']:
                     nearby_agendas.append((distance, source))
             sources += tuple(source for _, source in sorted(nearby_agendas)[:2])
+        if category == 'outdoors' and area[0] == 'fr' and (
+                probe['distance'](brest_trails['ANCHOR'], *area[1:]) <= radius + 20000):
+            sources += ('brest_trails',)
         if category == 'outdoors' and area[0] == 'ch':
             sources += tuple(swiss_trails['LAYERS'])
         if category == 'outdoors' and self.env.get('NEARBY_ENABLE_WIKI_TRAILS') == '1':
@@ -253,7 +266,7 @@ class Discovery:
             statuses[source] = status
             entries.extend(dict(row, stale=stale) for row in rows)
         day = dt.datetime.fromtimestamp(self.clock(), dt.timezone.utc).date()
-        calendars = (*catalog['MUNICIPAL'], *self.agendas)
+        calendars = (*catalog['MUNICIPAL'], *self.agendas, 'helsinki_future_events')
         return {'version': 1, 'reviewedOn': day.isoformat(), 'items': entries, 'feeds': statuses,
                 'calendarAvailable': statuses.get('toulouse_events') == 'ok' or
                 any(statuses.get(source) in OK for source in calendars)}

@@ -75,9 +75,16 @@ function metadata(data,file){
  if(!source||!thumb||!source.pathname.startsWith('/wiki/File:')||!thumb.pathname.startsWith('/wikipedia/commons/'))return null;
  let sourceFile;try{sourceFile=decodeURIComponent(source.pathname.slice('/wiki/File:'.length)).replaceAll('_',' ')}catch{return null}
  if(sourceFile!==file.replaceAll('_',' '))return null;
- const fullAuthor=text(m.Artist?.value),license=text(m.LicenseShortName?.value),url=https(m.LicenseUrl?.value,'creativecommons.org');
+ const fullAuthor=text(m.Artist?.value),license=text(m.LicenseShortName?.value);
+ const rawLicense=m.LicenseUrl?.value;
+ const canonicalDedication=/^https?:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0(?:\/deed(?:\.[a-zA-Z-]{2,18})?)?\/?$/;
+ const url=license==='CC0'&&canonicalDedication.test(rawLicense)?
+  new URL('https://creativecommons.org/publicdomain/zero/1.0/'):https(rawLicense,'creativecommons.org');
  const match=url?.pathname.match(/^\/licenses\/(by|by-sa)\/(1\.0|2\.0|2\.5|3\.0|4\.0)\/?$/);
- if(!fullAuthor||!match||license!=='CC '+match[1].toUpperCase()+' '+match[2]||text(m.Restrictions?.value))return null;
+ const cc0=license==='CC0'&&/^\/publicdomain\/zero\/1\.0\/?$/.test(url?.pathname||'')&&
+  m.AttributionRequired?.value==='false';
+ const attributionLicense=match&&license==='CC '+match[1].toUpperCase()+' '+match[2];
+ if(!fullAuthor||(!attributionLicense&&!cc0)||url.search||url.hash||text(m.Restrictions?.value))return null;
  const author=creditName(m.Artist.value,fullAuthor);
  const fields=[m.Artist?.value,m.Attribution?.value,m.Credit?.value,m.CopyrightNotice?.value];
  const details=[...new Set([fullAuthor,...fields.slice(1)]
@@ -138,7 +145,8 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
   if(matches(place,entity)){
    if(showReference){
     const article=['iswiki','enwiki'].find(site=>typeof entity.sitelinks?.[site]?.title==='string'&&entity.sitelinks[site].title.trim());
-    reference={article:null,facts:historicalFacts(entity)};
+    reference={article:null,facts:historicalFacts(entity),
+     heritage:window.NearbyCulture?.heritageNotes(entity)||[]};
     if(article){
      const title=encodeURIComponent(entity.sitelinks[article].title.trim().replaceAll(' ','_'));
      reference.article={url:'https://'+article.slice(0,2)+'.wikipedia.org/wiki/'+title,
@@ -206,6 +214,13 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
     if(reference.article)add(reference.article,referenceTarget).className='btn small';
     for(const fact of reference.facts){
      const line=document.createElement('p');line.className='notice';add(fact,line);
+     referenceTarget.before(line);
+    }
+    for(const note of reference.heritage){
+     const line=document.createElement('p');line.className='notice';line.textContent=note.text;
+     for(const source of note.sources){
+      line.append(document.createTextNode(' '));add(source,line);
+     }
      referenceTarget.before(line);
     }
    };

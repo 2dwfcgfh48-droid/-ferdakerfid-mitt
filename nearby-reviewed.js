@@ -58,6 +58,13 @@
       const url = new URL(source);
       return url.pathname === '/' && /^\?curid=[1-9]\d*$/.test(url.search) ? source : null;
     }
+    if (row.provider === 'brest_trails' && row.country === 'FR' && row.kind === 'walking_trail') {
+      const source = sourceUrl(row.source, ['geo.brest-metropole.fr']);
+      if (!source) return null;
+      const url = new URL(source);
+      return url.pathname === '/arcgis/rest/services/public/GPB_PTL/MapServer/2011006/query' &&
+        /^\?objectIds=[1-9][0-9]*&returnGeometry=false&f=pjson$/.test(url.search) && !url.hash ? source : null;
+    }
     if (row.provider === 'swiss_trails' && row.country === 'CH') {
       const source = sourceUrl(row.source, ['api3.geo.admin.ch']);
       if (!source) return null;
