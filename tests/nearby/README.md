@@ -139,3 +139,13 @@ python3 tests/nearby/hosted-writing-benchmark.py --verified-free gemini --budget
 Bætið `--verified-free groq` eða `--verified-free cloudflare` við fyrir staðfesta Free-reikninga. Notið sömu SQLite-skrá í öllum keyrslum til að verja þakið sem er fjórar fyrirfram fráteknar beiðnir fyrir hverja veitu á UTC-sólarhring. Kóðinn stöðvar við fyrsta ófullnægjandi HTTP-svar og notar engar gjaldskyldar varaleiðir. Stillingin staðfestir að stjórnandi hafi kannað óreikningsbundinn Free-reikning. Lyklar sjálfir segja ekkert um greiðslustöðu. Prófunarforritið er aðskilið frá appinu.
 
 Vistið raunprófsúttak í staðbundna JSONL-skrá. Að lokinni yfirferð á frumheimild og texta má nota `--select-results` með `--approved-digests` sem vísar í JSON-fylki af samþykktum svarauðkennum. Valið notar næsta svar sem hefur nákvæmlega samþykkt auðkenni og stenst talna- og efnisathuganir. Engin netköll fylgja valinu.
+
+#### Cloudflare-þýðingarpróf
+
+Nota má `--task translate` til að prófa Gemma 4 26B A4B IT með fjórum áður notuðum frumtextasýnum á ensku, frönsku, spænsku og japönsku. Prófið notar sömu staðreynda- og talnavarnir og fyrri þýðingarsamanburður og skráir málfarsathugasemdir, svartíma og tiltæka táknanotkun. Veljið `--verified-free cloudflare` aðeins eftir að Workers Free hefur verið staðfest á viðkomandi reikningi. Þýðing og samning deila fjögurra kalla daglegu þaki í sömu gagnaskrá.
+
+```sh
+python3 tests/nearby/hosted-writing-benchmark.py --task translate --verified-free cloudflare --budget-file /tmp/nearby-ai-budget.sqlite3
+```
+
+Supabase Edge Function Secrets eru aðgengileg inni í Supabase Edge Runtime. Þau birtast sjálfkrafa hvorki í Codex Cloud né í lesþjónustunni. Prófun úr Codex þarf eigin serverstillingu fyrir sömu leyndarmál og afmarkaðan HTTPS-aðgang að `api.cloudflare.com`. Setjið leyndarmál í umhverfisstillingar, fjarri vafra og Git. [Supabase Edge Function Secrets](https://supabase.com/docs/guides/functions/secrets) · [Cloudflare Workers Free](https://developers.cloudflare.com/workers-ai/platform/pricing/)

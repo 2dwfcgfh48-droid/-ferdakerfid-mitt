@@ -21,7 +21,7 @@ probe = runpy.run_path(str(HERE / 'provider-probe.py'))
 MODELS = {
     'gemini': ('gemini-3.8-flash', 'GEMINI_API_KEY'),
     'groq': ('qwen/qwen3.8-27b', 'GROQ_API_KEY'),
-    'cloudflare': ('@cf/google/gemma-3-12b-it', 'CLOUDFLARE_API_TOKEN'),
+    'cloudflare': ('@cf/google/gemma-4-26b-a4b-it', 'CLOUDFLARE_API_TOKEN'),
 }
 QUOTA_HEADERS = ('x-ratelimit-limit-requests', 'x-ratelimit-remaining-requests',
                  'x-ratelimit-limit-tokens', 'x-ratelimit-remaining-tokens', 'retry-after')
@@ -32,6 +32,27 @@ def identity(provider, sample, output):
     return hashlib.sha256(json.dumps(data, ensure_ascii=False).encode()).hexdigest()
 
 
+def samples_for(task):
+    if task == 'compose':
+        return json.loads(grounded['SAMPLES'].read_text(encoding='utf-8'))
+    previous = runpy.run_path(str(HERE / 'translation-benchmark.py'))
+    return [
+        {'id': f'translation-{lang}', 'subject': '', 'facts': [original], 'sources': [reference],
+         'checks': previous['FACTS'][index], 'numbers': sorted(set(re.findall(r'\d+', original))),
+         'language': lang, 'names': names}
+        for index, (lang, original, names, reference) in enumerate(previous['CASES'])
+        if index in (1, 3, 4, 5)
+    ]
+
+
+def output_checks(sample, output):
+    checks = grounded['facts_match'](output, sample)
+    if 'language' in sample:
+        from translate_text import valid_translation
+        checks['passed_mechanical_checks'] = valid_translation(sample['facts'][0], output, sample['names'])
+    return checks
+
+
 def eligible(sample, results, approved):
     """Use the first exact response approved for the same facts and model."""
     for result in results:
@@ -39,8 +60,8 @@ def eligible(sample, results, approved):
         if (provider not in MODELS or result.get('status') != 'ok' or
                 result.get('model') != MODELS[provider][0] or not isinstance(output, str) or not output):
             continue
-        check = grounded['facts_match'](output, sample)
-        if (all(check['mentions']) and check['numbers_exact'] and
+        check = output_checks(sample, output)
+        if (all(check['mentions']) and check['numbers_exact'] and check.get('passed_mechanical_checks', True) and
                 identity(provider, sample, output) in approved):
             return result
     return None
@@ -53,6 +74,10 @@ def request_for(provider, sample, env):
         return None
     instructions = grounded['INSTRUCTION']
     notes = sample['subject'] + '\n' + '\n'.join(sample['facts'])
+    if 'language' in sample:
+        instructions = ('Translate this text into natural Icelandic. Preserve facts, names, dates, '
+                        'qualifications and chronology. Add nothing. Return only the Icelandic paragraph.')
+        notes = sample['facts'][0]
     messages = [{'role': 'system', 'content': instructions}, {'role': 'user', 'content': notes}]
     if provider == 'gemini':
         url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
@@ -64,10 +89,10 @@ def request_for(provider, sample, env):
         }
     else:
         headers = {'Authorization': 'Bearer ' + key}
-        payload = {'messages': messages, 'max_tokens': 400, 'temperature': 0}
+        payload = {'messages': messages, 'max_completion_tokens': 400, 'temperature': 0}
         if provider == 'groq':
             url = 'https://api.groq.com/openai/v1/chat/completions'
-            payload.update(model=model, max_completion_tokens=payload.pop('max_tokens'))
+            payload['model'] = model
         else:
             account = env.get('CLOUDFLARE_ACCOUNT_ID', '')
             if not re.fullmatch(r'[a-f0-9]{32}', account):
@@ -94,7 +119,10 @@ def execute(provider, request, opener):
         with opener.open(request, timeout=30) as response:
             quota = {name: response.headers[name] for name in QUOTA_HEADERS
                      if re.fullmatch(r'\d{1,12}', response.headers.get(name, ''))}
-            data = json.loads(response.read(250_001))
+            body = response.read(250_001)
+            if len(body) > 250_000:
+                raise ValueError('Provider response exceeds size limit')
+            data = json.loads(body)
         if provider == 'gemini':
             output = ' '.join(part['text'] for part in data['candidates'][0]['content']['parts']
                               if not part.get('thought') and isinstance(part.get('text'), str))
@@ -103,8 +131,17 @@ def execute(provider, request, opener):
             output = data['choices'][0]['message']['content']
             usage = data.get('usage', {})
         else:
-            output = data['result']['response']
-            usage = data['result'].get('usage', {})
+            if data.get('success') is not True:
+                return {'status': 'provider_error'}
+            result = data['result']
+            if 'choices' in result:
+                choice = result['choices'][0]
+                if choice.get('finish_reason') == 'length':
+                    return {'status': 'truncated_response'}
+                output = choice['message']['content']
+            else:
+                output = result['response']
+            usage = result.get('usage', {})
         if not isinstance(output, str) or not output.strip() or len(output) > 5000:
             raise ValueError('No bounded text returned')
         return {'status': 'ok', 'output': output.strip(), 'quota': quota,
@@ -122,11 +159,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--verified-free', choices=MODELS, action='append', default=[],
                         help='Confirm this dedicated account has no billing attached. Recheck before each run.')
+    parser.add_argument('--task', choices=['compose', 'translate'], default='compose')
     parser.add_argument('--budget-file', type=Path)
     parser.add_argument('--select-results', type=Path, help='Select from saved JSONL replies without calling providers')
     parser.add_argument('--approved-digests', type=Path, help='JSON array of independently approved reply digests')
     args = parser.parse_args()
-    samples = json.loads(grounded['SAMPLES'].read_text(encoding='utf-8'))
+    samples = samples_for(args.task)
     if args.select_results or args.approved_digests:
         if not args.select_results or not args.approved_digests or args.verified_free:
             parser.error('Select using both files in offline mode')
@@ -160,7 +198,7 @@ def main():
                     result = execute(provider, request, opener)
             if result['status'] == 'ok':
                 output = result['output']
-                result.update(grounded['facts_match'](output, sample),
+                result.update(output_checks(sample, output),
                               review_digest=identity(provider, sample, output),
                               grammar_findings=[a.code for sentence in reviewer.correct(output).sentences
                                                 for a in (sentence.annotations or [])])
