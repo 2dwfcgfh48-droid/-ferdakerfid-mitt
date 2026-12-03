@@ -16,15 +16,12 @@ IDS = {"T02", "G03", "M02"}
 
 torch.set_num_threads(4)
 base_sha = model_info(BASE).sha
-adapter_info = model_info(ADAPTER)
-adapter_sha = adapter_info.sha
-has_tokenizer = any(file.rfilename == "tokenizer.json" for file in adapter_info.siblings)
-tokenizer_id = ADAPTER if has_tokenizer else TOKENIZER
-tokenizer_sha = adapter_sha if has_tokenizer else model_info(TOKENIZER).sha
+adapter_sha = model_info(ADAPTER).sha
+tokenizer_sha = model_info(TOKENIZER).sha
 print(json.dumps({"base_revision": base_sha, "adapter_revision": adapter_sha,
-                  "tokenizer": tokenizer_id, "tokenizer_revision": tokenizer_sha}), flush=True)
+                  "tokenizer": TOKENIZER, "tokenizer_revision": tokenizer_sha}), flush=True)
 start = monotonic()
-tokenizer = AutoTokenizer.from_pretrained(tokenizer_id, revision=tokenizer_sha, trust_remote_code=False)
+tokenizer = AutoTokenizer.from_pretrained(TOKENIZER, revision=tokenizer_sha, trust_remote_code=False)
 base = AutoModelForCausalLM.from_pretrained(BASE, revision=base_sha, dtype=torch.bfloat16,
                                            trust_remote_code=False)
 model = PeftModel.from_pretrained(base, ADAPTER, revision=adapter_sha).eval()
