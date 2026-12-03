@@ -647,3 +647,25 @@ Fjargreinin `codex/hug-03-04-coverage` var sótt með `git fetch` og staðfest m
 - `CLOUDFLARE_ACCOUNT_ID` var til staðar í ferlinu en stóðst ekki sniðkröfu prófunarskriftunnar um 32 lágstafa sextándakerfisstafi, jafnvel eftir að bil voru fjarlægð af endum. Athugunin nær til gildisins sem forritið fær. Snið undirliggjandi gildis í leyndarmálageymslunni og staðganga þess í slóð eru óstaðfest. Réttur reikningur, Workers Free og eftirstöðvar kvóta eru því óstaðfest. [Cloudflare API — List Subscriptions](https://developers.cloudflare.com/api/resources/accounts/subresources/subscriptions/methods/get/)
 - Engin Gemma 4 beiðni var send. Næst þarf að staðfesta að `CLOUDFLARE_ACCOUNT_ID` skili nothæfu auðkenni rétts reiknings til prófunarferlisins og staðfesta Workers Free og virkan kvóta á sama reikningi í stjórnborði eða með viðeigandi lesaðgangi. Að því loknu má keyra fyrirliggjandi `hosted-writing-benchmark.py --task translate` samkvæmt [prófunarleiðbeiningunum](tests/nearby/README.md#cloudflare-þýðingarpróf).
 - Aðeins `CODEX-STADA.md` breyttist og `git diff --check` stóðst. Engin leynigildi voru birt, engin gjaldskyld þjónusta virkjuð, lifandi Supabase var ósnert og engin sameining í `main` fór fram.
+
+### Cloudflare-aðgangur eftir leiðréttingu á Account ID — 3. desember 2026
+
+Fjargreinin `codex/hug-03-04-coverage` var staðfest með `git ls-remote` og sótt með `git fetch` á `c39dc7f20012901247024d1b83f2a8a9e56fca7e`. Farið var yfir `AGENTS.md`, `CODEX-VERKEFNI.md`, `CODEX-AFHENDING.md`, stöðusöguna og viðeigandi ákvarðanir og verkefnaskrár HUG-03/04. Breytingar frá `8323739`, þar sem þýðingarprófið var undirbúið, voru eingöngu í stöðuskránni.
+
+- Codex Cloud staðfesti eftir ræsingu að virk útgáfa og nýjasta birta útgáfan væru báðar `cecfgver_6b11b339f080819bb21904fcd3366485`. Athuganir voru gildar, netstefnan virk og `api.cloudflare.com` leyft. `CLOUDFLARE_ACCOUNT_ID` var tilbúin sem venjuleg umhverfisbreyta og `CLOUDFLARE_API_TOKEN` sem tilbúið HTTP-leynigildi bundið við lénið. Gildið sem Python fékk fyrir Account ID stóðst `[0-9a-f]{32}` án þess að fjarlægja bil eða breyta stafstöðu.
+- Auðkennd lesköll með Python `urllib.request` náðu til Cloudflare og báru `CF-Ray`. Allar slóðir í töflunni eru undir `/client/v4`. GraphQL-beiðnin notaði HTTP POST fyrir lesfyrirspurn.
+
+| Athugun | Niðurstaða |
+| --- | --- |
+| `GET /user/tokens/verify` | HTTP 200, `success: true`, `status: active` |
+| `GET /accounts/{account_id}/ai/models/search` | HTTP 200, Gemma 4 fannst í líkanaskránni |
+| `GET /accounts` | HTTP 200, engir reikningar sýnilegir lyklinum |
+| `GET /accounts/{account_id}` og `GET /user/tokens/{token_id}` | HTTP 403, kóði `9109` |
+| `GET /accounts/{account_id}/subscriptions` og `GET /accounts/{account_id}/entitlements` | HTTP 403, kóði `10000` |
+| `POST /graphql`, lesfyrirspurn um Workers AI frá miðnætti UTC | HTTP 200, `data: null` og GraphQL-villan `not authorized for that account` |
+
+Cloudflare veitti virka lyklinum aðgang að líkanaskrá en hafnaði lestri á áskrift og notkun fyrir stillta reikninginn. Áskriftarendapunkturinn krefst `Billing Read` eða `Billing Write`. Fyrir GraphQL tilgreinir Cloudflare `Account Analytics: Read` á viðkomandi reikningi. Þar sem lestur á lyklastefnunni fékk einnig 403 er óstaðfest hvort vanti tiltekna heimild, reikningsumfang eða hvort stillta auðkennið vísi á rangan reikning. Engin frekari breyting á Cloud-stillingum var gerð. [Áskriftir](https://developers.cloudflare.com/api/resources/accounts/subresources/subscriptions/methods/get/) · [GraphQL-lesheimildir](https://developers.cloudflare.com/analytics/graphql-api/getting-started/authentication/api-token-auth/)
+
+Almenni Workers Free-kvótinn fyrir Workers AI er 10.000 Neurons á dag og endurstillist kl. 00:00 UTC. Cloudflare skráir Gemma 4 26B A4B IT sem tiltækt á Workers Free. Áætlun stillta reikningsins og eftirstöðvar dagskvótans eru óstaðfestar. Staðfesta þarf bæði á sama reikningi í stjórnborði eða með afmörkuðum lesaðgangi áður en fjögurra sýna prófið er keyrt. [Gjaldskrá Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) · [Aðgengi að Gemma 4](https://developers.cloudflare.com/changelog/post/2026-07-28-models-require-workers-paid/)
+
+`PYTHONDONTWRITEBYTECODE=1 python3 tests/nearby/hosted-writing-benchmark.py --task translate` lauk án netkalla og skilaði `free_plan_unverified` fyrir Cloudflare. Fjögur fyrirliggjandi sýni bíða raunprófs. Þýðingargæði, varðveisla staðreynda og svarhraði eru því ómæld. Fjöldi Gemma 4-ályktunarbeiðna í þessari lotu var 0 og prófið tók engan Workers AI-kvóta. Aðeins `CODEX-STADA.md` breyttist og `git diff --check` stóðst. Engin leynigildi voru birt, engin gjaldskyld þjónusta virkjuð, lifandi Supabase var ósnert og engin sameining í `main` fór fram.
