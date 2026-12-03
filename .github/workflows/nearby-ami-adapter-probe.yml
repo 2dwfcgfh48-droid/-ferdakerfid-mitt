@@ -34,8 +34,9 @@ jobs:
           python -m pip install --timeout 60 transformers==4.57.3 peft==0.18.1
       - name: Run AMI translator
         run: |
-          python tests/nearby/icelandic-research/ami.py | tee "$RUNNER_TEMP/ami.jsonl"
+          python tests/nearby/icelandic-research/ami.py 2>&1 | tee "$RUNNER_TEMP/ami.jsonl"
       - name: Record results through GitHub Checks
+        if: always()
         run: |
           python - <<'PY'
           import base64
@@ -44,7 +45,15 @@ jobs:
           from pathlib import Path
 
           path = Path(os.environ["RUNNER_TEMP"]) / "ami.jsonl"
-          lines = path.read_bytes().splitlines()
+          if not path.exists():
+              raise SystemExit(0)
+          raw = path.read_bytes().splitlines()
+          lines = [line for line in raw if line.startswith(b"{")]
+          if len(lines) != 5:
+              error = base64.b64encode(b"\n".join(raw[-14:])[-3000:]).decode("ascii")
+              for index, offset in enumerate(range(0, len(error), 1200), 1):
+                  print(f"::notice title=AMI error {index:02}::{error[offset:offset + 1200]}")
+              raise SystemExit("Incomplete run")
           assert [json.loads(line)["id"] for line in lines[2:]] == ["T02", "G03", "M02"]
           for index, line in enumerate(lines, 1):
               payload = base64.b64encode(line).decode("ascii")
