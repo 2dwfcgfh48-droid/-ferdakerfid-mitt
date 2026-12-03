@@ -6,15 +6,16 @@ import {BatchTranslator} from '@browsermt/bergamot-translator';
 
 const directory = process.argv[2];
 const files = {
-  model: ['model.enis.intgemm.alphas.bin.gz', '2197e9070d9da37ad15cd9b71650006bc1703ef84b09e136d25dbda025a793df'],
-  vocab: ['vocab.enis.spm.gz', '38d5822b0b6de5198d28c0c60fd87b3957d2b02b1bc9882778e6cc04dc8a79db'],
-  lex: ['lex.50.50.enis.s2t.bin.gz', 'ac58e32149fde7fc848312ff4eb2b41679d08d2244ee329085d147bd776457e9'],
+  model: 'model.enis.intgemm.alphas.bin.gz',
+  vocab: 'vocab.enis.spm.gz',
+  lex: 'lex.50.50.enis.s2t.bin.gz',
 };
+const hashes = JSON.parse(await readFile(join(directory, 'model-hashes.json'), 'utf8'));
 const buffers = new Map();
 
-for (const [name, expected] of Object.values(files)) {
+for (const name of Object.values(files)) {
   const compressed = await readFile(join(directory, name));
-  if (createHash('sha256').update(compressed).digest('hex') !== expected) {
+  if (createHash('sha256').update(compressed).digest('hex') !== hashes[name]) {
     throw new Error(`Unexpected SHA-256 for ${name}`);
   }
   const data = gunzipSync(compressed);
@@ -26,7 +27,7 @@ class OfflineTranslator extends BatchTranslator {
     return [{
       from: 'en',
       to: 'is',
-      files: Object.fromEntries(Object.entries(files).map(([part, [name]]) => [part, {name}])),
+      files: Object.fromEntries(Object.entries(files).map(([part, name]) => [part, {name}])),
     }];
   }
 

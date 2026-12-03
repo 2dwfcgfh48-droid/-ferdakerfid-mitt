@@ -29,12 +29,8 @@ jobs:
         run: |
           exec > >(tee "$RUNNER_TEMP/bergamot.log") 2>&1
           npm install --prefix tests/nearby/icelandic-research @browsermt/bergamot-translator@0.4.9
-          base='https://media.githubusercontent.com/media/mozilla/firefox-translations-models/e7957fc407441a5e3e35bbcbf9d60d9b35764618/models/base-memory/enis'
           mkdir "$RUNNER_TEMP/bergamot"
-          for file in model.enis.intgemm.alphas.bin.gz vocab.enis.spm.gz lex.50.50.enis.s2t.bin.gz; do
-            curl --fail --silent --show-error --location --max-time 80 --retry 2 \
-              "$base/$file" -o "$RUNNER_TEMP/bergamot/$file"
-          done
+          python3 tests/nearby/icelandic-research/firefox-model.py "$RUNNER_TEMP/bergamot"
           node tests/nearby/icelandic-research/bergamot.mjs "$RUNNER_TEMP/bergamot"
       - name: Record results through GitHub Checks
         if: always()
@@ -45,7 +41,7 @@ jobs:
 
           const log = readFileSync(join(process.env.RUNNER_TEMP, 'bergamot.log'), 'utf8');
           const records = log.split('\n').filter(line => line.startsWith('{'));
-          if (records.length !== 4) {
+          if (records.length !== 5) {
             const data = Buffer.from(log.slice(-2000)).toString('base64');
             console.log(`::notice title=Bergamot error 01::${data}`);
             process.exit(1);
