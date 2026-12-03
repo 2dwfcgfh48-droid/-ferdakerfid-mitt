@@ -54,9 +54,13 @@ Hleðslutíminn mælir smíði Marian-þýðandans eftir innflutning PyMarian og
 | U03 | Vegalengd og hálkuviðvörun héldust, en „Hringrásarleiðin“ skilar ekki því að þetta sé hjólaleið. |
 | U04 | Dagur og tími héldust. Fyrirvari um að sjá hvali varð fyrirvari um skoðunarferðir og endurgreiðsluskilyrðið féll brott. |
 
-Röng umorðun gat sett fram fullyrðingu sem frumtextinn studdi ekki. Í U04 var fullyrðingu um tryggingu fyrir því að sjá hvali skipt út fyrir fullyrðingu um hvort skoðunarferðir væru tryggðar. G03 og U04 stóðust vélrænu athuganirnar en misstu bæði skilmála sem geta haft bein áhrif á ákvörðun ferðalangs. Næsta skref, ef HPLT verður notað áfram, er að meta fyrirfram þýdd drög að stuttum, áhættulitlum opinberum fróðleik með sjálfstæðri íslenskri yfirferð. Sjálfvirk birting fær ekki stuðning úr þessari prófun.
+Röng umorðun gat sett fram fullyrðingu sem frumtextinn studdi ekki. Í U04 var fullyrðingu um tryggingu fyrir því að sjá hvali skipt út fyrir fullyrðingu um hvort skoðunarferðir væru tryggðar. G03 og U04 stóðust vélrænu athuganirnar en misstu bæði skilmála sem geta haft bein áhrif á ákvörðun ferðalangs.
 
-## Keyrsla og hýsing fyrir Ferðakerfið
+## Ákvörðun
+
+Notandi hefur ákveðið að varðveita prófið og niðurstöðurnar. Þessi HPLT-útfærsla stenst ekki kröfur um sjálfvirka birtingu íslenskra þýðinga. HPLT verður hvorki tengt við appið né sett í hýsingu. Krafan um vandaða sjálfvirka íslensku með 0 kr. rekstrarkostnaði er áfram í gildi og óleyst.
+
+## Tæknilegt mat á keyrslu og hýsingu
 
 - **Forþýðing opinbers efnis.** Marian getur setið í einu staðbundnu CPU-ferli sem þýðir nýjan eða uppfærðan enskan frumtexta í lotum. Geyma mætti yfirfarna íslensku ásamt heimild, leyfi, auðkenni heimildarútgáfu og föstu líkanauðkenni. Þannig gæti kyrrstæða GitHub Pages-síðan sótt yfirfarinn texta án þess að ræsa líkanið í hverri heimsókn. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
 - **Þýðing við beiðni.** Sama líkan þyrfti langt keyrandi HTTPS-þjón á CPU sem hleður Marian einu sinni. Það þyrfti að mæla biðröð og afköst við samhliða beiðnir og skilgreina tímamörk, skyndiminni eftir frumtexta og líkanútgáfu, kvóta og varaleið. Pages sér um kyrrstæðar skrár. Mæld minnisnotkun líkansins rúmast heldur ekki innan 128 MB minnismarka venjulegs Cloudflare Worker. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) · [Cloudflare Workers-mörk](https://developers.cloudflare.com/workers/platform/limits/)
