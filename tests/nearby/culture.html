@@ -33,6 +33,12 @@
     monument.labels={is:{value:'Prufuhringleikahús'}};
     monument.sitelinks={iswiki:{title:'Prufuhringleikahús'}};
     monument.claims.P31=[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:{id:'Q7362268'}}}}];
+    const claim=value=>({rank:'normal',mainsnak:{snaktype:'value',datavalue:{value}}});
+    const subject=place('Q300',{country:options.subjectCountry,longitude:options.subjectLongitude??20.05});
+    subject.sitelinks={iswiki:{title:'Sérgrein'}};
+    subject.claims.P31=[claim({id:options.subjectType||'Q8072'})];
+    subject.claims.P276=[claim({id:options.subjectVenue||'Q100'})];
+    subject.claims.P582=[claim({time:'+2021-08-08T00:00:00Z'})];
     window.fetch = async (input, fetchOptions) => {
       const url = new URL(input), args = url.searchParams;
       const is = url.hostname === 'is.wikipedia.org', wd = url.hostname === 'www.wikidata.org';
@@ -65,12 +71,18 @@
         if (entityId && options.entityFailure) return new Response('',{status:500});
         if (entityId || args.get('action') === 'wbgetentities') {
           const id = entityId || args.get('ids');
-          return Response.json({entities:{[id]:records[id]||countries[id]||(id==='Q200'?monument:undefined)}});
+          return Response.json({entities:{[id]:records[id]||countries[id]||(id==='Q200'?monument:id==='Q300'?subject:undefined)}});
         }
         if (options.searchLag) return Response.json({error:{code:'maxlag'}});
         return Response.json({search:Object.keys(records).map(id=>({id}))});
       }
       const title = args.get('titles');
+      if(title===options.relatedTitle||title==='Sérgrein'){
+        return Response.json({query:{rightsinfo,pages:[{ns:0,pageid:37,title,
+          pageprops:{wikibase_item:title==='Sérgrein'&&options.wrongRelatedPage?'Q301':'Q300'}}]}});
+      }
+      if(args.get('pageid')==='37')return Response.json({parse:{pageid:37,revid:905,
+        text:'<p>40°49′00″N 14°26′00″A / 40.81667°N 14.43333°A /</p><p>'+options.relatedText+'</p>'}});
       if(options.knowledge && args.get('action') === 'parse' && !options.keepNative)
         return new Response('',{status:503});
       if (options.landmark && args.get('prop')?.includes('coordinates')) {
@@ -211,6 +223,35 @@
       article:'<h2>Saga</h2><p>Prufuvík var stofnuð sem miðstöð verslunar árið 1840. Borgin varð síðar miðpunktur menningar héraðsins.</p>'});
     assert(native.html.includes('miðstöð verslunar')&&!native.html.includes('Yfirfarin íslensk samantekt'),
       'Native Icelandic source keeps precedence over the local catalogue');
+    const intro='Prufuvík er höfuðborg héraðsins og stærsta hafnarborg þessa landshluta.';
+    const introArticle='<p>'+intro+'</p>';
+    const overview=await run({article:introArticle});
+    assert(overview.sections[0].copy===intro&&overview.sections.slice(1).every(section=>!section.copy)&&
+      overview.html.includes('oldid=901'),'Verified Icelandic introduction can fill only the overview');
+    const unrelatedFood=await run({category:'food',article:introArticle});
+    assert(!unrelatedFood.html.includes(intro),'General introduction cannot fill food or drink');
+    const reviewedIntro=await run({knowledge:true,keepNative:true,records:{Q800:place('Q800')},article:introArticle});
+    assert(reviewedIntro.html.includes('Yfirfarin íslensk samantekt')&&!reviewedIntro.html.includes(intro),
+      'Reviewed overview keeps precedence over an unclassified introduction');
+    const natureCase={category:'outdoors',relatedTitle:'Mount Prufa',
+      article:'<p>Prufuvík er höfuðborg héraðsins. <a href="/wiki/Mount_Prufa">Mount Prufa</a> sést frá borginni.</p>',
+      relatedText:'Prufufjall er eldfjall við borgina og þekkt fyrir ummerki um forn eldgos.'};
+    const relatedNature=await run(natureCase);
+    assert(relatedNature.sections[0].copy===natureCase.relatedText&&relatedNature.html.includes('oldid=905')&&
+      relatedNature.sections.slice(1).every(section=>!section.copy),'Nearby verified volcano fills only the nature section');
+    for(const mismatch of [{subjectLongitude:23},{subjectCountry:'Q29'},{subjectType:'Q7362268'},{wrongRelatedPage:true}]){
+      const rejected=await run({...natureCase,...mismatch});
+      assert(!rejected.html.includes(natureCase.relatedText),'Invalid topic, location, country or article identifier rejected');
+    }
+    const olympicsCase={category:'events',relatedTitle:'2020 Summer Olympics',subjectType:'Q135976384',
+      article:'<h2>Sports</h2><p>Knattspyrna er vinsæl í borginni. <a href="/wiki/2020_Summer_Olympics">Leikarnir</a> voru haldnir í borginni.</p>',
+      relatedText:'Sumarólympíuleikarnir árið 2020 voru haldnir ári síðar vegna heimsfaraldurs.'};
+    const games=await run(olympicsCase);
+    assert(games.sections[1].copy.includes('Knattspyrna')&&games.html.includes('Sögulegt dæmi')&&
+      games.html.includes(olympicsCase.relatedText)&&games.sections.filter(section=>section.copy).length===1,
+      'Hosted Olympic edition supplements sports as history');
+    const otherGames=await run({...olympicsCase,subjectVenue:'Q222'});
+    assert(!otherGames.html.includes(olympicsCase.relatedText),'Olympic edition hosted elsewhere is rejected');
     report.textContent='PASS '+checks;
   } catch(error) {report.textContent='FAIL '+error.message;}
 })();
