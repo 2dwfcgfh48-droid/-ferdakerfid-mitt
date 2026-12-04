@@ -84,6 +84,70 @@
   const unsuitable=await searchPhoto();
   await new Promise(resolve=>setTimeout(resolve,800));
   check(searches===4&&!unsuitable.finished(),'A CC0-labelled file with other restrictions was rejected');
+  const earth='http://www.wikidata.org/entity/Q2';
+  const item=(id,label,lat,lon,extra={})=>({id,type:'item',labels:{en:{value:label}},claims:{
+   P625:claim({latitude:lat,longitude:lon,globe:earth}),...extra}});
+  const city=item('Q239','Brussel',50.8467,4.3525,{P18:claim('Fixture.png')});
+  const garden=item('Q1865794','Mont des Arts',50.8442,4.3576,{P131:claim({id:'Q239'})});
+  const marketSubject=item('Q92','Marché Prufa',50.8367,4.3347,{P31:claim({id:'Q132510'})});
+  const cafe=item('Q90','Café Prufa',48.85,2.35);
+  const food=item('Q91','Prufuréttur',1,2,{P18:claim('Fixture.png')});
+  const records=Object.fromEntries([city,garden,marketSubject,cafe,food].map(e=>[e.id,e]));
+  const fileResponse={query:{pages:[{ns:6,pageid:42,title:'File:Fixture.png',imageinfo:[{
+   mime:'image/png',descriptionurl:source,thumburl:thumb,extmetadata:{Artist:{value:name},
+    LicenseShortName:{value:'CC BY-SA 4.0'},LicenseUrl:{value:license}},
+  }]}]}};
+  let depiction='Q1865794',searchedName='';
+  window.fetch=async input=>{
+   const url=new URL(input),args=url.searchParams;
+   if(url.hostname==='www.wikidata.org'){
+    if(args.get('action')==='wbsearchentities'){
+     searchedName=args.get('search');return Response.json({search:searchedName==='Marché Prufa'?[{id:'Q92'}]:[]});
+    }
+    const id=/\/(Q\d+)\.json$/.exec(url.pathname)?.[1];
+    return Response.json({entities:{[id]:records[id]}});
+   }
+   if(url.hostname.endsWith('.wikipedia.org')){
+    searchedName=args.get('titles');
+    return Response.json({query:{pages:searchedName==='Café Prufa'?[{ns:0,pageprops:{wikibase_item:'Q90'}}]:[]}});
+   }
+   if(args.get('action')==='wbgetentities')return Response.json({entities:{M42:{id:'M42',type:'mediainfo',
+    statements:{P180:claim({id:depiction})}}}});
+   if(args.get('list')==='search')return Response.json({query:{search:[{ns:6,title:'File:Fixture.png'}]}});
+   return Response.json(fileResponse);
+  };
+  const photoCard=async(place,accepted,entity)=>{
+   const card=document.createElement('article');card.textContent=place.name;host.append(card);
+   window.NearbyPhotos.mount({host}).watch(place,card,card,entity);
+   for(let i=0;i<(accepted?100:60)&&!card.querySelector('.nearby-photo-credit');i++)await new Promise(r=>setTimeout(r,25));
+   return card;
+  };
+  const overview=await photoCard({wikidata:city.id,name:'Brussel',latitude:50.8467,longitude:4.3525,overview:true},true,city);
+  check(overview.querySelector('.nearby-photo-credit')?.textContent.includes('Yfirlitsmynd af Brussel'),
+   'The verified city panorama labels its local depicted landmark as an overview');
+  const exactCity=await photoCard({wikidata:city.id,name:'Brussel',latitude:50.8467,longitude:4.3525},false,city);
+  check(!exactCity.querySelector('img'),'A city overview cannot stand in for a listing photo');
+  const market={provider:'brussels_markets',kind:'market',country:'BE',name:'Marché Prufa',latitude:50.836651,longitude:4.334734,lookup:true};
+  depiction=marketSubject.id;
+  const rightMarket=await photoCard(market,true);
+  check(rightMarket.querySelector('.nearby-photo-credit')?.textContent.includes(name),'A market resolves its exact depicted subject without a listing QID');
+  depiction=city.id;
+  const wrongMarket=await photoCard(market,false);
+  check(!wrongMarket.querySelector('img')&&wrongMarket.textContent==='Marché Prufa','The city picture is rejected while the market listing remains');
+  depiction=marketSubject.id;
+  const wrongPoint=await photoCard({...market,longitude:4.36},false);
+  check(!wrongPoint.querySelector('img'),'An exact market name does not override a mismatching point');
+  depiction=cafe.id;
+  const rightCafe=await photoCard({kind:'restaurant',name:'Café Prufa',latitude:48.85,longitude:2.35,lookup:true},true);
+  check(searchedName==='Café Prufa'&&rightCafe.querySelector('img'),'A listing category can resolve an exact named and nearby Wikidata subject');
+  const wrongCamera=await photoCard({kind:'webcam',name:'Café Prufa',latitude:48.85,longitude:2.35,lookup:true},false);
+  check(!wrongCamera.querySelector('img'),'A nearby business with the same name does not become a webcam photo');
+  const recipe=document.createElement('article');recipe.textContent='Prufuréttur';host.append(recipe);
+  depiction=food.id;
+  window.NearbyPhotos.mount({host}).watchSubject(food,'Prufuréttur',recipe);
+  recipe.scrollIntoView();
+  for(let i=0;i<100&&!recipe.querySelector('img');i++)await new Promise(r=>setTimeout(r,25));
+  check(recipe.querySelector('.nearby-photo-credit')?.textContent.includes(name),'A verified recipe subject uses a photo depicting the recipe itself');
   report.textContent='PASS '+checks;
  }catch(error){report.textContent='FAIL '+error.message}
 })();

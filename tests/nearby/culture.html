@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <title>Stýrt heimildapróf Uppgötva</title>
 <pre id="report">RUNNING</pre>
+<script src="../../nearby-food-data.js"></script>
 <script src="../../nearby-culture.js"></script>
 <script>
 (async () => {
@@ -151,7 +152,8 @@
               window.getSelection().removeAllRanges();
             }finally{delete navigator.clipboard}
           }
-          return {html:body.innerHTML,requests,copied,selected,sections:[...body.querySelectorAll('.nearby-culture-section')].map(section=>({
+          const images=[...body.querySelectorAll('.nearby-food-picture img')].map(img=>({alt:img.alt,src:img.getAttribute('src')}));
+          return {html:body.innerHTML,requests,copied,selected,images,sections:[...body.querySelectorAll('.nearby-culture-section')].map(section=>({
             title:section.querySelector('summary').textContent,copy:section.querySelector('[lang]')?.textContent,
           }))};
         }
@@ -349,6 +351,17 @@
       assert(!rejected.html.includes('Svæðisfróðleikur')&&!rejected.html.includes(regionalMarket),
         'A region with invalid '+reason+' is rejected');
     }
+    const naples=place('Q2634');
+    naples.labels={is:{value:'Napólí'}};
+    const naplesCenter={latitude:40.85,longitude:14.27};
+    Object.assign(naples.claims.P625[0].mainsnak.datavalue.value,naplesCenter);
+    const naplesFood=await run({destinationId:'Q2634',name:'Napólí',category:'food',center:naplesCenter,records:{Q2634:naples}});
+    const profile=window.NearbyFoodData.profiles.Q2634;
+    const expectedImages=[profile.hero,...profile.sections.flatMap(section=>section.items.map(item=>item.image))];
+    assert(naplesFood.images.length===8&&expectedImages.every(photo=>naplesFood.images.some(img=>
+      img.alt===photo.alt&&img.src===window.NearbyFoodData.assets[photo.src].data))&&
+      naplesFood.html.includes(profile.hero.source)&&naplesFood.html.includes(profile.hero.licenseUrl),
+      'The eight approved Naples photos still use their original bytes and credit links');
     report.textContent='PASS '+checks;
   } catch(error) {report.textContent='FAIL '+error.message;}
 })();

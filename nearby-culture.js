@@ -512,7 +512,7 @@ function mount({host}){
        types.some(type=>NATURE_TYPES.has(type))&&center&&points.length&&points.every(point=>distance(point,center)<=20000);
       if(!relevant||!await countryMatches(subject,country,signal))continue;
       const row=introduction(await article(subject,'is',signal),seen);
-      if(row)return {...row,heading:(historical?'Sögulegt dæmi · ':'')+row.source.title};
+      if(row)return {...row,subject,heading:(historical?'Sögulegt dæmi · ':'')+row.source.title};
      }catch(error){if(signal.aborted)throw error}
     }
    }catch(error){if(signal.aborted)throw error}
@@ -565,7 +565,7 @@ function mount({host}){
       const origin=originId===destination.id?destination:await entityRecord(originId,signal);
       if(scope.ids===regions&&!await countryMatches(origin,countryCode,signal))continue;
       const label=clean(origin.labels?.is?.value||origin.labels?.en?.value);
-      examples[Number(drink)]={...row,heading:row.source.title,scope:label?scope.label+' · '+label:scope.label,id};
+      examples[Number(drink)]={...row,subject,heading:row.source.title,scope:label?scope.label+' · '+label:scope.label,id};
      }
     }catch(error){if(signal.aborted)throw error}
    }
@@ -978,6 +978,7 @@ function mount({host}){
    shown.add(row.text);block.append(...prose(row));
   }
   block.append(link('Upprunatengsl í Wikidata ↗','https://www.wikidata.org/wiki/'+example.id));
+  cardPhotos?.watchSubject(example.subject,example.heading,block);
   return block;
  }
  function renderFood(profile){
@@ -1008,6 +1009,11 @@ function mount({host}){
   if(category==='food')body.append(node('p','Hér birtist tiltækur fróðleikur um staðbundinn mat og drykk. Upplýsingar um sölustaði þurfa staðfesta matseðilsheimild.','notice'));
   if(category==='events')body.append(node('p','Fróðleikur um hefðir og menningu, ekki staðfest dagskrá á ferðadögum.','notice'));
   const heritage=heritageNotes(entity);
+  const showSubjectPhoto=(section,row)=>{
+   if(!row.subject)return;
+   const picture=node('div');section.append(picture);
+   cardPhotos?.watchSubject(row.subject,row.source.title,picture,category==='events'?'event':undefined);
+  };
   for(let index=0;index<config.groups.length;index++){
    const group=config.groups[index],row=rows[index],items=food?.sections[index]?.items;
    const section=node('details',null,'nearby-culture-section'),heading=node('summary',group[0]);section.open=index===0;section.append(heading);
@@ -1017,7 +1023,11 @@ function mount({host}){
     else{
      if(row.heading)section.append(node('h5',row.heading));
      section.append(...prose(row));
-     if(row.related)section.append(node('h5',row.related.heading),...prose(row.related));
+     showSubjectPhoto(section,row);
+     if(row.related){
+      section.append(node('h5',row.related.heading),...prose(row.related));
+      showSubjectPhoto(section,row.related);
+     }
     }
    }else if(!row?.foodExample&&!items?.length){
     if(group[0]!=='Vissir þú að?'||!heritage.length){
@@ -1038,7 +1048,7 @@ function mount({host}){
   }
   const primary=is||en;if(primary)body.append(link('Lesa meira á Wikipedia ↗',primary.url));
   if(category==='outdoors'&&String(stop.country_code).toUpperCase()!=='RU')mountNature(entity,is,en,signal,own);
-  const p=coords(entity)[0];if(p&&own===epoch)photos?.watch({wikidata:entity.id,name:matchedTitle,latitude:p.latitude,longitude:p.longitude},picture,hero,entity);
+  const p=coords(entity)[0];if(p&&own===epoch)photos?.watch({wikidata:entity.id,name:matchedTitle,latitude:p.latitude,longitude:p.longitude,overview:true},picture,hero,entity);
  }
  async function load(){
   if(!outer.open||loaded||!CONFIG[category])return;const own=epoch;controller=new AbortController();const current=controller;body.replaceChildren(node('p','Sæki fróðleik um áfangastaðinn…','notice'));body.setAttribute('aria-busy','true');
