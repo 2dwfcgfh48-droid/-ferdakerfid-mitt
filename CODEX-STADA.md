@@ -921,3 +921,13 @@ Síðasta samanburðarskipunin á að gefa tóman mismun þegar engar síðari b
 **Afhending.** Vinnugreinin `codex/nearby-verified-photos` byggir á `330f96f`. Útgáfumerki eru `nearby-photos.js?v=167`, `nearby-culture.js?v=174` og `nearby-discovery.js?v=159.12`. Gagnagrunnur, Supabase-aðgerðir, ferðagögn, bókanir og skráðar Napólí-myndir voru utan breytingarinnar. Birting og próf á raun-iPhone bíða.
 
 **Endurprófun.** Python-prófin stóðust 56/56. Stýrð Chromium-próf við 393 px stóðust 17 athuganir á myndaheimildum og tengingu, 43 á staðaleit, 114 á þekju og 59 á fróðleik. Prófin höfnuðu mynd af röngu viðfangsefni, röngu hnitavali og almennri borgarmynd á markaðsspjaldinu og varðveittu færslur án mynda. Napólí-spjaldið birti átta áður samþykktar myndir með sama myndainnihaldi og tilvísunum í áframhaldandi prófi. Markaðsfærslur í Brussel sem skortir ótvíræða tengingu við myndviðfangsefni bíða betri veitugagna. Myndalaus færsla er gild niðurstaða.
+
+## Birting PR #2 — 4. desember 2026
+
+[PR #2](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/2) var staðfest á samþykktu commiti `5c73524379b7625b47a5d47aac621048ca88925f`. Eina fyrra commitið á greininni var `35e619a`, sem skráði birtingu PR #1 í þessa skrá. Hvorugt viðmið hafði færst og SHA samþykkta commitsins var læst við sameiningu. Birtingarcommitið `5bacdb17af9f6fb878ac5eeb5b3406205ab856fd` hefur sama skráatré og samþykkta greinin og `330f96f1a52caf421e1c64638051d6451bcc9859` sem eina foreldri.
+
+**Birting staðfest.** GitHub Pages skráði `built` fyrir `5bacdb1` og birting lauk kl. 22:50:07 UTC. Sex skrár úr birtingarpakkanum voru bæti fyrir bæti eins og í birtingarcommitinu. `index.html` vísar í `nearby-photos.js?v=167`, `nearby-culture.js?v=174` og `nearby-discovery.js?v=159.12`. [Appið](https://2dwfcgfh48-droid.github.io/-ferdakerfid-mitt/) · [GitHub Pages-keyrslan](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/47441554419)
+
+**Varðveisla.** Ferðagögn, gagnagrunnur og Supabase-aðgerðir voru óbreytt. Verkefnalistinn fékk aðeins viðbótina um sjálfvirkar myndir í Uppgötva. Víðtæk myndaþekja og staðfesting á raun-iPhone eru áfram ólokin.
+
+**Afturköllun.** Búa til afturköllunargrein frá þáverandi `origin/main`, keyra `git revert --no-edit 5bacdb17af9f6fb878ac5eeb5b3406205ab856fd` og senda PR á `main`. Staðbundin æfing endurheimti nákvæmlega skráatré fyrri útgáfu `330f96f`. Í raunverulegri afturköllun skal endursetja opnu kröfuna um víðtæka sjálfvirka myndaþekju ef revert fjarlægir hana. Varðveita síðari breytingar og staðfesta nýja `built` stöðu í GitHub Pages. Afturköllun framendans breytir hvorki ferðagögnum né Supabase.
