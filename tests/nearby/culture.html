@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="is">
+<meta charset="utf-8">
+<title>Stýrt heimildapróf Uppgötva</title>
+<pre id="report">RUNNING</pre>
+<script src="../../nearby-culture.js"></script>
+<script>
+(async () => {
+  const report = document.querySelector('#report');
+  const stop = {name:'Prufuvík', latitude:40, longitude:20, country_code:'IT'};
+  const place = (id, {country='Q38', longitude=20, description='resort in Prufuey'} = {}) => {
+    const claim = (value, rank='normal') => ({
+      rank, mainsnak:{snaktype:'value', datavalue:{value}},
+    });
+    return {id,type:'item',labels:{en:{value:stop.name}},descriptions:{en:{value:description}},
+      sitelinks:{iswiki:{title:'Íslensk heimild'},enwiki:{title:'English source'}},
+      claims:{P17:[claim({id:country}, 'preferred'),claim({id:'Q43'})],
+        P625:[claim({globe:'http://www.wikidata.org/entity/Q2',latitude:40,longitude})]}};
+  };
+  const countries = Object.fromEntries([['Q38','IT'],['Q29','ES']].map(([id,code]) => [
+    id, {id,type:'item',claims:{P297:[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:code}}}]}},
+  ]));
+  const article = '<h2>History</h2><p>A verified sample about the founding of the city with a source revision.</p>';
+  const rightsinfo = {url:'https://creativecommons.org/licenses/by-sa/4.0/'};
+  let checks = 0;
+  function assert(value, label) { if (!value) throw Error(label); checks++; }
+  async function run(options = {}) {
+    const {records={Q100:place('Q100')}, name=stop.name, category='sights', countryCode=stop.country_code} = options;
+    if(options.foreign)records.Q100.sitelinks[options.foreign+'wiki']={title:'Foreign source'};
+    const requests=[];
+    const resolvedId=options.knowledge?'Q800':'Q100';
+    const monument=place('Q200',{longitude:20.01});
+    monument.labels={is:{value:'Prufuhringleikahús'}};
+    monument.sitelinks={iswiki:{title:'Prufuhringleikahús'}};
+    monument.claims.P31=[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:{id:'Q7362268'}}}}];
+    const claim=value=>({rank:'normal',mainsnak:{snaktype:'value',datavalue:{value}}});
+    const subject=place('Q300',{country:options.subjectCountry,longitude:options.subjectLongitude??20.05});
+    subject.sitelinks={iswiki:{title:'Sérgrein'}};
+    if(options.natureEnglish)subject.sitelinks={enwiki:{title:'English park'}};
+    subject.claims.P31=[claim({id:options.subjectType||'Q8072'})];
+    subject.claims.P276=[claim({id:options.subjectVenue||'Q100'})];
+    subject.claims.P582=[claim({time:'+2021-08-08T00:00:00Z'})];
+    subject.claims.P495=[claim({id:options.foodOrigin||'Q38'})];
+    window.fetch = async (input, fetchOptions) => {
+      const url = new URL(input), args = url.searchParams;
+      const is = url.hostname === 'is.wikipedia.org', wd = url.hostname === 'www.wikidata.org';
+      const entityId = url.pathname.match(/\/(Q\d+)\.json$/)?.[1];
+      requests.push([url.hostname,entityId||args.get('action'),args.get('titles')]);
+      if (fetchOptions.credentials !== 'omit' || args.has('latitude') || args.has('longitude')) {
+        throw Error('Request must omit trip data and credentials');
+      }
+      if (url.pathname.endsWith('/nearby-knowledge.json')) return Response.json({version:1,items:[
+        {qid:'Q800',country:'IT',category:'sights',section:'Yfirlit og saga',reviewedOn:'2026-11-29',
+         text:'Yfirfarin íslensk samantekt um sögu staðarins með tilvísun.',
+         sources:[{label:'Heimsminjaskrá UNESCO',url:'https://whc.unesco.org/en/list/91/'}]},
+        {qid:'Q800',country:'IT',category:'sights',section:'Vissir þú að?',reviewedOn:'2026-11-29',
+         text:'Ósamþykktur texti um sögu staðarins með rangri tilvísun.',
+         sources:[{label:'Ógild slóð',url:'https://whc.unesco.org.invalid/en/list/91/'}]},
+      ]});
+      if (url.pathname.endsWith('/nearby-translate')) {
+        if (!options.translation) return new Response('',{status:404});
+        const request = JSON.parse(fetchOptions.body);
+        if (fetchOptions.method !== 'POST' || !Array.isArray(request.texts) || !Array.isArray(request.names)) {
+          throw Error('Unexpected translation request');
+        }
+        if(options.foreign&&(request.source!==options.foreign||!request.names.includes('Antonio Rossi'))) {
+          throw Error('Foreign text lost language or protected name');
+        }
+        return Response.json({language:'is',texts:request.texts.map(()=>options.translation)});
+      }
+      if (wd) {
+        if (entityId && fetchOptions.headers) throw Error('Unexpected preflight on EntityData');
+        if (entityId && options.entityFailure) return new Response('',{status:500});
+        if (entityId || args.get('action') === 'wbgetentities') {
+          const id = entityId || args.get('ids');
+          return Response.json({entities:{[id]:records[id]||countries[id]||(id==='Q200'?monument:id==='Q300'?subject:undefined)}});
+        }
+        if (options.searchLag) return Response.json({error:{code:'maxlag'}});
+        return Response.json({search:Object.keys(records).map(id=>({id}))});
+      }
+      const title = args.get('titles');
+      if(options.natureCards&&args.get('prop')?.includes('coordinates')){
+        if(!args.has('gsrsearch'))throw Error('Nature fallback should search around the public city');
+        return Response.json({query:{pages:[{ns:0,title:'Sample Park',pageprops:{wikibase_item:'Q300'}}]}});
+      }
+      if(title==='English park')return Response.json({query:{rightsinfo,pages:[{ns:0,pageid:37,title,pageprops:{wikibase_item:'Q300'}}]}});
+      if(title===options.relatedTitle||title==='Sérgrein'){
+        return Response.json({query:{rightsinfo,pages:[{ns:0,pageid:37,title,
+          pageprops:{wikibase_item:title==='Sérgrein'&&options.wrongRelatedPage?'Q301':'Q300'}}]}});
+      }
+      if(args.get('pageid')==='37')return Response.json({parse:{pageid:37,revid:905,
+        text:'<p>40°49′00″N 14°26′00″A / 40.81667°N 14.43333°A /</p><p>'+options.relatedText+'</p>'}});
+      if(options.knowledge && args.get('action') === 'parse' && !options.keepNative)
+        return new Response('',{status:503});
+      if (options.landmark && args.get('prop')?.includes('coordinates')) {
+        return Response.json({query:{pages:[{ns:0,pageprops:{wikibase_item:'Q200'},
+          coordinates:[{globe:'earth',lat:40,lon:20.01}],pageviews:{sample:20}}]}});
+      }
+      if (title==='Prufuhringleikahús') return Response.json({query:{rightsinfo,pages:[
+        {ns:0,pageid:29,title,pageprops:{wikibase_item:'Q200'}},
+      ]}});
+      if (args.get('pageid')==='29') return Response.json({parse:{pageid:29,revid:903,
+        text:'<p>Prufuhringleikahús er minnismerki í þessum bæ. Það var byggt á árunum 1871 til 1875. Það var notað fyrir samkomur og tók 10.000 gesti í sæti.</p>'}});
+      if(title==='Foreign source')return Response.json({query:{rightsinfo,pages:[
+        {ns:0,pageid:31,title,pageprops:{wikibase_item:'Q100'}},
+      ]}});
+      if(args.get('pageid')==='31')return Response.json({parse:{pageid:31,revid:904,text:options.foreignArticle}});
+      if (options.localFailure && is && title === 'Íslensk heimild') return new Response('',{status:429});
+      const foundPage = {ns:0,pageid:17,title,pageprops:{wikibase_item:resolvedId}};
+      if (args.get('action') === 'parse') return Response.json({parse:{pageid:17,revid:is?901:902,text:options.article||article}});
+      const pages = args.get('generator') === 'search' || title === 'Íslensk heimild' || title === 'English source' ||
+        (title === stop.name && !options.searchOnly) ? [foundPage] : [];
+      return Response.json({query:{pages,rightsinfo}});
+    };
+    const host=document.createElement('div');document.body.append(host);
+    const panel=window.NearbyCulture.mount({host});
+    try {
+      panel.show(category,{...stop,name,country_code:countryCode},'test');
+      host.querySelector('details').open=true;
+      for(let i=0;i<400;i++){
+        const body=host.querySelector('.nearby-culture-body');
+        if(body.textContent.trim()&&!body.hasAttribute('aria-busy')){
+          if(options.landmark){
+            body.querySelectorAll('.nearby-culture-section')[1].open=true;
+            for(let n=0;n<180&&!body.querySelector('.nearby-landmark-item');n++)await new Promise(resolve=>setTimeout(resolve,25));
+            body.querySelectorAll('.nearby-culture-section')[2].open=true;
+            for(let n=0;n<180&&!body.querySelectorAll('.nearby-culture-section')[2].querySelector('[lang]');n++){
+              await new Promise(resolve=>setTimeout(resolve,25));
+            }
+          }
+          if(options.natureCards){
+            assert(!requests.some(([,method])=>method==='Q300'),'Nature cards wait until the section is opened');
+            const section=[...body.querySelectorAll('.nearby-culture-section')].find(s=>s.firstChild.textContent==='Náttúrustaðir við áfangastað');
+            section.open=true;
+            for(let n=0;n<350&&!section.querySelector('div')?.textContent.match(/15 km|fundust ekki|Ekki tókst/);n++){
+              await new Promise(resolve=>setTimeout(resolve,25));
+            }
+          }
+          let copied=null,selected=null;
+          if(options.copy){
+            Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+              async writeText(text){if(options.denied)throw Error('Denied');copied=text},
+            }});
+            try{
+              body.querySelector('.nearby-culture-original button').click();
+              await new Promise(resolve=>setTimeout(resolve,0));
+              selected=window.getSelection().toString();
+              window.getSelection().removeAllRanges();
+            }finally{delete navigator.clipboard}
+          }
+          return {html:body.innerHTML,requests,copied,selected,sections:[...body.querySelectorAll('.nearby-culture-section')].map(section=>({
+            title:section.querySelector('summary').textContent,copy:section.querySelector('[lang]')?.textContent,
+          }))};
+        }
+        await new Promise(resolve=>setTimeout(resolve,25));
+      }
+      throw Error('Unfinished culture request');
+    } finally {panel.reset();host.remove();}
+  }
+  try {
+    const local=await run({localFailure:true,copy:true});
+    assert(local.html.includes('oldid=902')&&local.html.includes('Á ensku')&&
+      local.html.includes('lang="en"')&&local.html.includes('CC BY-SA'),
+      'English source after local 429 retains label, language, revision and license');
+    assert(local.copied==='A verified sample about the founding of the city with a source revision.'&&
+      local.html.includes('Texti afritaður.'),'Copy contains only the original excerpt');
+    const denied=await run({localFailure:true,copy:true,denied:true});
+    assert(denied.selected===local.copied&&denied.html.includes('Texti valinn.'),'Clipboard rejection selects the original excerpt');
+    assert(local.requests.some(([,method])=>method==='Q38') && !local.requests.some(([,method])=>method==='Q43'),
+      'Preferred country wins over historical records');
+    const alternative=await run({entityFailure:true});
+    assert(alternative.html.includes('oldid=901')&&alternative.requests.some(([,method])=>method==='wbgetentities'),
+      'Entity data has an Action API fallback');
+    const wikipedia=await run({searchOnly:true,searchLag:true});
+    assert(wikipedia.html.includes('oldid=901')&&wikipedia.requests.filter(([,method])=>method==='wbsearchentities').length===1,
+      'Article search works when Wikidata search has maxlag');
+    const qualified=await run({name:'Prufuvík, Prufuey'});
+    assert(qualified.html.includes('oldid=901'),'Verified nearby qualifier');
+    const wrongQualifier=await run({name:'Prufuvík, Önnur eyja'});
+    assert(!wrongQualifier.html.includes('<h4>'),'Wrong qualifier rejected');
+    const wrongCountry=await run({records:{Q100:place('Q100',{country:'Q29'})}});
+    assert(!wrongCountry.html.includes('<h4>'),'Wrong country rejected');
+    const wrongCoordinates=await run({records:{Q100:place('Q100',{longitude:23})}});
+    assert(!wrongCoordinates.html.includes('<h4>'),'Distant coordinates rejected');
+    const ambiguous=await run({searchOnly:true,records:{Q100:place('Q100'),Q101:place('Q101')}});
+    assert(!ambiguous.html.includes('<h4>'),'Two matching search candidates rejected');
+    const translated=await run({localFailure:true,translation:'Íslensk þýðing um stofnun borgarinnar.'});
+    assert(translated.sections[0].copy==='Íslensk þýðing um stofnun borgarinnar.'&&
+      translated.html.includes('Vélþýtt úr ensku')&&translated.html.includes('oldid=902'),'Translated prose and attributed original');
+    const history='Uppruni borgarinnar hefur verið rannsakaður með fornleifauppgreftri.';
+    const dedup=await run({article:'<h2>History</h2><p>'+history+'</p><h2>Culture</h2><p>'+history+
+      '</p><h2>Architecture</h2><p>Þetta er almennur málsgreinartexti um byggingar í borginni.</p>'});
+    assert(dedup.sections.filter(section=>section.copy===history).length===1,'Same prose appears in one section');
+    assert(!dedup.sections[1].copy&&!dedup.html.includes('almennur málsgreinartexti'),'Architecture prose cannot fill the landmark list');
+    const food=await run({category:'food',article:'<h2>Cuisine</h2><p>Upplýsingar um kaffi koma fyrir í þessari málsgrein um matargerð.</p>'+
+      '<h2>Wine</h2><p>Upplýsingar um eiginlega vínhefð svæðisins eru í þessum kafla.</p>'});
+    assert(food.sections[0].copy.includes('matargerð')&&food.sections[1].copy.includes('vínhefð'),
+      'Food and drink use separate subjects');
+    const congress=await run({category:'food',article:'<h2>Vínarfundurinn</h2><p>Ráðstefna um framtíð Evrópu.</p>'});
+    assert(!congress.sections[1].copy&&!congress.html.includes('Ráðstefna um framtíð Evrópu'),'Vienna Congress is not a drinks topic');
+    const transport=await run({category:'events',article:'<h2>Transport</h2><p>Train and bus schedules for the busiest stops in the city.</p>'});
+    assert(!transport.sections[1].copy&&!transport.html.includes('Train and bus schedules'),'Transport is not a sports topic');
+    const events=await run({category:'events',article:'<h2>Festivals</h2><p>Þessi frásögn lýsir sögu staðbundinnar hátíðar í bænum.</p>'+
+      '<h3>Economy</h3><p>Þessi almenna málsgrein fjallar um verðlag og skattlagningu.</p>'+
+      '<h2>Markets</h2><p>Hér er rakin saga markaðarins og fyrri verslunar í bænum.</p>'});
+    assert(events.sections[0].copy.includes('hátíðar')&&events.sections[2].copy.includes('markaðarins')&&
+      !events.html.includes('skattlagningu'),'Festivals and markets use their own headings');
+    const outdoors=await run({category:'outdoors',article:'<h2>Landscape</h2><p>Hér er lýst giljum og fjallshlíðum sem móta útsýnið.</p>'+
+      '<h2>Cycling</h2><p>Hér liggur söguleg hjólaleið meðfram gömlu járnbrautinni.</p>'});
+    assert(outdoors.sections[0].copy.includes('fjallshlíðum')&&outdoors.sections[1].copy.includes('hjólaleið')&&
+      !outdoors.sections[2].copy,'Landscape and cycling remain separate from guided tours');
+    const landmarks=await run({landmark:true,article:'<h2>Architecture</h2><p><a href="/wiki/Prufuhringleikahús">Prufuhringleikahús</a> er dæmi úr almennum kafla um byggingar.</p>'});
+    assert(landmarks.html.includes('nearby-landmark-item')&&landmarks.html.includes('oldid=903')&&
+      landmarks.html.includes('byggt á árunum 1871 til 1875'),'Landmark has its own verified history and citation');
+    assert(landmarks.sections[2].copy?.includes('10.000 gesti')&&!landmarks.sections[2].copy.includes('1875'),
+      'Cultural example draws a distinct local sentence with numbers intact');
+    const bilingual=[
+      ['it','IT','Q38','Storia','La città fu costruita nel 1870 secondo il progetto di'],
+      ['es','ES','Q29','Historia','La ciudad fue construida en 1870 según el proyecto de'],
+    ];
+    for(const [foreign,countryCode,country,heading,statement] of bilingual){
+      const result=await run({foreign,countryCode,localFailure:true,
+        records:{Q100:place('Q100',{country})},translation:'Borgin var byggð árið 1870 eftir uppdrætti Antonio Rossi.',
+        foreignArticle:'<h2>'+heading+'</h2><h3>1870</h3><p>'+statement+' <a href="/wiki/Antonio_Rossi">Antonio Rossi</a>.</p>'});
+      assert(result.html.includes('oldid=904')&&result.sections[0].copy?.includes('Antonio Rossi')&&
+        result.html.includes(foreign==='it'?'Vélþýtt úr ítölsku':'Vélþýtt úr spænsku'),'Foreign source and names retained');
+    }
+    const contextual=await run({article:'<p>Prufuvík er borg og höfuðborg landshlutans.</p>'+
+      '<h2>History</h2><h3 id="Founding">Founding</h3><p>Borgin var stofnuð árið 1820 sem miðstöð verslunar við ströndina.'+
+      '<sup><a href="#cite_note-1">1</a></sup></p><ol class="references"><li id="cite_note-1">'+
+      '<a href="https://whc.unesco.org/en/list/91/">UNESCO</a></li></ol>'});
+    assert(contextual.sections[0].copy.includes('miðstöð verslunar')&&contextual.html.includes('whc.unesco.org/en/list/91/'),
+      'A dated historical subsection retains its institutional reference');
+    const reviewed=await run({knowledge:true,records:{Q800:place('Q800')}});
+    assert(reviewed.html.includes('Yfirfarin íslensk samantekt')&&reviewed.html.includes('whc.unesco.org/en/list/91/')&&
+      !reviewed.html.includes('Ósamþykktur texti'),'Reviewed material survives an outage and enforces source identity');
+    const native=await run({knowledge:true,keepNative:true,records:{Q800:place('Q800')},
+      article:'<h2>Saga</h2><p>Prufuvík var stofnuð sem miðstöð verslunar árið 1840. Borgin varð síðar miðpunktur menningar héraðsins.</p>'});
+    assert(native.html.includes('miðstöð verslunar')&&!native.html.includes('Yfirfarin íslensk samantekt'),
+      'Native Icelandic source keeps precedence over the local catalogue');
+    const intro='Prufuvík er höfuðborg héraðsins og stærsta hafnarborg þessa landshluta.';
+    const introArticle='<p>'+intro+'</p>';
+    const overview=await run({article:introArticle});
+    assert(overview.sections[0].copy===intro&&overview.sections.slice(1).every(section=>!section.copy)&&
+      overview.html.includes('oldid=901'),'Verified Icelandic introduction can fill only the overview');
+    const unrelatedFood=await run({category:'food',article:introArticle});
+    assert(!unrelatedFood.html.includes(intro),'General introduction cannot fill food or drink');
+    const reviewedIntro=await run({knowledge:true,keepNative:true,records:{Q800:place('Q800')},article:introArticle});
+    assert(reviewedIntro.html.includes('Yfirfarin íslensk samantekt')&&!reviewedIntro.html.includes(intro),
+      'Reviewed overview keeps precedence over an unclassified introduction');
+    const natureCase={category:'outdoors',relatedTitle:'Mount Prufa',
+      article:'<p>Prufuvík er höfuðborg héraðsins. <a href="/wiki/Mount_Prufa">Mount Prufa</a> sést frá borginni.</p>',
+      relatedText:'Prufufjall er eldfjall við borgina og þekkt fyrir ummerki um forn eldgos.'};
+    const relatedNature=await run(natureCase);
+    assert(relatedNature.sections[0].copy===natureCase.relatedText&&relatedNature.html.includes('oldid=905')&&
+      relatedNature.sections.slice(1).every(section=>!section.copy),'Nearby verified volcano fills only the nature section');
+    for(const mismatch of [{subjectLongitude:23},{subjectCountry:'Q29'},{subjectType:'Q7362268'},{wrongRelatedPage:true}]){
+      const rejected=await run({...natureCase,...mismatch});
+      assert(!rejected.html.includes(natureCase.relatedText),'Invalid topic, location, country or article identifier rejected');
+    }
+    const olympicsCase={category:'events',relatedTitle:'2020 Summer Olympics',subjectType:'Q135976384',
+      article:'<h2>Sports</h2><p>Knattspyrna er vinsæl í borginni. <a href="/wiki/2020_Summer_Olympics">Leikarnir</a> voru haldnir í borginni.</p>',
+      relatedText:'Sumarólympíuleikarnir árið 2020 voru haldnir ári síðar vegna heimsfaraldurs.'};
+    const games=await run(olympicsCase);
+    assert(games.sections[1].copy.includes('Knattspyrna')&&games.html.includes('Sögulegt dæmi')&&
+      games.html.includes(olympicsCase.relatedText)&&games.sections.filter(section=>section.copy).length===1,
+      'Hosted Olympic edition supplements sports as history');
+    const otherGames=await run({...olympicsCase,subjectVenue:'Q222'});
+    assert(!otherGames.html.includes(olympicsCase.relatedText),'Olympic edition hosted elsewhere is rejected');
+    const foodCase={category:'food',relatedTitle:'Prufuréttur',subjectType:'Q746549',
+      article:'<h2>Food</h2><p>Hefðin í borginni nær meðal annars til <a href="/wiki/Prufur%C3%A9ttur">prufuréttar</a> úr grænmeti.</p>',
+      relatedText:'Prufuréttur er bakaður réttur úr grænmeti og kryddi. Upphaflega var hann gerður á heimilum bænda. Hann er gjarnan borðaður með brauði.'};
+    const nationalPlace=place('Q100');
+    nationalPlace.claims.P131=nationalPlace.claims.P17;
+    const national=await run({...foodCase,records:{Q100:nationalPlace}});
+    assert(national.html.includes('Sjálfvirkt sótt · Landshefð')&&national.html.includes('oldid=905')&&
+      national.html.includes('borðaður með brauði')&&national.html.includes('Upprunatengsl í Wikidata')&&
+      !national.sections[1].copy,'A verified dish and its serving tradition stay under food and show national scope');
+    const cityFood=await run({...foodCase,foodOrigin:'Q100'});
+    assert(cityFood.html.includes('Sjálfvirkt sótt · Borgarhefð'),'Direct geographic origin has city scope');
+    const regionalPlace=place('Q100');
+    regionalPlace.claims.P131=[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:{id:'Q400'}}}}];
+    const regionalFood=await run({...foodCase,foodOrigin:'Q400',records:{Q100:regionalPlace,Q400:place('Q400')}});
+    assert(regionalFood.html.includes('Sjálfvirkt sótt · Héraðshefð'),'An administrative match has regional scope');
+    const crossBorder=await run({...foodCase,foodOrigin:'Q400',records:{Q100:regionalPlace,Q400:place('Q400',{country:'Q29'})}});
+    assert(!crossBorder.html.includes('nearby-food-automatic'),'A regional origin in another country is rejected');
+    const rejectedFood=await run({...foodCase,foodOrigin:'Q29'});
+    assert(!rejectedFood.html.includes('nearby-food-automatic'),'Unrelated origin cannot supply a dish');
+    const unrelatedTopic=await run({...foodCase,subjectType:'Q8072'});
+    assert(!unrelatedTopic.html.includes('nearby-food-automatic'),'A food link without a culinary Wikidata type is rejected');
+    const brokenFood=await run({...foodCase,wrongRelatedPage:true});
+    assert(!brokenFood.html.includes('nearby-food-automatic'),'Wrong Wikipedia item cannot supply a dish');
+    const menuOnly=await run({...foodCase,relatedText:'Prufuréttur er bakaður réttur úr grænmeti og kryddi.'});
+    assert(!menuOnly.html.includes('nearby-food-automatic'),'A definition without serving context is insufficient');
+    const drinkCase=await run({...foodCase,subjectType:'Q154',
+      relatedText:'Prufudrykkur er gerjaður drykkur úr berjum. Hann er oft drukkinn með mat á hátíðisdögum.'});
+    assert(drinkCase.sections[1].copy?.includes('Prufudrykkur')&&!drinkCase.sections[0].copy?.includes('Prufudrykkur'),
+      'Verified drinks are shown in the drink section');
+    const natureCard={category:'outdoors',natureCards:true,subjectType:'Q22698',
+      article:'<h2>Landscape</h2><p>Umhverfis áfangastaðinn er landslag þar sem dalir og gil skiptast á.</p>',
+      relatedText:'Garðurinn við bæinn geymir gömul tré og votlendi sem mótar landslagið.'};
+    const card=await run(natureCard);
+    assert(card.sections[3].copy===natureCard.relatedText&&card.html.includes('wikidata.org/wiki/Q300')&&card.html.includes('oldid=905'),
+      'A matching Wikimedia item with verified Wikidata coordinates can supply a nature card');
+    const englishText='The park has ancient trees and a wetland within its grounds.';
+    const englishCard=await run({...natureCard,natureEnglish:true,relatedText:englishText,copy:true});
+    assert(englishCard.sections[3].copy===englishText&&englishCard.copied===englishText&&englishCard.html.includes('Á ensku'),
+      'English nature excerpt is attributed and can be copied');
+    const outside=await run({...natureCard,subjectLongitude:23});
+    assert(!outside.html.includes('wikidata.org/wiki/Q300'),'Outside Wikidata coordinates cannot supply a nature card');
+    report.textContent='PASS '+checks;
+  } catch(error) {report.textContent='FAIL '+error.message;}
+})();
+</script>
+</html>

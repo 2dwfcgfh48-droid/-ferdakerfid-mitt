@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "reviewedOn": "2026-11-29",
+  "items": [
+    {
+      "id": "paris-bourdelle-etoffe-2026",
+      "kind": "event",
+      "country": "FR",
+      "name": "Leiðsögn um L’étoffe de l’artiste",
+      "address": "Musée Bourdelle, 18 rue Antoine Bourdelle, Paris",
+      "latitude": 48.843056,
+      "longitude": 2.318333,
+      "dates": ["2026-11-29", "2026-12-01", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-08", "2026-12-13"],
+      "validUntil": "2026-12-13",
+      "source": "https://www.paris.fr/evenements/visites-guidees-de-l-exposition-l-etoffe-de-l-artiste-125432",
+      "tickets": "https://www.billetterie-parismusees.paris.fr/selection/timeslotpass?productId=10229967371079"
+    },
+    {
+      "id": "paris-marche-bastille",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Bastille",
+      "address": "Boulevard Richard Lenoir, Paris",
+      "latitude": 48.855255,
+      "longitude": 2.37008,
+      "marketDays": [4, 7],
+      "validUntil": "2027-01-31",
+      "source": "https://www.paris.fr/lieux/marche-bastille-5477"
+    },
+    {
+      "id": "paris-coulee-verte",
+      "kind": "walking",
+      "country": "FR",
+      "name": "Coulée verte René Dumont",
+      "address": "Aðkoma að austurenda leiðarinnar, Paris",
+      "latitude": 48.840702,
+      "longitude": 2.409668,
+      "lengthKm": 4.5,
+      "validUntil": "2027-01-31",
+      "source": "https://www.paris.fr/lieux/coulee-verte-rene-dumont-1772"
+    },
+    {
+      "id": "helsinki-burghers-house-christmas-2026",
+      "kind": "event",
+      "country": "FI",
+      "name": "Jólaviðburður í Ruiskumestarin talo",
+      "address": "Kristianinkatu 12, Helsinki",
+      "latitude": 60.1754,
+      "longitude": 24.956152,
+      "dates": ["2026-12-13"],
+      "validUntil": "2026-12-13",
+      "source": "https://www.hel.fi/en/news/helsinki-in-winter-invites-you-to-enjoy-yourself-from-holiday-markets-to-new-years-celebrations"
+    },
+    {
+      "id": "helsinki-tuomaan-markkinat-2026",
+      "kind": "market",
+      "country": "FI",
+      "name": "Tuomaan Markkinat",
+      "address": "Senaatintori, Helsinki",
+      "latitude": 60.16954,
+      "longitude": 24.95246,
+      "start": "2026-11-27",
+      "end": "2026-12-22",
+      "validUntil": "2026-12-22",
+      "source": "https://www.hel.fi/fi/uutiset/tuomaan-markkinat-tarjoaa-jouluisia-elamyksia-kaikille-aisteille"
+    },
+    {
+      "id": "helsinki-toolonlahti",
+      "kind": "walking",
+      "country": "FI",
+      "name": "Gönguleið við Töölönlahti",
+      "address": "Aðkoma frá Hesperianpuisto, Helsinki",
+      "latitude": 60.18006,
+      "longitude": 24.930183,
+      "lengthKm": 2.2,
+      "validUntil": "2027-01-31",
+      "source": "https://palvelukartta.hel.fi/en/unit/20924"
+    }
+  ]
+}

@@ -1,0 +1,329 @@
+/* Reviewed public sources for the temporary Nearby Discovery panel. */
+(function () {
+  'use strict';
+
+  const dataUrl = new URL('./nearby-reviewed.json?v=1', document.currentScript.src);
+  const generatedUrl = new URL('./nearby-generated.json', document.currentScript.src);
+  const localLiveUrl = new URL('./nearby-live', document.currentScript.src);
+  const liveUrl = configuredLiveUrl(document.querySelector('meta[name="nearby-live-endpoint"]')?.content);
+  let liveUnavailable = false;
+  const supplementCache = new Map();
+  let supplementCooldown = 0;
+  let supplementUnavailable = 0;
+  const authorities = {
+    FR: ['www.paris.fr'],
+    FI: ['www.hel.fi', 'palvelukartta.hel.fi'],
+  };
+  const outdoorKinds = ['walking', 'walking_trail', 'bicycle_trail', 'bicycle_rental', 'boat_rental', 'nature_reserve'];
+
+  const detailKinds = {
+    geoapify_food: ['restaurant', 'cafe', 'bar', 'pub', 'fast_food'],
+    geoapify_practical: ['pharmacy', 'supermarket', 'atm', 'toilet'],
+    vienna_water: ['drinking_water'],
+  };
+
+  function configuredLiveUrl(value) {
+    if (!value) return localLiveUrl;
+    try {
+      const url = new URL(value);
+      if (url.protocol === 'https:' && !url.port && !url.username && !url.password &&
+          !url.search && !url.hash && url.pathname.endsWith('/nearby-live')) return url;
+    } catch {}
+    return localLiveUrl;
+  }
+
+  function isDay(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(value + 'T00:00:00Z');
+    return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value;
+  }
+
+  function today() {
+    const date = new Date();
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+      .map(value => String(value).padStart(2, '0')).join('-');
+  }
+
+  function sourceUrl(value, hosts) {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && !url.username && !url.password && !url.port &&
+        hosts.includes(url.hostname) ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function generatedSource(row) {
+    if (row.provider === 'openagenda' && row.kind === 'event' && typeof row.publisher === 'string' &&
+        row.publisher.trim() && row.publisher.length <= 160) {
+      return sourceUrl(row.source, ['openagenda.com', 'www.openagenda.com']);
+    }
+    if ((row.provider === 'wiki_trails' && ['walking_trail', 'bicycle_trail'].includes(row.kind)) ||
+        (row.provider === 'wiki_sights' && row.kind === 'sight' && /^[A-Z]{2}$/.test(row.country) &&
+         /^Q[1-9]\d{0,14}$/.test(row.wikidata))) {
+      const source = sourceUrl(row.source, ['en.wikipedia.org']);
+      if (!source) return null;
+      const url = new URL(source);
+      return url.pathname === '/' && /^\?curid=[1-9]\d*$/.test(url.search) ? source : null;
+    }
+    if (row.provider === 'vienna_water' && row.country === 'AT' && row.kind === 'practical') {
+      const source = sourceUrl(row.source, ['data.wien.gv.at']);
+      if (!source) return null;
+      const url = new URL(source);
+      const query = /^\?service=WFS&version=2\.0\.0&request=GetFeature&typeNames=ogdwien%3ATRINKBRUNNENOGD&outputFormat=application%2Fjson&srsName=EPSG%3A4326&CQL_FILTER=OBJECTID%3D[1-9][0-9]*$/;
+      return url.pathname === '/daten/geo' && query.test(url.search) && !url.hash ? source : null;
+    }
+    if (row.provider === 'brest_trails' && row.country === 'FR' && row.kind === 'walking_trail') {
+      const source = sourceUrl(row.source, ['geo.brest-metropole.fr']);
+      if (!source) return null;
+      const url = new URL(source);
+      return url.pathname === '/arcgis/rest/services/public/GPB_PTL/MapServer/2011006/query' &&
+        /^\?objectIds=[1-9][0-9]*&returnGeometry=false&f=pjson$/.test(url.search) && !url.hash ? source : null;
+    }
+    if (row.provider === 'swiss_trails' && row.country === 'CH') {
+      const source = sourceUrl(row.source, ['api3.geo.admin.ch']);
+      if (!source) return null;
+      const url = new URL(source);
+      const match = /^\/rest\/services\/api\/MapServer\/ch\.astra\.(wanderland|veloland)\/[1-9][0-9]{0,3}\.[0-9]{1,3}$/.exec(url.pathname);
+      const kind = row.kind === 'walking_trail' ? 'wanderland' : row.kind === 'bicycle_trail' ? 'veloland' : null;
+      return match?.[1] === kind && url.search === '?lang=de' && !url.hash ? source : null;
+    }
+    if (row.provider === 'toulouse_events' && row.kind === 'event' && row.country === 'FR') {
+      const source = sourceUrl(row.source, ['data.toulouse-metropole.fr']);
+      if (!source) return null;
+      const url = new URL(source);
+      return url.pathname === '/explore/dataset/agenda-des-manifestations-culturelles-so-toulouse/table/' &&
+        /^\?refine\.identifiant=[A-Z0-9]{8,32}$/.test(url.search) && !url.hash ? source : null;
+    }
+    if (row.provider === 'brussels_markets' && row.kind === 'market' && row.country === 'BE') {
+      const source = sourceUrl(row.source, ['marches.bruxelles.be', 'markten.brussel.be', 'opendata.brussels.be']);
+      if (!source) return null;
+      const url = new URL(source);
+      if (url.hash) return null;
+      if (url.hostname === 'opendata.brussels.be') {
+        const keys = [...url.searchParams.keys()];
+        return url.pathname === '/explore/dataset/marches-alimentaires-region-bruxelloise/table/' &&
+          keys.length === 1 && keys[0] === 'refine.name_fr' && url.searchParams.get(keys[0]).length > 0 ? source : null;
+      }
+      return !url.search && (url.hostname === 'marches.bruxelles.be' ? /^\/marches\/[a-z0-9-]+\/?$/ :
+        /^\/markten\/[a-z0-9-]+\/?$/).test(url.pathname) ? source : null;
+    }
+    if (row.provider === 'windy' && row.kind === 'webcam') {
+      return sourceUrl(row.source, ['www.windy.com', 'windy.com']);
+    }
+    if (row.provider === 'paris_events' && row.kind === 'event' && row.country === 'FR') {
+      return sourceUrl(row.source, ['www.paris.fr']);
+    }
+    if (row.provider === 'helsinki_events' && row.kind === 'event' && row.country === 'FI') {
+      return sourceUrl(row.source, ['tapahtumat.hel.fi']);
+    }
+    const osm = sourceUrl(row.source, ['www.openstreetmap.org']);
+    const kinds = {
+      geoapify_markets: ['market'],
+      geoapify_rentals: ['bicycle_rental', 'boat_rental'],
+      geoapify_bicycles: ['bicycle_rental'],
+      geoapify_boats: ['boat_rental'],
+      geoapify_nature: ['nature_reserve'],
+      geoapify_sights: ['sight'],
+      geoapify_food: ['food'],
+      geoapify_practical: ['practical'],
+    };
+    if (row.provider === 'opentripmap' && row.kind === 'sight') {
+      return sourceUrl(row.source, ['opentripmap.com']);
+    }
+    if (!osm || !Object.hasOwn(kinds, row.provider) || !kinds[row.provider].includes(row.kind) ||
+        !/^\/(node|way|relation)\/[1-9][0-9]*$/.test(new URL(osm).pathname)) return null;
+    return osm;
+  }
+
+  function select(data, query, day, generated = false) {
+    if (data?.version !== 1 || !isDay(data.reviewedOn) || !Array.isArray(data.items)) {
+      throw new Error('Invalid reviewed discovery data');
+    }
+    const {category, subtype, country, start, end} = query;
+    const results = [];
+    const seen = new Set();
+    let expired = false;
+    for (const row of data.items) {
+      const countryOptional = generated && ['windy', 'opentripmap', 'wiki_trails'].includes(row?.provider);
+      if (!row || (country && row.country !== country && !(countryOptional && row.country === '')) ||
+          typeof row.country !== 'string' || (!/^[A-Z]{2}$/.test(row.country) && !countryOptional) ||
+          typeof row.id !== 'string' || !/^[a-z0-9-]+$/.test(row.id) || seen.has(row.id) ||
+          typeof row.name !== 'string' || !row.name.trim() ||
+          !Number.isFinite(row.latitude) || Math.abs(row.latitude) > 90 ||
+          !Number.isFinite(row.longitude) || Math.abs(row.longitude) > 180 ||
+          !isDay(row.validUntil)) continue;
+      const source = generated ? generatedSource(row) : sourceUrl(row.source, authorities[row.country] || []);
+      if (!source) continue;
+      const isEvent = row.kind === 'event';
+      const isMarket = row.kind === 'market';
+      if (category === 'events') {
+        if ((!isEvent && !isMarket) || (subtype !== 'all' && row.kind !== subtype)) continue;
+      } else if (category === 'outdoors' ? !outdoorKinds.includes(row.kind)
+        : row.kind !== ({webcams:'webcam', sights:'sight', food:'food', practical:'practical'})[category]) {
+        continue;
+      }
+      if (category === 'practical' && subtype === 'water' &&
+          (row.provider !== 'vienna_water' || row.detailKind !== 'drinking_water')) continue;
+      const distance = query.distanceTo([row.longitude, row.latitude]);
+      if (!Number.isFinite(distance) || distance > query.radiusKm * 1000) continue;
+      if (day < data.reviewedOn || day > row.validUntil) {
+        expired = true;
+        continue;
+      }
+      let dates;
+      let range;
+      if (isEvent) {
+        if (!Array.isArray(row.dates)) continue;
+        dates = [...new Set(row.dates.filter(date => isDay(date) && date >= start && date <= end))].sort();
+        if (!dates.length) continue;
+      }
+      if (isMarket && (row.start || row.end)) {
+        if (!isDay(row.start) || !isDay(row.end) || row.start > row.end ||
+            row.start > end || row.end < start) continue;
+        range = [row.start, row.end];
+      }
+      const tickets = isEvent ? sourceUrl(row.tickets, ['www.billetterie-parismusees.paris.fr']) : null;
+      const marketDays = (!generated || row.provider === 'brussels_markets') && isMarket && Array.isArray(row.marketDays) &&
+        row.marketDays.every(day => Number.isInteger(day) && day >= 1 && day <= 7)
+        ? [...new Set(row.marketDays)].sort() : [];
+      seen.add(row.id);
+      results.push({
+        id: 'reviewed-' + row.id, name: row.name.trim(), address: row.address,
+        latitude: row.latitude, longitude: row.longitude, kind: row.kind, country: row.country, source, tickets,
+        dates, range, marketDays, lengthKm: Number.isFinite(row.lengthKm) && row.lengthKm > 0 ? row.lengthKm : null,
+        distance, provider: generated ? row.provider : null, stale: row.stale === true,
+        listsLive: row.listsLive === true,
+        detailKind: generated && Object.hasOwn(detailKinds, row.provider) &&
+          detailKinds[row.provider].includes(row.detailKind) ? row.detailKind : null,
+        publisher: row.provider === 'openagenda' ? row.publisher : null,
+        wikidata: generated && typeof row.wikidata === 'string' && /^Q[1-9][0-9]{0,14}$/.test(row.wikidata)
+          ? row.wikidata : null,
+      });
+    }
+    results.sort((a, b) => a.distance - b.distance || a.id.localeCompare(b.id));
+    return {results, expired};
+  }
+
+  async function load(url, signal) {
+    const response = await fetch(url, {signal, credentials: 'omit', redirect: 'error', cache: 'no-cache'});
+    if (!response.ok) throw new Error('Reviewed discovery data is unavailable');
+    return response.json();
+  }
+
+  async function queryLive(query, signal) {
+    const useEdge = typeof query.requestSupplement === 'function';
+    if (!query.center || (!useEdge && liveUnavailable)) return null;
+    const [lon, lat] = query.center;
+    const country = /^[A-Z]{2}$/.test(query.country) ? query.country : '';
+    const body = {trip_id:query.supplementTrip, category:query.category, subtype:query.subtype,
+      center:[Number(lon.toFixed(2)), Number(lat.toFixed(2))], radius_km:query.radiusKm, country,
+      ...(query.category === 'events' ? {start:query.start, end:query.end} : {})};
+    const key = useEdge ? JSON.stringify([query.supplementOwner, body]) : null;
+    const cached = supplementCache.get(key);
+    if (cached?.until > Date.now()) return cached.value;
+    const edgeStatus = status => ({version:1,reviewedOn:new Date().toISOString().slice(0,10),items:[],feeds:{edge:status}});
+    if (useEdge && supplementCooldown > Date.now()) return edgeStatus('http_429');
+    if (useEdge && supplementUnavailable > Date.now()) return edgeStatus('network_error');
+    const url = new URL(liveUrl);
+    url.search = new URLSearchParams({
+      category:query.category, lat:lat.toFixed(2), lon:lon.toFixed(2), radius:String(query.radiusKm),
+      country,
+    });
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    if (signal?.aborted) cancel();
+    signal?.addEventListener('abort', cancel, {once:true});
+    const timeout = setTimeout(cancel, useEdge ? 18000 : 8000);
+    try {
+      const response = useEdge ? await query.requestSupplement(body, controller.signal) :
+        await fetch(url, {signal:controller.signal, credentials:'omit', redirect:'error',
+          cache:'no-store', referrerPolicy:'no-referrer'});
+      if (useEdge && response.status === 429) {
+        supplementCooldown = Date.now() + 60000;
+        return edgeStatus('http_429');
+      }
+      if (response.status === 404) {
+        if (useEdge) {
+          supplementUnavailable = Date.now() + 60000;
+          return edgeStatus('network_error');
+        }
+        liveUnavailable = true;
+        return null;
+      }
+      if (!response.ok) throw new Error('Live discovery is unavailable');
+      const value = await response.json();
+      if (useEdge && value?.version === 1 && isDay(value.reviewedOn) && Array.isArray(value.items) &&
+          value.feeds && Object.values(value.feeds).every(status => ['ok', 'empty', 'free_key_unconfirmed'].includes(status))) {
+        if (supplementCache.size >= 24) supplementCache.delete(supplementCache.keys().next().value);
+        supplementCache.set(key, {value, until:Date.now() + 60000});
+      }
+      return value;
+    } finally {
+      clearTimeout(timeout);
+      signal?.removeEventListener('abort', cancel);
+    }
+  }
+
+  function sameListing(first, second) {
+    if (first.kind !== second.kind) return false;
+    if (first.dates || second.dates) {
+      return first.source === second.source && second.dates?.every(day => first.dates?.includes(day));
+    }
+    if (first.source === second.source) return true;
+    if (!['market', 'sight', 'food', 'practical'].includes(first.kind) || first.range || second.range) return false;
+    const name = row => row.name.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    const tolerance = first.kind === 'market' ? 0.001 : 0.0005;
+    return name(first) === name(second) && Math.abs(first.latitude - second.latitude) < tolerance &&
+      Math.abs(first.longitude - second.longitude) < tolerance;
+  }
+
+  async function search(query, signal) {
+    const day = today();
+    const hasSnapshots = ['events', 'outdoors'].includes(query.category);
+    const jobs = [];
+    if (hasSnapshots) jobs.push(load(dataUrl, signal).then(data => select(data, query, day)));
+    jobs.push((async () => {
+      const live = await queryLive(query, signal);
+      if (!live) return null;
+      const statuses = Object.values(live.feeds || {});
+      const partial = statuses.some(status => !['ok', 'empty'].includes(status));
+      const quotaLimited = statuses.some(status => ['http_429', 'cooldown', 'budget'].includes(status));
+      const retryable = statuses.some(status => ['pending', 'network_error', 'invalid_response', 'invalid_items'].includes(status) ||
+        /^http_5\d\d$/.test(status));
+      const utcDay = new Date().toISOString().slice(0, 10);
+      return {...select(live, query, utcDay, true), partial, quotaLimited, retryable,
+        calendarAvailable: live.calendarAvailable === true};
+    })());
+    if (hasSnapshots) jobs.push(load(generatedUrl, signal).then(data => select(data, query, day, true)));
+    const catalogs = await Promise.allSettled(jobs);
+    if (signal?.aborted) throw signal.reason;
+    const available = catalogs.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);
+    if (!available.length && catalogs.every(result => result.status === 'fulfilled')) {
+      return {results:[], unavailable:true};
+    }
+    if (!available.length) throw new Error('Discovery catalogues are unavailable');
+    const results = [];
+    for (const catalog of available) {
+      for (const row of catalog.results) {
+        const duplicate = results.findIndex(existing => sameListing(existing, row));
+        if (duplicate === -1) results.push(row);
+        else if (!row.stale && (results[duplicate].stale ||
+          (row.provider === 'brussels_markets' && results[duplicate].provider === 'geoapify_markets'))) {
+          results[duplicate] = row;
+        }
+      }
+    }
+    results.sort((a, b) => a.distance - b.distance || a.id.localeCompare(b.id));
+    const missing = catalogs.some(result => result.status === 'rejected');
+    return {results, expired: available.some(catalog => catalog.expired),
+      calendarAvailable: available.some(catalog => catalog.calendarAvailable) ||
+        results.some(row => row.kind === 'event'),
+      partial: missing || available.some(catalog => catalog.partial),
+      quotaLimited: available.some(catalog => catalog.quotaLimited),
+      retryable: missing || available.some(catalog => catalog.retryable)};
+  }
+
+  window.NearbyReviewed = {search, isDay, today};
+})();

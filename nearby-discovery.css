@@ -52,7 +52,7 @@
 .nearby-context label{overflow-wrap:anywhere}
 .nearby-context select{font:inherit}
 @media(max-width:480px){.nearby-context{grid-template-columns:minmax(0,1fr)}}
-.nearby-context select,.nearby-mode select{background:var(--input-bg,var(--panel));color:var(--text);border:1px solid var(--line);border-radius:.8rem;padding:.6rem;min-height:44px;font:inherit;min-width:0}
+.nearby-context select,.nearby-mode select,.nearby-context input[type=date]{background:var(--input-bg,var(--panel));color:var(--text);border:1px solid var(--line);border-radius:.8rem;padding:.6rem;min-height:44px;font:inherit;min-width:0}
 
 .nearby-attribution a{color:var(--accent)}
 
@@ -70,6 +70,8 @@
 .nearby-place-photo{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
 .nearby-photo-credit{padding:0 .85rem .7rem;overflow-wrap:anywhere}
 .nearby-photo-credit a{color:var(--accent)}
+.nearby-photo-credit>summary{cursor:pointer;line-height:1.5}
+.nearby-photo-credit>p{margin:.25em 0}
 
 /* Closed destination-background panel, scoped to discovery. */
 .nearby-culture{margin:.5rem 0 .85rem;border:1px solid var(--line);border-radius:.8rem;min-width:0;overflow-wrap:anywhere}
@@ -128,6 +130,9 @@
 .nearby-food-item>.nearby-food-picture{grid-column:1;width:104px;max-width:min(104px,27vw)}
 .nearby-food-item>.nearby-food-copy{grid-column:2}
 .nearby-food-item:not(:has(>.nearby-food-picture))>.nearby-food-copy{grid-column:1/-1}
+.nearby-landmark-item>.nearby-photo-frame{grid-column:1;grid-row:1;width:min(104px,27vw);max-width:100%}
+.nearby-landmark-item.nearby-result-with-photo>.nearby-food-copy{grid-column:2;grid-row:1}
+.nearby-landmark-item>.nearby-photo-credit{grid-column:1/-1}
 .nearby-food-more{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 .85em;font-size:.8em;min-width:0}
 .nearby-food-detail{min-width:0;max-width:100%}
 .nearby-food-detail[open]{flex:1 0 100%}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="is">
+<meta charset="utf-8">
+<title>Myndatilvísun í Uppgötva</title>
+<p id="report">RUNNING</p>
+<section id="host"></section>
+<script src="../../nearby-photos.js"></script>
+<script>
+(async () => {
+ const report=document.querySelector('#report'),host=document.querySelector('#host');
+ const source='https://commons.wikimedia.org/wiki/File:Fixture.png';
+ const thumb='https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Fixture.png';
+ const license='https://creativecommons.org/licenses/by-sa/4.0/';
+ const name='Prufuhöfundur';
+ const attribution='Sérstök nafngift frá rétthafa.';
+ const long='Fullur texti myndatilvísunar með útskýringum fyrir endurnotkun réttindanna. '.repeat(3);
+ const claim=value=>[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value}}}];
+ const entity={id:'Q40',type:'item',labels:{is:{value:'Prufustaður'}},claims:{
+  P625:claim({latitude:1,longitude:2,globe:'http://www.wikidata.org/entity/Q2'}),P18:claim('Fixture.png'),
+ }};
+ let fallback=false, matched=false, searches=0, dedication=false, restricted=false;
+ window.fetch=async input=>{
+  const url=new URL(input);
+  if(url.searchParams.get('list')==='search'){
+   searches++;
+   if(url.searchParams.get('srsearch')!=='haswbstatement:P180=Q40')throw Error('Unexpected search');
+   return Response.json({query:{search:[{ns:6,title:'File:Fixture.png'}]}});
+  }
+  if(url.searchParams.get('action')==='wbgetentities')return Response.json({entities:{M42:{id:'M42',type:'mediainfo',
+   statements:fallback?{P180:claim({id:matched?'Q40':'Q41'})}:{}}}});
+  return Response.json({query:{pages:[{ns:6,pageid:42,title:'File:Fixture.png',imageinfo:[{
+   mime:'image/png',descriptionurl:source,thumburl:thumb,extmetadata:{
+    Artist:{value:'<a href="//commons.wikimedia.org/wiki/User:Fixture" title="User:Fixture">'+name+'</a> '+long},
+    LicenseShortName:{value:dedication?'CC0':'CC BY-SA 4.0'},
+    LicenseUrl:{value:dedication?'http://creativecommons.org/publicdomain/zero/1.0/deed.en':license},
+    AttributionRequired:{value:dedication?'false':'true'},Restrictions:{value:restricted?'noncopyright control':''},
+    Attribution:{value:attribution+' <a href="https://example.org/credit">Viðbótarheimild</a>'},
+    CopyrightNotice:{value:'© Prufuhöfundur'},ObjectName:{value:'Prufumynd'},
+   },
+  }]}]}});
+ };
+ const pixel='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+ window.Image=function(){
+  const image=document.createElement('img');
+  Object.defineProperty(image,'src',{set:()=>image.setAttribute('src',pixel)});
+  return image;
+ };
+ try{
+  let checks=0;
+  function check(condition,label){if(!condition)throw Error(label);checks++}
+  const card=document.createElement('article');card.textContent='Prufustaður';host.append(card);
+  window.NearbyPhotos.mount({host}).watch({wikidata:'Q40',name:'Prufustaður',latitude:1,longitude:2},card,card,entity);
+  for(let i=0;i<100&&!host.querySelector('.nearby-photo-credit');i++)await new Promise(resolve=>setTimeout(resolve,25));
+  const details=host.querySelector('.nearby-photo-credit');
+  check(details?.tagName==='DETAILS'&&!details.open,'Full credit starts collapsed');
+  const summary=details.querySelector('summary');
+  check(summary.textContent.includes(name)&&!summary.textContent.includes(long.trim()),'Name stays concise');
+  check([...summary.querySelectorAll('a')].map(a=>a.href).join('|')===license+'|'+source,'Direct licence and source links');
+  details.open=true;
+  check(details.textContent.includes(attribution)&&details.textContent.includes(long.trim())&&
+   details.textContent.includes('© Prufuhöfundur')&&details.textContent.includes('Prufumynd'),'All credit fields retained');
+  check(Boolean(details.querySelector('a[href="https://example.org/credit"]')),'Additional attribution link retained');
+  fallback=true;
+  const noPreferred={...entity,claims:{P625:entity.claims.P625}};
+  const searchPhoto=async()=>{
+   const card=document.createElement('article');card.textContent='Prufustaður';host.append(card);
+   const finished=()=>card.querySelector('.nearby-photo-credit');
+   window.NearbyPhotos.mount({host}).watch({wikidata:'Q40',name:'Prufustaður',latitude:1,longitude:2},card,card,noPreferred);
+   return {card,finished};
+  };
+  const rejected=await searchPhoto();
+  await new Promise(resolve=>setTimeout(resolve,800));
+  check(searches===1&&!rejected.finished(),'Search results without exact structured depiction are rejected');
+  matched=true;
+  const accepted=await searchPhoto();
+  for(let i=0;i<100&&!accepted.finished();i++)await new Promise(resolve=>setTimeout(resolve,25));
+  check(searches===2&&Boolean(accepted.finished()),'Exact structured depiction with a valid licence renders');
+  dedication=true;
+  const cc0=await searchPhoto();
+  for(let i=0;i<100&&!cc0.finished();i++)await new Promise(resolve=>setTimeout(resolve,25));
+  check(cc0.finished()?.querySelector('a[href="https://creativecommons.org/publicdomain/zero/1.0/"]'),
+   'An explicit CC0 dedication retained title and attribution');
+  restricted=true;
+  const unsuitable=await searchPhoto();
+  await new Promise(resolve=>setTimeout(resolve,800));
+  check(searches===4&&!unsuitable.finished(),'A CC0-labelled file with other restrictions was rejected');
+  report.textContent='PASS '+checks;
+ }catch(error){report.textContent='FAIL '+error.message}
+})();
+</script>

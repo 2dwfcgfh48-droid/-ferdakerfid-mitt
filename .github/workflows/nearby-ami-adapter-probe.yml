@@ -1,0 +1,61 @@
+name: Icelandic AMI adapter research probe
+
+on:
+  push:
+    branches: [codex/icelandic-translation-research]
+    paths:
+      - .github/workflows/nearby-ami-adapter-probe.yml
+      - tests/nearby/icelandic-research/ami.py
+
+permissions:
+  contents: read
+
+jobs:
+  translate:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU tools
+        run: |
+          python -m pip install --timeout 60 torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --timeout 60 transformers==4.57.3 peft==0.18.1 protobuf==6.33.5 sentencepiece==0.2.1
+      - name: Run AMI translator
+        run: |
+          python tests/nearby/icelandic-research/ami.py 2>&1 | tee "$RUNNER_TEMP/ami.jsonl"
+      - name: Record results through GitHub Checks
+        if: always()
+        run: |
+          python - <<'PY'
+          import base64
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path(os.environ["RUNNER_TEMP"]) / "ami.jsonl"
+          if not path.exists():
+              raise SystemExit(0)
+          raw = path.read_bytes().splitlines()
+          lines = [line for line in raw if line.startswith(b"{")]
+          if len(lines) != 5:
+              error = base64.b64encode(b"\n".join(raw[-36:])[-6600:]).decode("ascii")
+              for index, offset in enumerate(range(0, len(error), 1200), 1):
+                  print(f"::notice title=AMI error {index:02}::{error[offset:offset + 1200]}")
+              raise SystemExit("Incomplete run")
+          assert [json.loads(line)["id"] for line in lines[2:]] == ["T02", "G03", "M02"]
+          for index, line in enumerate(lines, 1):
+              payload = base64.b64encode(line).decode("ascii")
+              print(f"::notice title=AMI JSONL {index:02}::{payload}")
+          PY

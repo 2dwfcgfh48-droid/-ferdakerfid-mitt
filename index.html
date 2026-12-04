@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071018">
+<meta name="nearby-live-endpoint" content="">
 <link rel="stylesheet" href="./destination-photos.css?v=20261023-weather-link-2">
 <title>Ferðakerfið mitt — V6 Master</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.11.2/dist/maplibre-gl.css">
@@ -718,7 +719,7 @@ body .spotlight-hotel-compact.review-warning-card{padding:14px}
 .timeline-key-dot.selected{box-shadow:0 0 0 2px var(--timeline-selected)}
 .timeline-key-line{width:1.4em;flex:none;border-top:2px solid #77909c}
 .timeline-key-line.transport{border-top-style:dashed}
-</style><link rel="stylesheet" href="./nearby-discovery.css?v=159">
+</style><link rel="stylesheet" href="./nearby-discovery.css?v=163">
 </head>
 <body class="anim-on">
 <div class="app">
@@ -896,10 +897,11 @@ body .spotlight-hotel-compact.review-warning-card{padding:14px}
 <script src="./activity-times.js"></script>
 <script src="./rental-cars.js"></script>
 <script src="./travel-navigation-v90.js?v=129"></script>
-<script src="./nearby-photos.js?v=156"></script>
-<script src="./nearby-food-data.js?v=159"></script>
-<script src="./nearby-culture.js?v=159"></script>
-<script src="./nearby-discovery.js?v=155"></script>
+<script src="./nearby-photos.js?v=166"></script>
+<script src="./nearby-food-data.js?v=170"></script>
+<script src="./nearby-culture.js?v=172"></script>
+<script src="./nearby-reviewed.js?v=11"></script>
+<script src="./nearby-discovery.js?v=159.11"></script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.117.2';
 import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.11.2/dist/maplibre-gl.mjs';
@@ -5367,8 +5369,16 @@ function setupNearbyDiscovery(){
  let pins=[];
  const clear=()=>{pins.forEach(pin=>pin.remove());pins=[]};
  nearbyDiscovery=window.NearbyDiscovery.mount({host:$('nearbyPanel'),button:$('nearbyOpenBtn'),
-  context:()=>({owner:state.user?.id,tripId:state.trip?.id,stopId:nearbyContextStopId,stops:state.stops.map(s=>({...s,label:(s.country_code?flag(s.country_code)+' ':'')+s.name}))}),
+  context:()=>({owner:state.user?.id,tripId:state.trip?.id,startDay:state.trip?.start_date,endDay:state.trip?.end_date,stopId:nearbyContextStopId,stops:state.stops.map(s=>({...s,label:(s.country_code?flag(s.country_code)+' ':'')+s.name}))}),
   request:async(body,signal)=>{const {data}=await supabase.auth.getSession();if(!data.session?.access_token)return {error:'Skráðu þig inn til að leita.'};const response=await fetch(SUPABASE_URL+'/functions/v1/nearby-places',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal});const result=await response.json();return response.ok?result:{error:result.error||'Ekki tókst að sækja staði.'}},
+  requestSupplement:async(body,signal)=>{
+   const {data}=await supabase.auth.getSession();
+   if(!data.session?.access_token)return new Response(null,{status:401});
+   return fetch(SUPABASE_URL+'/functions/v1/nearby-supplement',{
+    method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,apikey:SUPABASE_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(body),signal,credentials:'omit',redirect:'error',cache:'no-store'
+   });
+  },
   clearPoints:clear,
   showPoints:(places,focus)=>{clear();const map=state.map;if(!map)return;for(const p of places){const el=document.createElement('button');el.type='button';el.className='nearby-pin';el.textContent='🧭';el.setAttribute('aria-label',p.name);el.title=p.name;const pin=new maplibregl.Marker({element:el}).setLngLat([p.longitude,p.latitude]).addTo(map);el.onclick=()=>{map.easeTo({center:[p.longitude,p.latitude],zoom:15});nearbyDiscovery?.selectResult(p.id)};pins.push(pin)}if(focus&&places[0])map.easeTo({center:[places[0].longitude,places[0].latitude],zoom:15})}
  });

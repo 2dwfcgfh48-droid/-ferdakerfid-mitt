@@ -1071,3 +1071,6 @@ Takmörk: raunverulegur iPhone/Safari, lifandi innskráning/gagnaskrif og Maps-a
 Afhending: ferdakerfid-110.zip. Frá 109 þarf index.html, travel-navigation-v90.js og sw.js. Enduropna eftir uppfærslu. Ef röng Garda-gisting var áður vistuð við brottför: velja rétt Trieste-hótel í sama lista og vista; ekkert þarf að endurskrá af stöðvum eða dögum.
 
 Afhending 111: G20/G21/F33, staðaforgangur og Aksturstillögur. Sjá GILDANDI-AKVARDANIR.txt, VERKEFNALISTI.txt og PROFUN-111.md. Aðeins index.html breytist af keyrsluskrám.
+
+Viðbót 04-12-2026 — merkt ensk varaleið fyrir fróðleik í Uppgötva nágrennið
+Samþykkt notanda heimilar viðeigandi enskan frumtexta þegar íslenskar efnisleiðir þrýtur. Birt skal „Á ensku“, heimild og afritun. Fyrirliggjandi myndavirkni gildir. Sjá gildandi ákvörðun, VERKEFNALISTI.txt og afmarkaða prófsönnun í CODEX-STADA.md.

@@ -1,0 +1,879 @@
+# HUG-03/04 — 29. nóvember 2026
+
+Grein `codex/hug-03-04-coverage`, frá `2c4bc059` á `origin/main`. Breytingacommit er commit þessarar stöðuskrár. Hin fjargreinin, `Ferðakerfið-mitt` á `5585bd4`, inniheldur eingöngu README.
+
+## Grunnstaða
+
+Lesin voru AGENTS.md, CODEX-VERKEFNI.md, viðeigandi gildandi ákvarðanir og skráð afhending 159 í VERKEFNALISTI.txt. Sérstök tæknileg afhending Vinnsluspjalls 6, Sources-skjölin og prófskrár sem vísað er til í 158/159 fundust hvorki í aðgengilegum vinnuskrám né GitHub-greinunum. Rannsóknarniðurstöður V7–V11 og 158/159 eru varðveittar í verkefnalistanum sem eldri heimildir. Engar eldri prófatölur eru taldar sem nýjar. U158-01, afmörkuð staðfesting notanda á iPhone á matarkafla Napólí, er skráð með myndum í verkefnalistanum 21. nóvember 2026.
+
+| Flokkur | Sannreynt í kóða | Raunþekja |
+| --- | --- | --- |
+| Áhugaverðir staðir | Staðaleit um `nearby-places`. Wikimedia-fróðleikur og myndaleiðir í vafrakóða. | Óstaðfest í þessari lotu |
+| Viðburðir og markaðir | Flís og fróðleikur. Flísin kallar ekki á viðburðaveitu. | Óvirk staðaleit í appi |
+| Matur og drykkur | Staðaleit um `nearby-places`. Yfirfarinn efnisbanki 159 fyrir Napólí. | Óstaðfest í þessari lotu |
+| Afþreying og útivist | Flís og fróðleikur. Flísin kallar ekki á útivistarveitu. | Óvirk staðaleit í appi |
+| Vefmyndavélar | Flísin kallar ekki á myndavélaveitu. | Óvirk staðaleit í appi |
+| Hagnýtt nálægt mér | Staðaleit um `nearby-places`. Farangursgeymsla og hjólaviðgerðir merkt ótengd. | Óstaðfest í þessari lotu |
+
+Bakendakóði `nearby-places` liggur ekki fyrir í Git. Vafrinn kallar á eitt endapunkt og sýnir Geoapify/OSM-heimildamerkingar. Virkar bakendavaraleiðir, samruni milli veitna, þjónustukvótar og uppruni einstakra niðurstaðna verða ekki staðfest út frá þessum kóða.
+
+## Breyting og sannprófun
+
+- `nearby-discovery.js` sannreynir innihald og hnit áður en niðurstaða fer í lista eða á kort. Fjarlægð er reiknuð í beinni línu frá leitarmiðju. Niðurstöður utan radíuss eru felldar út og sama auðkenni birtist einu sinni, einnig milli síðna. Leit má ná yfir landamæri innan radíuss. Tómt svar, svar án gildra færslna og þjónustuvilla fá aðgreindan texta. Svar eftir liðinn svarfrest er hunsað.
+- `index.html` uppfærir skyndiminnisvísun. Stílar, samþykkt efni, leitarflísar og vistunarkóði eru óbreytt.
+- `tests/nearby/coverage.html` keyrir án reiknings eða bakenda. Keyra `python -m http.server 8000 --bind 127.0.0.1` úr rót og opna `http://127.0.0.1:8000/tests/nearby/coverage.html`. Chromium 156 með DevTools-breiddum 320, 393 og 1280 px skilaði `PASS 114` í hverri keyrslu. Úrtakið er 12 Evrópustaðir og 6 heimsstaðir, sex flokkar á hverjum stað, auk 6 tilvika um tóm/ógild svör, 429, endurleit/síðuskiptingu, lokun og svarfrest. Þrír tengdir flokkar fá hermd svör. Hinir þrír staðfesta núverandi ótengda stöðu.
+- `node --check nearby-discovery.js` og `git diff --check` stóðust. Eldra `/tmp/ferd-smoke.mjs` var endurnýtt með breyttu DevTools-porti. Við 393 px stóðust innskráningarsýn, leið í offline-lesafrit, tómt IndexedDB-snið og endurhleðsla úr skyndiminni án nets. Vafrinn hafnaði TLS-keðjum `esm.sh` og `unpkg.com`, svo prófið staðfestir ekki innskráða appvirkni eða MapLibre.
+- Myndaleyfi og landsauðkenning Wikimedia bíða endurkeyrslu fyrri prófa. Engin raun-iPhone/iPad-prófun fór fram. Engin skrif voru gerð í raunveruleg ferðagögn.
+
+## Næsta lota
+
+Fá bakendakóða, fyrra prófasafn og einangraðan prófunaraðgang að staðaleit. Staðfesta fyrst lifandi Evrópuúrtak, bera niðurstöður við eldri rannsóknir og prófa varaveitur með samþykktum tengingum. Endurtaka sama fylki fyrir heimsúrtak þegar Evrópukeyrslan er komin í gang. Skrá gæði, gagnaskort, röng lönd/hnit, villur, uppruna, varaleiðir og fjölda kalla.
+
+Samantekinn lénalisti fyrir næstu prófunarlotu. Fyrstu ellefu lénin fengu CONNECT 403 við afmarkaða tengikönnun með `curl`. Síðustu tvö svöruðu HTTP 200 í curl en fengu TLS-villu í Chromium.
+
+- Staðaleit og Evrópuvaraleiðir — `omvfsaokykpclzecfqlw.supabase.co`, `api.geoapify.com`, `overpass-api.de`
+- Fróðleikur og myndir — `is.wikipedia.org`, `en.wikipedia.org`, `www.wikidata.org`, `commons.wikimedia.org`, `upload.wikimedia.org`, `thumb.wikimedia.org`
+- Viðburðir og vefmyndavélar — `app.ticketmaster.com`, `api.windy.com`
+- Vafraháð söfn — `esm.sh`, `unpkg.com`
+
+## Lota 2 — endurkeyranleg veituprófun, 29. nóvember 2026
+
+Byggt á `c0db224`. Breytingacommit er commit þessarar viðbótar. Nýjar skrár eru `tests/nearby/provider-probe.py` og `tests/nearby/test_provider_probe.py`. Prófunarforritið notar föst sýnihnit, bókar eitt kall á hverja tilraun, greinir vantaðan lykil, tómt svar, ógild gögn, HTTP-villu, svarfrest og proxy-villu. Sjálfvirk varaleit stöðvast við fyrstu nothæfu niðurstöðu. `--compare` ber einnig saman aðrar tiltækar veitur. JSON-skýrslan geymir uppruna, fjölda, prófunarstöðu og stutt úrtak. Engar appskrár, Supabase-stillingar eða ferðagögn breyttust.
+
+| Flokkur | Röð í einangruðu prófunarforriti | Það sem bíður |
+| --- | --- | --- |
+| Áhugaverðir staðir | Geoapify → Overpass → íslensk Wikipedia → ensk Wikipedia | Heimildasamsvörun, land, leyfilegar myndir, samruni |
+| Viðburðir og markaðir | Ticketmaster Discovery | Sannreynd staðbundin dagatalsveita, fótboltaleikir og opinberir miðatenglar |
+| Matur og drykkur | Geoapify → Overpass | Vínbarir, þakbarir, matargerðir og heimildasannað framboð |
+| Afþreying og útivist | Overpass | Sjálfstæð varaveita, frekari flokkun og sannreyndir leiðatenglar |
+| Vefmyndavélar | Windy → Overpass | Réttar staðsetningar og virkir frumtenglar, greinarmunur á skráðri vél og lifandi straumi |
+| Hagnýtt nálægt mér | Geoapify → Overpass | Yfirferð undirflokka, tímagildis og samanburður veitna |
+
+Veituúrtakið er afmarkað við allt að 25 færslur á kall, fasta sýnistaði og 1–10 km radíus. Staðfest nú eru hermd svör og prófunarforritið sjálft. Varaleiðir þess eru enn utan appsins. Forritið flokkar einfaldar tvítekningar innan svars. Samruni milli veitna, nákvæm landsauðkenning og myndaleyfi bíða staðfestra veitugagna.
+
+Keyrt í rót verkefnisins:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py' -v
+python tests/nearby/provider-probe.py \
+  --place rome --place trieste --place garda --place copenhagen --place reykjavik \
+  --start 2026-11-29 --end 2026-12-13 --output /workspace/work/hug-europe-providers.json
+git diff --check
+```
+
+Sex hermipróf stóðust, þar á meðal hnit, tvítekningar, viðburðadagsetningar, tenglar, 429, tímamörk, tómt svar, vantaður lykill og val varaveitu. Samanburðarkeyrslan tók til 30 staðar- og flokkasamsetninga. Öll 35 köll í opna endapunkta Overpass og Wikipedia stöðvuðust með CONNECT 403 frá netgátt. 25 tilraunum til lykilvarinna veitna var sleppt vegna þess að `GEOAPIFY_API_KEY`, `TICKETMASTER_API_KEY` og `WINDY_API_KEY` voru ótiltæk í einangruðu prófunarumhverfi. Afmörkuð óauðkennd könnun á endapunktum þessara þriggja veitna, Wikidata og Commons fékk einnig CONNECT 403. Sérstök netheimild var veitt fyrir lotuna og gáttin hafnaði köllunum áfram. Engin vörpun frá CONNECT 403 í „engin gögn á svæðinu“ er gerð.
+
+Næsta lota hefst á nokkrum heppnuðum opinberum svörum í Evrópu þegar netgátt leyfir þau. Bera saman veitur með `--compare` og nota lykla úr einangruðu prófunarumhverfi. Halda áfram með stærra Evrópuúrtak og heimsúrtakið sem er þegar skilgreint í forritinu. Fyrri vafrapróf voru ekki endurtekin þar sem keyrslukóði appsins breyttist ekki. Engin ný notandastaðfesting eða dreifing.
+
+## Lota 3 — netgátt og varaleiðir fyrir viðburði og útivist, 29. nóvember 2026
+
+Byggt á `8277144`. Fyrir breytingu sýndi Cloud-staða sömu vinnuvél á virku og gildandi stillingarstigi 1, með aðeins `esm.sh` og `unpkg.com` auk pakkaveitna. Hvorki Wikipedia né Overpass voru á virka listanum. Eitt kall í hvora veitu gaf CONNECT 403 frá Envoy og `origin=000`. Heimild á keyrslustigi breytti því ekki hvaða lén vinnuvélin mátti sækja.
+
+Netstefna vinnuvélarinnar var uppfærð með nákvæmum veitulénum úr fyrri lotu. Fyrri heimildir héldust og Supabase-léninu var sleppt. Sama vinnuvél staðfesti virkt stillingarstig 2. Í tveggja kalla staðfestingu fékk íslensk Wikipedia CONNECT 200 og HTTP 200. Overpass fékk CONNECT 200 og HTTP 406. Afmörkuð eftirfylgni á Overpass skilaði nginx 406. Nákvæm orsök 406 á þjónustuleiðinni er óstaðfest. Engin endurræsing þurfti. Staðbundna afritið `/workspace/work/hug-coverage.bundle` var útbúið fyrir stillingarbreytingu og `git bundle verify` staðfesti að það geymdi fulla sögu greinarinnar. Afrit í sama vinnusvæði tryggir ekki varðveislu ef vinnusvæðinu er eytt.
+
+### Lyklar í prófunarumhverfi
+
+Cloud-staða sýndi engar leyndarmálatengingar og eftirfarandi umhverfisbreytur vantaði í prófunarferlið.
+
+| Breyta | Umfang | Beiðni |
+| --- | --- | --- |
+| `GEOAPIFY_API_KEY` | Geoapify Places API fyrir staði, mat og hagnýtt | `apiKey` við `api.geoapify.com` |
+| `TICKETMASTER_API_KEY` | Ticketmaster Discovery API fyrir viðburði | `apikey` við `app.ticketmaster.com` |
+| `WINDY_API_KEY` | Windy Webcams API v3 | `x-windy-api-key` haus við `api.windy.com` |
+
+Geyma sértæka prófunarlykla í Vault eða leyndarmálageymslu prófunarþjóns og tengja við nákvæm breytuheiti á vinnuvélinni. Nota lénabundna tengingu þegar leyndarmálageymslan styður tilskilinn beiðnimáta; annars sprauta breytunum aðeins inn í einangraða prófunarferlið. Prófið tekur gildin úr umhverfinu, fylgir ekki tilvísunum og skrifar hvorki lykla né hráar beiðnislóðir í skýrslu. Lyklar eiga heima utan spjalls, Git, vafrakóða og skipanasögu. Wikipedia og Overpass þurfa ekki slíka lykla. Engin Supabase-auðkenni eru nauðsynleg fyrir veituprófið.
+
+### Varaleiðir í einangraða prófunarforritinu
+
+Viðburðir prófa nú yfirfarið staðbundið dagatal á eftir Ticketmaster. Útivist prófar yfirfarið leiðasafn á eftir Overpass. Hinir fjórir flokkarnir halda fyrri röð. Vefmyndavélar og útivist fá enn enga fullyrðingu um lifandi straum eða leiðaröryggi. Prófunarforritið notar valfrjálsar slóðir `NEARBY_REVIEWED_CALENDAR` og `NEARBY_REVIEWED_ROUTES` að staðbundnum JSON-skrám. Hvor skrá þarf `reviewed_on`, `valid_until`, `scope` með `latitude`, `longitude` og `radius_m`, og `items` með `name`, hnitum og `source` sem er HTTPS-frumheimild. Dagatal þarf einnig `coverage_start`, `coverage_end` og `date` á hverri færslu. Skrá skal opinbera heimild, leyfi og yfirferð áður en skrár eru notaðar sem raungögn. Engar slíkar raungagnaskrár voru tiltækar í þessari lotu. Prófun greinir útrunna skrá, leit utan yfirfarins svæðis/tímabils og vantaða skrá frá tómu svari.
+
+`PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py' -v` skilaði 8 staðnum prófum. Tvö ný próf ná til vals varaleiða fyrir viðburði og útivist, gildistíma, leitarsvæðis, tímabils og heimildatengla. Breyttar skrár eru þessi stöðuskrá og báðar Python-prófskrár. Appskrár, Supabase og raunveruleg ferðagögn voru ósnert. Engin ýting eða sameining.
+
+Evrópuúrtak eftir netbreytingu, með 5 km radíus og dagabilinu 29. nóvember–13. desember 2026:
+
+```sh
+python tests/nearby/provider-probe.py --place rome --place garda --place reykjavik \
+  --start 2026-11-29 --end 2026-12-13 --output /workspace/work/hug-europe-rev2.json
+git diff --check
+```
+
+18 staðar- og flokkasamsetningar, 19 netköll og engin CONNECT 403. Íslensk Wikipedia gaf 5 gildar staðafærslur í Róm og 25 í Reykjavík, sem er kallhámark prófsins. Í Garda var íslenska svarið tómt og enska varaleiðin gaf 3 gildar færslur. Gildar hér þýðir að færsla stóðst vélræna athugun á sniði, hnitum og radíus. Fróðleikur, land og myndaleyfi bíða sérprófunar. Overpass gaf 9 HTTP 502 og 6 tímamörk í úrtakinu. Þetta er önnur niðurstaða en 406 á einfalda greiningarkallinu. 15 lykilvarin köll og 6 lestrar á staðbundnum heimildasöfnum féllu niður vegna vantaðs aðgangs eða skráa.
+
+Næst þarf að tengja prófunarlyklana og fá yfirfarið staðbundið dagatal og leiðasafn fyrir afmarkað Evrópusvæði. Virkja má endurprófun á Overpass þegar þjónustusvar er stöðugt. Evrópuþekja fyrir alla flokka, samruni milli veitna, sjálfvirk öflun og endurnýjun staðbundinna gagna, heimsúrtak og appinnleiðing eru áfram opin.
+
+## Lota 4 — Geoapify-prófunarlykill, 29. nóvember 2026
+
+Virk netstefna á völdu vinnuvélinni leyfir `api.geoapify.com`. Eftir tilkynningu um skráningu HTTP-leynigildis sýndi Cloud-staða enn virka og gildandi útgáfu 2, með engum leyndarmála- eða umhverfisbreytutengingum. Staðan var könnuð aftur eftir prófið og gaf sömu niðurstöðu.
+
+Fyrri prófunarkóði var endurnýttur. `probe('geoapify', 'sights', PLACES['rome'], 5000, dagur, dagur)` skilaði `missing_key` og `calls=0`. Engin auðkennd beiðni fór til Geoapify og ekkert leynigildi var lesið út, birt eða skráð. Árangur lyklaprófs og raunveituþekja eru því óstaðfest. Fyrri próf á öðrum veitum voru ekki endurtekin.
+
+Til að ljúka lotunni þarf HTTP-leynigildið að birtast sem virk tenging við `GEOAPIFY_API_KEY` á **þessari keyrandi vinnuvél**, með `api.geoapify.com` sem leyfilegt lén. Skráning í Vistaðri Cloud-stillingu ein og sér staðfestir ekki tengingu við núverandi vél. Engin aðgengileg Vault-tilvísun kom fram í stöðusvari. Þegar tengingin er virk keyrir sama Rómarpróf fyrst, síðan Evrópuúrtak fyrir staði, mat og hagnýtt. Supabase, ferðagögn, keyrslukóði og aðalgrein GitHub voru ósnert.
+
+## Lota 5 — OpenTripMap og opinber viðburða- og markaðsgögn, 29. nóvember 2026
+
+Byggt á `0ab1648`. Birting stillingar með þremur HTTP-leynigildum kom ekki fram á núverandi vinnuvél. Cloud-staðan sýndi gilda útgáfu 2, engar leynigildistengingar og engar tengdar umhverfisbreytur. Prófunarferlið staðfesti að `GEOAPIFY_API_KEY`, `OPENTRIPMAP_API_KEY` og `WINDY_API_KEY` væru ótiltækar. `api.geoapify.com` og `api.windy.com` voru leyfð en `api.opentripmap.com` og `opendata.paris.fr` vantaði. Beiðni um að bæta við síðari tveimur lénunum lauk án staðfestingar. Engin netstilling breyttist.
+
+Prófunarforritið fékk eina afmarkaða tilraun á hverja lykilvarða veitu, Geoapify og OpenTripMap í Róm og Windy við Garda. Allar skiluðu `missing_key` og `calls=0`; auðkennd raunpróf bíða virkrar tengingar. Bæði opinberu Parísarköllin fengu CONNECT 403. Prófuð var aðeins valin vinnuvél, svo niðurstöðurnar segja ekki hvort birt stilling myndi virka á nýrri vél. Engin leynigildi voru birt eða vistuð.
+
+- OpenTripMap var bætt við í einangraða staðaleitarprófinu á eftir Geoapify og á undan Overpass. Kallið notar `api.opentripmap.com`, staðfestir auðkenni og síar hnit og radíus.
+- Ticketmaster var tekinn úr prófunarkeðjunni að ósk notanda. Dagatal Parísar var tengt í prófunarforritinu fyrir París, með staðardagsetningu, radíussíu og opinberum viðburðatengli. Eldri leið með yfirförnu staðbundnu dagatali helst tiltæk. [Que faire à Paris?](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/information/)
+- Opinbert markaðssafn Parísar var tengt sem aukaleit að skráðum markaðsstöðum. Niðurstaða úr því fær enga dagsetningu og kemur ekki í stað dagsetts viðburðar. Endurtekningardagar og frávik á opnun bíða sannprófunar. [Marchés découverts](https://opendata.paris.fr/explore/dataset/marches-decouverts/)
+- Helsinki Linked Events er næsti kostur fyrir evrópskt borgarúrtak utan Parísar. Heimild og endapunktur eru birt af borginni. Tenging og raunpróf bíða. [Linked Events Helsinki API](https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta)
+
+`PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py' -v` skilaði 9 staðnum prófum. Nýju prófin ná til OpenTripMap-auðkennis, staðardagsetningar Parísar og aðskilnaðar dagsettra viðburða frá markaðsstöðum. Eldri raunveitupróf voru ekki endurtekin. Breyttar skrár eru þessi stöðuskrá og báðar Python-prófskrár. Commit þessarar færslu inniheldur lotuna. Engin breyting á appi, Supabase, ferðagögnum eða aðalgrein GitHub.
+
+Næsta veitulota þarf virk HTTP-leynigildi á valinni vél, bundin við sína veitu, og leyfi fyrir `api.opentripmap.com` og `opendata.paris.fr`. Keyra fyrst eina auðkennda beiðni á hverja veitu og eitt kall í hvorn Parísarendapunkt. Halda síðan áfram með Evrópuúrtakið og heimsúrtakið. Raunþekja allra sex flokka, opinberir miðatenglar og appinnleiðing bíða.
+
+## Lota 6 — ný vinnuvél og raunveituúrtök, 29. nóvember 2026
+
+`git fetch origin refs/heads/codex/hug-03-04-coverage` sótti `e5bbf6e7e35f82af1929d2ab9217edee68ad30b7` og sú útgáfa var tekin út á vinnugreinina. Lesin voru AGENTS.md, CODEX-VERKEFNI.md, þessi stöðuskrá og viðeigandi kaflar í gildandi ákvörðunum og verkefnalista, þar á meðal afhending 159. Sérstök afhending Vinnsluspjalls 6 og upprunalegu Sources-prófin voru áfram óaðgengileg. Þessi færsla og breytingarnar á `tests/nearby/provider-probe.py` og `tests/nearby/test_provider_probe.py` fylgja sama staðbundna commitinu.
+
+### Vinnuvél og aðgangur
+
+Cloud-staða nýju vélarinnar sýndi virka birta stillingaútgáfu `cecfgver_6b0c884ce8bc819b8cdbb624ded9174c`, með gildandi og virkjuðu stillingarstigi 1. Stöðusvarið sýnir útgáfuna sem vélin var ræst með. Samanburður við nýjustu útgáfu í stillingaskrá Cloud var ótiltækur. Öll þrjú lénin voru leyfð og allar þrjár lénabindingar merktar `ready`. Engin leynigildi, hráar beiðnislóðir eða auðkenningarhausar voru birt.
+
+| Leynigildi | Bundið lén | Afmarkað auðkennt raunpróf |
+| --- | --- | --- |
+| `GEOAPIFY_API_KEY` | `api.geoapify.com` | Róm, staðir, 25 af 25 færslum stóðust síun |
+| `OPENTRIPMAP_API_KEY` | `api.opentripmap.com` | Róm, staðir, 20 af 25 |
+| `WINDY_API_KEY` | `api.windy.com` | Garda, myndavélar, 5 af 5 eftir leiðréttingu |
+
+Windy gaf fyrst HTTP 404. Slóðin í prófunarforritinu víxlaði `api` og `webcams` miðað við skjölun v3. Rétt slóð með `nearby=…,5.0` gaf HTTP 400 vegna `nearby`. Sama beiðni með `5` skilaði staðfestu svari. Prófið námundar beiðnina upp í heila kílómetra og síar niðurstöður með upprunalegum radíus í metrum. Það sannreynir virk skráningarmerki veitu, auðkenni og Windy-heimildarslóð, hreinsar tvítekningar eftir myndavélaauðkenni og merkir hvort veitan gefi upp lifandi spilara. Spilaraslóðir eru ekki vistaðar og enginn straumur var spilaður í prófinu. [Windy Webcams API v3](https://api.windy.com/webcams/docs)
+
+### Raunúrtök með 5 km radíus
+
+Í fyrra Evrópuúrtakinu voru 72 staðar- og flokkasamsetningar og 84 köll. Myndavélahlutinn var endurkeyrður með nákvæmari v3-síun á öllum 12 sýnisstöðunum, með 12 köllum. Heimsúrtakið var keyrt með þeirri síun og tók til 36 staðar- og flokkasamsetninga með 30 köllum. Tölurnar hér sýna fjölda sýnisstaða þar sem að minnsta kosti ein færsla stóðst vélræna síun.
+
+| Flokkur | Evrópa | Heimsúrtak |
+| --- | --- | --- |
+| Áhugaverðir staðir | 12/12 hjá hvorri veitu, Geoapify og OpenTripMap | 6/6 hjá hvorri veitu |
+| Viðburðir og markaðir | 0/12 staðfestir. Parísarveitur óheimilar á vélinni og yfirfarið dagatal ótiltækt | 0/6 staðfestir. Yfirfarið dagatal ótiltækt |
+| Matur og drykkur | 12/12 hjá Geoapify með almennu `catering` úrtaki | 6/6 hjá Geoapify |
+| Afþreying og útivist | 0/12 staðfestir. Overpass sleppt eftir greiningu og yfirfarið leiðasafn ótiltækt | 0/6 staðfestir af sömu ástæðu |
+| Vefmyndavélar | 11/12 hjá Windy. Garda 5, Trieste 9 og Costa Adeje 1. Tómt svar í Kaupmannahöfn | 6/6 hjá Windy |
+| Hagnýtt nálægt mér | 12/12 hjá Geoapify fyrir apótek, stórmarkaði og hraðbanka sem sameiginlegt úrtak | 6/6 hjá Geoapify fyrir sama úrtak |
+
+- Overpass útivistarkall rann út. Létt afmarkað kall til sama endapunkts náði CONNECT 200 og gildu TLS-sambandi, síðan HTTP 406. Greiningin staðsetur 406 eftir tengigátt og TLS. Nákvæm orsök þess svars er óstaðfest. Frekari Overpass-köll voru felld niður í úrtökunum.
+- Birta Cloud-stillingin leyfði ekki að bæta `opendata.paris.fr` við þessa vél. Engin netbreyting var gerð. Parísarköll eru skráð sem sleppt og bíða lénsheimildar. Enginn aðgangur að Supabase var notaður.
+- Íslensk Wikipedia gaf nothæfar færslur á 3/12 stöðum, fjögur tóm svör, eitt ógilt svar og fjögur HTTP 429. Ensk Wikipedia gaf 8/12 nothæf svör og fjögur HTTP 429. Lokaforritið stöðvar frekari köll til kvótatakmarkaðrar veitu eftir fyrsta 429 í sömu keyrslu og beitir sömu reglu á íslensku og ensku Wikipedia. Þeim var sleppt í heimsúrtakinu eftir kvótasvörin.
+- Vélræna síunin staðfestir snið, hnit og radíus. Hún staðfestir ekki land allra færslna, samruna milli veitna, myndaleyfi, nákvæma matar-/þjónustuundirflokka, opnunartíma eða miðatengla. Radíus frá Vatíkaninu nær inn í Róm samkvæmt gildandi radíusreglu.
+
+### Endurkeyrsla og staða
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1
+python -m unittest discover -s tests/nearby -p 'test_*.py' -v
+node --check nearby-discovery.js
+git diff --check
+
+europe=(rome vatican naples trieste garda bol costa-adeje budapest copenhagen reykjavik paris munich)
+world=(tokyo bangkok new-york sydney cape-town buenos-aires)
+window=(--start 2026-11-29 --end 2026-12-13)
+europe_args=()
+world_args=()
+for place in "${europe[@]}"; do europe_args+=(--place "$place"); done
+for place in "${world[@]}"; do world_args+=(--place "$place"); done
+mkdir -p /workspace/work
+python tests/nearby/provider-probe.py --compare "${europe_args[@]}" "${window[@]}" \
+  --skip-provider overpass --skip-provider paris_events --skip-provider paris_markets \
+  --output /workspace/work/hug-europe-nov29.json
+python tests/nearby/provider-probe.py --category webcams "${europe_args[@]}" "${window[@]}" \
+  --skip-provider overpass --output /workspace/work/hug-europe-windy-nov29.json
+python tests/nearby/provider-probe.py --compare "${world_args[@]}" "${window[@]}" \
+  --skip-provider overpass --skip-provider iswiki --skip-provider enwiki \
+  --output /workspace/work/hug-world-nov29.json
+```
+
+Öll 12 Python-hermiprófin stóðust, þar á meðal v3-beiðni Windy, nákvæm radíussíun, tvítekningar, stýrð slepping og 429-stöðvun. Fyrirliggjandi `tests/nearby/coverage.html` var endurkeyrt í Chromium 156 með staðbundnum HTTP-miðlara og DevTools-breiddum 320, 393 og 1280 px. Hver keyrsla skilaði `PASS 114`. Raun-iPhone/iPad og ný notandastaðfesting bíða. Keyrslukóði appsins, Supabase og ferðagögn voru ósnert. Engin birting, sameining eða ýting á GitHub.
+
+Næst þarf að staðfesta aðgengilega opinbera viðburða- og leiðaveitu, samruna á staðaauðkennum, upprunatengla og nákvæma undirflokkun matar og hagnýtrar þjónustu. Þekja viðburða og útivistar og innleiðing nýju veitnanna í appið standa enn opin.
+
+## Lota 7 — viðburðir, markaðir og útivist, 29. nóvember 2026
+
+Eftir leynigildaskönnun var `6df9a7b` ýtt á `codex/hug-03-04-coverage` og staðfest með `git ls-remote`. Lota 7 byggir á því commiti. Breyttar skrár eru `index.html`, `nearby-discovery.js`, `nearby-discovery.css`, prófunarforritið, Python-prófin og þessi stöðuskrá. Nýjar skrár eru `nearby-reviewed.js`, `nearby-reviewed.json` og `tests/nearby/reviewed.html`.
+
+### Raunveitur og varaleiðir
+
+- API-köll í París Data og Helsinki Linked Events stöðvuðust hjá netgáttinni með CONNECT 403. Afmörkuð fyrirspurn í stöðuendapunkt Overpass náði CONNECT 200 en fékk HTTP 406. Fyrri stóru Overpass-prófin voru því ekki endurtekin. Borgirnar tvær birtu aðgengilegar opinberar síður fyrir viðburði, markaði og gönguleiðir. Þær voru notaðar til að yfirfara sex tilteknar færslur með hnitum og heimildum.
+- Geoapify `commercial.marketplace` og `rental.bicycle,rental.boat` voru prófuð sem varaleiðir fyrir markaðsstaði og leigur. Prófið krefst nafns, samsvarandi flokks, lands í sýnisleit, gildra hnita og staðfestanlegs OSM-auðkennis. Markaðsfærsla getur fylgt viðburðaleit en telst ekki dagsettur viðburður. Leigufærsla heldur eigin flokkun. Prófið sýnir hvorki opnun né bókanleika út frá leiguflokki. [Geoapify Places](https://apidocs.geoapify.com/docs/places/)
+
+| Raunúrtak | Markaðsstaðir | Hjóla- eða bátaleigur |
+| --- | --- | --- |
+| Evrópa, 13 staðir og 26 köll | 11 með gildum færslum, tómt í Garda og ógildar færslur í Bol | 11 með gildum færslum, tómt í Bol og ógildar færslur í Napólí |
+| Utan Evrópu, 6 staðir og 12 köll | 6 með gildum færslum | 6 með gildum færslum |
+
+Í aðskildu þriggja kalla úrtaki með bátaleigu einni saman stóðust 8 færslur í Kaupmannahöfn, 3 í Garda og 4 í Sydney. Blandað úrtak getur fyllt efstu niðurstöður af hjólaleigum. Varaleiðir Geoapify voru prófaðar á föstum sýnishnitum með lénabundnu leynigildi og standa utan appkeyrslunnar.
+
+### Afmörkuð appinnleiðing
+
+Appið sækir litla yfirfarna opinbera JSON-skrá frá eigin hýsli þegar viðburða- eða útivistarflokkur er opnaður. Kallið sendir hvorki leynigildi, ferðaupplýsingar né hnit. Radíus, land, gildistími og staðbundnar dagsetningar eru metin í vafranum. Viðburðasían notar dagsetningar áfangastaðar eða ferðar sem upphafsgildi og leyfir breytingu í glugganum. Ódagsettur markaðsstaður vísar í opinbera opnunardaga. Vöntun á yfirförnum færslum, útrunnin yfirferð og niðurhalsvilla fá aðgreind skilaboð. Kortið sýnir stað eða aðkomupunkt gönguleiðar.
+
+| Borg | Viðburður | Markaður | Gönguleið |
+| --- | --- | --- | --- |
+| París | Leiðsögn í Musée Bourdelle á yfirförnum dögum með opinberum miðatengli | Marché Bastille | Coulée verte René Dumont, 4,5 km |
+| Helsinki | Jólaviðburður í Ruiskumestarin talo 13. desember | Tuomaan Markkinat, 27. nóvember–22. desember 2026 | Töölönlahti frá Hesperianpuisto, 2,2 km |
+
+Parísarhnit voru borin saman við Paris Data, Wikidata og staðarhnit í leiðartengli borgarinnar. Helsinki-hnit voru staðfest með HSL-leiðartenglum af opinberu þjónustukorti. Lengdir eru birtar samkvæmt borgarheimildum. [Bourdelle](https://www.paris.fr/evenements/visites-guidees-de-l-exposition-l-etoffe-de-l-artiste-125432), [Marché Bastille](https://www.paris.fr/lieux/marche-bastille-5477), [Coulée verte](https://www.paris.fr/lieux/coulee-verte-rene-dumont-1772), [Vetrardagskrá Helsinki](https://www.hel.fi/en/news/helsinki-in-winter-invites-you-to-enjoy-yourself-from-holiday-markets-to-new-years-celebrations), [Jólamarkaður Helsinki](https://www.hel.fi/fi/uutiset/tuomaan-markkinat-tarjoaa-jouluisia-elamyksia-kaikille-aisteille), [Hesperianpuisto](https://palvelukartta.hel.fi/en/unit/20924)
+
+### Endurkeyrsla og sannprófun
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1
+python -m unittest discover -s tests/nearby -p 'test_*.py' -v
+node --check nearby-discovery.js
+node --check nearby-reviewed.js
+python -m json.tool nearby-reviewed.json >/dev/null
+git diff --check
+mkdir -p /workspace/work
+options=(--category events --category outdoors --skip-provider overpass
+  --skip-provider paris_events --skip-provider paris_markets --start 2026-11-29 --end 2026-12-13)
+python tests/nearby/provider-probe.py "${options[@]}" --place rome --place vatican --place naples \
+  --place trieste --place garda --place bol --place costa-adeje --place budapest \
+  --place copenhagen --place reykjavik --place paris --place munich --place helsinki \
+  --output /workspace/work/hug-lota7-europe.json
+python tests/nearby/provider-probe.py "${options[@]}" --place tokyo --place bangkok --place new-york \
+  --place sydney --place cape-town --place buenos-aires --output /workspace/work/hug-lota7-world.json
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+Öll 13 Python-hermiprófin stóðust. `/tests/nearby/reviewed.html` skilaði 22 staðnum athugunum við hverja af breiddunum 320, 393 og 1280 px í Chromium 156. Þær ná til raunverulegrar opinberrar gagnaskrár, dagatals, staðar- og radíussíu, opinberra tengla, gildistíma, endurtilraunar, lokunar og fyrri staðaleitar. `/tests/nearby/coverage.html` skilaði 114 staðnum athugunum við sömu breiddir. Kortaviðbrögð voru prófuð með hermdum kortakrókum. Þessi vafrapróf nota prufusamhengi og staðbundinn HTTP-miðlara. Innskráning, raunveruleg iPhone/iPad-tæki og dreifing voru utan prófunarinnar.
+
+Næsta skref er að fá samþykktan aðgang að vélrænu borgardagatali, sjálfvirkri endurnýjun yfirfarinna gagna og raunprófaðri sjálfstæðri leiðaveitu. Innleiðing fleiri borga, sjálfvirk sameining, fótboltaleikir, hjóla-/rafhjólaleiðir, dagsferðir, GPX og framboð hjá þjónustuaðilum bíða frekari staðfestingar. Vinnan og afhending hennar takmarkast við GitHub-vinnugreinina. Engin sameining, birting, Supabase-breyting eða skrif í ferðagögn.
+
+## Lota 8 — sjálfvirk söfnun og heimildatenging, 29. nóvember 2026
+
+Byggt á `f0469e0`. `tests/nearby/refresh-catalog.py` endurnýtir beiðnir, radíussíun og auðkenningarreglur úr veituprófinu. Það tekur við opinberum sýnishnitum og landskóða án þess að þurfa nýjan borgarlista í kóðanum. Hver veita og svæði fá sjálfstæða uppfærslu. Við bilun halda áður gildar færslur sínum fyrningardegi. Tómt svar frá veitu hreinsar fyrri samsetningu og ónotnæmt svar eyðir henni ekki. HTTP 429 stöðvar tengd köll í sömu keyrslu. Úttaki er skipt út í einni aðgerð og samhliða keyrslur í sömu úttaksmöppu bíða hver eftir annarri. Tólið hafnar því að skrifa yfir handyfirförnu skrána.
+
+### Raunveitur
+
+| Flokkun | Færslur sem stóðust síun | Athugun á gæðum |
+| --- | ---: | --- |
+| Markaðsstaðir | 55 | Sérflokkun, land, hnit og OSM-auðkenni. Engir opnunardagar leiddir af staðaskráningu |
+| Hjólaleigur | 92 | Flokkun leigu, þar á meðal skráðar borgarhjólaleigur. Framboð er óstaðfest |
+| Bátaleigur | 17 | Sérstök fyrirspurn kemur í veg fyrir að hjólaleigur fylli úrtakið |
+| Friðlýst náttúrusvæði | 32 | Nákvæmur veituflokkur og OSM-heimild. Færslurnar merkja svæði |
+
+Alls 196 færslur í `nearby-generated.json` frá Kaupmannahöfn, París, Helsinki, Ljubljana og Sydney. Sérstaka náttúruleitin og leiguleitirnar gáfu nothæf svör í öllum fimm borgunum. Leitin í Ljubljana notaði staðlaða landskóða- og hnitaleið, án sérkóða fyrir borgina. Gagnasafnið nær yfir afmörkuð leitarsvæði í kringum þessi fimm miðjuhnit. [Geoapify Places og skilmálar um endurnotkun](https://www.geoapify.com/places-api/)
+
+Sjálfvirka borgarviðburðaleiðin er komin fyrir París Data og Helsinki Linked Events. Hermipróf ná til staðbundins almanaksdags, niðurfelldra viðburða, staðsetningar, frumheimildar og höfnunar á óljósum margra daga færslum. Rauntilraunir fengu áfram netvillu á þessari vinnuvél. Gönguleiðaveiturnar BRouter og Waymarked Trails fengu CONNECT 403. Í appinu halda sex yfirfarnar færslur frá lotu 7 áfram að þjóna París og Helsinki. [Paris Data](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/information/), [Linked Events Helsinki](https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta), [BRouter](https://brouter.de/essbee/)
+
+### App og heimildir
+
+`nearby-reviewed.js` les báðar opinberu skrárnar frá sama hýsli eftir þörfum. Appið sýnir niðurstöður úr tiltækri skrá þótt hin bregðist og birtir stöðu ef hluti gagna er óaðgengilegur. Það síar eftir radíus, landi og gildistíma og hreinsar endurteknar færslur með samhljóða heimild, eða sama markaðsheiti innan lítillar fjarlægðar. Markaðsstaðir, leigur, friðlýst svæði og yfirfarnar gönguleiðir hafa sínar flokkamerkingar. Geoapify- og OpenStreetMap-merkingar fylgja sjálfvirku staðagögnunum.
+
+Færslur með Wikidata-auðkenni fara í fyrirliggjandi Wikimedia-auðkenningar- og myndaflæði. Þegar heiti, Wikidata-auðkenni og hnit samsvara sýnir appið tengil í íslenskan fróðleik ef til er, annars merkt enskt efni þegar það er til. Myndir fylgja fyrri kröfum um samsvörun, höfund, leyfi og Commons-uppruna. Raunathugun á tveimur færslum fann enskar tengingar fyrir Paddy’s Markets og Marché aux fleurs Reine-Elizabeth-II. Sú síðarnefnda hafði Commons-mynd með CC BY 2.0, höfundarskráningu og MediaInfo-svari. Inngangar fróðleikskaflanna og fyrirliggjandi Napólí-efni halda fyrri útfærslu. [Paddy’s Markets í Wikidata](https://www.wikidata.org/wiki/Q7123382), [Marché aux fleurs í Wikidata](https://www.wikidata.org/wiki/Q3289836)
+
+### Prófanir og staða
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py'
+node --check nearby-reviewed.js
+node --check nearby-discovery.js
+node --check nearby-photos.js
+python -m json.tool nearby-generated.json >/dev/null
+git diff --check
+python tests/nearby/refresh-catalog.py --area DK,55.6761,12.5683 --area FR,48.8566,2.3522 \
+  --area FI,60.1699,24.9384 --area SI,46.0569,14.5058 --area AU,-33.8688,151.2093 \
+  --output /workspace/work/hug-lota8-generated.json
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+Öll 16 Python-prófin stóðust. `/tests/nearby/reviewed.html` skilaði 24 staðnum athugunum við 320, 393 og 1280 px í Chromium. Þar var meðal annars prófuð ný borg með stýrðu svari, tvítekningar, afmörkun heimilda, biluð skrá og val íslensks fróðleiks. `/tests/nearby/coverage.html` skilaði aftur 114 staðnum athugunum við hverja þessara breidda. Kortaviðbrögð voru prófuð með hermdum kortakrókum. Raun-iPhone/iPad bíður. Skönnun á breytingunum fann engin leynigildi. Breytingarnar eru í appskrám Uppgötva, opinberri gagnaskrá, prófunarforritum og þessari stöðuskrá.
+
+Sjálfvirk söfnun er keyranleg á hvaða skilgreindu opinberu hnitum sem er. Regluleg keyrsla, samfelld Evrópu- eða heimsþekja og sjálfvirk leit frá ósöfnuðum áfangastað bíða áfram. Leiðarflokkurinn þarf vélræna leiðaveitu og raunpróf á leiðarlínu. Borgarviðburðir bíða fyrsta heppnaða auðkennislausa API-svars, og markaðsdagar og miðaframboð bíða prófa. Staðir, matur, vefmyndavélar og hagnýt þjónusta halda stöðu fyrri lota. Breytingunum var ýtt eingöngu á vinnugrein. Engin birting, sameining, Supabase-breyting eða skrif í ferðagögn.
+
+## Lota 9 — leit á óþekktum áfangastað og regluleg endurnýjun, 30. nóvember 2026
+
+Byggt á `45e678e`. Lesin voru vinnuskjölin og tengdar reglur um gagnaveitur, gæði og varðveislu. Lota 9 bætir við staðbundinni, lesvarinni HTTP-prófunarþjónustu með sama uppruna og appið. Hún endurnýtir fyrirliggjandi veitupróf og söfnunarkóða.
+
+### Virkni og takmörk
+
+- Nýr áfangastaður getur fengið lifandi leit þegar notandi opnar flokk. Endapunkturinn `nearby-live` notar flokk, hnit námunduð í tvo aukastafi, radíus og valfrjálsan landakóða. Hann tekur ekki við ferða- eða notandaauðkenni, vafrakökum eða óumbeðnum vefslóðum. Vafrinn síar aftur með nákvæmum radíus. GPS-hnit fara ekki um þessa nýju leið. API-lyklar eru áfram eingöngu í ferli þjónustunnar.
+- Viðburðir, útivist og vefmyndavélar geta leitað um nýju þjónustuna. Fyrirliggjandi aðalleit staða, matar og hagnýtrar þjónustu heldur forgangi. Almenn leit án undirsíu getur notað nýju varaleitina við villu eða tómt svar. Fyrirliggjandi flokkasíur og síðuskipting fá sama flæði og áður.
+- Hvort tveggja, yfirfarin skrá og sjálfvirk skrá, er áfram tiltækt fyrir viðburði og útivist. Markaðsstaðir eru sýndir með eigin merkingu þegar dagsett dagskrá er ótiltæk. Skrá um lifandi spilara frá Windy segir aðeins frá því sem veitan skráir. Appið heldur hinum samþykktu merkingum fyrir skráðan stað, upphafspunkt leiðar og leigu.
+- Skyndiminnið geymir allt að 128 veitu-/svæðissamsetningar í vinnsluminni. Bakgrunnskeyrsla athugar á mínútu fresti hvort endurnýja þurfi svæði sem voru notuð síðasta sólarhring, allt að fjögur í hverri umferð. Ferskleiki er eftir veitu, til dæmis 5 mínútur hjá Windy og 6 klukkustundir hjá Geoapify. Tóm svör eru vistuð í 10 mínútur. Við bilun eru eldri færslur merktar og birtar fram að hörðum gildismörkum. Stjórnun leyfir 18 köll á mínútu og 240 á UTC-sólarhring á hvert veitulyklasvið á hvert ferli. Samhliða sóknir á sömu samsetningu eru sameinaðar og HTTP 429 virkjar bið með `Retry-After` þegar það fylgir. Teljarar og skyndiminni lifa innan ferlisins.
+- Heimildaleit Wikimedia nýtist nú einnig fyrir fyrirliggjandi staðaleit þegar færslan inniheldur Wikidata-auðkenni. Fyrri samsvörun á nafni, auðkenni og hnitum gildir, ásamt leyfis- og höfundarskilyrðum Commons. Fróðleikstengill velur íslensku fyrst og merkir ensku sérstaklega. Breytingin bætir tenglum við staðfesta heimild og felur ekki í sér sjálfvirka ritun sögu.
+
+### Raunpróf
+
+Prófuð voru fjögur ný sýnisleitarsvæði án borgarlista í kóðanum. Tölurnar eru gildar færslur úr staðbundna endapunktinum fyrir 5 km leit með 1 km öryggisauka vegna námundunar. Vafrinn beitir síðan nákvæma radíusnum. Þetta er úrtak með gæðasíun á auðkenni, flokkun, hnit og heimild.
+
+| Svæði | Áhugaverðir staðir | Markaðsstaðir | Matur og drykkur | Útivist og leigur | Vefmyndavélar | Hagnýtt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Innsbruck | 25 | 4 | 25 | 25 | 24 | 16 |
+| Funchal | 25 | 4 | 14 | 3 | 4 | 7 |
+| Bergen | 25 | 1 | 25 | 25 | 22 | 18 |
+| Montevideo | 25 | 14 | 25 | 8 | 1 | 21 |
+
+Aðskilið raunpróf í Innsbruck með Geoapify ótiltækt skilaði 22 staðafærslum frá OpenTripMap. Auðkenni og radíus voru prófuð. Sýnishorn úr sama flæði var endurkeyrt í Chromium með staðbundnu sama-uppruna tengi í stað hermdrar veitu. Raunflæðið birti markaðsstaði og Windy-skráningar og merkti vantaða dagsetta dagskrá.
+
+Ný tilraun í Overpass á leyfðu léni, með venjulegri POST-beiðni, náði CONNECT 200 en fékk HTTP 406. Dagsetta viðburðaúrtakið bíður enn aðgangs að Paris Data og Helsinki Linked Events. Skráning Fáilte Ireland gefur til kynna opið leyfi og staðsetningar- og dagsetningarreiti. Niðurhalsendapunktur hennar og opna Come Alone-veitan fengu CONNECT 403 í vinnuvélinni og voru því látin bíða framhaldsprófa. Leiguskráningar og friðlýst svæði ná yfir hluta útivistar. Vélrænar gönguleiðir þurfa heppnað leiðarpróf og heimildastaðfestingu. [Fáilte Ireland](https://data.gov.ie/en_GB/dataset/dbb0dc5c-370e-48d4-a89b-650cd7cead4f/resource/61b9eab1-45a6-41be-9c4b-80496b544de0), [Come Alone](https://comealone.app/developers/), [OpenTripMap](https://dev.opentripmap.org/product)
+
+### Endurkeyrsla
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py'
+node --check nearby-discovery.js
+node --check nearby-reviewed.js
+git diff --check
+PYTHONDONTWRITEBYTECODE=1 python tests/nearby/live-discovery.py --port 8766
+curl 'http://127.0.0.1:8766/nearby-live?category=events&lat=47.27&lon=11.40&radius=5&country=AT'
+```
+
+21 Python-próf stóðust, m.a. samhliða beiðnir, kvótaþak, HTTP 429, tómt svar, tímamörk, regluleg endurnýjun, hörð fyrning og OpenTripMap-varaleit. Chromium skilaði 26 stýrðum athugunum á nýja flæðinu, 114 fyrri varðveisluathugunum og 5 samþættum raunathugunum, hverju sinni við 320, 393 og 1280 px. Kortaviðbrögð voru prófuð með stýrðum kortakrókum og raun-iPhone/iPad þarf síðar.
+
+`live-discovery.py` hlustar aðeins á `127.0.0.1`. Staðbundið sama-uppruna tengi vísar `nearby-live` í þjónustuna. Núverandi stöðugi vefhýsill þarf samsvarandi leið fyrir virka söfnun, eða notar fyrirliggjandi skrár og veitur. Bakgrunnsuppfærsla er virk meðan þetta ferli er í gangi. Engin ný hýsing eða dreifing var virkjað. Full dagsett viðburðaþekja, almenn göngugögn og full sjálfvirk efnisþekja eru áfram opin. Breytingarnar takmarkast við vinnugreinina og leynigildaskönnun er framkvæmd fyrir ýtingu.
+
+## Lota 10 — leiðir, heimildastudd saga og tækjaprófun, 30. nóvember 2026
+
+Byggt á `771d22c` á `codex/hug-03-04-coverage`. Lesin voru vinnuskjölin og viðeigandi ákvæði verkefnalista um heimildir, göngu- og hjólaleiðir og varðveislu. Sérstök afhending Vinnsluspjalls 6 var áfram ótiltæk.
+
+### Veitur og gögn
+
+- Geoapify Routing stóðst tvö raunpróf með tveimur opinberum endapunktum í hvoru. Gönguleið í Dólómítafjöllum var 3.949 m, með 268 línumótum og 31/12 m fráviki við endapunkta. Hjólaleið við Konstanz var 4.738 m, með 195 línumótum og 26/146 m fráviki. Nýtt prófunartól hafnar rofinni línu, ógildum hnitum, of miklu fráviki frá tiltækum endapunktum og ósamræmi í lengd. Þetta sannreynir reiknaðar leiðarlínur á sýnisstöðum. Aðgengi, öryggi og opinber leiðamerking standa utan prófsins. [Geoapify Routing](https://apidocs.geoapify.com/docs/routing/routing/)
+- Viðbótarleið sem notar Wikipedia og Wikidata fyrir skráðar göngu- og hjólaleiðir er útfærð sem stillanleg prufa. Hún krefst skýrrar Wikidata-tegundar og samsvörunar hnita við Wikipedia. Tilvísunarpunktur í appi fær heimild og sérstaka merkingu. Raunleit skilaði frambjóðendum og Wikidata-tegundir voru lesnar fyrir Laugaveg, West Highland Way og EV6. Enda-í-enda keyrslan fékk HTTP 429. Prufan er óvirk sjálfgefið og notar tvö kvótaköll þegar hún er virkjuð. [Wikidata Laugavegur](https://www.wikidata.org/wiki/Q151268), [Wikidata EV6](https://www.wikidata.org/wiki/Q3060537)
+- OpenAgenda birtir dagsetningar og staðsetningu, meðal annars fyrir opinber dagskrársöfn Toulouse og Bordeaux. Birtur gagnastaðall er tiltækur en API-aðgangur fékk CONNECT 403. Markaðsskrá Brussel inniheldur staðsetningar og skráða opnunartíma. Sama netgátt stöðvaði vélrænt próf. Menningarstaðaskrá Brussel er staðaskrá og staðfestir enga viðburðadagsetningu. Fyrri varaleiðir halda áfram. [OpenAgenda JSON](https://developers.openagenda.com/en/evenements/export-json/), [Toulouse](https://openagenda.com/en/toulouse), [Markaðir Brussel](https://opendata.brussels.be/explore/assets/marches-plein-air-vbx/view/)
+
+Nýtt raunúrtak á tveimur áfangastöðum sem standa utan borgarlista. Tölurnar eru samþykktar færslur við þjónustuendapunkt fyrir 5 km leit með 1 km námundunarauka. Nákvæm fjarlægð er áfram síuð í viðmótinu.
+
+| Áfangastaður | Staðir | Markaðsstaðir | Matur | Útivist og leigur | Vefmyndavélar | Hagnýtt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Aarhus | 25 | 1 | 25 | 6 | 5 | 11 |
+| Valparaíso | 25 | 5 | 25 | 6 | 2 | 17 |
+
+Markaðsfærslur gefa ekki dagsetta dagskrá. Hermipróf ná til reglulegrar endurnýjunar, samhliða beiðna, tóms svars, útrunninna gagna, villu og kvótatakmörkunar. Viðmótið sýnir nú kvótastöðu sérstaklega og býður handvirka endurtilraun þegar leitin er tóm vegna tímabundinnar þjónustuvillu.
+
+### Staðarsaga og heimildir
+
+Nákvæm samsvörun á Wikidata-auðkenni, heiti og hnitum opnar fyrir hnitmiðaðar íslenskar staðreyndalínur um upphaf eða opinbera opnun. Aðeins ótvírætt ár með tilvitnun í heimild er birt. Færslan vísar í nákvæma Wikidata-eigind. Ósamhljóða ár og dagsetningar án heimilda birtast ekki. Fyrirliggjandi myndasíun fyrir rétt viðfangsefni, höfund, leyfi og uppruna heldur sér. Wikidata-raunsvör fyrir Louvre og Eiffelturninn sýndu tímasetningar með heimildum. Íslensk heiti og tilvísanir voru prófuð í vafra með stýrðum svörum. [Louvre P1619](https://www.wikidata.org/wiki/Q19675#P1619), [Eiffelturninn P571](https://www.wikidata.org/wiki/Q243#P571)
+
+### Hýsing og einangrað umhverfi
+
+GitHub staðfesti `main` sem sjálfgefna grein. Fyrri skjöl tilgreina GitHub Pages. Opinbera Pages-slóðin fékk CONNECT 403 frá vinnuvélinni og núverandi Pages-birtingarstilling var ótiltæk í GitHub-tenglinum. Kyrrstæð Pages-hýsing styður ekki Python-lesferlið. Þessi grein bætir við valfrjálsum HTTPS-endapunkti í HTML og nákvæmri CORS-afmörkun í lesþjónustunni. Lyklarnir eru eingöngu á þjóninum. Núverandi HTML-reitur er tómur og heldur sama uppruna. Hægt er að tengja þjónustu á fyrirliggjandi HTTPS-hýsli síðar án breytinga á Supabase. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
+
+`tests/nearby/device-server.py` og tækjasýnin endurnýta raunverulega Uppgötva-einingu og stíla með tilbúnum áfangastöðum. Serverinn afhendir eingöngu leyfðar prófunarskrár, setur CSP með söfnun innan eigin uppruna og hafnar appforsíðu og `.git`-slóðum. Hann býður staðbundinn ham og sérstaklega valinn LAN-ham fyrir Safari á eigin tölvu og tæki á sama neti. Engar viðskiptatengingar, innskráning eða lyklar eru nauðsynleg. Kortaviðbrögð eru hermd. Uppsetning og prófskref eru í `tests/nearby/README.md`.
+
+### Lokaprófanir
+
+- `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py'` skilaði 26 staðnum prófum. Viðbæturnar ná til leiðarlína, samræmingar Wikipedia/Wikidata, CORS gegn röngum uppruna og tækjaprófunargagna.
+- `node --check` fyrir breyttar JavaScript-skrár og `git diff --check` stóðust.
+- Fyrirliggjandi `reviewed.html` skilaði 27 og `coverage.html` 114 staðnum Chromium-athugunum við hverja breidd, 320, 393 og 1280 px. Einangraða tækjasýnin skilaði 11 athugunum við hverja breidd, 393, 768 og 1024 px. Hún var prófuð í Chromium. Raunpróf á Safari í iPhone og iPad bíður.
+- Lota 10 er afmörkuð við vinnugreinina. Engin hýsing, dreifing, sameining, áskrift, Supabase-breyting eða skrif í raunveruleg ferðagögn.
+
+## Lota 11 — prófunarferð, dönsk matarmenning og opnar dagskrár, 30. nóvember 2026
+
+Byggt á `ad7b3ce`. Wikimedia-flæði, fyrirliggjandi veitupróf, einangraða tækjasýnin og varðveisluflæði voru endurnýtt. Gildandi ákvarðanir um íslenskt efni, myndir, framboð og HUG-03/04 voru hafðar til hliðsjónar. Sérstök afhending Vinnsluspjalls 6 er áfram ótiltæk.
+
+### Gagnaveitur og leiðir
+
+- OpenAgenda-lesari hefur verið tengdur valfrjálst við lesþjónustuna. Hann tekur við yfirförnum opinberum dagskrám úr þjónustustillingu án breytinga á borgarlista í vafranum. Gögn þurfa skráðan útgefanda, opinbert leyfi, samsvarandi dagskrárauðkenni, gild hnit og staðfestan staðardag. Niðurfelldar, ósamsvarandi og óljósar margra daga færslur eru felldar út. Útgefandi og heimild fylgja niðurstöðu. Prófin herma gilt svið, leyfi og nákvæma dagsetningu. JSON-útflutningurinn fékk CONNECT 403 við raunpróf og sjálfgefin þjónusta er án slíkra dagskráa. [OpenAgenda JSON-útflutningur](https://developers.openagenda.com/en/evenements/export-json/), [Bordeaux Métropole](https://openagenda.com/fr/bordeaux-metropole)
+- Lifandi viðburðagögn Livesic, ferðaþjónustugögn Open Data Hub og hjólaleitarendapunktur Cycling Commons voru könnuð sem nýjar veitur. Vinnuvélin fékk CONNECT 403 fyrir hvert sýniskall. Eyjarstjórn Tenerife gefur út merktar göngu- og hjólaleiðir á GeoJSON-sniði. CONNECT 403 hindraði CKAN-raunpróf. Gagnaveiturnar eru skráðar sem næstu kostir út frá birtum skjölum. [Livesic](https://livesic.com/datos-abiertos), [Open Data Hub](https://docs.opendatahub.com/use-data/content-api/reference/), [Cycling Commons](https://cyclingcommons.org/developers), [Leiðaskrá Tenerife](https://datos.tenerife.es/es/datos/conjuntos-de-datos/itinerarios-de-la-isla-de-tenerife)
+- Wikipedia og Wikidata gefa ólík hnit fyrir Laugaveg/Q151268. Fyrri gæðareglan útilokaði þá niðurstöðu í nýju raunprófi. Skráð leið heldur tilvísunarpunkti og heimild. Reiknuð leið á milli punkta fær sérstaka tegund og ferðamáta í leiðarprófinu. Geoapify-hjólaleit frá Garda í átt að Bardolino skilaði 3.800 m samfelldri línu með 146 hnitapunktum og 26/16 m fráviki í endum.
+- Marché Bastille birtir staðfesta venjulega opnunardaga með tilvísun til markaðarins fyrir frávik. Venjuleg vikudagskrá fær áfram aðra merkingu en dagsettur viðburður. [Markaður Bastille](https://www.paris.fr/lieux/marche-bastille-5477)
+
+### Raunúrtak allra sex flokka
+
+Raunúrtak beint í lesþjónustuna með 5 km leit og 1 km námundunarauka. Tölurnar sýna færslur sem stóðust vélsíun. Mantova var valin með hnitum og landskóða utan skilgreinds borgarlista.
+
+| Áfangastaður | Staðir | Markaðsstaðir | Matur | Útivist og leigur | Vefmyndavélar | Hagnýtt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Napólí | 25 | 11 | 24 | 1 | 5 | 15 |
+| Róm | 25 | 19 | 25 | 6 | 9 | 18 |
+| Costa Adeje, Tenerife | 14 | 7 | 25 | 12 | 3 | 10 |
+| Garda | 10 | 1 | 25 | 6 | 6 | 6 |
+| Kaupmannahöfn | 25 | 6 | 24 | 23 | 0 | 14 |
+| Mantova | 25 | 0 | 22 | 4 | 1 | 17 |
+
+Windy skilaði tómu svari í Kaupmannahöfn. Markaðsveita skilaði færslum sem stóðust ekki síun í Mantova. Útivistarniðurstöður eru leigur og náttúrusvæði í þessu fylki. Dagsett dagskrá var óstaðfest í raunúrtakinu.
+
+### Menning, myndir og tækjapróf
+
+Nýr yfirfarinn Kaupmannahafnarkafli í `nearby-food-data.js` fjallar á íslensku um smørrebrød, frikadeller, flæskesteg og snaps/akvavit. Opinberir matseðlar Schønnemann styðja afmarkaðar upplýsingar um stað og drykki. Tvær Commons-myndir voru skoðaðar og fylgja með höfundi og leyfi. Myndirnar sýna viðkomandi rétt. Próf með samanburði við `ad7b3ce` staðfesti óbreytt Napólí-efni og allar átta fyrri myndaskráningar. SHA-256 gildi allra tíu JPEG-mynda stemma. [VisitDenmark](https://www.visitdenmark.com/denmark/things-to-do/eat-drink/traditional-danish-food), [Schønnemann](https://www.restaurantschonnemann.dk/en/menu/), [Smørrebrød, Nillerdk](https://commons.wikimedia.org/wiki/File:Sm%C3%B8rrebr%C3%B8d_4.jpg), [Frikadeller, Kenneth Jorgensen](https://commons.wikimedia.org/wiki/File:Frikadeller.jpg)
+
+Einangraða prófunarferðin nær til Napólí, Rómar, Tenerife, Garda, Kaupmannahafnar og Parísar. Hún notar samþykktu Uppgötva-eininguna, tilbúin veitusvör og innfelldu matarmyndirnar. Hún sýnir skráða leið í leitinni og hermda reiknaða leið í sérstöku prófi. LAN-hýsing á tölvu sem er á sama Wi-Fi og Safari-tækið er ókeypis og krefst engrar opinberrar birtingar. `python3 tests/nearby/device-server.py --lan` birtir slóðina. [Prófunarleiðbeiningar](tests/nearby/README.md)
+
+### Lokaprófanir
+
+`PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/nearby -p 'test_*.py'` skilaði 28 staðnum prófum. `node --check`, JSON-lestur og `git diff --check` stóðust. Chromium skilaði 27 stýrðum athugunum á yfirförnu flæði og 114 varðveisluathugunum við hverja af breiddunum 320, 393 og 1280 px. Einangraða tækjasýnin skilaði 20 athugunum við hverja af breiddunum 393, 768 og 1024 px. Raunpróf á iPhone og iPad bíða. Lokaskönnun fer fram fyrir ýtingu. Vinnan er eingöngu á GitHub-vinnugreininni. Engin opinber birting, gjaldskyld þjónusta, sameining, breyting á Supabase eða skrif í raunveruleg ferðagögn.
+
+## Viðgerð á LAN-tækjaprófi, 30. nóvember 2026
+
+Grunncommit `ba622aa`. Notandi komst að þjóninum á raunverulegum iPhone en fékk tómt JSON í Safari á `/` og `/uppgotva-tengiprof.html`. MacBook með Python 3.9.6 skráði einnig `ConnectionResetError` (errno 54).
+
+Á grunncommit endurgerði HTTP-próf `404 application/json` með `{}` á `/uppgotva-tengiprof.html`. `/` svaraði með 302 og eftir áframsendingu skilaði `/fresh/` HTML í vinnuumhverfinu. Tóma svarið á `/` var ekki endurgert þar. Stýrt TCP-rof við lestur hauslína endurgerði sams konar undantekningu á Linux (errno 104). Fyrri villumeðhöndlun náði aðeins til skrifa á svarbol.
+
+- `tests/nearby/device-server.py` skilar nú einangruðu HTML beint á `/` og `/uppgotva-tengiprof.html`. Hlutfallslegar slóðir að JavaScript, CSS og tilbúnum gögnum virka bæði frá inngönguslóðunum og undir sviðsmyndum. `HEAD` skilar réttum hausum. Þjónninn afgreiðir eðlilegt tengingarrof í beiðnimeðhöndlun og heldur áfram að svara.
+- `tests/nearby/device.js` notar nú `new Response(...)` fyrir hermd Wikimedia-svör, svo þau virki í vöfrum án `Response.json()`. `tests/nearby/test_routes_and_device.py` prófar HTTP-svör, MIME-gerðir, tengingarrof og lokun á slóðum að appforsíðu og `.git`. `tests/nearby/README.md` skráir uppfærð ræsiskref og slóð.
+- `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/nearby -p 'test_*.py'` skilaði 31 staðnu prófi í Python 3.12.14. Í Python 3.9.6 stóðust öll sex prófin í `test_routes_and_device.py`. Ræst var með `--lan` í 3.9.6 og athugað að báðar inngönguslóðir og `/fresh/` skiluðu HTTP 200 og réttu HTML. Stýrt TCP-rof skilaði engri villurakningu og næstu beiðnir tókust. Fjögur eldri dagsetningapróf veitusvara brugðust í heildarsafninu á 3.9.6, bæði á grunncommit og eftir viðgerð.
+- Chromium með `Response.json()` fjarlægt skilaði 20 staðnum athugunum á tækjasýninni við hverja breidd, 393, 768 og 1024 px, gegn þjóninum á Python 3.9.6. Fyrirliggjandi `reviewed.html` skilaði 27 og `coverage.html` 114 staðnum athugunum við hverja breidd, 320, 393 og 1280 px. `node --check tests/nearby/device.js` og `git diff --check` stóðust.
+
+Næsta staðfesting er endurpróf á iPhone í Safari eftir að eldri þjónn hefur verið stöðvaður og ný útgáfa ræst með `python3 tests/nearby/device-server.py --lan`. Slóð á MacBook með sama Wi-Fi-vistfang er `http://10.0.1.65:8765/uppgotva-tengiprof.html`. Fyrirsögnin er **Uppgötva nágrennið — tækjapróf**.
+
+## Sjálfvirk heimildatenging áfangastaða — 30. nóvember 2026
+
+Grunncommit `28d421a`. Notandi staðfesti að LAN-prófun opnaðist á iPhone og að Napólí og Kaupmannahöfn virkuðu í sýninni. Róm fékk skilaboðin „Ekki tókst að tengja áfangastaðinn örugglega við heimild.“ Fyrra samþykki Napólí, þar á meðal afmörkuð U158-01-staðfesting, er viðmið. Sérstök afhending Vinnsluspjalls 6 var áfram ótiltæk.
+
+### Orsök og breytingar
+
+- Sjálfgefna tækjasýnin hermdi aðeins Wikimedia-auðkenni Napólí og Kaupmannahafnar. Róm gat því ekki fengið auðkenni þar. Í raunprófi gaf íslenska Wikipedia `Q220` og Wikidata EntityData staðfesti nafnið Róm, nálæg hnit og Ítalíu sem land með forgangsyfirlýsingu. Wikidata Action API svaraði `maxlag` fyrir tafða WDQS-þjónustu. Ensk Wikipedia fann Costa Adeje þar sem íslensk grein fannst ekki.
+- `nearby-culture.js` reynir staðfestan Wikipedia-titil á íslensku og ensku, síðan afmarkaða Wikidata-nafnaleit á báðum tungumálum og enskan Wikipedia-leitarvísitölu þegar leitin gefur enga staðfesta samsvörun. Bein auðkennisgögn koma frá opinberu Wikidata EntityData með einfaldri CORS-beiðni. `wbgetentities` er varaleið við villu í gagnasvarinu. Nafn, auðkenni, land og heildstæð jarðhnit halda áfram að vera skilyrði. Styttra nafn úr kommuaðgreindu heiti krefst einnig skýrrar svæðistilvísunar í lýsingu Wikidata og hnits innan 2 km. Tvíræðar niðurstöður eru felldar út. Engin borgarregla var sett í appið.
+- Fróðleikslesari getur haldið áfram á ensku við bilun í íslenskri heimild og merkir tungumál. HTTP 429/503 stöðvar köll á viðkomandi lén og `maxlag` stöðvar viðkomandi API. `nearby-photos.js` hafði sömu háðni við `wbgetentities` við staðarmyndir og notar nú sama beina gagnasnið með varaleið. Fyrri 250 m regla fyrir staðarmynd, myndaleyfi, höfundur og staðfesting viðfangsefnis gilda áfram. `index.html` uppfærir skyndiminnisvísanir þessara tveggja skráa. Yfirfarið Napólí-efni og CSS eru óbreytt.
+- Afmörkuð `/sources/` tækjasýn sækir raunheimildir og leyfir Wikimedia-lénin sem kóðinn notar. Hún notar tilbúna áfangastaði og hermir staðaleit og kortaaðgerðir. Sjálfgefinn hermir heldur staðbundnu gagnaneti. Sjá [tækjaprófun](tests/nearby/README.md).
+
+### Staðfest raunpróf
+
+Chromium við 393 px sótti raunveruleg Wikipedia-, Wikidata- og Commons-svör úr `/sources/`. Engar svörunarbætur eða heimildagögn voru hermd fyrir þennan hluta. Chromium þurfti undanþágu fyrir TLS-vottorð Cloud-netgáttar í prófunarkeyrslunni. Vefkóðinn notar áfram hefðbundna TLS-sannprófun.
+
+| Áfangastaður | Staðfest Wikidata-auðkenni | Fróðleikur í Áhugaverðum stöðum | Mynd birt |
+| --- | --- | --- | --- |
+| Róm | `Q220` | 4 kaflar, íslenska og enska | Já í sérprófi |
+| Trieste | `Q546` | 4 kaflar, íslenska og enska | Já |
+| Búdapest | `Q1781` | 4 kaflar, íslenska og enska | Óstaðfest |
+| Madríd | `Q2807` | 4 kaflar, íslenska og enska | Já |
+| Costa Adeje, Tenerife | `Q2998365` | 2 kaflar á ensku | Já |
+| Tókýó | `Q1490` | 4 kaflar, íslenska og enska | Já |
+| Montevideo | `Q1335` | 4 kaflar, íslenska og enska | Óstaðfest |
+
+Sérpróf í Róm staðfesti að sameiginlegi auðkennarinn skilaði mynd og heimildastuddum texta í öllum fjórum fróðleikssýnum. Áhugaverðir staðir sýndu 4 kafla, Viðburðir og markaðir 1, Matur og drykkur 2 og Afþreying og útivist 1. Napólí sýndi áfram 7 yfirfarin matar-/drykkjaatriði með mynd og Kaupmannahöfn 4 með mynd. Sýndar heimildir eru m.a. [Róm á íslensku](https://is.wikipedia.org/w/index.php?oldid=1985405), [Róm á ensku](https://en.wikipedia.org/w/index.php?oldid=1388505652) og [Costa Adeje á ensku](https://en.wikipedia.org/w/index.php?oldid=1256581602). Almennir heimildaúrdrættir staðfesta hvorki dagsetta viðburði né matseðla. Nýir áfangastaðir eru áfram mislangt frá efnisviðmiði Napólí.
+
+Vefmyndavélar og Hagnýtt nálægt mér hafa engan fróðleikskafla sem kallar á áfangastaðaauðkennarann. Afmarkað raunpróf gegn lesþjónustunni, 5 km með 1 km námundunarauka, skilaði gildum færslum í öllum sex leitarflokkum. Í röð staðir/markaðsstaðir/matur/útivist/myndavélar/hagnýtt voru þær **25/25/25/29/25/9 í Madríd** og **25/8/25/25/25/15 í Tókýó**. Tvær útivistarveitur voru tómar í Tókýó og hjólaleigur skiluðu færslum. Dagskrárþekja, skráðar leiðalínur, undirflokkar aðalleitar og virk spilun eru áfram utan þess prófs.
+
+### Hermipróf og næsta staðfesting
+
+- `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/nearby -p 'test_*.py'` skilaði 31 staðnu prófi á 3.12.14. Sex leiða- og tækjapróf stóðust á 3.9.6. `node --check` og `git diff --check` stóðust.
+- Í Chromium við 320, 393 og 1280 px stóðust `culture.html` 9, `reviewed.html` 27 og `coverage.html` 114 athuganir á hverri breidd. Ný fróðleikspróf ná til staðfests svæðisheitis, röngs lands og hnita, tvíræðni, enskrar varagreinar við 429 og sjálfstæðrar leitar við `maxlag`. Tækjahermirinn stóðst 20 athuganir við hverja breidd 393, 768 og 1024 px með `Response.json()` fjarlægt.
+- Næsta raunstaðfesting er Róm í Safari á uppfærðu `/sources/` á iPhone. iPhone-próf notanda fyrir viðgerðina gildir um fyrri herminn. Engar breytingar á `main`, opinberri birtingu, Supabase eða raunferðagögnum.
+
+## Íslenskur fróðleikur og vinsælir staðir — 30. nóvember 2026
+
+Grunncommit `fdf760c`. Notandi staðfesti að myndir, fróðleikur og heimildir birtust í Róm í Safari á raunverulegum iPhone. Sú staðfesting gildir um fyrri `/sources/`-sýn. Nýrri fyrirmæli krefjast íslensku í öllum sambærilegum fróðleiksköflum, fræðsluefnis við rétta fyrirsögn og stakra staðarspjalda. Yfirfarið Napólí-efni og framsetning eru viðmið.
+
+- Sameiginlegt val í `nearby-culture.js` notar efnisfyrirsögn hvers úrdráttar, sértækt val fyrir fjóra fróðleiksflokka og útilokar endurteknar málsgreinar og samhljóða langar setningar. Kafli um drykki endurnýtir ekki almenna matargerðarmálsgrein vegna stakra orða. HTML birtir íslenskan texta. Ef þýðing á viðeigandi enskum texta vantar birtist skýring á íslensku með frumheimildartengli. Birt vélþýðing fær merkta upprunalega útgáfu og leyfi.
+- **Vinsælir staðir** sækir allt að þrjú aðskilin spjöld á eftirspurn. Frambjóðendur koma úr Wikipediatenglum í viðeigandi köflum, með afmarkaðri Wikimedia-hnitaleit sem varaleið út frá opinberum Wikidata-hnitum. Auðkenni, tegund, land, 15 km svæði og samsvörun Wikipediu- og Wikidata-hnita innan 250 m eru skilyrði. Sýnishorn velja íslenska greinarsögu eða heimildastudd ártöl. Myndir halda Commons-staðfestingu, höfundarmerkingu og leyfistengli. Takmörkuð Colosseum-mynd féll á leyfissíu og annað ótvírætt P18-val stóðst. Nýir stílar afmarkast við staðarspjöldin og endurnýta uppsetningu Napólí.
+- Valfrjáls `POST /nearby-translate` og `--translation-model` í staðbundnu lesþjónustunum keyra CTranslate2/SentencePiece með OPUS-MT en→is. Hámark er 8 textabrot, 750 stafir í hverju, ein samtímis keyrsla og 512 skyndiminnisfærslur. Lesarinn hafnar óbreyttri þýðingu eða breyttum tölustöfum. Prófun á eiginlegu líkani er ólokið. Hugging Face og niðurhalsgeymsla OPUS fengu CONNECT 403. Stillingar, uppsetning og staðbundin prófun eru í [README](tests/nearby/README.md#valfrjáls-þýðing-á-íslensku).
+
+### Þýðingarkostir
+
+| Leið | Staðfest lágmark og takmörk | Staða |
+| --- | --- | --- |
+| OPUS-MT en→is | Apache 2.0 og enginn veitukvóti í staðbundinni keyrslu. Hraði, minni og gæði ráðast af líkani og vél. | Valfrjáls tenging útfærð. Líkan ekki niðurhalað eða raunkeyrt í Cloud. [Líkan](https://huggingface.co/Helsinki-NLP/opus-mt-en-is) |
+| Azure Translator F0 | Íslenska studd og allt að 2 milljónir stafa á mánuði án gjalds í F0, með tímabundnum þjónustumörkum. | Kostur ef fyrirliggjandi F0-þjónusta er tiltæk. Enginn aðgangur stofnaður eða virk keyrsla prófuð. [Verð](https://azure.microsoft.com/en-us/pricing/details/translator/) · [Tungumál](https://learn.microsoft.com/azure/ai-services/Translator/language-support) · [Mörk](https://learn.microsoft.com/azure/ai-services/translator/service-limits) |
+| Google Cloud NMT | Fyrstu 500.000 stafir á mánuði með inneign. Virk greiðslustilling nauðsynleg og notkun umfram inneign getur kostað. | Skoðað í opinberum skjölum. Engin virkjun. [Verð](https://cloud.google.com/products/translate/pricing) · [Uppsetning](https://docs.cloud.google.com/translate/docs/setup) |
+| MyMemory | 5.000 stafir á dag nafnlaust, 50.000 með netfangi samkvæmt útgefanda. | Engin sjálfgefin samþætting samkvæmt fyrri ákvörðun. [Mörk](https://mymemory.translated.net/doc/usagelimits.php) |
+
+### Prófanir
+
+- Raunpróf Chromium á 393 px notaði Wikipedia, Wikidata og Commons í `/sources/`. Róm birti Colosseum, Forum Romanum og Pantheon með myndum. Fyrstu tvö spjöldin fengu staðfesta íslenska sögu og Pantheon heimild og skýra vöntunarmerkingu. Madríd birti þrjú safnspjöld með myndum og heimildastuddum upphafsárum. Tókýó birti þrjú staðarspjöld með heimildum. Mynd birtist á einu og saga beið framhalds. Engin ensk málsgrein birtist í þessum sýnum eða fjórum fróðleiksflokkum Rómar. Napólí sýndi áfram sjö yfirfarin atriði með myndum. Undanþága vegna Cloud-netgáttarvottorðs var bundin við Chromium-prófunina.
+- Python-safnið hafði 32 staðin próf á 3.12.14 og sjö leiða-/tækjapróf stóðust á 3.9.6. Endurkeyranleg `culture.html` skilaði 16 staðnum athugunum við 320, 393 og 1280 px og prófar m.a. hermda þýðingu, bann við erlendum frumtexta í sýn, rétt efni eftir flokkum, tvítekningar og eigin heimild staðarspjalds. Varðveisla `reviewed.html` (27) og `coverage.html` (114) stóðst við 320, 393 og 1280 px. Tækjahermirinn stóðst 20 athuganir við 393, 768 og 1024 px.
+- Næsta skref er að mæla gæði og afköst þýðingar á raunlíkani og prófa ný spjöld á iPhone. Gagnadýpt, myndir og saga eru breytileg eftir áfangastöðum. Engin virkjun í lifandi appi, sameining eða breyting á Supabase eða raunferðagögnum.
+
+## Heimildagæði, myndatilvísanir og fjöltyngd þýðing — 30. nóvember 2026
+
+Grunncommit `a57e1b8`. Notandi staðfesti sjálfvirka staðaleit, sjálfstæð spjöld og myndir í Róm í Safari á iPhone. Mat notanda á efnisgæðum var ófullnægjandi. Sú tækjastaðfesting gildir um grunncommit. Fyrri Napólí-afhending og ný fyrirmæli um fleiri þýðingarleiðir, vandaða íslensku og endurnýtingu réðu umfangi.
+
+### Breytingar og heimildir
+
+- Myndalínan sýnir stutt höfundarnafn, leyfi og beinan Commons-heimildartengil. Felliupplýsingar geyma fullan höfundartexta, myndarheiti, sérstaka tilvísun, réttindatilkynningu, upprunatengla og merkingu smámyndar. Stutt nafn er sótt í staðfesta Commons-, Flickr- eða höfundartengla þegar það á við. Samþykkt yfirfarið efni Napólí er óbreytt.
+- Fróðleikur sækir samhengi innan undirkafla um sögu, menningu og uppruna. Textaval vegur tímabil, hlutverk og sögulega atburði og forðast að setja almenna skilgreiningu í sögukafla. Kaflinn „Vissir þú að?“ getur haldið nafnsögu, táknum og sögnum með réttri merkingu. Þegar borgargrein er rýr getur „Saga og menning“ sótt sérstakt íslenskt dæmi úr staðfestu staðarspjaldi án þess að endurbirta sömu setningu.
+- Bætt er við afmörkuðum frumheimildatenglum sem fylgja tilvísun í textanum eða staðfestri Wikidata-staðhæfingu. Kóðinn styður heimsminjaskrá UNESCO, ítalska menningarminjaskrá, spönsk stjórnartíðindi og japönsku minjaskrána. Opinbera UNESCO-skráin var yfirfarin fyrir sögulega miðborg Rómar og opinberar skrár fyrir Prado og Tókýó-turninn. Beint HTTPS-svar ítölsku gagnaslóðarinnar var óstaðfest og Wikidata-tilvísun fylgir henni. [UNESCO](https://whc.unesco.org/en/list/91/) · [BOE Prado](https://www.boe.es/boe/dias/1962/03/09/pdfs/A03311-03313.pdf) · [Tókýó-turninn](https://kunishitei.bunka.go.jp/heritage/detail/101/00009591)
+
+### Þýðingarleiðir og gæðamat
+
+- Íslensk grein er í forgangi þegar hún gefur viðeigandi fróðleik. Næst er hugað að upprunatungumáli áfangastaðar ef stuðningur og grein eru til. Enska er viðbótarleið. Enskt og önnur erlend efni birtast í þýðingu eða með tengli í frumheimild og íslenskri vöntunarmerkingu. Þýðingar bera tilvísun í útgáfu og leyfi heimildar.
+- Lesþjónustan styður staðbundið Marian/OPUS-MT og fyrirliggjandi Azure Translator F0 sem óháða varaleið. Niðurstaða sem fellur á tölu-, sérnafna- eða valfrjálsu GreynirCorrect-fallprófi fer í næstu tiltæku leið. Niðurstöður sem standast virkar athuganir nýtast úr minni og valfrjálsu SQLite-skyndiminni eftir endurræsingu. Aðgangslykill er eingöngu á þjóni. Lesþjónustan takmarkar Azure við 100.000 stafi á UTC-mánuði í þeirri gagnaskrá. F0 býður 2 milljónir stafa samkvæmt Azure. Engin áskrift var stofnuð. [Uppsetning](tests/nearby/README.md#valfrjáls-þýðing-á-íslensku) · [Azure F0](https://azure.microsoft.com/en-us/pricing/details/translator/)
+- Stutt opinber dæmi á frönsku, spænsku og japönsku voru þýdd sem viðmið í þessari yfirferð og borin saman við frumheimildir. Þau héldu merkingu um þjóðsögn og árið 753 f.Kr., friðlýsingu Museo Nacional del Prado árið 1962 og byggingu, hæð og skráningu Tókýó-turnsins 1958, 333 m og 2013. Raunkeyrsla `reynir-correct` 4.3.1 samþykkti öll þrjú í fallprófinu, merkti spænska sérnafnið óþekkt án þess að breyta því og greindi „Mér langar“ frá „Mig langar“. Breyting á ártali féll á staðreyndavörn. Þetta mælir form- og fallpróf og samanburð við frumteksta.
+- Raunkeyrsla þýðingarvélanna sjálfra er óstaðfest. Skýjagáttin hafnaði niðurhali OPUS-MT frá CSC og Hugging Face með CONNECT 403. Beiðni Cloud Runtime um afmarkaða lénsheimild lauk án breytinga. Azure F0-lykill er ótiltækur. Bæði veituflæði, fleiri upphafstungumál, sjálfvirk bilunarvaraleið og endurnýting eru prófuð með stýrðum svörum. Samanburður á náttúruleika og merkingarheldni milli tveggja raunvéla bíður.
+
+### Prófanir í þessari lotu
+
+- Raunpróf í Chromium við 393 px notaði Wikipedia, Wikidata og Commons. Róm sýndi íslenskt samhengi um hlutverk borgarinnar, notkun Colosseum fyrir skylmingar og arfsagnir um stofnun Rómar. Colosseum, Forum Romanum og Pantheon sýndu stök spjöld með myndum og heimildum. Söguhluti Pantheon sýndi minjaskráningu. Í myndalínu borgarmyndar birtist „Bert Kaufmann“ og full skráning var áfram í fellihluta. Prado fékk opinbera friðlýsingartilvísun. Í Madríd og Tókýó vantaði enn íslenskt efni í suma kafla. Napólí sýndi áfram sjö yfirfarin matar- og drykkjaratriði með myndum. Undanþága vegna vottorðs Cloud-netgáttar var bundin við Chromium-prófunina.
+- `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/nearby -p 'test_*.py'` skilaði 35 staðnum prófum. Sjö leiða- og tækjapróf stóðust á 3.9.6. Python-prófin ná meðal annars til varaleiðar við breytt ártal, varðveislu sérnafna, atómísks Azure-þaks og skyndiminnis eftir endurræsingu. `culture.html` 20, `photo-credit.html` 5, `reviewed.html` 27 og `coverage.html` 114 stýrðar athuganir stóðust við 320, 393 og 1280 px. Tækjahermirinn skilaði 20 staðnum athugunum á hverri breidd 393, 768 og 1024 px.
+- Endurpróf á iPhone á nýjum myndatilvísunum og menningardæmum bíður. Lifandi app, Supabase og raunferðagögn voru utan keyrslunnar.
+
+## Raunpróf þýðinga og staðfest varaleit — 1. desember 2026
+
+Grunncommit `82e152f` á `codex/hug-03-04-coverage`. Þessi lota notar einangruðu lesþjónustuna og sjálfvirkar vafraprófanir. Fyrri iPhone-staðfesting gildir um commit `a57e1b8`.
+
+### Staðfest í raunkeyrslum
+
+- Þrjár óháðar ókeypis þýðingarvélar keyrðu á föstum útgáfum í GitHub Actions. OPUS-MT og HPLT voru prófaðar úr ensku og M2M100 úr ensku, frönsku, spænsku og japönsku. GreynirCorrect 4.3.1 fór yfir raunsvör og þau voru borin saman við frumtexta með tilliti til beyginga, sérnafna, ártala og merkingar. Engin vél náði efnisgæðaviðmiði Napólí í þessum sýnum. [Fyrsta keyrsla](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/46712142294) · [Samanburður þriggja véla](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/46712811647)
+
+| Vél | Stóðst hert sjálfvirkt próf | Niðurstaða efnisyfirferðar |
+| --- | ---: | --- |
+| OPUS-MT | 0 af 3 | Ruglaði saman lýðveldi og keisaraveldi, þýddi heimsminjastað sem safn og sleppti hæð. |
+| M2M100 | 1 af 6 | Felldi brott merkingu þjóðsagnar, skemmdi sérnafn Prado og skilaði stirðum texta með röngum beygingum. Eina sýnið sem fór í gegn innihélt „steiltorð“. |
+| HPLT | 1 af 3 | Eina sýnið sem fór í gegn varðveitti tölurnar en var stirð íslenska. Hin sýnin misstu sögulegt samhengi. |
+
+- Reglur um söguleg hugtök og hæðarmál voru hertar og útgáfa þýðingarskyndiminnis hækkuð. Röng niðurstaða reynir næstu stilltu veitu. Samþykkt svör eru endurnýtt í minni og valfrjálsu SQLite-skyndiminni. Nægilegt íslenskt frumefni hefur forgang. Varaleiðin sýnir íslenska vöntunarmerkingu og tengil ef gilt íslenskt efni fæst ekki. Þrjár samanburðarvélar voru virkjaðar í prófunum. Sjálfvirk birting úr þeim bíður frekara gæðamats. Þýðingarlyklar og áskriftir voru óþarfar í samanburðinum.
+- Ný lykillaus varaleit í Wikipedia og Wikidata tekur við þegar Geoapify og OpenTripMap skila engu fersku um vinsæla staði. Hún sannreynir staðartegund, tvö hnit, leitarradíus og landskóða. Hún notar sameiginlegan kvóta með Wikimedia-leiðaleit, með allt að níu köllum á leit, og skilar Wikidata-auðkenni í fyrirliggjandi lesferli fyrir fróðleik og myndir. Raunpróf með lykilbundnar veitur óvirkar staðfesti Colosseum og hof Venusar og Rómar í Róm og Tókýó-turninn og Zōjō-ji í Tókýó. Engin borgarskrá stýrir leitinni.
+- Hnitaleit innan 5 km á fjórum áfangastöðum skilaði eftirfarandi staðfestum fjölda. Geoapify skilaði staðaskráningum og Windy skráðum vefmyndavélum.
+
+| Áfangastaður | Vinsælir staðir | Viðburðir og markaðir | Matur og drykkur | Útivist | Vefmyndavélar | Hagnýtt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Trieste | 25 | 6 | 24 | 20 | 11 | 18 |
+| Reykjavík | 25 | 1 | 25 | 15 | 18 | 10 |
+| Höfðaborg | 25 | 5 | 25 | 4 | 3 | 23 |
+| Tókýó | 25 | 8 | 25 | 25 | 25 | 15 |
+
+- Viðburðadálkurinn telur markaðsskráningar án dagsettrar dagskrár. Útivistartölurnar lýsa skráðum leigum og friðlýstum svæðum eftir staðsetningu. Þær staðfesta enga nafngreinda leið. Myndavélatölurnar staðfesta skráningu. Virkt myndstreymi var utan þessarar mælingar.
+
+### Hermiprófanir og varðveisla
+
+- `browser-matrix.mjs` stóðst 40 sjálfvirkar Chromium-athuganir á hverri breidd 320, 393, 768 og 1280 px. Napólí, Róm, Tenerife, Garda, Kaupmannahöfn og París fóru í gegnum alla sex undirflokkana. Stýrð svör prófuðu dagsetta dagskrá, tóm gögn, bilun, kvóta og úrelt gögn. Kortastýringar og yfirflæði voru jafnframt skoðuð.
+- `reviewed.html` stóðst 28, `coverage.html` 114, `culture.html` 20 og `photo-credit.html` 5 athuganir við 320, 393 og 1280 px. Staðfest var að leyfileg Wikimedia-heimild birtist og óleyfileg gagnaslóð sé síuð frá. Samþykkta Napólí-efnið er varðveitt. Python-prófin voru 37. Sjö leiða- og tækjapróf stóðust á Python 3.9.6. Prófanir ná til þýðingarskyndiminnis eftir endurræsingu, kvóta, úreltra niðurstaðna og rangra landa og hnita. [Prófunarskipanir](tests/nearby/README.md)
+
+### Óstaðfest og ólokið í forgangsröð
+
+1. Mæla fleiri raunhæfar þýðingarleiðir og stærra sýni miðað við staðbundna sögu og menningu. Málfarsyfirferð ein greinir ekki merkingarbreytingar. Azure F0 bíður tiltæks aðgangs. Fleiri sjálfvirkar þýðingar í appinu bíða gæðastaðfestingar.
+2. Auka staðfesta þekju fyrir dagsetta viðburði og markaðsdagskrá, sérstaklega í Evrópu. OpenAgenda fékk CONNECT 403 í skýjaumhverfinu. Dagsett stýrð sýni frá París staðfesta birtingarleiðina.
+3. Bæta sjálfstæðum, staðfestum varaveitum fyrir nafngreindar göngu- og hjólaleiðir. Overpass svaraði 502 við stöðukalli og 406 við afmarkaðri fyrirspurn. Skráðar leiðir skulu áfram aðgreindar frá reiknuðum leiðum og hjólaleigum.
+4. Mæla hversu oft heimild, mynd og viðeigandi íslenskur fróðleikur fylgja hverjum undirflokki. Dýptin er breytileg milli áfangastaða. Óháðar varaveitur fyrir mat, hagnýta staði og vefmyndavélar utan staðfestrar þekju eru áfram óstaðfestar.
+5. Sjálfvirk WebKit-prófun stöðvaðist í ræsingu þar sem WebKitNetworkProcess vantaði á kerfisslóð. Tækjaprófun þessarar útgáfu bíður heildstæðrar lokaprófunar. Engin útgáfa, sameining við main eða breyting á Supabase og raunferðagögnum fór fram.
+
+## Opin gagnasöfn og þýðingaryfirferð — 1. desember 2026
+
+Vinnugrein `codex/hug-03-04-coverage`, grunnur `67b89d5`. Umfang náði til einangruðu lesþjónustunnar, sameiginlegs myndaflæðis og sjálfvirkra prófana.
+
+### Raungögn og gæði
+
+- NLLB-200 Distilled 600M og Qwen2.5 1.5B Instruct keyrðu á sömu sex opinberu sýnum og fyrri vélar, úr ensku, frönsku, spænsku og japönsku. GreynirCorrect 4.3.1, vélræna vörnin og sértækur samanburður við staðhæfingar frumtextans voru skráð fyrir hvert svar. NLLB fór í gegnum vélrænu vörnina í 2/6 sýnum. Annað þeirra varðveitti öll leitarorð og tölur um Tókýó-turninn en skilaði röngum beygingum. Hitt skipti um kyn og stafsetti sérnafn turnsins óeðlilega. GreynirCorrect gaf enga merkingarviðvörun við rangri þýðingu „heimsminjasafni“. Leyfi NLLB er CC BY-NC 4.0 og notkun þess afmarkaðist við samanburðinn.
+- Qwen stóðst 0/6 í fyrstu þýðingu og 0/6 eftir að líkanið bar eigin drög saman við frumtexta. Yfirferð breytti einu sýni lítillega og lagaði enga af mældu merkingarvillunum. Þýðing tók 8–11 sekúndur á hverja málsgrein í CPU-keyrslu og yfirferð bætti við svipuðum tíma. NLLB tók um 5–8 sekúndur. Vélræn yfirferð hjálpar að hafna gölluðum svörum. Í þessum sýnum náði samsetningin ekki gæðaviðmiði Napólí. Hvorugt líkan fer í appið. [Raunkeyrsla beggja líkana](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/46720967639) · [Leyfi NLLB](https://huggingface.co/facebook/nllb-200-distilled-600M)
+- Svissneska alríkisgáttin gaf 7 skráða gönguáfanga og 12 hjólaáfanga í Bern og 9 gönguáfanga og 8 hjólaáfanga í Luzern í leit með allt að 6 km þjónusturadíus. Punktur er valinn á línu veitunnar og merktur sem tilvísun í spjaldinu. Nákvæm auðkenni, tegund og heimild fylgja. Dæmi eru Trans Swiss Trail, Aare-Route, Alpenpanorama-Weg og Nord-Süd-Route. Þjónustan leitar eftir hnitum í Sviss og vafrinn notar áfram nákvæman radíus notanda.
+- Opinber markaðsskrá Brussel gaf 59 gildar staðaskráningar innan 6 km úr 64 færslum gagnasafnsins. Vikudagar eru sýndir sem venjuleg dagskrá þegar útgefandi gefur skýra daga. Opinber heimild og CC BY 4.0 fylgja. París gaf sex dagsetta viðburði. Toulouse gaf tómt svar fyrir næstu 30 daga frá 1. desember en 26 dagsettar færslur í sögulegu prófi frá 29. janúar 2026. Sögulegu færslurnar eru aðeins prófunarsönnun. Helsinki svaraði en engin færsla stóðst núverandi síun. [Raunngagnakeyrsla](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/46722269585)
+- Sameiginlega myndaflæðið getur nú leitað í Commons eftir skráðri mynd af nákvæmlega sama Wikidata-viðfangi þegar nothæf aðalmynd vantar. Það tekur að hámarki tvö myndasýni, krefst staðfestrar `P180`-staðhæfingar, athugar leyfi og varðveitir höfundarmerkingu. Sex slíkar leitir eru leyfðar í hverju eintaki myndakerfisins í vafra. Raunpróf á Colosseum fann tvær myndir með réttu viðfangi. Önnur hafði viðbótartakmörkun og var óhæf, hin hafði CC BY 4.0 án þeirrar takmörkunar. Sameiginlega leiðin nýtist spjöldum með staðfest Wikimedia-auðkenni. Yfirfarnar myndir Napólí og samþykkt framsetning héldust.
+
+### Sjálfvirk próf og næsta vinna
+
+- Python 3.12.14 stóðst 40 próf. Á Python 3.9.6 stóðust öll 38 prófin sem eru óháð SQLite, þar á meðal leiða- og tækjaprófin. Einnig var lagfærður lestur UTC-tímastimpla með `Z` fyrir eldri Python í París, Helsinki og OpenAgenda. Staðbundna 3.9.6-byggingin er án SQLite-viðbótar. Tvö þýðingarskyndiminnispróf nota þá viðbót og voru staðfest á 3.12.14.
+- Chromium-fylkið stóðst 160 hermdar athuganir á fjórum skjábreiddum. `reviewed.html` stóðst 31, `coverage.html` 114, `culture.html` 20 og `photo-credit.html` 7 athuganir á 320, 393 og 1280 px. Ný próf staðfesta rétta gerð svissneskrar leiðar, vikulega markaðsdagskrá, að kortatilvísun verði ekki leiðsagnaráfangastaður og höfnun á mynd sem sýnir annan stað. [Prófunarskipanir](tests/nearby/README.md)
+- Ólokið er að finna þýðingarleið sem stenst óháðan merkingar- og læsileikasamanburð, auka fersk dagatöl og göngu- og hjólaþekju utan prófuðu svæðanna og mæla hversu oft mynd og íslenskur fróðleikur fást í hverjum undirflokki. Raunvafrapróf með stýrðum gögnum staðfesta viðmótið. Raun-Safari á iPhone og iPad bíður heildstæðrar lokaprófunar. Engin birting eða greiðsluskyld þjónusta var virkjuð.
+
+## Íslenskur fróðleikur úr staðreyndum og ný raunþekja — 1. desember 2026
+
+Grunncommit `3c33b23` á `codex/hug-03-04-coverage`. Endurnýtt voru fyrri sýni frá UNESCO, spænsku stjórnartíðindunum og japönsku minjaskránni. Sex þýðingarsýnishorn urðu fjögur efnisverkefni eftir að tilvísanir í sama viðfangsefni voru sameinaðar. Líkanin sömdu texta úr staðfestum staðreyndum á ensku, frönsku, spænsku eða japönsku. GreynirCorrect, talnaathugun og yfirferð við frumheimildir voru notuð í samanburði.
+
+| Leið | Mæld gæði | Hraði og kostnaður | Notkun í Ferðakerfinu |
+| --- | --- | --- | --- |
+| Qwen3-4B-Instruct-2507 | 4/4 varðveittu talnasett, 0/4 varðveittu öll mæld efnisatriði. Líkaninu tókst hvorki að greina lýðveldi frá keisaraveldi né segja á náttúrulegri íslensku hvað var friðlýst á Prado. | 54–93 sek. á sýni á CPU í samanburðarkeyrslunni. Engin greiðsla fyrir köll. 4B BF16 þarf um 8 GB fyrir vigtir, auk vinnsluminnis. | Hentar sem afmarkað samanburðarlíkan. Svörin náðu ekki birtingargæðum. |
+| AMI Qwen3-4B frá Árnastofnun | 0/4 varðveittu talnasett og 0/4 stóðust efnisathuganir. Líkanið bætti við ósannreyndum ártölum og fjölda heimsminjastaða, endurtók sig og svaraði einu sinni á ensku. | 41–42 sek. á sýni eftir um 52 sek. hleðslu, með sambærilegu minnisþaki og án greiðslu fyrir köll. | Prófaður var íslensk-aðlagaður grunnur með upprunalega Qwen-orðgreininum. Sérstaka ensku–íslensku LoRA-viðbótin var utan þessa samanburðar. |
+| Yfirfarið stöðugt efni | Fjórar handyfirfarnar málsgreinar með sömu frumheimildum eru í `tests/nearby/grounded-writing.json`. Þær varðveita stofnsögn og áratal Rómar, aðgreiningu rómverskra tímabila, friðlýsingu Prado-byggingarinnar og skráningu Tókýó-turnsins. | Engin ályktun eða veituþóknun við endurnýtingu. Viðhald ræðst af breytingum í frumheimild. | Efnið er til endurnýtingar og samanburðar á vinnugrein. Það er ekki sjálfvirkt sótt í appinu. |
+
+- Qwen3-prófið sýndi að réttar tölur nægja ekki til að treysta merkingu. AMI-líkanið þurfti upprunalega orðgreininn sem framleiðandi tilgreinir. Ekkert hrátt líkansvar var sett í safn yfirfarins efnis. Öflugri hýst líkön eru rannsóknarkostir. Til dæmis kostar eitt fræðilegt Astra-kall með 600 inn- og 120 úttakseiningum um 0,012 USD við birt $10/$50 á milljón eininga fyrir staðlaða textavinnslu. Rauntöf, gæði á þessu sýni og kostnaður við umframlesningu eru ómæld. Gjaldfrjáls Google API-notkun er kvótabundin og skilmálar um notkun innsendra gagna þarf að kanna fyrir tiltekna keyrslu. Engin skýjaþjónusta fyrir líkön var virkjuð. [Raunkeyrsla](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/46738343372) · [AMI-líkan](https://huggingface.co/arnastofnun/Qwen3-4B-wmt26-AMI-en-is) · [Stigatafla Miðeindar](https://mideind.is/en/greinar/ny-og-endurbaett-stigatafla) · [OpenAI](https://developers.openai.com/api/docs/models/gpt-6-astra) · [Google](https://ai.google.dev/gemini-api/docs/pricing)
+- Helsinki skilaði 42 dagsettum færslum 1. desember og 43 hinn 2. desember í 6 km raunúrtaki við miðborgina. Fyrra almenna kallið skilaði 0 nothæfum færslum. Opinber útgefandi, hnit, hámarkslengd, staðardagur og staða eru athuguð. Fyrri og síðari leit geymast hvor fyrir sig og deila þjónustukvóta. Ný prófun nær til bilunar í fyrra kallinu. Færslum síðar í mánuðinum er enn hætt við að falla utan afmarkaðs síðufjölda.
+- Brest Métropole skilaði nafngreindri opinberri gönguleið á hvoru leitarsvæði, Au fil de la Penfeld í Brest og Le circuit de la Fraise qu’île við Plougastel. Gagnaveitan var tengd við hnitaleit útivistar. Afmörkuð prófun á sérmerktum frönskum hjólaleiðum skilaði engu. Svissneska hjólaleitin heldur fyrra gildissviði. Franska landsviðburðaveitan skilaði svari sem stóðst ekki JSON-lestur. [Raunpróf](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/46739409868) · [Opin landupplýsingagögn Brest Métropole](https://www.data.gouv.fr/datasets/les-donnees-geographiques-publiques-de-brest-metropole)
+- Myndaleit spjalda samþykkir nákvæmlega sannreyndar CC0-skráningar og breytir eldri Commons-tenglum í staðlaða HTTPS-leyfisslóð. Höfundur, myndarheiti og heimild fylgja og viðbótartakmarkanir fella mynd út. Tvær raunhæfar Commons-myndir sýndu þetta gagnasnið. Sameiginleg spjöld með staðfestu Wikidata-auðkenni geta sýnt studdan íslenskan fróðleik um minjavernd með frumheimild, án viðbótarkalls. Samþykkta Napólí-efnið og uppsetning héldust.
+
+Raunúrtak á Geoapify og Windy er í röðinni staðir, viðburðir/markaðir, matur, útivist, myndavélar og hagnýtt. Tölur í sviga sýna færslur með Wikidata-auðkenni sem er forsenda núverandi myndaflæðis. Auðkennið staðfestir enga mynd sjálft.
+
+| Áfangastaður | Staðir | Viðburðir og markaðir | Matur | Útivist | Vefmyndavélar | Hagnýtt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Puerto de la Cruz | 25 (5) | 3 (0) | 22 (0) | 5 (1) | 1 (0) | 12 (0) |
+| Wellington | 25 (1) | 2 (0) | 24 (0) | 22 (4) | 4 (0) | 14 (0) |
+
+- Heimild fylgdi hverri færslu í þessum tveimur úrtökum. Viðburðadálkur mælir markaðsskráningar á þessum stöðum. Virkt myndstreymi var utan prófs. Viðbótarpróf á OSM Wikipedia-merkingum fann enga nýja samsvörun án Wikidata-auðkennis í þessu úrtaki.
+- `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/nearby -p 'test_*.py'` stóðst 42 próf á Python 3.12. Á Python 3.9.6 stóðust öll 40 prófin sem eru óháð SQLite. Chromium-fylkið stóðst 160 athuganir við 320, 393, 768 og 1280 px. `reviewed.html` 33, `coverage.html` 114, `culture.html` 20 og `photo-credit.html` 9 athuganir stóðust hver við 320, 393 og 1280 px. Nýjar athuganir ná til bilunar í fyrra Helsinki-kallinu, CC0-skráningar með og án viðbótartakmarkana og skráðrar leiðar með réttan tilvísunarpunkt.
+- Næst þarf fleiri nákvæmar sjálfvirkar tengingar við viðfangsefni, einkum fyrir markaði, mat, myndavélar og hagnýta þjónustu. Auka þarf leiða- og dagskrárþekju og halda áfram að prófa birtingarhæfan fróðleik með óháðri staðreyndayfirferð. Raun-Safari á iPhone og iPad bíður heildstæðrar lokaprófunar. Engin virkjun í lifandi appi eða breyting á ferðagögnum fór fram.
+
+## Sameiginlegur fróðleiksgrunnur og 0 kr. rekstur — 1. desember 2026
+
+Grunncommit `c179b80`. Skilyrðið um engan viðbótarrekstrarkostnað er skráð í `CODEX-VERKEFNI.md`. Vinnugreinin virkjar enga nýja reiknings- eða greiðsluþjónustu.
+
+### Framkvæmd og staðfesting
+
+- `nearby-knowledge.json` geymir sex yfirfarnar íslenskar samantektir. Fjórar koma úr fyrri samanburði. Tvær nýjar komu úr sjálfvirkri, lykillausri hnitaleit að viðfangsefnum utan grunnsins. Hún fann Q181189, hringleikahúsið í Arles, og Q626535, Honnō-ji hofið í Kyoto. Codex bar auðkenni og staðhæfingar saman við opinberar frumheimildir og vistaði síðan yfirfarnar samantektir. Frumheimildir staðfesta skráningu Arles-minjanna árið 1981 og árásina á Oda Nobunaga árið 1582 ásamt flutningi hofsins síðar. [UNESCO](https://whc.unesco.org/en/list/164) · [Honnō-ji](https://kyoto-honnouji.jp/en/pages/about)
+- Fróðleiksgrunnurinn er lesinn á eftirspurn með auðkennissamsvörun, viðeigandi staðar- eða áfangastaðskafla og leyfðum HTTPS-heimildum. Íslensk Wikipedia heldur forgangi í áfangastaðsköflum og samþykkta Napólí-efnið notar fyrri leið. Staðarspjöld og söguhluti kennileitisspjalds geta endurnýtt yfirfarinn texta. Einungis nákvæm staðasamsvörun fær slíkan texta. Myndaleiðin sannreynir áfram viðfangsefni, leyfi og höfund. Raunpróf fengu myndaskráningu með höfundarnafni og leyfum CC BY 3.0 fyrir Arles og CC BY-SA 3.0 fyrir Honnō-ji. Það próf mældi lýsigögn frá Commons.
+- Undirbúningur með `knowledge-base.py prepare` skilar stöðugum auðkennum, opinberum heimildum og afmörkuðum áratalssönnunum til yfirferðar þegar þær eru tiltækar. Fyrir Arles og Kyoto fundust engar ótvíræðar áratalssönnur sem stóðust sjálfvirku síuna. Vistun með `merge` hafnar uppkasti, framtíðardagsetningu og villandi eða óleyfilegri slóð. Hún heldur fyrri efni, ver gegn samtímis skrifum og endurtekin keyrsla með sömu gögnum breytir engu. Vélrænar athuganir sýna lögun og uppruna. Codex-yfirferð við frumheimild staðfestir merkingu fyrir vistun.
+- Undirbúningur opinbers leitarsvars nær til allra sex flokka og sleppir ferðagögnum og óstaðfestum lýsingum. Fyrstu sex yfirförnu samantektirnar eru allar um áhugaverða staði. Í raunsvörum Geoapify í Arles stóðust 25 færslur fyrir mat og drykk og 9 hagnýtar færslur með nákvæmri tegund, þar á meðal kaffihús, apótek, hraðbankar og salerni. Varaleit sýnir slík íslensk tegundarheiti þegar veitan gefur eina ótvíræða tegund. Óljós tegund fær áfram almennt heiti.
+
+### Gjaldfrjálsir kostir
+
+| Veita | Opinber kvóti og skilyrði | Staða |
+| --- | --- | --- |
+| Google Gemini 3.8 Flash | Ókeypis inn- og úttak þar sem gjaldfrjáls notkun er tiltæk. Virk mörk ráðast af verkefni. Skilmálar um notkun innsendra gagna gilda og gjaldfrjálst verkefni þarf að vera án greiðslutengingar. | Gæði íslensku, aðgangur og virkur kvóti verkefnisins óstaðfest. [Verð](https://ai.google.dev/gemini-api/docs/pricing) · [Kvótar](https://ai.google.dev/gemini-api/docs/rate-limits) |
+| Groq Qwen3.8-27B | Birt Free Plan mörk eru 30 beiðnir/mín., 1.000 á dag, 8.000 einingar/mín. og 200.000 einingar á dag. Reikningsmörk geta verið önnur. | Gæði íslensku og aðgangur óstaðfest. [Gjaldfrjáls mörk](https://console.groq.com/docs/rate-limits) |
+| Cloudflare Workers AI | Workers Free býður samtals 10.000 Neurons á UTC-sólarhring og stöðvar keyrslur við mörkin. Próf þarf að staðfesta að viðkomandi líkan sé fáanlegt á Free. | Aðgangur og íslensk gæði óstaðfest. [Verð og hegðun við kvótaþrot](https://developers.cloudflare.com/workers-ai/platform/pricing/) |
+
+- Engin þessara hýstu gervigreindarveitna var virkjuð. Lesþjónustan hafnar eldri Azure-stillingu fyrir þýðingu. Sjálfvirk ýtikeyrsla eldri þýðingarprófa var tekin úr sambandi. Engin áður ófullnægjandi vél var endurkeyrð. Við val á nýrri veitu þarf Free-aðgang sem stöðvast við kvótaþrot, föst innri beiðnamörk og geymslu yfirfarinna svara. Samfelld gögn styðjast við opnar heimildir og geymdar samantektir.
+- Næst þarf að staðfesta efnisgæði eins öflugra Free-líkans á föstu fyrra sýni þegar greiðslulaus aðgangur er tiltækur. Sjálfvirk efnisöflun þarf áfram fleiri gagnaveitur og staðarauðkenni í viðburðum og mörkuðum, mat, útivist, vefmyndavélum og hagnýtu. Raun-iPhone/iPad bíður heildstæðrar lokaprófunar.
+
+### Prófanir
+
+- `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/nearby -p 'test_*.py'` skilaði 49 staðnum prófum. Fimm sértæk próf á fróðleiksgrunninum stóðust einnig á Python 3.9.6. Chromium-fylkið stóðst 160 stýrðar athuganir við 320, 393, 768 og 1280 px. `culture.html` stóðst 22, og `reviewed.html` 33, við 320, 393 og 1280 px. Prófin ná m.a. til árekstra í staðaflokkun, höfnunar á rangri heimild, varðveislu íslensks frumtexta og endurnýtingar þegar greinarveita bilar. [Leiðbeiningar](tests/nearby/README.md#sameiginlegur-fróðleiksgrunnur)
+
+## Efnisöflun við nýja leit og greiðslulaus prófun — 1. desember 2026
+
+Grunnur `0f21e9d`. Við endurupptöku var fjargreinin á `e787c56` með raunprófuðu sniði drykkjarbrunna Vínar. Óinnritaðar breytingar á fróðleiksgrunni, vinnsluröð og prófunarforriti voru varðveittar og kláraðar.
+
+- Fróðleiksgrunnurinn er kominn í 11 yfirfarnar færslur í öllum sex undirflokkunum. Ný viðfangsefni eru Fallas í Valensíu, Wiener Schnitzel, Aare-hjólaleiðin frá Spiez til Bern, myndavél við Rathauspark og skráður drykkjarbrunnur í Vín. Opinber skráningarheimild og nálæg hnit þurfa að passa fyrir spjöld sem hafa ekkert Wikidata-auðkenni. Ábending um hjólaleið er bundin við skráðan áfanga og lýsing á myndavél staðfestir enga virkni straums. [Fallas](https://ich.unesco.org/en/RL/fallas-of-valencia-00859) · [Vínaruppskrift](https://www.wien.info/en/dine-drink/viennese-cuisine/recipes/meat-fish/schnitzel-357484) · [SchweizMobil](https://schweizmobil.ch/en/cycling-in-switzerland/route-8/stage-3) · [Rathauspark](https://www.wien.gv.at/en/leisure/rathauspark)
+- Valkvæð staðbundin SQLite-biðröð safnar sjálfkrafa opinberum færslum úr nýrri áfangastaðaleit í öllum flokkum. Upprunatengill og flokkur koma í veg fyrir tvítekna vistun. Ferðakenni, notandi, hnit, leynigildi og úrelt svör fara utan geymslu. Biðröðin heldur allt að 2.000 færslum og hreinsar færslur eldri en 120 daga við næstu vistun. Hún er endurnýtanlegt inntak í Codex-yfirferð. Útgáfa samantekta byggir áfram á yfirferð og gögn fyrir óþekktan stað fara áfram um núverandi sjálfvirka leit.
+- Opinber WFS-veita Vínar skilaði 15 síuðum drykkjarbrunnum í 5 km prófleit. Nákvæm WFS-heimild fyrsta brunns skilaði einni færslu. Kóðinn styður leiðina í varaleit hagnýtra staða og heldur Drykkjarvatn-síunni þegar fyrirliggjandi leit skilar engu. Aðeins samþykkt opinber flokkun og hnit eru notuð. Vatnsrennsli og opnunartími voru utan prófs. [Raungagnakeyrsla](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/46746142692) · [Rekstraraðili og leyfi](https://www.data.gv.at/datasets/2ed52078-7e55-40ea-8036-0d89118a06f4?locale=de)
+- Fróðleiksgrunnurinn mældist 6.726 bæti, eða 2.370 bæti með gzip. Miðgildi 12 staðbundinna HTTP-lestra og JSON-vinnslu var 1,02 ms. Álagspróf á SQLite með 2.000 stýrðum dæmum tók 413.696 bæti og síðasta 100 færslna vistunin tók um 4,1 ms. Símahraði á farsímaneti og þjónustusvör hýstra líkana eru ómæld.
+- Afmörkuð HTTPS-köll til Gemini, Groq og Cloudflare stoppuðu við netgátt og viðeigandi leyndarmál fundust ekki. Keyrsla prófunarforrits skilaði `missing_credentials` fyrir allar þrjár. Engin raunályktun, greiðsla eða veituvirkjun fór fram. Óstaðfest eru virk verkefnismörk og gæði íslensku. Aðskilið prófunarforrit notar opinberu sýnin, setur viðkomandi lyklana aðeins í beiðnihausa, krefst staðfests greiðslulauss reiknings og telur allt að fjögur upphafsköll á veitu á dag í SQLite. Stýrð prófun sýndi að næsta svar er aðeins valið ef það hefur nákvæmlega samþykkt svarauðkenni og stenst staðreyndaathuganir. Hýst líkan er utan keyrsluflæðis Ferðakerfisins. [Uppsetning leyndarmála og prófa](tests/nearby/README.md#opinber-gögn-í-biðröð-og-samanburður-á-free-líkönum)
+- 54 Python-próf stóðust og sjö leiða- og tækjapróf stóðust á Python 3.9.6. Chromium-fylkið stóðst 160 athuganir á fjórum skjábreiddum. Stýrða heimildaprófið stóðst 35 athuganir við 320, 393 og 1280 px. Raun-Safari á iPhone og iPad bíður heildstæðrar lokaprófunar. Samþykkta Napólí-efnið er varðveitt. Engin birting eða breyting á lifandi Ferðakerfinu fór fram.
+
+## Cloudflare Workers AI og þýðingarsýni — 2. desember 2026
+
+Notandi staðfesti vistun `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID` í Supabase Edge Function Secrets. Tenging við Supabase verkefnaskrá og lista yfir Edge Functions tókst. Aðeins lifandi Ferðakerfisverkefnið var tiltækt og þar var engin aðskilin Cloudflare-prófunaraðgerð. Leyndarmálin voru ótiltæk í Codex Cloud þar sem útleið á `api.cloudflare.com` var jafnframt óheimil. Afmörkuð keyrsla í því umhverfi skilaði `missing_credentials`. Raunályktun, virkur kvóti reiknings og gæði svara eru enn óstaðfest. Engin aðgerð, gagnagrunnur eða leyndarmál var breytt í Supabase.
+
+`hosted-writing-benchmark.py --task translate` endurnýtir fjögur fyrri opinber þýðingarsýni á ensku, frönsku, spænsku og japönsku. Prófið athugar varðveislu staðreynda, talna og sérnafna og skilar málfarsathugasemdum til yfirferðar á náttúrulegri íslensku þegar svör fást. Gemma 4 26B A4B IT er valið fyrir Cloudflare-prófið. Opinbera Playground-sýnið skilaði tengivillu í vafra og engin þýðing fékkst þar. Stýrð próf staðfestu haus fyrir leynilykil, hreinsaðar villustöður, mælingu táknanotkunar og höfnun á styttu svari eða breyttu ártali. Öll 56 Python-próf stóðust. [Lýsing á líkaninu](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/)
+
+Cloudflare birtir 10.000 Neurons á UTC-sólarhring fyrir Workers Free. Opinber skilmálasíða segir að framhaldsköll mistakist þegar kvótinn þverr. Þetta er staðfest lýsing á Free-áætluninni. Staða reiknings notandans og eftirstöðvar voru óstaðfestar. Prófunin er sjálfstæð frá Ferðakerfinu og tekur fyrirfram frá mest fjögur köll á veitu á UTC-sólarhring, án endurtilrauna. [Cloudflare](https://developers.cloudflare.com/workers-ai/platform/pricing/) · [Prófunarskipun](tests/nearby/README.md#cloudflare-þýðingarpróf)
+
+### Staða eftir birtingu skýjastillinga
+
+- Grunnur `8323739` staðfestur á GitHub. Codex Cloud skráði nýjustu birtu stillingaútgáfuna með auðkennisendingu `1998703`, en virka vinnuvélin var áfram tengd eldri útgáfu með endinguna `ded9174c`. Virka netstefnan taldi ekki `api.cloudflare.com` upp og hvorugt Cloudflare-leynigildið var tiltækt í keyrsluumhverfinu. Lykilnöfn eru hástafanæm. Prófunarforritið les `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID`.
+- Ein lesbeiðni án auðkenningar á `https://api.cloudflare.com/client/v4/user/tokens/verify` fékk CONNECT 403 frá netgátt Codex fyrir tengingu við Cloudflare. Staðfestingu á beiðni um að bæta léninu við virku vinnuvélina lauk án breytinga. Engin líkansbeiðni var send og ekkert leynigildi var birt.
+- Gjaldskrá Cloudflare tilgreinir 10.000 Neurons á dag með endurstillingu kl. 00:00 UTC og fyrir Gemma 4 26B A4B IT mælist notkun sem 9.091 Neurons á milljón inntakstákna og 27.273 á milljón úttakstákna. Reikningsáætlun, eftirstöðvar kvótans, virkni líkansins, gæði íslensku, varðveisla staðreynda og svarhraði bíða raunprófs. [Gjaldskrá Cloudflare](https://developers.cloudflare.com/workers-ai/platform/pricing/)
+- Næst skal nota nýja vinnuvél sem ræsist af nýjustu birtu umhverfisútgáfunni. Staðfestið lén og bæði leynigildi á vélinni og Workers Free á viðkomandi reikningi áður en fyrirliggjandi fjögurra sýna próf er keyrt. Aðeins stöðuskrá breyttist í þessari lotu.
+
+### Aðgangspróf á nýjustu birtu Cloud-stillingu — 2. desember 2026
+
+- Vinnugreinin `codex/hug-03-04-coverage` var sótt af GitHub á `dcc7215ff68efde2a327bdced8d5ac8be213849b`. Virka Cloud-stillingin samsvaraði nýjustu birtu útgáfunni (ending `9c6e030`). Netstefnan var virk og leyfði `api.cloudflare.com`. Cloud merkti báðar leynigildistengingar `ready` og Python staðfesti að `CLOUDFLARE_API_TOKEN` og `CLOUDFLARE_ACCOUNT_ID` væru báðar til staðar og ótómar. Gildin voru ekki birt.
+- Ein auðkennd lesbeiðni með Python `urllib.request` á `GET /client/v4/accounts/{account_id}/subscriptions` náði til Cloudflare. Svarið bar `CF-Ray` og var HTTP 403 með Cloudflare-villukóða `10000` (`Authentication error`). Auðkenning við áskriftarendapunktinn tókst því ekki. Svarið greinir ekki milli vanda með auðkenni, staðgöngu leynigildis í beiðni og heimildir lykils. Endapunkturinn krefst `Billing Read` eða `Billing Write`. [Cloudflare API — List Subscriptions](https://developers.cloudflare.com/api/resources/accounts/subresources/subscriptions/methods/get/)
+- Staðbundin sniðathugun sýndi jafnframt að gildið sem Python sér í `CLOUDFLARE_ACCOUNT_ID` stenst ekki kröfu fyrirliggjandi prófunarskriftu um 32 lágstafa sextándakerfisstafi. Athugunin sýnir hvaða gildi skriftan getur unnið með fyrir sendingu, en staðfestir ekki snið reikningsauðkennisins í leyndarmálageymslunni.
+- Prófun var stöðvuð við 403 samkvæmt fyrirmælum. Engin endurtilraun fór fram og ekkert kall var sent í Gemma 4. Workers Free og eftirstöðvar kvótans eru óstaðfest. Gæði íslenskunnar, varðveisla staðreynda, svarhraði og raunnotkun kvóta eru ómæld. Aðeins þessi skrá breyttist. Engin gjaldskyld þjónusta var virkjuð, lifandi Supabase var ósnert og engin sameining í `main` fór fram.
+
+### Ný birting Cloud-stillingar — 3. desember 2026
+
+- GitHub-vinnugreinin geymdi síðustu stöðufærslu í commit `4143112`. Eftir að vinnuvélin var tilbúin sýndi stöðukönnun Codex Cloud að birting með endingu `01737ae` væri nýjust, en vinnuvélin keyrði enn útgáfu `9c6e030` á stillingastigi 1. Netstefna eldri útgáfunnar leyfði `api.cloudflare.com` og báðar Cloudflare-leynigildistengingarnar báru stöðuna `ready` þar. Sú staða staðfestir eingöngu tengingarnar á eldri útgáfunni.
+- Engin Cloudflare-beiðni var send í þessari lotu. HTTP 403 í fyrri færslu á við eldri stillingar. Auðkenning, rétt reikningsauðkenni og Workers Free á reikningnum bíða lesprófs í vinnuvél sem ræsist af birtu útgáfunni `01737ae`. Fjögurra sýna Gemma 4 prófið bíður staðfestingar á auðkenningu og gjaldfrjálsri notkun. Engin leynigildi voru birt, engin gjaldskyld þjónusta virkjuð, lifandi Supabase var ósnert og engin sameining í `main` fór fram.
+
+### Staðfesting á Cloud-útgáfu 01737ae og Cloudflare-aðgangi — 3. desember 2026
+
+Fjargreinin `codex/hug-03-04-coverage` var sótt með `git fetch` og staðfest með `git ls-remote` á `5183c9ed7cd75e00f4f2a05b6cb8101ef27f1292`. Lesin voru `AGENTS.md`, `CODEX-VERKEFNI.md`, `CODEX-AFHENDING.md`, fyrri stöðufærslur og viðeigandi hlutar gildandi ákvarðana og verkefnalista. Sérstök afhending Vinnsluspjalls 6 og upprunaleg HUG-03/04 Sources-skjöl voru ótiltæk í vinnusvæðinu.
+
+- Stöðukönnun eftir ræsingu staðfesti að útgáfa vinnuvélarinnar og nýjasta birta útgáfan væru báðar `01737ae`. Athuganir voru gildar, netstefnan virk og `api.cloudflare.com` leyft. Báðar lénabundnu Cloudflare-tengingarnar voru merktar `ready`.
+- Fjögur auðkennd `GET` lesköll með Python `urllib.request` náðu til Cloudflare og fengu `CF-Ray`. `/client/v4/user/tokens/verify` skilaði HTTP 200, `success: true` og `status: active`. `/client/v4/accounts?per_page=2` skilaði HTTP 200 án reikningsauðkennis á gildu sniði í svari. `/client/v4/accounts/{account_id}` skilaði HTTP 403 (9109) og `/client/v4/accounts/{account_id}/subscriptions` skilaði HTTP 403 (10000).
+- `CLOUDFLARE_ACCOUNT_ID` var til staðar í ferlinu en stóðst ekki sniðkröfu prófunarskriftunnar um 32 lágstafa sextándakerfisstafi, jafnvel eftir að bil voru fjarlægð af endum. Athugunin nær til gildisins sem forritið fær. Snið undirliggjandi gildis í leyndarmálageymslunni og staðganga þess í slóð eru óstaðfest. Réttur reikningur, Workers Free og eftirstöðvar kvóta eru því óstaðfest. [Cloudflare API — List Subscriptions](https://developers.cloudflare.com/api/resources/accounts/subresources/subscriptions/methods/get/)
+- Engin Gemma 4 beiðni var send. Næst þarf að staðfesta að `CLOUDFLARE_ACCOUNT_ID` skili nothæfu auðkenni rétts reiknings til prófunarferlisins og staðfesta Workers Free og virkan kvóta á sama reikningi í stjórnborði eða með viðeigandi lesaðgangi. Að því loknu má keyra fyrirliggjandi `hosted-writing-benchmark.py --task translate` samkvæmt [prófunarleiðbeiningunum](tests/nearby/README.md#cloudflare-þýðingarpróf).
+- Aðeins `CODEX-STADA.md` breyttist og `git diff --check` stóðst. Engin leynigildi voru birt, engin gjaldskyld þjónusta virkjuð, lifandi Supabase var ósnert og engin sameining í `main` fór fram.
+
+### Cloudflare-aðgangur eftir leiðréttingu á Account ID — 3. desember 2026
+
+Fjargreinin `codex/hug-03-04-coverage` var staðfest með `git ls-remote` og sótt með `git fetch` á `c39dc7f20012901247024d1b83f2a8a9e56fca7e`. Farið var yfir `AGENTS.md`, `CODEX-VERKEFNI.md`, `CODEX-AFHENDING.md`, stöðusöguna og viðeigandi ákvarðanir og verkefnaskrár HUG-03/04. Breytingar frá `8323739`, þar sem þýðingarprófið var undirbúið, voru eingöngu í stöðuskránni.
+
+- Codex Cloud staðfesti eftir ræsingu að virk útgáfa og nýjasta birta útgáfan væru báðar `cecfgver_6b11b339f080819bb21904fcd3366485`. Athuganir voru gildar, netstefnan virk og `api.cloudflare.com` leyft. `CLOUDFLARE_ACCOUNT_ID` var tilbúin sem venjuleg umhverfisbreyta og `CLOUDFLARE_API_TOKEN` sem tilbúið HTTP-leynigildi bundið við lénið. Gildið sem Python fékk fyrir Account ID stóðst `[0-9a-f]{32}` án þess að fjarlægja bil eða breyta stafstöðu.
+- Auðkennd lesköll með Python `urllib.request` náðu til Cloudflare og báru `CF-Ray`. Allar slóðir í töflunni eru undir `/client/v4`. GraphQL-beiðnin notaði HTTP POST fyrir lesfyrirspurn.
+
+| Athugun | Niðurstaða |
+| --- | --- |
+| `GET /user/tokens/verify` | HTTP 200, `success: true`, `status: active` |
+| `GET /accounts/{account_id}/ai/models/search` | HTTP 200, Gemma 4 fannst í líkanaskránni |
+| `GET /accounts` | HTTP 200, engir reikningar sýnilegir lyklinum |
+| `GET /accounts/{account_id}` og `GET /user/tokens/{token_id}` | HTTP 403, kóði `9109` |
+| `GET /accounts/{account_id}/subscriptions` og `GET /accounts/{account_id}/entitlements` | HTTP 403, kóði `10000` |
+| `POST /graphql`, lesfyrirspurn um Workers AI frá miðnætti UTC | HTTP 200, `data: null` og GraphQL-villan `not authorized for that account` |
+
+Cloudflare veitti virka lyklinum aðgang að líkanaskrá en hafnaði lestri á áskrift og notkun fyrir stillta reikninginn. Áskriftarendapunkturinn krefst `Billing Read` eða `Billing Write`. Fyrir GraphQL tilgreinir Cloudflare `Account Analytics: Read` á viðkomandi reikningi. Þar sem lestur á lyklastefnunni fékk einnig 403 er óstaðfest hvort vanti tiltekna heimild, reikningsumfang eða hvort stillta auðkennið vísi á rangan reikning. Engin frekari breyting á Cloud-stillingum var gerð. [Áskriftir](https://developers.cloudflare.com/api/resources/accounts/subresources/subscriptions/methods/get/) · [GraphQL-lesheimildir](https://developers.cloudflare.com/analytics/graphql-api/getting-started/authentication/api-token-auth/)
+
+Almenni Workers Free-kvótinn fyrir Workers AI er 10.000 Neurons á dag og endurstillist kl. 00:00 UTC. Cloudflare skráir Gemma 4 26B A4B IT sem tiltækt á Workers Free. Áætlun stillta reikningsins og eftirstöðvar dagskvótans eru óstaðfestar. Staðfesta þarf bæði á sama reikningi í stjórnborði eða með afmörkuðum lesaðgangi áður en fjögurra sýna prófið er keyrt. [Gjaldskrá Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) · [Aðgengi að Gemma 4](https://developers.cloudflare.com/changelog/post/2026-07-28-models-require-workers-paid/)
+
+`PYTHONDONTWRITEBYTECODE=1 python3 tests/nearby/hosted-writing-benchmark.py --task translate` lauk án netkalla og skilaði `free_plan_unverified` fyrir Cloudflare. Fjögur fyrirliggjandi sýni bíða raunprófs. Þýðingargæði, varðveisla staðreynda og svarhraði eru því ómæld. Fjöldi Gemma 4-ályktunarbeiðna í þessari lotu var 0 og prófið tók engan Workers AI-kvóta. Aðeins `CODEX-STADA.md` breyttist og `git diff --check` stóðst. Engin leynigildi voru birt, engin gjaldskyld þjónusta virkjuð, lifandi Supabase var ósnert og engin sameining í `main` fór fram.
+
+## HPLT v2.0 á 20 ferðatextum — 3. desember 2026
+
+Afmarkað próf á `codex/hplt-v2-translation-probe` frá `6dde0c8`. Eldra samanburðarprófið notaði HPLT v1.0 á þremur enskum sýnum. Nýja prófið notaði óbreyttar MarianNMT-þyngdir HPLT v2.0 á 20 nýjum sýnum úr sex flokkum. Cloud-vinnuvélin fékk `CONNECT 403` við niðurhal frá Hugging Face. Prófið keyrði á venjulegum CPU-keyrslubúnaði GitHub Actions í opinberu geymslunni. [Staðfest raunkeyrsla](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/47194824839)
+
+- 20/20 þýðingar fengust. Líkanshleðsla tók 1,99 sek. Upphitun tók 0,26 sek. Miðgildi eftir upphitun var 1,49 sek. á sýni. Fjöldi sýna sem stóðust vélrænar athuganir var 17/20. Við efnis- og málfarsyfirferð féll hvert sýni á að minnsta kosti einu birtingarviðmiði. Dæmi eru breyttir ofnæmisfyrirvarar og brottfall verðs, afbókunargjalds og endurgreiðsluskilyrða.
+- Endurkeyranlegt forrit, 20 frumtextar, óbreytt JSONL-raunúttak og skýrsla eru í `tests/nearby/hplt-v2/`. Keyrsluskref eru í `.github/workflows/hplt-v2-probe.yml`. Prófið og niðurstöðurnar eru varðveitt sem rannsóknargögn. [Skýrsla og endurkeyrsla](tests/nearby/hplt-v2/README.md)
+
+**Ákvörðun notanda.** Þessi HPLT-útfærsla stenst ekki kröfur um sjálfvirka birtingu íslenskra þýðinga. HPLT verður hvorki tengt við appið né sett í hýsingu. Krafan um vandaða sjálfvirka íslensku með 0 kr. rekstrarkostnaði er áfram í gildi og óleyst.
+
+## Leiðir að sjálfvirkri íslensku án rekstrarkostnaðar — 3. desember 2026
+
+Rannsóknargrein `codex/icelandic-translation-research` frá `ced6d4c`. Fyrri próf á HPLT, OPUS-MT, NLLB, M2M100 og grunnlíkönum voru endurnýtt sem sönnunargögn. Ákvörðun um HPLT stendur. Appinu var ekki breytt og hvorki áskrift né hýsing stofnuð.
+
+- **eTranslation.** Framkvæmdastjórn ESB býður gjaldgengum notendum ókeypis aðgang án birts heildarnotkunarþaks. Ísland er með í gildissviðinu og íslenska í API-tungumálalista. REST v2 krefst API-auðkenningar og móttöku á HTTPS-svarslóð. Ein beiðni má vera allt að 20 MB. Gjaldgengi Ferðakerfisins, raunveruleg álagsmörk og ferðatextagæði eru óstaðfest. [Aðgangur og kostnaður](https://translation.ec.europa.eu/tools-and-resources/ai-translation-and-language-tools_en) · [Íslenska og beiðnamörk](https://website-translation.language-tools.ec.europa.eu/automated-translation_en) · [REST v2](https://language-tools.ec.europa.eu/dev-corner/etranslation/rest-v2/introduction)
+- **Hýst líkön.** Google Gemini Free notar verkefnissértæk mörk og skilar 429 við takmörkun. Groq birtir 30 köll á mínútu, 1.000 köll á dag og 8.000/200.000 tákn á mínútu/dag fyrir Qwen3.8-27B á Free. OpenRouter `:free` leyfir 20 köll á mínútu og 50 á dag án inneignarkaupa. Lyklar voru ótiltækir og íslensk gæði í ferðatexta óprófuð í þessari lotu. Hýst API leysir ekki geymslu lykils, skyndiminni eða hugsanlegan kostnað við rekstur bakenda. [Gemini](https://ai.google.dev/gemini-api/docs/rate-limits) · [Groq](https://console.groq.com/docs/rate-limits) · [OpenRouter](https://openrouter.ai/collections/free-models/)
+- **Aðrar veitur.** Vefinneign Málstaðar nýtist ekki í API þar sem þýðing kostar 1 kr. á 100 stafabil auk aðgangsskilmála áskriftar. Azure F0 styður íslensku og hefur 2 milljónir stafa á mánuði en nýr venjulegur Azure-reikningur krefst korts. Google Cloud Translation styður íslensku og veitir mánaðarlega inneign fyrir fyrstu 500.000 stafi NMT en krefst virkrar greiðslutengingar. AWS Translate styður íslensku en birti tímabundið 12 mánaða tilboð með verðskrá utan marka. [Málstaður](https://mideind.is/is/greinar/forritaskil-api-a-malstad) · [Azure F0](https://azure.microsoft.com/en-us/pricing/details/translator/) · [Azure-aðgangur](https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account) · [Cloud Translation](https://cloud.google.com/products/translate/pricing) · [AWS Translate](https://aws.amazon.com/translate/pricing/)
+- **Opnar heimildir.** Nýr afmarkaður lestur sýndi íslenska Wikipedia-grein fyrir Mont-Saint-Michel (Q20892, útgáfa 1951527, 684 stafa inngangur). Bonn Hauptbahnhof, Guggenheim Bilbao og Pula Arena höfðu enga íslenska grein tengda í úrtakinu. Wikidata gaf 18. október 1997 fyrir formlega opnun Guggenheim. Safnið segir sjálft að það hafi fyrst opnað almenningi 19. október. Bonn-opnunardagur vísaði aðeins til Wikipedia og Pula-ártal var á ársnákvæmni í júlíanska tímatalinu. Athugunin mælir heimildagæði á fjórum völdum viðfangsefnum. Hún mælir ekki almenna áfangastaðaþekju. [Mont-Saint-Michel](https://is.wikipedia.org/w/index.php?oldid=1951527) · [Wikidata um Guggenheim](https://www.wikidata.org/wiki/Q179199#P1619) · [Opinber opnun almennings](https://www.guggenheim-bilbao.eus/en/exhibitions/the-guggenheim-museums-and-the-art-of-this-century)
+- Fyrirliggjandi fróðleiksgrunnur geymir 11 færslur í 6.726 bætum. Um 1.000 sambærilegar færslur yrðu um 0,6 MB óþjappaðar miðað við sama meðaltal. Sjálfvirk leit getur fundið ný viðfangsefni án borgarlista, en staðreyndir og tiltækt íslenskt frumefni ráðast af heimildum. Geymsluminni eftir staðarauðkenni, heimildarútgáfu og gildistíma minnkar fjölda kalla. Verð, opnun, leiðir og viðburðir þurfa styttri endurstaðfestingu en stöðug söguleg atriði. Wikimedia birtir 10 köll á mínútu fyrir óauðkenndan bakenda og 200 með User-Agent sem stenst skilyrði. Við 429 ber að virða `Retry-After`. [Mörk Wikimedia](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits)
+
+Hnitaleit innan 2 km fann 7 enskar greinar með Wikidata-auðkenni við Cuenca og 8 við Ptuj. Eitt safnkall í Wikidata um íslenska greinatengla skilaði `maxlag` og `Retry-After: 5`. Þekja íslenskra greina fyrir þessar 15 færslur var því óstaðfest. Varnarleið má halda síðasta gilda svari meðan heimild jafnar sig.
+
+AMI en→is var raunprófað með LoRA-viðbót Árnastofnunar og Qwen-orðgreini á venjulegum CPU-búnaði GitHub Actions. Eldra AMI-prófið notaði grunnlíkanið til textasmíði. Hleðsla að meðtöldu niðurhali tók 215,27 sek. og 47,35–47,89 sek. tók að mynda hvert svar. Öll þrjú svör náðu 112 tákna hámarki og blönduðu enskum leiðbeiningum við úttakið. Í íslenska hluta G03 varð gjald vegna síðbúinnar afbókunar að endurgreiðslu og M02 breytti jarðhnetum í hörfræ. T02 varðveitti tíma og leiðarnúmer en skilaði stirðu orðalagi. Ekkert svar var birtingarhæft. Prófið náði til viðbótarinnar með einni einfaldri fyrirmælagjöf. Heildarkerfi Árnastofnunar með sjálfvirkri orðabókarleit, svipuðum dæmum og endurkeyrslum var utan prófs. Óbreytt úttak er í `tests/nearby/icelandic-research/ami-results.jsonl`. [Raunkeyrsla](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/47216842744) · [WMT-lýsing Árnastofnunar](https://aclanthology.org/2026.wmt-main.79/)
+
+Bergamot/WASM prófið stöðvaðist við niðurhal. GitHub LFS-aðgangur var ótiltækur úr vinnuvélinni, skráarslóð fasta GitHub-revisionsins gaf 404 á GitHub Actions og sía fyrir en→is í útgáfuskrá Mozilla Remote Settings skilaði engu samstæðu skráasetti. Ekkert ferðasýni var þýtt í því prófi. [Keyrslusönnun](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/47216780623) · [Mozilla og Bergamot](https://firefox-source-docs.mozilla.org/toolkit/components/translations/resources/03_bergamot.html)
+
+Engin leið í þessari lotu var staðfest sem vönduð sjálfvirk íslenska fyrir nýja áfangastaði með 0 kr. rekstrarkostnaði. HPLT, OPUS-MT, M2M100 og NLLB voru ekki endurkeyrð. Miðeindar-stigataflan og WMT-mat geta hjálpað við forval. Birtingarhæfi þarf sérstaka athugun á sérnöfnum, tölum, takmörkunum og skilmálum í ferðatexta. Eina ráðlagða næsta skrefið er afmörkuð staðfesting eTranslation REST v2 með fyrirliggjandi aðgangi gjaldgengs aðila, ef hann er tiltækur, áður en ákvörðun er tekin um frekari þróun. Hún þarf að ná til notkunarheimildar, virkra álagsmarka, kostnaðar við móttöku svars og erfiðra ferðasýna.
+
+### HUG-03/04 — þekjuúttekt og enskur frumtexti — 4. desember 2026
+
+Úttektin miðast við `01aff6f`. Keyrð voru 60 pör áfangastaðar og flokks í Chromium. Edinborg, Montevideo og Ptuj áttu enga samsvarandi færslu í fyrirfram yfirförnum grunni. Íslensk og ensk Wikipedia og Wikidata skiluðu samtals 216 HTTP 200 svörum í sértækum köllum. Sex köll á aðrar tungumálaútgáfur Wikipedia náðu ekki í gegn úr vinnuvélinni. Sömu auðkenningar-, lands-, hnita- og textareglur og í appinu völdu efnið. Valfrjálsa þýðingarleiðin var gerð ótiltæk í prófinu. Úttektin í vefmyndavélum og hagnýtu efni náði til fyrirliggjandi íslenskrar efnisleiðar og samsvörunar fyrirliggjandi skráðra færslna. Lifandi myndstreymi, staðbundið framboð og dagskrá voru utan textaúttektarinnar. [Texti, heimildir og mat fyrir hvern reit](tests/nearby/icelandic-content-audit.tsv)
+
+| Áfangastaður | Áhugaverðir staðir | Viðburðir | Matur og drykkur | Útivist | Vefmyndavélar | Hagnýtt |
+| --- | --- | --- | --- | --- | --- | --- |
+| Róm | S · saga, Colosseum og Forum | — | — | — | — | — |
+| Napólí | S · aldur borgar; G · kennileiti | — | Y · sjö réttir og drykkir | — | — | — |
+| Vín | S · listasafn, háskóli og skjaldarmerki | S · skautasvell og íþróttir | Y · schnitzel; X · Vínarfundurinn | — | Y · Rathauspark | Y · einn drykkjarbrunnur |
+| Kaupmannahöfn | S · Rósenborg og ráðhús | S · knattspyrnufélög | Y · fjórir réttir og drykkir | — | — | — |
+| Valensía | G · safnaheiti og tegundir | Y · Fallas | — | — | — | — |
+| Bern | S · miðborg og skjaldarmerki | S · Gurtenfestival og Young Boys | — | Y · Aare-hjólaleiðin | — | — |
+| Tókýó | S · Edó; G · kennileiti | S · knattspyrnufélög | — | — | — | — |
+| Edinborg | S · borgarsaga og kastalinn | — | — | S · landslag og jarðfræði | — | — |
+| Montevideo | G · tvö torg | — | — | — | — | — |
+| Ptuj | — | — | — | — | — | — |
+
+**S** er viðeigandi sjálfvirkur íslenskur fróðleikur (12 af 60 reitum). **G** er sjálfvirkt heiti, tegund eða grunnstaðreynd. **Y** er fyrirfram yfirfarinn íslenskur texti (sjö reitir). **X** er sjálfvirkur texti sem stenst ekki efnismat. **—** merkir að fróðleikur birtist ekki í prófuðu íslensku efnisleiðinni. Viðburðatextar eru almennt sögulegir eða lýsandi. Reitir um mat með yfirlestur innihalda stuttan inngang fyrir hvert atriði í gagnatöflunni.
+
+Valið missti af viðeigandi íslenskum yfirlitstexta um Montevídeó, fróðleik um Vesúvíus við Napólí og sérgrein um Ólympíuleikana í Tókýó. Almennar greinar um paellu og haggis draga úr matargötum, með þrengri fullyrðingum um staðbundna hefð. Opnar landsgreinar ná ekki að fylla staðbundin göt í Ptuj. Opinber ræðisráðgjöf er gagnleg með tengli í hagnýtum flokki. Endurbirtingarleyfi fyrir þá ráðgjöf var óstaðfest. [Montevídeó](https://is.wikipedia.org/w/index.php?oldid=1932406) · [Vesúvíus](https://is.wikipedia.org/w/index.php?oldid=1889571) · [Ólympíuleikarnir](https://is.wikipedia.org/w/index.php?oldid=1831226) · [Ráðgjöf Stjórnarráðsins](https://www.stjornarradid.is/default.aspx?PageID=976cf726-107a-11e7-940e-005056bc4d74)
+
+Breyttir keyrsluhlutar eru `nearby-culture.js` og útgáfutilvísunin í `index.html`. Enski úrdrátturinn birtist í fróðleiksköflum og kennileitisspjöldum sem hafa viðeigandi enskan texta á staðfestum greinarauðkennum og CC BY-SA. Hann ber „Á ensku“, heimildarútgáfu, leyfi og hnapp sem afritar bara úrdráttinn. Hnappurinn velur textann ef klemmuspjald er óaðgengilegt. Sami myndakóði fær myndaramma og uppsprettur. Drykkjaleit greinir nú „Vínarfundurinn“ frá víni og íþróttaleit greinir `Transport` frá `Sport`. `Food` er viðurkennd fyrirsögn matarkafla. Gildandi ákvörðun og verkefnaskrár geyma breytta kröfu.
+
+Endurtekin raunpróf með breyttum kóða á Vín, Valensíu og Montevideo staðfestu að viðeigandi enskur texti kæmi úr lifandi Wikipedia. Vín fékk enskan texta um vínrækt með yfirfarna íslenska schnitzel-textanum. Valensía fékk sögulegan íþróttatexta og matarkafla á ensku með yfirfarna íslenska Fallas-textanum. Montevideo fékk meðal annars enskan texta um Plaza Independencia og kjötréttinn asado. [Vínardrykkir](https://en.wikipedia.org/w/index.php?oldid=1388769951#Drinks) · [Valensía](https://en.wikipedia.org/w/index.php?oldid=1388922678#Food) · [Plaza Independencia](https://en.wikipedia.org/w/index.php?oldid=1359339397)
+
+`node --check nearby-culture.js` og `git diff --check` stóðust. Chromium/Playwright keyrði `tests/nearby/{culture,photo-credit,reviewed,coverage}.html` í 320, 393 og 1280 px. Í hverri breidd stóðust 26, 9, 35 og 114 athuganir í sömu röð. Klemmuspjald var hermt bæði með heimild og synjun. Raunprófin notuðu einangraðar áfangastaðafærslur og fengu raunveruleg heimildasvör. Prófun á raunverulegum iPhone og staðfesting notanda liggja ekki fyrir. Útfært á `codex/icelandic-content-coverage` án nýrrar þjónustu, gjaldskyldra kalla, nýrrar hýsingar eða breytingar á framleiðslu. Krafan um vandaða sjálfvirka íslensku fyrir nýja áfangastaði með 0 kr. rekstrarkostnaði er áfram óleyst.
+
+1. Prófa að sækja stutt íslenskt yfirlit eftir staðfestu borgarauðkenni og sérgreinar eftir Wikidata-auðkenni fyrir garða, viðburði og rétti. Forgangsraða opnum íslenskum frumtexta sem úttektin sýndi fram á.
+2. Skerpa efnissamsvörun og staðfesta prófunarfylki með bæði réttum og röngum köflum. Krefjast sérstakrar, dagsettrar heimildar fyrir dagskrá, tíma, verð og framboð.
+3. Nota leyfð opin gögn um réttar vefmyndavélar og hagnýtar færslur með stuttum íslenskum sniðmátum fyrir staðfestar staðreyndir. Geyma heimild, uppfærslutíma og gildistíma til að endurnýta svör og halda köllum undir gjaldfrjálsum mörkum.
+
+### HUG-03/04 — íslenskir inngangar og sérgreinar — 4. desember 2026
+
+Á `codex/icelandic-source-coverage` byggir breytingin á `60226a1`. Sérstök tæknileg afhending Vinnsluspjalls 6 og upprunalegu Sources-skjölin fundust ekki. Grunnstaðan var staðfest úr kóða, síðustu úttekt og fyrirliggjandi vinnureglum.
+
+- `nearby-culture.js` notar inngang staðfestrar íslenskrar borgargreinar í „Yfirlit og saga“ þegar sértækan kafla og yfirfarna samantekt vantar. Hnit eða ber lýsigögn duga ekki sem inngangur. Leit að sérgrein notar greinartengla af staðfestri borgargrein. Náttúrufyrirbæri þarf samþykkta Wikidata-tegund, hnit innan 20 km og sama land. Íþróttasagan notar lokna, staðfesta útgáfu Ólympíuleikanna með viðkomandi borg sem mótsstað. Dæmið er merkt sögulegt og getur fylgt fyrirliggjandi íslenskum íþróttatexta. Íslenska greinin þarf að skila sama Wikidata-auðkenni og viðurkenndu CC BY-SA leyfi.
+- Fyrirliggjandi eigin flokkaefni og yfirfarinn texti halda forgangi. Fyrirliggjandi myndaleið, enskur frumtexti og „Afrita texta“ halda gildi. `index.html` vísar í `nearby-culture.js?v=169`. Nýju köllin nota sömu Wikimedia-endapunkta, biðmörk, skyndiminni og villumeðferð. Engin ný hýsing, þjónusta eða birting.
+- Við upphaflega prófun skilaði Wikidata Action API `maxlag` í hópkalli og hnitalína lenti í fyrsta textabúti Vesúvíusar. Endanlegur kóði notar fyrirliggjandi EntityData-leið og velur samfelldan inngang. Raungögn um Tókýó sýndu sérstaka, forgangsraðaða Wikidata-tegund fyrir hverja útgáfu Ólympíuleikanna. Hún er nú notuð til sannprófunar.
+
+Sömu tíu áfangastaðir og sex flokkar voru keyrðir í Playwright/Chromium gegn raunverulegum Wikipedia- og Wikidata-svörum. Fyrir-mæling notaði útgáfu `60226a1`. Sjálfvirkur íslenskur fróðleikur fór úr 12 í 16 af 60 reitum. Áhugaverðir staðir fóru úr 7 í 9, viðburðir úr 4 í 5 og útivist úr 1 í 2. Yfirfarið efni birtist áfram í sjö reitum. Í Róm bættist við íslenskur sögulegur texti um Ólympíuleikana 1960. Í Kaupmannahöfn bættist við borgaryfirlit í reit sem þegar taldist þakinn og í Tókýó bættist íþróttasaga við fyrirliggjandi íslenskan íþróttatexta. Matur og drykkur, vefmyndavélar og hagnýtt efni fengu enga viðbótarþekju. Sex köll í aðrar tungumálaútgáfur Wikipedia komust ekki í gegn í hvorri mælingu. Þýðingarendapunkturinn var óvirkur í prófinu. [Samanburður og rauntexti í öllum 60 reitunum](tests/nearby/icelandic-source-comparison.tsv)
+
+- **Montevideo, áhugaverðir staðir.** Fyrra yfirlit var á ensku. Íslenski inngangurinn segir „Montevídeó (framburður: [monteβi'deo]) er höfuðborg Úrúgvæ. Hún er jafnframt stærsta borg landsins og aðalhafnarborg þess.“ [Íslensk Wikipedia](https://is.wikipedia.org/w/index.php?oldid=1932406)
+- **Napólí, útivist.** Fyrri texti var á ensku og fjallaði um almenningsgarða. Sérgreinin segir „Vesúvíus (ítalska Monte Vesuvio, latína Mons Vesuvius) er eldfjall við Napólíflóa á Ítalíu.“ [Íslensk Wikipedia](https://is.wikipedia.org/w/index.php?oldid=1889571) · [Wikidata Q524](https://www.wikidata.org/wiki/Q524)
+- **Tókýó, viðburðir.** Fyrirliggjandi íslensk lýsing á knattspyrnufélögum helst. Við bætist sögulegur úrdráttur um leikana sem átti að halda árið 2020. „Vegna COVID-19-faraldursins var ákveðið að flytja leikana til 2021.“ [Íslensk Wikipedia](https://is.wikipedia.org/w/index.php?oldid=1831226) · [Wikidata Q181278](https://www.wikidata.org/wiki/Q181278)
+
+`node --check nearby-culture.js` og `git diff --check` stóðust. Með `python3 -m http.server 8767 --bind 127.0.0.1` og Playwright/Chromium voru `culture.html`, `photo-credit.html`, `reviewed.html` og `coverage.html` keyrð við 320, 393 og 1280 px. Niðurstöðurnar voru 36, 9, 35 og 114 staðnar athuganir í hverri breidd. Þar á meðal voru höfnun rangrar greinar, lands, tegundar og mótsstaðar, forgangur yfirfarins efnis, myndheimildir og afritun. Raunverulegt iPhone-próf og birtingarstaðfesting bíða. Sérgreinaleitin nær til tengdra fjalla, eldfjalla, þjóðgarða og staðfestra Ólympíuleika. Raunprófuðu sérgreinarnar voru Vesúvíus, Rómarleikarnir 1960 og Tókýóleikarnir 2020. Víðari sérgreinaþekja og vönduð sjálfvirk íslenska með 0 kr. rekstrarkostnaði eru áfram óleyst.
+
+**Afhending.** Útfærslan er í commit `5e2e79f` á `codex/icelandic-source-coverage`. Lokamælingin og samanburðarskráin fylgja greininni. Ólokið er að prófa á raunverulegum iPhone og meta sérgreinaþekju fyrir fleiri viðburði og staðbundna rétti. Enn vantar sjálfvirkan íslenskan fróðleik í mat og drykk, vefmyndavélar og hagnýtt efni í þessu úrtaki.
+
+### HUG-03/04 — íslenskur matar- og drykkjarfróðleikur — 4. desember 2026
+
+Fjargreinin `codex/icelandic-source-coverage` var staðfest á `e305045`. Nýja vinnugreinin er `codex/icelandic-food-coverage`. Lesin voru `AGENTS.md`, `CODEX-VERKEFNI.md`, `CODEX-AFHENDING.md`, gildandi matar- og varaleiðarákvarðanir og fyrri stöðuskrá. Sérstök afhending Vinnsluspjalls 6 var áfram ótiltæk.
+
+- `nearby-culture.js` leitar í tenglum úr matarköflum staðfestra borgar- og landsgreina. Sérgrein þarf rétt Wikidata-auðkenni, samsvarandi íslenska grein með CC BY-SA, matar- eða drykkjartegund, staðfest upprunatengsl og texta um framreiðslu eða neyslu. Beint stjórnsýsluhérað þarf að falla undir sama land. Borgarhefð, héraðshefð og landshefð eru merktar við úrdráttinn. Uppruni er tengdur við Wikidata. Umsamdar íslenskar leiðir halda forgangi og enskur frumtexti með „Afrita texta“ er tiltækur þar sem íslenskar leiðir þrýtur. Rússland er utan nýju efnisleiðarinnar og fyrirliggjandi almenna heimsleitin heldur gildi.
+- `nearby-food-data.js` bætir við átta yfirförnum færslum, einum rétti og einum drykk fyrir hverja borg. Róm fær carbonara og Frascati, Vín Sachertorte og Wiener Melange, Valensía paella valenciana og orxata de xufa, og Edinborg haggis og skoskt viskí. Hver færsla lýsir eðli, sögu eða uppruna og venjulegri framreiðslu eða neyslu með heimildum. Frascati og Valensíudæmin bera héraðssamhengi, og skosku dæmin eru merkt landshefð. Nýju færslurnar geyma engin verð, opnunargögn eða sölustaðafullyrðingar. Fyrri Wiener Schnitzel-textinn helst. Matseðilsstaðfestingar Napólí og Kaupmannahafnar fylgja fyrri reglum.
+- Innfelldar myndir og fyrirliggjandi matarprófílar Napólí og Kaupmannahafnar voru bornir saman við `e305045` og reyndust óbreyttir. Nýju yfirförnu færslurnar endurnýta sömu texta- og upplýsingaspjöld og fyrirliggjandi sjálfvirku áfangastaðamyndina. `index.html` vísar í útgáfu 170 af báðum breyttum skrám. Fyrirliggjandi staðaleit er áfram sjálfvirk og aðskilin frá fróðleiknum. Engin ný þjónusta eða rekstrargjöld fylgja.
+
+| Áfangastaðir með efni í matarflokki | Fyrir | Eftir |
+| --- | ---: | ---: |
+| Sjálfvirkur íslenskur fróðleikur | 0/10 | 1/10 |
+| Fyrirfram yfirfarinn íslenskur fróðleikur | 3/10 | 6/10 |
+| Íslenskur fróðleikur með hvorri leið sem er | 3/10 | 7/10 |
+| Enskur frumtexti í minnst einum kafla | 5/10 | 2/10 |
+
+Fyrir/eftir-mælingin keyrði matarflokkinn fyrir sömu tíu áfangastaði í Chromium. [Rauntexti og heimildir, aðgreint eftir uppruna](tests/nearby/icelandic-food-comparison.tsv). Tókýó fékk sjálfvirkan fróðleik um sake merktan „Landshefð · Japan“. Íslenska greinin um sushi var tekin úr sjálfvirku vali vegna þess að hún skilgreinir sushi almennt sem fiskrétt. Rösti birtist ekki fyrir Bern, þar sem íslenska greinin er tengd öðrum Wikidata-lið (Q152981) en sérgreinin um rösti (Q627331). Montevideo og Ptuj fengu engan íslenskan fróðleik í þessari lotu. Köll á ítölsku, þýsku, spænsku og japönsku Wikipedia náðu ekki í gegn úr vinnuvélinni í hvorri mælingu. Íslenska og enska Wikipedia og Wikidata svöruðu með 60 HTTP 200 svörum fyrir og 118 eftir í þessu afmarkaða úrtaki, þar sem endurtekin eins köll voru endurnýtt. Þýðingarendapunktur var óvirkur í prófun og engin þýðingarveita kölluð. [Sake](https://is.wikipedia.org/w/index.php?oldid=1927347) · [Rösti](https://www.wikidata.org/wiki/Q627331) · [Kartöflusáta](https://www.wikidata.org/wiki/Q152981)
+
+`node --check nearby-culture.js`, `node --check nearby-food-data.js` og `git diff --check` stóðust. Keyrt var með `python3 -m http.server 8767 --bind 127.0.0.1` og Playwright/Chromium í 320, 393 og 1280 px. `tests/nearby/{culture,photo-credit,reviewed,coverage}.html` prófa matartegund, borgar-, héraðs- og landsmerkingu, rangt land og greinarauðkenni, varaleið og afritun, myndheimildir og staðaleit. Í hverri breidd stóðust 45, 9, 35 og 114 athuganir í sömu röð. Sérstakt stýrt útlitspróf athugaði sex matarprófíla í hverri breidd. Það opnaði sögu- og framboðskafla, staðfesti 8 innfellda myndaramma í Napólí og 3 í Kaupmannahöfn og fann engar framboðsfullyrðingar í nýju prófílunum.
+
+Raun-iPhone/Safari var óframkvæmanlegt í Cloud-vinnuvélinni. Ólokið er að auka þekju rétta og drykkja umfram þetta úrtak og prófa raunverulegt snertitæki. Sjálfvirkur íslenskur fróðleikur með staðfestum sérgreinum er enn takmarkaður. Vinnugreinin er til yfirferðar án sameiningar við `main` eða birtingar.
+
+### HUG-03/04 — sjálfvirkir náttúrustaðir við áfangastað — 4. desember 2026
+
+Byggt á `dcb1537` á vinnugreininni `codex/nearby-nature-content`. Fyrra úrtak fann sjálfvirkan íslenskan útivistarfróðleik á 2 af 10 áfangastöðum. Sú mæling og samþykkt matarvinna standa. Forskoðunarlotunni lauk án breytinga á prófunarumgjörð. Ný vinna beindist að gagnlegum útivistarfróðleik sem getur birst án fyrirfram ákveðins borgarlista.
+
+- **Náttúrustaðir við áfangastað** er nýr fellikafli undir afþreyingu og útivist. Við opnun leitar `nearby-culture.js` í tenglum borgargreinar og notar hnitamiðaða Wikipedia-leit til viðbótar. Leitin notar opinber hnit borgarinnar úr Wikidata. Hún athugar allt að níu einstök viðfangsefni og sýnir allt að þrjú. Það þarf rétta Wikidata-tegund, sama land, hnit innan 15 km frá miðju áfangastaðar og staðfestan fróðleik. Þegar Wikipedia gefur sjálf hnit mega þau víkja í mesta lagi 1 km frá Wikidata-hnitum sama svæðis. Íslenskur frumtexti hefur forgang og yfirfarinn íslenskur texti kemur næst. Enski úrdrátturinn ber tungumálamerkingu, heimild, leyfi og afritunarhnapp. Sama Wikimedia-myndaleið bætir við mynd og höfundarmerkingu þegar hún sannreynir mynd fyrir staðinn.
+- Yfirfarið efni í `nearby-knowledge.json` fjallar um gömlu árfarveginn í Jardín del Turia, eldgosasögu Holyrood Park og opnun Græna Prater fyrir almenningi. Nýja leiðin sleppir Rússlandi. Eldri yfirlits-, hjóla-, leiðsögu-, matar- og staðaleitarleiðir halda umfangi sínu. `index.html` hleður menningareiningu 171. Engin ný áskrift, hýsing, þýðingarþjónusta eða rekstrargjöld fylgja. [Visit València](https://blog.visitvalencia.com/curiosidades-barrios-de-valencia-para-contar-ninos) · [Historic Environment Scotland](https://www.historicenvironment.scot/visit/all/holyrood-park/history-and-stories/) · [Vínarborg](https://www.wien.gv.at/freizeit/prater)
+
+| Raunúrtak í nýja kaflanum | Yfirfarin íslenska | Enskur frumtexti með heimild |
+| --- | --- | --- |
+| Vín | Prater | Volksgarten, Burggarten |
+| Valensía | Jardín del Turia | Grasagarður Háskólans í Valensíu |
+| Edinborg | Holyrood Park | Calton Hill, Princes Street Gardens |
+| Ljubljana | — | Tivoli City Park, Šmarna gora, Grasagarður Ljubljana |
+
+Raunúrtakið keyrði breytta kaflann í Chromium við 393 px með lifandi Wikipedia-, Wikidata- og Wikimedia-svörum. Ljubljana skilaði fróðleik án yfirfarinnar borgarfærslu. Ensku Calton Hill- og Princes Street Gardens-spjöldin hlóðu líka Wikimedia-myndum með sýnilegum höfunda- og leyfisupplýsingum. Sjálfvirkur íslenskur texti á nýju náttúruspjöldunum var sannreyndur með stýrðum gögnum. Mælingin nær til fjögurra evrópskra áfangastaða og viðbótarkaflans.
+
+`node --check nearby-culture.js`, `python -m json.tool nearby-knowledge.json` og `git diff --check` stóðust. Fyrirliggjandi `tests/nearby/{culture,photo-credit,reviewed,coverage}.html` voru keyrð með Playwright/Chromium og staðbundnum HTTP-þjóni á porti 8768 við 320, 393 og 1280 px. Í hverri breidd stóðust 51, 9, 35 og 114 athuganir í sömu röð. Viðbótarathuganir í menningarprófinu staðfesta að nýja leitin bíður opnunar, tekur við staðfestum Wikidata-hnitum, hafnar of fjarlægum stað og styður merkt ensk svör með afritun. Raun-iPhone/Safari var óframkvæmanlegt í vinnuumhverfinu. Ólokið er að auka íslenska þekju útivistar og tengja staðfestar leiðarupplýsingar og tímabundið aðgengi við viðeigandi heimildir.
+
+## Stöðumat sjálfvirkni í Uppgötva nágrennið — 4. desember 2026
+
+**Niðurstaða.** Grunnurinn er raunhæfur sem persónulegur leiðsögumaður fyrir tvo, með góðri almennri staðaleit og misjafnri þekju eftir viðfangsefni. Markmiðið um ferskan og ítarlegan fróðleik, viðeigandi myndir, dagskrá og leiðir fyrir alla nýja áfangastaði er áfram óstaðfest. Í birta appinu er staðaleit tengd fyrir áhugaverða staði, mat og hagnýta þjónustu. Vinnugreinin bætir við raunprófuðum heimildaleiðum, en hluti þeirra þarf aðskilið keyrsluumhverfi.
+
+**Grundvöllur matsins.** Vinnugreinin er `codex/nearby-nature-content` á kóðacommit `3aedcde`. GitHub Pages API staðfesti heppnaða birtingu `main` á `2c4bc05`. Kóði þeirrar útgáfu virkjar þrjá staðaleitarflokka og hleður ekki `nearby-reviewed.js`. HTTPS-lestur á sjálfri Pages-síðunni fékk CONNECT 403 í Cloud. Supabase-tengill staðfesti að `nearby-places` v5 væri virk og að stofnunin væri á Free. Lestur á virkum kóða aðgerðarinnar staðfesti Geoapify Places og OSM-upprunagögn fyrir þrjá flokka. Kóðinn hefur enga virka Overpass- eða OpenTripMap-varaleið þar. Kóði vinnugreinarinnar hefur tóman `nearby-live-endpoint` og reynir sama uppruna. Sérstaka Python-þjónustan `nearby-live` keyrði áður í einangruðu umhverfi með raunveitum. Hýst tenging við birta appið liggur ekki fyrir. Engin ný innskráð leit var keyrð.
+
+**Sönnunarstig.** **App** merkir staðfest flæði með lifandi gögnum í tilgreindri appútgáfu eða raun-Safari þar sem það er tekið fram. **Raungögn** merkir staðfest svar veitunnar í einangruðum vafra, lesþjónustu eða veitukeyrslu. **Hermt** merkir stýrð svör. **Kóði** merkir útfærslu sem hefur ekki fengið staðfestingu á tilgreindri afhendingarleið. **Vantar** merkir að tenging eða geta fannst ekki.
+
+| Flokkur og mat | Sjálfvirkni og fast efni | Fróðleikur, myndir og kort | Staðfest veita og stærsta hindrun |
+| --- | --- | --- | --- |
+| **Áhugaverðir staðir · nothæfur sem staðaleit** | Birt útgáfa leitar eftir hnitum og radíus án borgarfærslu. Vinnugrein bætir við kennileitum og inngöngum úr staðfestum Wiki-greinum. Yfirfarnar sögur, t.d. um Róm eða Prado, eiga aðeins við viðkomandi færslur. | Staðalisti fær kortapunkt og Google Maps-leiðsögn. Fróðleikur og leyfismerkt mynd ráðast af samsvörun; nýr enskur úrdráttur með afritun er á vinnugrein. | **App:** staðaleit, spjöld og myndir í Róm í fyrra Safari-prófi. **Raungögn:** Geoapify, Wikimedia og OpenTripMap-varasvar í lesþjónustu. **Kóði:** varaleiðin er óstaðfest í birtingu. **Hindrun:** auðkenni, myndir og gagnlegur texti fást aðeins fyrir suma staði. |
+| **Viðburðir og markaðir · að hluta nothæfur á vinnugrein** | Birta appið hefur enga tengda leit hér. Lesþjónustan finnur markaðsstaði sjálfvirkt og dagsetta viðburði þar sem opin dagatöl ná til. Fastar skrár geyma afmarkaða viðburði og markaði í París/Helsinki og nýlega myndaðar markaðsskrár í nokkrum löndum. | Upprunatengill, kort og leiðsögn fylgja stöðum í leitarflæði. Dagsetningasía, opnunardagar og miðatenglar voru prófuð með stýrðum gögnum. Menningarfróðleikur á íslensku eða ensku er aðskilinn. Myndir ráðast af staðarauðkenni. | **Raungögn:** Geoapify-markaðir, Brussel-markaðsskrá og dagsett svör frá París og Helsinki. **Hermt/Kóði:** samruni, afbókanir og valkvæð OpenAgenda-tenging. **Vantar:** almenna dagskrá, leiki og staðfest miðaframboð. **Hindrun:** staðbundin dagatöl, ferskleiki og hýst tenging. |
+| **Matur og drykkur · nothæfur sem staðaleit** | Birt útgáfa finnur veitingastaði, kaffihús og bari án borgarfærslu. Yfirfarin Napólí-spjöld og matseðilstengingar gilda um tiltekin atriði. Vinnugrein hefur fleiri borgarprófíla; sjálfvirk íslensk sérgrein fékkst um sake á 1 af 10 stöðum. | Kort og leiðsögn vísa í sjálfa veitingastaðina. Matarmyndir í yfirförnum prófílum sýna rétti. Sjálfvirkar veitingastaðamyndir eru gloppóttar og ensk afritanleg varaleið er á vinnugrein. | **App:** 19 Geoapify-matarniðurstöður við Napólí í 5 km leit í Safari á iPhone. **Raungögn:** Sake og Wikimedia í einangruðu vafraflæði. **Vantar:** sjálfvirk viðeigandi matseðilsstaðfesting. **Hindrun:** almennt staðalisti segir ekkert um rétt á seðli. |
+| **Afþreying og útivist · að hluta nothæfur á vinnugrein** | Birta appið opnar fróðleikskafla, en staðaleit flokksins er ótengd þar. Vinnugreinin finnur staðfesta náttúrustaði beint úr Wikimedia. Lesþjónustan finnur leigur, náttúrusvæði og sértækar opinberar leiðir. Föst efni eru valdar leiðir, myndaðar stöðuskrár og þrír nýir yfirfarnir náttúrustaðir. | Ný náttúruspjöld nota íslensku eða ensku með afritun og mynd þar sem hún er staðfest. Þau vísa í Wikidata. Leitarlisti getur sýnt kortapunkt; tilvísunarpunktur skráðrar leiðar er ekki leiðsagnaráfangastaður. | **Raungögn:** Wikimedia, Geoapify, svissnesk leiðagögn og Brest; 11 náttúruspjöld í fjórum borgum. Geoapify Routing stóðst sérpróf en er ekki almennt vírað við kortið hér. **Hermt:** kortaviðbrögð og auðkenning leiðapunkts. **Hindrun:** skráð leiðarþekja, tímabundið aðgengi og virk hýsing. |
+| **Vefmyndavélar · ekki nothæfur enn í birta appinu** | Engin tengd birting þar. Lesþjónustan getur fundið Windy-skráningar eftir hnitum, einnig tómt svar. Yfirfarinn íslenskur texti er bundinn við eina vél við Rathauspark. | Fyrirliggjandi spjald hefur staðsetningu, tengil á Windy og merkingu þegar veitan skráir spilara. Mynda-/textaflæði annarra flokka veitir enga straumsstaðfestingu. | **Raungögn:** Windy v3 skilaði skráningum í nokkrum löndum og 0 í Kaupmannahöfn í einu raunúrtaki. **Hermt/Kóði:** spjald, kort og veitumerking. **Vantar:** hýsta tengingu og staðfesta spilun. **Hindrun:** ein veita og óstaðfestur straumur. |
+| **Hagnýtt nálægt mér · nothæfur sem grunnstaðaskrá** | Birt útgáfa styður níu þjónustutegundir, m.a. apótek, salerni, hraðbanka og drykkjarvatn. Leit notar valinn stað eða GPS með heimild. Vinnugrein getur sótt WFS-brunna í Vín um lesþjónustuna. Íslensk samantekt gildir um einn skráðan brunn. | Hagnýt tegundarheiti, vegalengd, kort og Google Maps. Almennur íslenskur eða enskur fróðleikur með mynd er gloppóttur; Wikimedia þarf rétt auðkenni. | **Kóði:** virk Geoapify-aðgerð styður flokkinn. **Raungögn:** Geoapify á óþekktum stöðum og 15 síuð WFS-svör í Vín. **Hermt:** undirflokkar og kort. **Vantar:** farangursgeymslu, hjólaviðgerðir og áreiðanlega rauntímastöðu. **Hindrun:** þekja og ferskleiki staðbundinna gagna. |
+
+Grunnur niðurstaðna er [matarúrtakið](tests/nearby/icelandic-food-comparison.tsv), [Wikimedia-þekjumælingin](tests/nearby/icelandic-source-comparison.tsv), staðfestar [Parísar- og Brussel-keyrslur](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/46722269585), [Helsinki og Brest](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/46739409868) og [WFS-próf Vínar](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/46746142692). Á vinnugrein eru sex yfirfarnar leitarfærslur fyrir París og Helsinki og 196 áður sóttar markaðs- og útivistarfærslur frá afmörkuðum svæðum með `validUntil` 6. desember 2026. Kyrrstæð birting endurnýjar þær ekki. Gildistími skráningar er aðgreindur frá núverandi framboði.
+
+**0 kr. og mörk.** Geoapify birtir Free með 3.000 inneignum á dag án greiðslukorts og notandi hefur áður sýnt þann flokk. Núverandi lykilsnotkun og eftirstöðvar voru ekki lesnar. Supabase Free var staðfest; virk notkun og greiðslumáti voru utan lesathugunar. Wikimedia og opin staðbundin gögn nýtast almennt án reiknings þar sem endurnýtingarskilmálar leyfa. Kvótar og þekja geta takmarkað svör. Windy býður Free fyrir takmarkaða notkun; virk Free-stilling lykils og greiðslukortskrafa hans voru óstaðfest. Fyrir þessa lausn er varfærin afmörkun myndavélaskrá og ytri tengill. Staðbundna `nearby-live` kvótavörnin er per ferli. Hún sýnir mögulega leið innan gjaldfrjálsra marka en staðfestir ekki hýsingu eða sameiginlegt kvótaþak. Gæðapróf fyrri þýðinga staðfestu enga sjálfvirka, birtingarhæfa íslensku fyrir nýja áfangastaði á 0 kr. Enski frumtextinn er raunhæf efnisvaraleið en leysir ekki tómt dagatal eða vantað staðarauðkenni. [Geoapify Free](https://www.geoapify.com/pricing/) · [Supabase Free](https://supabase.com/docs/guides/functions/pricing) · [Windy Free](https://api.windy.com/webcams/pricing) · [Windy-skilmálar](https://api.windy.com/webcams/terms) · [Wikimedia-kvótar](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits)
+
+Áhugaverðir staðir, matur og hagnýt þjónusta eiga raunhæfan 0 kr. grunn. Viðburðir, útivist og vefmyndavélar geta nýst sem staðbundin dagskrá og markaðsleit, náttúru- og leiðatilvísanir, eða myndavélaskrá með ytri tenglum. Hýsing viðbótarleiðanna og þekja á hverjum nýjum stað þurfa staðfestingu. Almenn heimsleit má haldast þar sem veitur skila gögnum og Evrópa vera forgangssvæði fyrir opnar sérveitur.
+
+**Þrjár framkvæmdir með mest notagildi þegar þróun hefst aftur.**
+
+1. Gera einn samanburð á raunverulegum iPhone með nýja kóðanum og óþekktum áfangastað. Staðfesta grunnleit, kort, myndir og afritun. Staðfesta síðan eina ódýra, lesvarða keyrsluleið fyrir viðbótarflokkana á fyrirliggjandi gjaldfrjálsum grunni, með skýrum lokunarmörkum við kvótaþrot áður en hún fer í notkun.
+2. Sanna dagsetta viðburðaleit í tveimur evrópskum borgum þar sem þegar hafa fengist raunveruleg svör. Staðfesta dagabil, afbókun, miðatengla og tómt svar. Sýna markaðsstaði sérstaklega á öðrum svæðum.
+3. Bæta samsvörun milli leitarniðurstaðna og Wikimedia þannig að rétt mynd, efni og kortaaðgerð fylgi sama viðfangsefni. Forgangsraða áhugaverðum stöðum og útivist og nota fáar, staðfestar staðreyndir í mat og hagnýtu. Halda vefmyndavélum í einfaldri tenglaskrá og leggja almenna innfellda spilun, sjálfvirkt matseðilsframboð og alhliða leiðarlínur til hliðar.
+
+Aðeins stöðuskráin breyttist. Núverandi kóði, framleiðsla og ferðagögn voru ósnert. Engin ný prófunarumgjörð var smíðuð.
+
+## Tengingarátak fyrir útivist, markaði og dagskrá — 4. desember 2026
+
+**Niðurstaða.** Hýsta tengingin var stöðvuð þar sem tiltækur aðgangur staðfesti enga keyrsluleið fyrir núverandi `nearby-live` sem tryggir 0 kr. án greiðslukorts eða sjálfvirkrar gjaldfærslu. Grunnur vinnugreinarinnar var staðfestur á `7169130`. Engin þjónusta, stilling eða birting var virkjuð og einungis þessi stöðuskrá breyttist.
+
+- **GitHub Pages og Codex Cloud.** Pages er kyrrstæð hýsing og keyrir ekki Python-lesþjónustuna. Codex Cloud hefur aðeins SSH-gátt, svo staðbundna þjónustan fær enga hýsta HTTPS-slóð fyrir venjulega appflæðið. `nearby-live-endpoint` er áfram tómur. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+- **Render.** Free Web Service getur keyrt Python, en niðurstöður úr tenglinum staðfestu enga fyrirliggjandi þjónustu og krafan um val á vinnusvæði var óleyst. Greiðslustaða vinnusvæðis er óstaðfest. Render getur gjaldfært umframnotkun þegar greiðslumáti er skráður. Free-ferli fer líka í svefn og endurræsing tekur samkvæmt skjölun um eina mínútu, en vafrinn bíður 8 sekúndur. Kvótateljarar og skyndiminni núverandi þjónustu lifa í einu ferli. Sjálfgefin uppsetning á Render Free þyrfti því bæði staðfesta greiðslulausa stillingu og meðferð á köldu upphafi og endurræsingu. [Render Free](https://render.com/docs/free)
+- **Supabase og Cloudflare.** Supabase-tengillinn sýndi aðeins lifandi verkefnið. Edge Functions keyra Deno/TypeScript og geta ekki hýst núverandi Python-ferli beint. Cloudflare Python Workers styðja hvorki virka `threading` né `fcntl` sem lesþjónustan og gagnasöfnun hennar nota. Cloudflare Containers krefst Workers Paid. Ný read-only áskriftarathugun á Cloudflare svaraði HTTP 403 með kóða 10000; greiðslulaus reikningsstaða var þar með óstaðfest. [Supabase Edge Functions](https://supabase.com/docs/guides/functions/quickstart) · [Cloudflare Python Workers](https://developers.cloudflare.com/workers/languages/python/stdlib/) · [Cloudflare Containers](https://developers.cloudflare.com/containers/)
+
+**Raunpróf í fyrirliggjandi app-einingu.** Keyrð voru `live-discovery.py --port 8770` og `device-server.py --port 8771`. Fyrirliggjandi tækjasýn í Chromium við 393 px notaði Brest, Brussel og Toulouse utan staðbundinna leitarfærslna. Aðeins `nearby-live` beiðnin var látin fara í raunverulegu staðbundnu lesþjónustuna. Kostnaðarbær lykilleit var höfð óvirk. HTTP-svarið var 200 frá lesþjónustunni, en opinberu Brest-, Brussel- og Toulouse-lénin fengu CONNECT 403 í Cloud-netgáttinni. Frumveiturnar fengu því enga beiðni í þessari keyrslu. Appið sýndi ótæk gögn og endurtilraun í öllum tilvikum. Í viðburðaflokki merkti það einnig að dagsett dagskrá væri ótiltæk. Engin ný lifandi staðarniðurstaða fékkst í þessu appprófi. Valkvæð Wikileiðaleit í öðru staðbundnu ferli fékk HTTP 429 við Milngavie og Fort William; næstu köll fyrir Ljubljana og Reykjavík fóru í `cooldown`. Engin leið var valin þar. Eldri raunveitusvör frá Brest, Brussel og öðrum stöðum halda fyrra gildissviði.
+
+**Varðveisla.** `test_live_discovery.py` skilaði 10/10 og `test_routes_and_device.py` 7/7. Fyrirliggjandi `browser-matrix.mjs` skilaði 40 stýrðum athugunum í hverri breidd, 320, 393, 768 og 1280 px. Þar stóðust meðal annars val á kortapunkti, fyrning, tóm svör, kvóti og þjónustuvilla. Dæmið staðfestir skýr kortaviðbrögð með stýrðum staðsetningum; raunveruleg leiðsögn frá nýrri lifandi niðurstöðu bíður. Kóði staðaleitarflokkanna þriggja og fyrri efnis-, mynda- og tungumálaleiðir fylgja grunninum.
+
+**Bíður.** Að staðfesta aðskilda HTTPS-hýsingu með greiðslulausum mörkum og aðgangi að opnum veitum. Við þá staðfestingu þarf að prófa venjulegt appflæði með nýjum raunfærslum fyrir útivist, markaði og dagsetta viðburði á studdum svæðum. Þessi lota tengdi enga nýja veitu við birta appið.
+
+## Supabase Edge-aðgerð fyrir útivist, markaði og dagskrá — 4. desember 2026
+
+**Til yfirferðar á `codex/nearby-supabase-edge`, frá `ed01f45`.** Lesaðgangur Supabase staðfesti eitt aðgengilegt verkefni, Free-stofnun og virka `nearby-places` v5. Kóði hennar staðfestir innskráningu, lesheimild á ferð og Geoapify Places fyrir áhugaverða staði, mat og hagnýta þjónustu. Sama auðkenningarleið er notuð í nýrri, aðskildri Deno-aðgerð, `nearby-supplement`. Framleiðsluverkefnið var aðeins lesið. Birtingarheimild, núverandi notkun og eftirstöðvar sameiginlegs kvóta voru utan staðfestingar. Aðeins tiltæka verkefnið er í framleiðslu og hýst próf þar bíður samþykkis.
+
+- **Tenging.** Appið kallar á `nearby-supplement` fyrir útivist og viðburði/markaði við valinn áfangastað. Brest og svissnesk útivistargögn gefa nafngreindar leiðatilvísanir. Brussel gefur markaði og birtir venjulega vikudaga þegar heimildin tilgreinir þá. París, Helsinki og Toulouse gefa dagsetta viðburði á studdum svæðum, fyrir umbeðið dagabil innan næstu 30 daga. Aðgerðin tekur aðeins við einnar dags færslum sem standast síun. Nýja aðgerðin getur einnig leitað í Geoapify að mörkuðum, friðlýstum náttúrusvæðum, hjóla- og bátaleigu þar sem skráning finnst. Færslurnar fara í fyrirliggjandi heimildar-, radíus-, dags-, korta-, mynda- og textaflæði. Staðir með rétt hnit fá kort og leiðsögn. Hnit úr leiðarferli eru merkt sem tilvísun án leiðsagnar að óstaðfestu upphafi.
+- **Mörk og kostnaður.** Supabase Free birtir 500.000 Edge-köll á mánuði fyrir stofnunina og enga verðlagða umframnotkun á Free. Supabase tilgreinir tilkynningu og aðlögunarfrest ef farið er fram úr kvóta. Mörk eru 256 MB minni, 2 sekúndur af CPU-tíma á keyrslueintak og 150 sekúndna líftími. Free nær líka til 500 MB gagnagrunns og 5 GB venjulegs útstreymis. Gögnin sem nýja aðgerðin geymir eru opinberar færslur og grófir leitarlyklar, án notanda- eða ferðakenna. Notandi þarf sýnilega ferð samkvæmt RLS áður en Edge-aðgerðin notar einkaskyndiminnið. Geoapify Free birtir 3.000 inneignir á dag, allt að 5 köll á sekúndu og enga greiðslukortskröfu. Staða núverandi lykils í Geoapify var óstaðfest. Kóðinn sleppir lykilleit sjálfgefið og virkjar hana aðeins ef `NEARBY_GEOAPIFY_FREE_CONFIRMED=1` og lykill er þegar til. Geoapify-kall biður um mest 20 færslur og notar þá eina inneign samkvæmt gjaldskrá. Opinberu gagnaveiturnar þurfa engan lykil í þessari útfærslu. [Supabase Free](https://supabase.com/pricing) · [Köll og kvóti](https://supabase.com/docs/guides/platform/manage-your-usage/edge-function-invocations) · [Keyrslumörk](https://supabase.com/docs/guides/functions/limits) · [Geoapify Free](https://www.geoapify.com/pricing/) · [Inneignir á hvert kall](https://www.geoapify.com/pricing-details/)
+- **Kvótavörn.** SQL-breytingin takmarkar ytri köll milli allra eintaka við 12 á mínútu og 120 á UTC-degi. Af þeim mega mest þrjú Geoapify-köll fara út innan einnar sekúndu í nýju aðgerðinni. Grunnleitin getur einnig notað sama Geoapify-kvóta. Ein vinnsla fær hvern skyndiminnislykil í senn og aðgerðin sendir ekkert veitukall ef kvótafrátekt mistekst. Við 429 eða 503 bíður aðgerðin samkvæmt afmörkuðu `Retry-After` og nýtir eldri gild svör með merkingu ef þau eru til. Vafrinn endurnýtir gilt svar í eina mínútu innan sama ferðarsamhengis. Fastar skrár nýtast áfram meðan gildistími leyfir. Supabase telur Edge-beiðnir sem berast gáttinni óháð því hvort ytra veitukall þarf.
+- **Próf.** `deno check supabase/functions/nearby-supplement/index.ts` stóðst á Deno 2.9.6. Staðbundið próf á beiðnaflæði með PGlite og stýrðum HTTP-svörum staðfesti ferðalesheimild, viðurkennda færsluflokkun, endurnýtingu, samnýttan kvóta, bið og merkt eldri svör við 429. Aðgangspróf á SQL-breytingu staðfesti að vafrahlutverk fá ekki að kalla á skyndiminnisföllin. Í Chromium stóðust `reviewed.html` 40 og `coverage.html` 114 athuganir við 320, 393 og 1280 px. Við 393 px stóðust `photo-credit.html` 9 athuganir og `culture.html` 51 athugun, þar á meðal merking og afritun ensks frumtexta. Staðbundin Deno-keyrsla staðfesti CORS með 204 fyrir réttan uppruna og 403 fyrir óheimilan. Nýja Brussel-sýnið notar stýrða markaðsfærslu og staðfestir hnit, leiðsagnartengil, endurnýtingu og kvótaskilaboð. Fyrirliggjandi `browser-matrix.mjs` stóðst 40 athuganir við hverja af fjórum breiddum. Afmarkaða Python-safnið fyrir lesþjónustu, leiðir og veitur stóðst 23/23. Heildarsafnið stóðst 55/56. Sama villa um ósamþykkta varanlega heimild í `test_catalogue_is_valid_and_merging_same_content_is_idempotent` kom upp á óbreyttum grunni.
+- **Raunveitur.** Bein endurprófun á nýju slóðunum fyrir Brest, svissneskar gönguleiðir, Brussel, París, Helsinki og Toulouse fékk `CONNECT 403` í Cloud-netgátt. Beiðnirnar náðu ekki til veitnanna. Útleið hýstrar Supabase-aðgerðar var utan prófs. Fyrri raunkeyrslur sýndu markaði í Brussel, dagsetta viðburði í París og leiðir í Brest. Toulouse sýndi dagsettar færslur á sögulegu tímabili og tómt svar á nýrra tímabili. Helsinki svaraði og engin færsla í því úrtaki stóðst fyrri síun. [Brussel, París og Toulouse](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/46722269585) · [Helsinki og Brest](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/46739409868)
+
+**Bíður.** Eftir yfirferð þarf heimild til að setja inn `20261204000100_nearby_supplement.sql` og birta sérstöku Edge-aðgerðina með JWT og nákvæmum appuppruna. Fyrsta hýsta raunpróf ætti að nota opnar veitur fyrir Brest, Brussel og París, með einangraðri prófferð utan yfirfarins grunns. Safari á raun-iPhone var utan prófs. Geoapify-viðbót bíður staðfestingar á Free-stöðu lykilsins. OpenAgenda, Wiki-leiðaleit, Windy og staðfest matarframboð voru utan flutningsins. Menningareining, myndaeining, yfirfarið Napólí- og Rómarefni og virka `nearby-places` aðgerðin fylgja fyrri útgáfu.
+
+## Uppsetning nearby-supplement í Supabase Free — 4. desember 2026
+
+**Uppsett.** Notandi heimilaði afmarkaða uppsetningu í núverandi Free-verkefni. Supabase skráði `nearby_supplement` sem migration `20261204200935`, úr skrá `supabase/migrations/20261204000100_nearby_supplement.sql`. Uppsetningin bætti við þremur RLS-vörðum töflum í `nearby_supplement_private` og tveimur RPC-föllum með tæman `search_path`. Lesathugun á raunverulegum réttindum staðfesti að `service_role` ein af þjónustu- og vafrahlutverkunum getur kallað á föllin. Ráðgjafi Supabase gaf upplýsingamerkingu fyrir RLS án stefna í einkatöflunum. Það er fyrirhugað þar sem þær eiga aðeins að vera aðgengilegar í gegnum föllin. Engum ferðagögnum, fyrirliggjandi forritstöflum eða greiðsluáætlun var breytt.
+
+**Edge.** `nearby-supplement` v1 er `ACTIVE` með `verify_jwt=true`. `nearby-places` er áfram v5 með sama skráða pakkahakki og fyrir uppsetningu. Aðgangskóði nýju aðgerðarinnar krefst notandalotu og lesheimildar á ferð. Geoapify-viðbót er óvirk í birta inngangskóðanum og getur því ekki virkjast óvart með fyrirliggjandi umhverfisbreytu. `deno check` stóðst. Engin ný framendaútgáfa var birt og ekkert var sameinað við `main`.
+
+**Staðfest með prófum.** Hýst PostgreSQL-próf undir `service_role` staðfesti `fetch` við frátekt og `empty` eftir vistun tóms svars. Notuð var færsla í nýja skyndiminninu innan færslublokkar með `ROLLBACK` og staðfest var að próffærslan sat ekki eftir. Staðbundin Chromium-próf við 393 px stóðust 40 athuganir í `reviewed.html` og 114 í `coverage.html`. Stýrða Brussel-færslan staðfestir hnit á korti og áfangastað í Google Maps-leiðsögn. Hún kom úr hermdu svari.
+
+**Raunpróf bíður.** Bein HTTPS-beiðni á verkefnislénið fékk `CONNECT 403` í Cloud-netgátt. Sjálfvirkt öryggismat hafnaði beiðni um að breyta netheimildum vinnuumhverfisins. Í seinni, afmarkaðri beiðninni var staðfest að aðeins nákvæmt Supabase-lén verkefnisins bættist við núverandi lista. Staðfesting þeirrar beiðni lauk ekki og netstillingar breyttust ekki. Þar með fengust engin hýst Edge-svör fyrir Brest, Brussel eða París og ekkert innskráð apppróf var framkvæmt með einangraðri prófferð. HTTP-höfnunin varð fyrir tengingu við Supabase. Raunútleið aðgerðarinnar til gagnaveitnanna er óstaðfest.
+
+**Afturköllun.** Fjarlægja fyrst aðeins `nearby-supplement` undir Edge Functions í stjórnborði Supabase. Beita síðan [afmörkuðu afturköllunar-SQL](supabase/nearby-supplement-rollback.sql) sem nýrri, skráðri gagnagrunnsbreytingu. Skráin fjarlægir tvö ný RPC-föll, þrjár nýjar töflur og nýja einkaskemað án `CASCADE`. Varðveita upphaflegu migration-færsluna sem sögu. Staðbundið próf í PGlite fjarlægði alla nýju hlutina og varðveitti prófferð í sérstöku prófumhverfi. Afturköllun var ekki framkvæmd á lifandi verkefni.
+
+## Útgáfa tilbúin til lokaákvörðunar — 4. desember 2026
+
+**Grunnur.** Vinnugreinin er `codex/nearby-supabase-edge`, með samþykktu efni og tengingum frá `04b8235`. GitHub staðfesti að bæði `main` og nýjasta vel heppnaða GitHub Pages-birtingin séu á `2c4bc0598723768720e1e865ae0b0d319a6cde99`. Sú útgáfa er afturköllunargrunnur. Þessi yfirferð breytir hvorki `main`, Pages né Supabase.
+
+- **Nýtt í appinu.** Staðfestir íslenskir inngangar og tengdar sérgreinar nýtast í fróðleik. Yfirfarnar matarfærslur bætast við fyrir Róm, Vín, Valensíu og Edinborg. Samþykkt Napólí- og Kaupmannahafnarefni fylgir. Viðeigandi enskur frumtexti er merktur „Á ensku“, með heimild og „Afrita texta“. Wikimedia-myndir eru auðkenndar og merktar með leyfi eftir því sem staðfest gögn fást. Viðburða-, markaðs- og útivistarleit kallar á uppsetta `nearby-supplement` aðgerð fyrir studd svæði. Kort og leiðsögn nota staðfest staðarhnit. Hnit úr leiðarferli eru kortatilvísun.
+- **Varðveisla og skyndiminni.** Samanburður við `main` sýnir að breytingar í `index.html` afmarkast við hleðslu og tengingar Uppgötva. Aðalleitin í `nearby-places` og tenging kortapinna haldast. Kóðaskrár fyrir offline-veski, bókanir, kostnað og almenna leiðsögn eru óbreyttar. Útgáfumerki í `index.html` eru stílar `163`, myndir `166`, matargrunnur `170`, fróðleikur `172`, yfirfarnar niðurstöður `11` og Uppgötva `159.11`. `nearby-knowledge.json` fær `?v=1`. `nearby-reviewed.json?v=1` og `nearby-generated.json` eru endurstaðfest við lestur með `cache:'no-cache'`. `sw.js` og allar skrár í offline-skel eru eins og á `main`. Útgáfa offline-skeljar `ferd-offline-shell-v21-20261107-arrival-labels` heldur því gildi sínu. Efnisprófið samþykkir nú sömu þrjár nákvæmu heimildaslóðir fyrir Turia, Holyrood Park og Prater og appið samþykkti þegar. Fróðleiksskráin er röðuð samkvæmt viðhaldsforritinu. Færslur, heimildir og innbyrðis röð fyrir hvert viðfangsefni eru óbreytt.
+- **Mörk.** Opin ný leit er bundin studdum svæðum og gildum dagsetningum. Viðburðaleit notar næstu 30 daga og staðfestar eins dags færslur. Fyrri kyrrstæðar færslur bera eigin gildistíma. Geoapify-viðbót, lifandi vefmyndavélaspilun, sjálfvirk staðfesting matseðla og áreiðanleg sjálfvirk íslensk þýðing eru utan þessarar útgáfu. OpenAgenda og sjálfstæða Python-lesþjónustan eru ekki tengd við Pages-birtinguna. Opinbera endapunktaleitin fyrir Brest, Brussel og París var óstaðfest í innskráðu appi fyrir birtingu.
+- **Próf sem bíða birtingar.** Á venjulegri Pages-slóð í Safari á iPhone, með einangraða prófferð, staðfesta innskráningu og ný útgáfumerki. Í Brest prófa nafngreinda útivistarleið og kortatilvísun. Í Brussel prófa markað, heimild og leiðsögn að markaðsstað. Í París velja ferðadag innan leitargluggans, staðfesta dagskrárstöðu, dagsetningu og hnit ef færsla fæst. Bera niðurstöður saman við raunverulegt Edge-svar svo kyrrstæð færsla teljist ekki staðfesting. Athuga einnig eldri staðaleit, samþykkt matarspjöld, myndir og afritun ensks texta. Ferskt Edge-svar, staðfestur uppruni og rétt kort eru skilyrði fyrir því að telja viðbótarleit raunstaðfesta.
+
+**Endurkeyrt í þessari yfirferð.** Python-safnið stóðst 56/56 með `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/nearby -p 'test_*.py'`. `deno check supabase/functions/nearby-supplement/index.ts` og samanburður á útgáfumerkjum og offline-skrám stóðust. Stýrð Chromium-próf `reviewed.html` og `coverage.html` stóðust 40 og 114 athuganir við 320, 393 og 1280 px. `photo-credit.html` og `culture.html` stóðust 9 og 51 athugun við 393 px. `browser-matrix.mjs` stóðst 40 athuganir hver við 320, 393, 768 og 1280 px.
+
+**Framendaafturköllun.** Þegar birting hefur verið heimiluð skal setja útgáfuna inn sem eina squash-sameiningu og skrá heilan SHA sameinaða útgáfucommitsins. Ef bakfæra þarf útgáfuna skal búa til afturköllunargrein frá þáverandi `origin/main`, bakfæra aðeins skráða útgáfucommitið og senda afturköllunar-PR á `main`. Staðbundin æfing með einu hermdu útgáfucommiti og `git revert` skilaði nákvæmlega sama Git-skráatré og afturköllunargrunnurinn (`30597f104f5bba7ffbcfe678241023d33331f0e2`). Við afturköllun helst Git-sagan. Ef `main` hefur fengið aðrar breytingar skal varðveita þær og yfirfara árekstra áður en PR er sameinað.
+
+```sh
+: "${release_commit:?Settu breytuna á skráðan SHA útgáfucommitsins}"
+git fetch origin refs/heads/main:refs/remotes/origin/main
+git switch -c rollback/nearby-release origin/main
+git revert --no-edit "$release_commit"
+git diff --exit-code 2c4bc0598723768720e1e865ae0b0d319a6cde99 HEAD
+git push -u origin rollback/nearby-release
+```
+
+Síðasta samanburðarskipunin á að gefa tóman mismun þegar engar síðari breytingar eru á `main`. Við síðari breytingar er samanburðurinn yfirferðarpunktur. Eftir sameiningu afturköllunar-PR þarf að staðfesta `built` fyrir nýjan SHA í GitHub Pages og að vafrinn hlaði eldri framendaskrár. Engin hreinsun á einkagögnum eða offline-veski er hluti afturköllunarinnar. Afmörkuð Supabase-uppsetning var þegar til við upphaf þessarar útgáfu. Framendaafturköllunin fjarlægir köll nýja framendans og varðveitir þá uppsetningu. Ef sérstök heimild fæst síðar til að afturkalla bakendann skal fyrst fjarlægja `nearby-supplement` og beita síðan [afturköllunar-SQL](supabase/nearby-supplement-rollback.sql). Virka `nearby-places` aðgerðin er utan þeirrar aðgerðar.

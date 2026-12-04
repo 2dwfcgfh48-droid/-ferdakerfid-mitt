@@ -1,0 +1,53 @@
+name: Icelandic Bergamot research probe
+
+on:
+  push:
+    branches: [codex/icelandic-translation-research]
+    paths:
+      - .github/workflows/nearby-bergamot-probe.yml
+      - tests/nearby/icelandic-research/bergamot.mjs
+
+permissions:
+  contents: read
+
+jobs:
+  translate:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch pinned Mozilla model and run offline translation
+        run: |
+          exec > >(tee "$RUNNER_TEMP/bergamot.log") 2>&1
+          npm install --prefix tests/nearby/icelandic-research @browsermt/bergamot-translator@0.4.9
+          mkdir "$RUNNER_TEMP/bergamot"
+          python3 tests/nearby/icelandic-research/firefox-model.py "$RUNNER_TEMP/bergamot"
+          node tests/nearby/icelandic-research/bergamot.mjs "$RUNNER_TEMP/bergamot"
+      - name: Record results through GitHub Checks
+        if: always()
+        run: |
+          node --input-type=module - <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {join} from 'node:path';
+
+          const log = readFileSync(join(process.env.RUNNER_TEMP, 'bergamot.log'), 'utf8');
+          const records = log.split('\n').filter(line => line.startsWith('{'));
+          if (records.length !== 5) {
+            const data = Buffer.from(log.slice(-2000)).toString('base64');
+            console.log(`::notice title=Bergamot error 01::${data}`);
+            process.exit(1);
+          }
+          for (const [i, record] of records.entries()) {
+            const data = Buffer.from(record).toString('base64');
+            console.log(`::notice title=Bergamot JSONL 0${i+1}::${data}`);
+          }
+          JS

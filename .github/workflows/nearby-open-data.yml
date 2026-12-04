@@ -1,0 +1,30 @@
+name: Nearby open data samples
+
+on:
+  push:
+    branches: [codex/hug-03-04-coverage]
+    paths:
+      - .github/workflows/nearby-open-data.yml
+      - tests/nearby/open-data-probe.py
+      - tests/nearby/provider-candidates.py
+      - tests/nearby/provider-probe.py
+      - tests/nearby/swiss-trails.py
+      - tests/nearby/brest-trails.py
+      - tests/nearby/vienna-water.py
+      - tests/nearby/local-open-data.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-samples:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tests/nearby/provider-candidates.py
+      - run: python3 tests/nearby/open-data-probe.py

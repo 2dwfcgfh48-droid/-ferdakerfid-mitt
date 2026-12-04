@@ -1,0 +1,84 @@
+name: HPLT v2 translation probe
+
+on:
+  push:
+    branches: [codex/hplt-v2-translation-probe]
+    paths:
+      - .github/workflows/hplt-v2-probe.yml
+      - tests/nearby/hplt-v2/benchmark.py
+      - tests/nearby/hplt-v2/samples.jsonl
+
+permissions:
+  contents: read
+
+jobs:
+  translate:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install native CPU decoder
+        run: |
+          python -m pip install --only-binary=:all: --timeout 90 --retries 2 pymarian==1.12.42 \
+            2>&1 | tee "$RUNNER_TEMP/hplt-install.log"
+      - name: Download pinned public Marian weights
+        run: |
+          base='https://huggingface.co/HPLT/translate-en-is-v2.0-hplt_opus/resolve/9195d5c2c83740ac82ebfadedb31b41e757e4f2b'
+          mkdir -p "$RUNNER_TEMP/hplt"
+          for file in model.en-is.spm model.npz.best-chrf.npz; do
+            curl --fail --silent --show-error --location --retry 2 --max-time 180 \
+              --output "$RUNNER_TEMP/hplt/$file" "$base/$file?download=true"
+          done
+      - name: Run HPLT
+        run: |
+          lscpu | tee "$RUNNER_TEMP/hplt-cpu.log" | awk '/^Model name:|^CPU\(s\):/'
+          python tests/nearby/hplt-v2/benchmark.py --model-dir "$RUNNER_TEMP/hplt" \
+            2>&1 | tee "$RUNNER_TEMP/hplt-results.log"
+      - name: Record run evidence
+        if: always()
+        run: |
+          {
+            printf '## HPLT v2 benchmark\n\n'
+            printf '```text\n'
+            if test -f "$RUNNER_TEMP/hplt-install.log"; then
+              tail -n 10 "$RUNNER_TEMP/hplt-install.log"
+            fi
+            if test -f "$RUNNER_TEMP/hplt-cpu.log"; then
+              awk '/^Model name:|^CPU\(s\):/' "$RUNNER_TEMP/hplt-cpu.log"
+            fi
+            if test -f "$RUNNER_TEMP/hplt-results.log"; then
+              cat "$RUNNER_TEMP/hplt-results.log"
+            fi
+            printf '```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Expose benchmark JSONL through check annotations
+        run: |
+          python - <<'PYTHON'
+          import base64
+          import os
+          from pathlib import Path
+          import zlib
+
+          root = Path(os.environ["RUNNER_TEMP"])
+          records = [
+              line for line in (root / "hplt-results.log").read_bytes().splitlines()
+              if line.startswith(b'{"type": ')
+          ]
+          assert len(records) == 22, f"Unexpected record count: {len(records)}"
+          packed = base64.b64encode(zlib.compress(b"\n".join(records) + b"\n")).decode("ascii")
+          cpu = next(line for line in (root / "hplt-cpu.log").read_text().splitlines()
+                     if line.startswith("Model name:"))
+          print(f"::notice title=HPLT runner CPU::{cpu}")
+          assert len(packed) <= 9 * 1500, "Annotation output cap exceeded"
+          for number, offset in enumerate(range(0, len(packed), 1500), 1):
+              print(f"::notice title=HPLT JSONL {number:02}::{packed[offset:offset + 1500]}")
+          PYTHON

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="is">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uppgötva nágrennið — stýrt staðaleitarpróf</title>
+<link rel="stylesheet" href="../../nearby-discovery.css">
+<button id="open">Uppgötva</button>
+<section id="panel"></section>
+<pre id="report">RUNNING</pre>
+<script src="../../nearby-discovery.js"></script>
+<script>
+(async () => {
+ const cities = [
+  ['Róm',41.9028,12.4964],['Vatíkanið',41.9029,12.4534],['Napólí',40.8518,14.2681],
+  ['Trieste',45.6495,13.7768],['Garda',45.577,10.707],['Bol',43.261,16.655],
+  ['Costa Adeje',28.089,-16.736],['Búdapest',47.4979,19.0402],['Kaupmannahöfn',55.6761,12.5683],
+  ['Reykjavík',64.1466,-21.9426],['París',48.8566,2.3522],['München',48.1374,11.5755],
+  ['Tókýó',35.6762,139.6503],['Bangkok',13.7563,100.5018],['New York',40.7128,-74.006],
+  ['Sydney',-33.8688,151.2093],['Höfðaborg',-33.9249,18.4241],['Buenos Aires',-34.6037,-58.3816]
+ ];
+ const host=document.querySelector('#panel'),button=document.querySelector('#open');
+ const status=()=>host.querySelector('[role=status]').textContent;
+ const cards=()=>host.querySelectorAll('[data-nearby-result]');
+ const flush=async()=>{await Promise.resolve();await Promise.resolve();await Promise.resolve()};
+ const assert=(condition,message)=>{if(!condition)throw Error(message)};
+ let stop, points, respond, calls=0, checks=0, lastRequest;
+ window.NearbyDiscovery.mount({
+  host,button,context:()=>({owner:'fixture',tripId:'fixture',stopId:'stop',stops:[stop]}),
+  request:(body,signal)=>{calls++;lastRequest=body;return respond(body,signal)},
+  showPoints:places=>{points=places},clearPoints:()=>{points=[]}
+ });
+ const choose=category=>host.querySelector('[data-nearby-category='+category+']').click();
+ const place=(id,delta=0)=>({id,name:' Prufustaður ',latitude:stop.latitude+delta,longitude:stop.longitude,distance_m:-9});
+ const page=(offset,next)=>({offset,has_more:next!==null,next_offset:next,capped:false});
+ try {
+  for(const [name,latitude,longitude] of cities){
+   stop={id:'stop',name,latitude,longitude};
+   for(const category of ['sights','events','food','outdoors','webcams','practical']){
+    const connected=['sights','food','practical'].includes(category);
+    const previous=calls;
+    respond=()=>({results:[null,place('a',90),place('b',1),place('  '),place('ok',0.001),place(' ok ')]});
+    button.click();choose(category);await flush();
+    assert(calls-previous===Number(connected),name+' '+category+' request');
+    if(connected){
+     assert(lastRequest.center[0]===longitude&&lastRequest.center[1]===latitude,name+' center');
+     assert(cards().length===1&&points.length===1&&points[0].id==='ok',name+' '+category+' results');
+     assert(points[0].distance_m===111&&points[0].name==='Prufustaður',name+' distance and name');
+    }else assert(status().includes('ekki enn tengd')&&points.length===0,name+' '+category+' inactive');
+    button.click();
+    assert(points.length===0&&cards().length===0,name+' cleanup');
+    checks++;
+   }
+  }
+  button.click();
+  respond=()=>({results:[]});choose('sights');await flush();
+  assert(status().includes('Engir staðir fundust'),'empty response');checks++;
+  respond=()=>({results:[place('bad',20)]});choose('food');await flush();
+  assert(status().includes('Engir gildir staðir'),'invalid response');checks++;
+  respond=()=>({error:'Kvóti fullnýttur (429)'});choose('practical');await flush();
+  assert(status().includes('429'),'provider error');checks++;
+  respond=body=>body.offset===0?{results:[place('one')],page:page(0,20)}:{results:[place('one'),place('two')],page:page(20,null)};
+  host.querySelector('.nearby-more').click();await flush();
+  host.querySelector('.nearby-more').click();await flush();
+  assert(lastRequest.offset===20&&cards().length===2&&points.length===2,'retry and pagination');checks++;
+  let complete;
+  respond=()=>new Promise(resolve=>{complete=resolve});
+  choose('food');button.click();complete({results:[place('late')]});await flush();
+  assert(!cards().length&&!points.length,'late response after close');checks++;
+  const originalTimeout=window.setTimeout;
+  window.setTimeout=(callback,ms)=>ms===25000?originalTimeout(callback,0):originalTimeout(callback,ms);
+  try {
+   button.click();
+   respond=(_,signal)=>new Promise(resolve=>signal.addEventListener('abort',()=>resolve({results:[place('late')]})));
+   choose('sights');
+   await new Promise(resolve=>originalTimeout(resolve,10));
+   assert(status().includes('Svarfrestur rann út')&&!points.length,'response after timeout');checks++;
+  }finally{window.setTimeout=originalTimeout}
+  document.querySelector('#report').textContent='PASS '+checks;
+ }catch(error){document.querySelector('#report').textContent='FAIL '+error.message}
+})();
+</script>
+</html>

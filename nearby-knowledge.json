@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "prado-protection",
+      "qid": "Q160112",
+      "country": "ES",
+      "category": "sights",
+      "section": "",
+      "text": "Vernd Prado-safnsins nær líka til hússins sem geymir safnkostinn. Árið 1962 var bygging Museo Nacional del Prado friðlýst á Spáni vegna sögulegs og listræns gildis.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Stjórnartíðindi Spánar",
+          "url": "https://www.boe.es/boe/dias/1962/03/09/pdfs/A03311-03313.pdf"
+        }
+      ]
+    },
+    {
+      "id": "vienna-wiener-schnitzel",
+      "qid": "Q1741",
+      "country": "AT",
+      "category": "food",
+      "section": "Dæmigerðir réttir",
+      "text": "Í klassísku Wiener Schnitzel er þunn kálfakjötsneið hjúpuð hveiti, eggi og brauðmylsnu og síðan steikt. Í matreiðslubókum frá Vín má finna uppskriftir að réttinum allt frá átjándu öld.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Ferðamálastofa Vínar",
+          "url": "https://www.wien.info/en/dine-drink/viennese-cuisine/recipes/meat-fish/schnitzel-357484"
+        }
+      ]
+    },
+    {
+      "id": "arles-amphitheatre",
+      "qid": "Q181189",
+      "country": "FR",
+      "category": "sights",
+      "section": "",
+      "text": "Hringleikahúsið í Arles er meðal elstu rómversku minjanna í borginni. Það er hluti af rómversku og rómönsku minjunum í Arles sem UNESCO skráði á heimsminjaskrá árið 1981.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Heimsminjaskrá UNESCO",
+          "url": "https://whc.unesco.org/en/list/164"
+        }
+      ]
+    },
+    {
+      "id": "tokyo-tower",
+      "qid": "Q183536",
+      "country": "JP",
+      "category": "sights",
+      "section": "",
+      "text": "Tókýó-turninn er 333 metra hár stálturn frá 1958. Hann var skráður á japönsku menningarminjaskrána árið 2013.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Menningarminjaskrá Japans",
+          "url": "https://kunishitei.bunka.go.jp/heritage/detail/101/00009591"
+        }
+      ]
+    },
+    {
+      "id": "rome-foundation-legend",
+      "qid": "Q220",
+      "country": "IT",
+      "category": "sights",
+      "section": "Vissir þú að?",
+      "text": "Rómúlus og Remus eru í miðju arfsagnarinnar um stofnun Rómar. Í þeirri hefð er stofnun borgarinnar miðuð við árið 753 f.Kr.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Heimsminjaskrá UNESCO",
+          "url": "https://whc.unesco.org/en/list/91/"
+        }
+      ]
+    },
+    {
+      "id": "rome-historic-centre",
+      "qid": "Q220",
+      "country": "IT",
+      "category": "sights",
+      "section": "Yfirlit og saga",
+      "text": "Róm var miðstöð rómverska lýðveldisins og síðar Rómaveldis. Í sögulegu miðborginni má enn sjá minjar frá fornöld, meðal annars Pantheon og rómversku torgin. Þessar minjar eru hluti af svæðinu sem er á heimsminjaskrá UNESCO.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Heimsminjaskrá UNESCO",
+          "url": "https://whc.unesco.org/en/list/91/"
+        }
+      ]
+    },
+    {
+      "id": "edinburgh-holyrood-park-geology",
+      "qid": "Q2640532",
+      "country": "GB",
+      "category": "outdoors",
+      "section": "",
+      "text": "Arthur’s Seat og klettarnir í Holyrood Park eru leifar eldfjalls sem gaus fyrir um 340 milljónum ára. Hæðirnar og klettarnir setja svip á austurhluta Edinborgar.",
+      "reviewedOn": "2026-12-04",
+      "sources": [
+        {
+          "label": "Historic Environment Scotland · saga Holyrood Park",
+          "url": "https://www.historicenvironment.scot/visit/all/holyrood-park/history-and-stories/"
+        }
+      ]
+    },
+    {
+      "id": "vienna-prater-park-history",
+      "qid": "Q264752",
+      "country": "AT",
+      "category": "outdoors",
+      "section": "",
+      "text": "Græni Prater í Vín var opnaður almenningi til útivistar af Jósef II árið 1766. Trjáprýdda aðalbrautin Hauptallee er um 4,5 km löng og liggur frá Praterstern að Lusthaus.",
+      "reviewedOn": "2026-12-04",
+      "sources": [
+        {
+          "label": "Vínarborg · Græni Prater",
+          "url": "https://www.wien.gv.at/freizeit/prater"
+        }
+      ]
+    },
+    {
+      "id": "valencia-turia-riverbed",
+      "qid": "Q2713406",
+      "country": "ES",
+      "category": "outdoors",
+      "section": "",
+      "text": "Jardín del Turia liggur í gamla farvegi Turia-árinnar. Eftir flóðin 1957 var ánni veitt suður fyrir borgina. Á níunda áratugnum hófst uppbygging garðsins í gamla farveginum.",
+      "reviewedOn": "2026-12-04",
+      "sources": [
+        {
+          "label": "Ferðamálastofa Valensíu · Jardín del Turia",
+          "url": "https://blog.visitvalencia.com/curiosidades-barrios-de-valencia-para-contar-ninos"
+        }
+      ]
+    },
+    {
+      "id": "honnoji-temple",
+      "qid": "Q626535",
+      "country": "JP",
+      "category": "sights",
+      "section": "",
+      "text": "Honnō-ji hofið í Kyoto tengist árásinni á Oda Nobunaga árið 1582. Hofið brann í árásinni og var síðar endurreist á núverandi stað að fyrirmælum Toyotomi Hideyoshi.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Opinber saga Honnō-ji hofsins",
+          "url": "https://kyoto-honnouji.jp/en/pages/about"
+        }
+      ]
+    },
+    {
+      "id": "valencia-fallas",
+      "qid": "Q8818",
+      "country": "ES",
+      "category": "events",
+      "section": "Viðburðir og hátíðir",
+      "text": "Á Fallas-hátíðinni fagna íbúar Valensíu komu vorsins með stórum höggmyndasamstæðum. Listafólk og handverksfólk skapar fígúrur sem skopast meðal annars að fréttnæmum samfélagsmálum. Verkin eru brennd í lok hátíðarinnar.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "UNESCO · Fallas-hátíðin",
+          "url": "https://ich.unesco.org/en/RL/fallas-of-valencia-00859"
+        }
+      ]
+    },
+    {
+      "id": "aare-route-spiez-bern",
+      "qid": null,
+      "listing": {
+        "url": "https://api3.geo.admin.ch/rest/services/api/MapServer/ch.astra.veloland/8.03?lang=de",
+        "latitude": 46.94797,
+        "longitude": 7.450324
+      },
+      "country": "CH",
+      "category": "outdoors",
+      "section": "",
+      "text": "Hjólaleiðin meðfram Aare tengir Spiez og Bern á þessum áfanga. Leiðin liggur hjá Thun og fylgir síðan Aare inn í Bern.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "SchweizMobil · leið 8",
+          "url": "https://schweizmobil.ch/en/cycling-in-switzerland/route-8/stage-3"
+        }
+      ]
+    },
+    {
+      "id": "vienna-water-fountain-7297790",
+      "qid": null,
+      "listing": {
+        "url": "https://data.wien.gv.at/daten/geo?service=WFS&version=2.0.0&request=GetFeature&typeNames=ogdwien%3ATRINKBRUNNENOGD&outputFormat=application%2Fjson&srsName=EPSG%3A4326&CQL_FILTER=OBJECTID%3D7297790",
+        "latitude": 48.20824326,
+        "longitude": 16.36237579
+      },
+      "country": "AT",
+      "category": "practical",
+      "section": "",
+      "text": "Brunnurinn er í opinberri drykkjarbrunnaskrá Vínar. Vatnskerfi borgarinnar fær lindarvatn úr Ölpunum og nýtir hæðarmun til að leiða vatnið til borgarinnar.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Vatnsveita Vínarborgar",
+          "url": "https://www.wien.gv.at/en/environment/watersupply"
+        }
+      ]
+    },
+    {
+      "id": "vienna-rathauspark-camera",
+      "qid": null,
+      "listing": {
+        "url": "https://windy.com/webcams/1183133145",
+        "latitude": 48.21029,
+        "longitude": 16.36127
+      },
+      "country": "AT",
+      "category": "webcams",
+      "section": "",
+      "text": "Í myndavélaskránni er útsýnið kennt við ráðhúsið í Vín og garðinn fyrir framan það. Rathausplatz liggur milli tveggja nær samhverfra hluta garðsins og þar eru meðal annars haldnir jólamarkaðir.",
+      "reviewedOn": "2026-12-01",
+      "sources": [
+        {
+          "label": "Vínarborg · Rathauspark",
+          "url": "https://www.wien.gv.at/en/leisure/rathauspark"
+        }
+      ]
+    }
+  ]
+}
