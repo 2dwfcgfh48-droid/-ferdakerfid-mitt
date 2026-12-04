@@ -109,7 +109,19 @@
               await new Promise(resolve=>setTimeout(resolve,25));
             }
           }
-          return {html:body.innerHTML,requests,sections:[...body.querySelectorAll('.nearby-culture-section')].map(section=>({
+          let copied=null,selected=null;
+          if(options.copy){
+            Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+              async writeText(text){if(options.denied)throw Error('Denied');copied=text},
+            }});
+            try{
+              body.querySelector('.nearby-culture-original button').click();
+              await new Promise(resolve=>setTimeout(resolve,0));
+              selected=window.getSelection().toString();
+              window.getSelection().removeAllRanges();
+            }finally{delete navigator.clipboard}
+          }
+          return {html:body.innerHTML,requests,copied,selected,sections:[...body.querySelectorAll('.nearby-culture-section')].map(section=>({
             title:section.querySelector('summary').textContent,copy:section.querySelector('[lang]')?.textContent,
           }))};
         }
@@ -119,8 +131,14 @@
     } finally {panel.reset();host.remove();}
   }
   try {
-    const local=await run({localFailure:true});
-    assert(local.html.includes('oldid=902')&&!local.html.includes('A verified sample'), 'English citation without English prose after local 429');
+    const local=await run({localFailure:true,copy:true});
+    assert(local.html.includes('oldid=902')&&local.html.includes('Á ensku')&&
+      local.html.includes('lang="en"')&&local.html.includes('CC BY-SA'),
+      'English source after local 429 retains label, language, revision and license');
+    assert(local.copied==='A verified sample about the founding of the city with a source revision.'&&
+      local.html.includes('Texti afritaður.'),'Copy contains only the original excerpt');
+    const denied=await run({localFailure:true,copy:true,denied:true});
+    assert(denied.selected===local.copied&&denied.html.includes('Texti valinn.'),'Clipboard rejection selects the original excerpt');
     assert(local.requests.some(([,method])=>method==='Q38') && !local.requests.some(([,method])=>method==='Q43'),
       'Preferred country wins over historical records');
     const alternative=await run({entityFailure:true});
@@ -151,6 +169,10 @@
       '<h2>Wine</h2><p>Upplýsingar um eiginlega vínhefð svæðisins eru í þessum kafla.</p>'});
     assert(food.sections[0].copy.includes('matargerð')&&food.sections[1].copy.includes('vínhefð'),
       'Food and drink use separate subjects');
+    const congress=await run({category:'food',article:'<h2>Vínarfundurinn</h2><p>Ráðstefna um framtíð Evrópu.</p>'});
+    assert(!congress.sections[1].copy&&!congress.html.includes('Ráðstefna um framtíð Evrópu'),'Vienna Congress is not a drinks topic');
+    const transport=await run({category:'events',article:'<h2>Transport</h2><p>Train and bus schedules for the busiest stops in the city.</p>'});
+    assert(!transport.sections[1].copy&&!transport.html.includes('Train and bus schedules'),'Transport is not a sports topic');
     const events=await run({category:'events',article:'<h2>Festivals</h2><p>Þessi frásögn lýsir sögu staðbundinnar hátíðar í bænum.</p>'+
       '<h3>Economy</h3><p>Þessi almenna málsgrein fjallar um verðlag og skattlagningu.</p>'+
       '<h2>Markets</h2><p>Hér er rakin saga markaðarins og fyrri verslunar í bænum.</p>'});

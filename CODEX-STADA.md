@@ -696,3 +696,34 @@ AMI en→is var raunprófað með LoRA-viðbót Árnastofnunar og Qwen-orðgrein
 Bergamot/WASM prófið stöðvaðist við niðurhal. GitHub LFS-aðgangur var ótiltækur úr vinnuvélinni, skráarslóð fasta GitHub-revisionsins gaf 404 á GitHub Actions og sía fyrir en→is í útgáfuskrá Mozilla Remote Settings skilaði engu samstæðu skráasetti. Ekkert ferðasýni var þýtt í því prófi. [Keyrslusönnun](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/47216780623) · [Mozilla og Bergamot](https://firefox-source-docs.mozilla.org/toolkit/components/translations/resources/03_bergamot.html)
 
 Engin leið í þessari lotu var staðfest sem vönduð sjálfvirk íslenska fyrir nýja áfangastaði með 0 kr. rekstrarkostnaði. HPLT, OPUS-MT, M2M100 og NLLB voru ekki endurkeyrð. Miðeindar-stigataflan og WMT-mat geta hjálpað við forval. Birtingarhæfi þarf sérstaka athugun á sérnöfnum, tölum, takmörkunum og skilmálum í ferðatexta. Eina ráðlagða næsta skrefið er afmörkuð staðfesting eTranslation REST v2 með fyrirliggjandi aðgangi gjaldgengs aðila, ef hann er tiltækur, áður en ákvörðun er tekin um frekari þróun. Hún þarf að ná til notkunarheimildar, virkra álagsmarka, kostnaðar við móttöku svars og erfiðra ferðasýna.
+
+### HUG-03/04 — þekjuúttekt og enskur frumtexti — 4. desember 2026
+
+Úttektin miðast við `01aff6f`. Keyrð voru 60 pör áfangastaðar og flokks í Chromium. Edinborg, Montevideo og Ptuj áttu enga samsvarandi færslu í fyrirfram yfirförnum grunni. Íslensk og ensk Wikipedia og Wikidata skiluðu samtals 216 HTTP 200 svörum í sértækum köllum. Sex köll á aðrar tungumálaútgáfur Wikipedia náðu ekki í gegn úr vinnuvélinni. Sömu auðkenningar-, lands-, hnita- og textareglur og í appinu völdu efnið. Valfrjálsa þýðingarleiðin var gerð ótiltæk í prófinu. Úttektin í vefmyndavélum og hagnýtu efni náði til fyrirliggjandi íslenskrar efnisleiðar og samsvörunar fyrirliggjandi skráðra færslna. Lifandi myndstreymi, staðbundið framboð og dagskrá voru utan textaúttektarinnar. [Texti, heimildir og mat fyrir hvern reit](tests/nearby/icelandic-content-audit.tsv)
+
+| Áfangastaður | Áhugaverðir staðir | Viðburðir | Matur og drykkur | Útivist | Vefmyndavélar | Hagnýtt |
+| --- | --- | --- | --- | --- | --- | --- |
+| Róm | S · saga, Colosseum og Forum | — | — | — | — | — |
+| Napólí | S · aldur borgar; G · kennileiti | — | Y · sjö réttir og drykkir | — | — | — |
+| Vín | S · listasafn, háskóli og skjaldarmerki | S · skautasvell og íþróttir | Y · schnitzel; X · Vínarfundurinn | — | Y · Rathauspark | Y · einn drykkjarbrunnur |
+| Kaupmannahöfn | S · Rósenborg og ráðhús | S · knattspyrnufélög | Y · fjórir réttir og drykkir | — | — | — |
+| Valensía | G · safnaheiti og tegundir | Y · Fallas | — | — | — | — |
+| Bern | S · miðborg og skjaldarmerki | S · Gurtenfestival og Young Boys | — | Y · Aare-hjólaleiðin | — | — |
+| Tókýó | S · Edó; G · kennileiti | S · knattspyrnufélög | — | — | — | — |
+| Edinborg | S · borgarsaga og kastalinn | — | — | S · landslag og jarðfræði | — | — |
+| Montevideo | G · tvö torg | — | — | — | — | — |
+| Ptuj | — | — | — | — | — | — |
+
+**S** er viðeigandi sjálfvirkur íslenskur fróðleikur (12 af 60 reitum). **G** er sjálfvirkt heiti, tegund eða grunnstaðreynd. **Y** er fyrirfram yfirfarinn íslenskur texti (sjö reitir). **X** er sjálfvirkur texti sem stenst ekki efnismat. **—** merkir að fróðleikur birtist ekki í prófuðu íslensku efnisleiðinni. Viðburðatextar eru almennt sögulegir eða lýsandi. Reitir um mat með yfirlestur innihalda stuttan inngang fyrir hvert atriði í gagnatöflunni.
+
+Valið missti af viðeigandi íslenskum yfirlitstexta um Montevídeó, fróðleik um Vesúvíus við Napólí og sérgrein um Ólympíuleikana í Tókýó. Almennar greinar um paellu og haggis draga úr matargötum, með þrengri fullyrðingum um staðbundna hefð. Opnar landsgreinar ná ekki að fylla staðbundin göt í Ptuj. Opinber ræðisráðgjöf er gagnleg með tengli í hagnýtum flokki. Endurbirtingarleyfi fyrir þá ráðgjöf var óstaðfest. [Montevídeó](https://is.wikipedia.org/w/index.php?oldid=1932406) · [Vesúvíus](https://is.wikipedia.org/w/index.php?oldid=1889571) · [Ólympíuleikarnir](https://is.wikipedia.org/w/index.php?oldid=1831226) · [Ráðgjöf Stjórnarráðsins](https://www.stjornarradid.is/default.aspx?PageID=976cf726-107a-11e7-940e-005056bc4d74)
+
+Breyttir keyrsluhlutar eru `nearby-culture.js` og útgáfutilvísunin í `index.html`. Enski úrdrátturinn birtist í fróðleiksköflum og kennileitisspjöldum sem hafa viðeigandi enskan texta á staðfestum greinarauðkennum og CC BY-SA. Hann ber „Á ensku“, heimildarútgáfu, leyfi og hnapp sem afritar bara úrdráttinn. Hnappurinn velur textann ef klemmuspjald er óaðgengilegt. Sami myndakóði fær myndaramma og uppsprettur. Drykkjaleit greinir nú „Vínarfundurinn“ frá víni og íþróttaleit greinir `Transport` frá `Sport`. `Food` er viðurkennd fyrirsögn matarkafla. Gildandi ákvörðun og verkefnaskrár geyma breytta kröfu.
+
+Endurtekin raunpróf með breyttum kóða á Vín, Valensíu og Montevideo staðfestu að viðeigandi enskur texti kæmi úr lifandi Wikipedia. Vín fékk enskan texta um vínrækt með yfirfarna íslenska schnitzel-textanum. Valensía fékk sögulegan íþróttatexta og matarkafla á ensku með yfirfarna íslenska Fallas-textanum. Montevideo fékk meðal annars enskan texta um Plaza Independencia og kjötréttinn asado. [Vínardrykkir](https://en.wikipedia.org/w/index.php?oldid=1388769951#Drinks) · [Valensía](https://en.wikipedia.org/w/index.php?oldid=1388922678#Food) · [Plaza Independencia](https://en.wikipedia.org/w/index.php?oldid=1359339397)
+
+`node --check nearby-culture.js` og `git diff --check` stóðust. Chromium/Playwright keyrði `tests/nearby/{culture,photo-credit,reviewed,coverage}.html` í 320, 393 og 1280 px. Í hverri breidd stóðust 26, 9, 35 og 114 athuganir í sömu röð. Klemmuspjald var hermt bæði með heimild og synjun. Raunprófin notuðu einangraðar áfangastaðafærslur og fengu raunveruleg heimildasvör. Prófun á raunverulegum iPhone og staðfesting notanda liggja ekki fyrir. Útfært á `codex/icelandic-content-coverage` án nýrrar þjónustu, gjaldskyldra kalla, nýrrar hýsingar eða breytingar á framleiðslu. Krafan um vandaða sjálfvirka íslensku fyrir nýja áfangastaði með 0 kr. rekstrarkostnaði er áfram óleyst.
+
+1. Prófa að sækja stutt íslenskt yfirlit eftir staðfestu borgarauðkenni og sérgreinar eftir Wikidata-auðkenni fyrir garða, viðburði og rétti. Forgangsraða opnum íslenskum frumtexta sem úttektin sýndi fram á.
+2. Skerpa efnissamsvörun og staðfesta prófunarfylki með bæði réttum og röngum köflum. Krefjast sérstakrar, dagsettrar heimildar fyrir dagskrá, tíma, verð og framboð.
+3. Nota leyfð opin gögn um réttar vefmyndavélar og hagnýtar færslur með stuttum íslenskum sniðmátum fyrir staðfestar staðreyndir. Geyma heimild, uppfærslutíma og gildistíma til að endurnýta svör og halda köllum undir gjaldfrjálsum mörkum.
