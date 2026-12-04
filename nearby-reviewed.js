@@ -7,6 +7,9 @@
   const localLiveUrl = new URL('./nearby-live', document.currentScript.src);
   const liveUrl = configuredLiveUrl(document.querySelector('meta[name="nearby-live-endpoint"]')?.content);
   let liveUnavailable = false;
+  const supplementCache = new Map();
+  let supplementCooldown = 0;
+  let supplementUnavailable = 0;
   const authorities = {
     FR: ['www.paris.fr'],
     FI: ['www.hel.fi', 'palvelukartta.hel.fi'],
@@ -210,27 +213,53 @@
   }
 
   async function queryLive(query, signal) {
-    if (liveUnavailable || !query.center) return null;
+    const useEdge = typeof query.requestSupplement === 'function';
+    if (!query.center || (!useEdge && liveUnavailable)) return null;
     const [lon, lat] = query.center;
+    const country = /^[A-Z]{2}$/.test(query.country) ? query.country : '';
+    const body = {trip_id:query.supplementTrip, category:query.category, subtype:query.subtype,
+      center:[Number(lon.toFixed(2)), Number(lat.toFixed(2))], radius_km:query.radiusKm, country,
+      ...(query.category === 'events' ? {start:query.start, end:query.end} : {})};
+    const key = useEdge ? JSON.stringify([query.supplementOwner, body]) : null;
+    const cached = supplementCache.get(key);
+    if (cached?.until > Date.now()) return cached.value;
+    const edgeStatus = status => ({version:1,reviewedOn:new Date().toISOString().slice(0,10),items:[],feeds:{edge:status}});
+    if (useEdge && supplementCooldown > Date.now()) return edgeStatus('http_429');
+    if (useEdge && supplementUnavailable > Date.now()) return edgeStatus('network_error');
     const url = new URL(liveUrl);
     url.search = new URLSearchParams({
       category:query.category, lat:lat.toFixed(2), lon:lon.toFixed(2), radius:String(query.radiusKm),
-      country:/^[A-Z]{2}$/.test(query.country) ? query.country : '',
+      country,
     });
     const controller = new AbortController();
     const cancel = () => controller.abort();
     if (signal?.aborted) cancel();
     signal?.addEventListener('abort', cancel, {once:true});
-    const timeout = setTimeout(cancel, 8000);
+    const timeout = setTimeout(cancel, useEdge ? 18000 : 8000);
     try {
-      const response = await fetch(url, {signal:controller.signal, credentials:'omit', redirect:'error',
-        cache:'no-store', referrerPolicy:'no-referrer'});
+      const response = useEdge ? await query.requestSupplement(body, controller.signal) :
+        await fetch(url, {signal:controller.signal, credentials:'omit', redirect:'error',
+          cache:'no-store', referrerPolicy:'no-referrer'});
+      if (useEdge && response.status === 429) {
+        supplementCooldown = Date.now() + 60000;
+        return edgeStatus('http_429');
+      }
       if (response.status === 404) {
+        if (useEdge) {
+          supplementUnavailable = Date.now() + 60000;
+          return edgeStatus('network_error');
+        }
         liveUnavailable = true;
         return null;
       }
       if (!response.ok) throw new Error('Live discovery is unavailable');
-      return await response.json();
+      const value = await response.json();
+      if (useEdge && value?.version === 1 && isDay(value.reviewedOn) && Array.isArray(value.items) &&
+          value.feeds && Object.values(value.feeds).every(status => ['ok', 'empty', 'free_key_unconfirmed'].includes(status))) {
+        if (supplementCache.size >= 24) supplementCache.delete(supplementCache.keys().next().value);
+        supplementCache.set(key, {value, until:Date.now() + 60000});
+      }
+      return value;
     } finally {
       clearTimeout(timeout);
       signal?.removeEventListener('abort', cancel);
@@ -261,7 +290,7 @@
       const statuses = Object.values(live.feeds || {});
       const partial = statuses.some(status => !['ok', 'empty'].includes(status));
       const quotaLimited = statuses.some(status => ['http_429', 'cooldown', 'budget'].includes(status));
-      const retryable = statuses.some(status => ['network_error', 'invalid_response', 'invalid_items'].includes(status) ||
+      const retryable = statuses.some(status => ['pending', 'network_error', 'invalid_response', 'invalid_items'].includes(status) ||
         /^http_5\d\d$/.test(status));
       const utcDay = new Date().toISOString().slice(0, 10);
       return {...select(live, query, utcDay, true), partial, quotaLimited, retryable,

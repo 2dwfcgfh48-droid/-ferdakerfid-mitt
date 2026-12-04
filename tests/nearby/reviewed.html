@@ -272,6 +272,48 @@
     choose('practical'); await settled(); filter('water'); await settled();
     assert(names().length===1&&names()[0]==='Drykkjarbrunnur'&&cards()[0].textContent.includes('Drykkjarvatn')&&
       cards()[0].textContent.includes('CC BY 4.0'), 'Vienna water filter must validate and attribute exact sources');
+
+    // Exercise the same signed-request adapter used by the app with a publisher fixture.
+    const edgeHost = document.body.appendChild(document.createElement('section'));
+    const edgeButton = document.body.appendChild(document.createElement('button'));
+    let edgeCalls = 0, edgePoints = [], quota = false;
+    const edgeMarket = {id:'market-edge', name:'Marché Edge', country:'BE', validUntil:'2026-12-06',
+      longitude:4.35, latitude:50.85, provider:'brussels_markets', kind:'market', marketDays:[4],
+      source:'https://marches.bruxelles.be/marches/marche-gourmet'};
+    stop = {id:'brussels-edge', label:'Brussel', latitude:50.8507, longitude:4.3511, country_code:'BE',
+      start_date:'2026-12-04',end_date:'2026-12-05'};
+    const edgeTrip = '00000000-0000-4000-8000-000000000001';
+    window.NearbyDiscovery.mount({host:edgeHost,button:edgeButton,
+      context:() => ({owner:'fixture',tripId:edgeTrip,stopId:stop.id,stops:[stop]}),
+      request:async () => {throw new Error('Wrong endpoint');},
+      requestSupplement:async body => {
+        edgeCalls++;
+        assert(body.trip_id === edgeTrip && body.category === 'events' && body.country === 'BE' &&
+          body.center.join(',') === '4.35,50.85' && body.start === '2026-12-04' && body.end === '2026-12-05',
+          'Edge adapter lost date range or shared more precise coordinates');
+        if (quota) return new Response(null,{status:429});
+        return Response.json({version:1,reviewedOn:'2026-11-29',calendarAvailable:false,
+          feeds:{brussels_markets:'ok'},items:[edgeMarket]});
+      },
+      showPoints:items => {edgePoints = items;}, clearPoints:() => {edgePoints = [];}});
+    const edgeClick = async selector => {
+      edgeHost.querySelector(selector).click();
+      for(let i=0;i<120 && edgeHost.hasAttribute('aria-busy');i++) await new Promise(resolve=>setTimeout(resolve,20));
+    };
+    edgeButton.click();
+    await edgeClick('[data-nearby-category=events]');
+    const edgeCard = edgeHost.querySelector('[data-nearby-result=reviewed-market-edge]');
+    const directions = edgeCard?.querySelector('a[href*="google.com/maps/dir"]');
+    assert(edgePoints.some(p=>p.id==='reviewed-market-edge'&&p.latitude===50.85&&p.longitude===4.35) &&
+      directions && new URL(directions.href).searchParams.get('destination') === '50.85,4.35' &&
+      edgeCard.textContent.includes('Venjuleg markaðsdagskrá'), 'Edge market lost valid map, directions or source details');
+    await edgeClick('[data-nearby-filter=all]');
+    assert(edgeCalls === 1, 'Repeated Edge search bypassed short browser cache');
+    quota = true;
+    await edgeClick('[data-nearby-filter=event]');
+    await edgeClick('[data-nearby-filter=market]');
+    assert(edgeCalls === 2 && edgeHost.querySelector('[role=status]').textContent.includes('kvóta'),
+      'App did not handle Edge invocation quota or called again during cooldown');
     document.querySelector('#report').textContent = 'PASS ' + checks;
   } catch (error) {
     document.querySelector('#report').textContent = 'FAIL ' + error.message;

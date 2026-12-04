@@ -20,7 +20,7 @@ function distanceMeters(center,target){
  const a=Math.sin(dLat/2)**2+Math.cos(center[1]*radians)*Math.cos(target[1]*radians)*Math.sin(dLon/2)**2;
  return 12742000*Math.asin(Math.sqrt(Math.min(1,a)));
 }
-function mount({host,button,context,request,showPoints,clearPoints}){
+function mount({host,button,context,request,requestSupplement,showPoints,clearPoints}){
  let version=0,controller=null,gps=null,category=null,subtype='all',cuisines=[],opened=false,contextKey='',results=[],lastStopId=null,manualCenter=false,filterCategory=null,nextOffset=null,busy=false,retry=false;
  const photos=window.NearbyPhotos?.mount({host});
  const reviewed=window.NearbyReviewed;
@@ -95,6 +95,11 @@ function mount({host,button,context,request,showPoints,clearPoints}){
   const publicQuery={category:key,subtype:expected.subtype,radiusKm:expected.radiusKm,
        start:startDay.value,end:endDay.value,country:String(stop.country_code||'').toUpperCase(),
        center:select.value==='gps'?null:center,distanceTo:target=>distanceMeters(center,target)};
+  if(requestSupplement&&['events','outdoors'].includes(key)){
+   publicQuery.supplementOwner=ctx.owner;
+   publicQuery.supplementTrip=ctx.tripId;
+   publicQuery.requestSupplement=requestSupplement;
+  }
   try{
    let data;
    if(usesReviewed) data=await reviewed.search(publicQuery,current.signal);
