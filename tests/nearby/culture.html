@@ -39,6 +39,7 @@
     subject.claims.P31=[claim({id:options.subjectType||'Q8072'})];
     subject.claims.P276=[claim({id:options.subjectVenue||'Q100'})];
     subject.claims.P582=[claim({time:'+2021-08-08T00:00:00Z'})];
+    subject.claims.P495=[claim({id:options.foodOrigin||'Q38'})];
     window.fetch = async (input, fetchOptions) => {
       const url = new URL(input), args = url.searchParams;
       const is = url.hostname === 'is.wikipedia.org', wd = url.hostname === 'www.wikidata.org';
@@ -252,6 +253,35 @@
       'Hosted Olympic edition supplements sports as history');
     const otherGames=await run({...olympicsCase,subjectVenue:'Q222'});
     assert(!otherGames.html.includes(olympicsCase.relatedText),'Olympic edition hosted elsewhere is rejected');
+    const foodCase={category:'food',relatedTitle:'Prufuréttur',subjectType:'Q746549',
+      article:'<h2>Food</h2><p>Hefðin í borginni nær meðal annars til <a href="/wiki/Prufur%C3%A9ttur">prufuréttar</a> úr grænmeti.</p>',
+      relatedText:'Prufuréttur er bakaður réttur úr grænmeti og kryddi. Upphaflega var hann gerður á heimilum bænda. Hann er gjarnan borðaður með brauði.'};
+    const nationalPlace=place('Q100');
+    nationalPlace.claims.P131=nationalPlace.claims.P17;
+    const national=await run({...foodCase,records:{Q100:nationalPlace}});
+    assert(national.html.includes('Sjálfvirkt sótt · Landshefð')&&national.html.includes('oldid=905')&&
+      national.html.includes('borðaður með brauði')&&national.html.includes('Upprunatengsl í Wikidata')&&
+      !national.sections[1].copy,'A verified dish and its serving tradition stay under food and show national scope');
+    const cityFood=await run({...foodCase,foodOrigin:'Q100'});
+    assert(cityFood.html.includes('Sjálfvirkt sótt · Borgarhefð'),'Direct geographic origin has city scope');
+    const regionalPlace=place('Q100');
+    regionalPlace.claims.P131=[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:{id:'Q400'}}}}];
+    const regionalFood=await run({...foodCase,foodOrigin:'Q400',records:{Q100:regionalPlace,Q400:place('Q400')}});
+    assert(regionalFood.html.includes('Sjálfvirkt sótt · Héraðshefð'),'An administrative match has regional scope');
+    const crossBorder=await run({...foodCase,foodOrigin:'Q400',records:{Q100:regionalPlace,Q400:place('Q400',{country:'Q29'})}});
+    assert(!crossBorder.html.includes('nearby-food-automatic'),'A regional origin in another country is rejected');
+    const rejectedFood=await run({...foodCase,foodOrigin:'Q29'});
+    assert(!rejectedFood.html.includes('nearby-food-automatic'),'Unrelated origin cannot supply a dish');
+    const unrelatedTopic=await run({...foodCase,subjectType:'Q8072'});
+    assert(!unrelatedTopic.html.includes('nearby-food-automatic'),'A food link without a culinary Wikidata type is rejected');
+    const brokenFood=await run({...foodCase,wrongRelatedPage:true});
+    assert(!brokenFood.html.includes('nearby-food-automatic'),'Wrong Wikipedia item cannot supply a dish');
+    const menuOnly=await run({...foodCase,relatedText:'Prufuréttur er bakaður réttur úr grænmeti og kryddi.'});
+    assert(!menuOnly.html.includes('nearby-food-automatic'),'A definition without serving context is insufficient');
+    const drinkCase=await run({...foodCase,subjectType:'Q154',
+      relatedText:'Prufudrykkur er gerjaður drykkur úr berjum. Hann er oft drukkinn með mat á hátíðisdögum.'});
+    assert(drinkCase.sections[1].copy?.includes('Prufudrykkur')&&!drinkCase.sections[0].copy?.includes('Prufudrykkur'),
+      'Verified drinks are shown in the drink section');
     report.textContent='PASS '+checks;
   } catch(error) {report.textContent='FAIL '+error.message;}
 })();

@@ -1,6 +1,6 @@
-/* Reviewed Icelandic destination content. Coverage: Naples Q2634 and Copenhagen Q1748. No generated images. */
+/* Reviewed Icelandic food and drink profiles. */
 window.NearbyFoodData = {
-  "version": 160,
+  "version": 170,
   "assets": {
     "nearby-food-images/copenhagen-smorrebrod.jpg": {
       "sha256": "7148ba5c0dd050299bd797d00e3eea74df9a093173ff83024d9991e3246054c1",
@@ -44,6 +44,302 @@ window.NearbyFoodData = {
     }
   },
   "profiles": {
+    "Q220": {
+      "qid": "Q220",
+      "country": "IT",
+      "name": "Róm",
+      "heading": "Róm – matur og drykkur",
+      "intro": "Rómversk matarhefð og hvítvín úr nágrannahéraðinu.",
+      "partial": true,
+      "reviewed": "2026-12-04",
+      "sections": [
+        {
+          "title": "Dæmigerðir réttir",
+          "items": [
+            {
+              "id": "carbonara",
+              "qid": "Q876624",
+              "title": "Pasta alla carbonara",
+              "text": "Rómverskur pastaréttur með eggjum, guanciale (verkuðum svínakinnum), pecorino romano og svörtum pipar. Hann er borinn fram heitur sem fyrsti réttur.",
+              "source": {
+                "label": "Turismo Roma – carbonara",
+                "url": "https://www.turismoroma.it/en/page/tradititional-carbonara"
+              },
+              "history": {
+                "reviewed": "2026-12-04",
+                "paragraphs": [
+                  {
+                    "kind": "fact",
+                    "text": "Uppruninn er óviss. Ferðamálaskrifstofa Rómar rekur meðal annars tilgátu um skyldleika við eggja- og ostarétt kolagerðarmanna og aðra sem tengir carbonara við árin í kringum lok síðari heimsstyrjaldar."
+                  }
+                ],
+                "sources": [
+                  {
+                    "label": "Turismo Roma – carbonara",
+                    "url": "https://www.turismoroma.it/en/page/tradititional-carbonara"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Dæmigerðir drykkir",
+          "items": [
+            {
+              "id": "frascati",
+              "qid": "Q457946",
+              "title": "Frascati · héraðsvín frá Castelli Romani",
+              "text": "Hvítvín frá svæðinu við Frascati í Lazio, fyrir utan Róm. Í hefð svæðisins var vínið drukkið kælt, úr könnu á vínstofu sem kallast fraschetta.",
+              "source": {
+                "label": "Turismo Roma – vínhefð Rómar og Frascati",
+                "url": "https://www.turismoroma.it/en/page/wine-drinking-culture-rome"
+              },
+              "history": {
+                "reviewed": "2026-12-04",
+                "paragraphs": [
+                  {
+                    "kind": "fact",
+                    "text": "Samkvæmt ferðamálaskrifstofu Rómar fékk Frascati árið 1515 samþykkt sem setti reglur um vínrækt, uppskeru, vinnslu og sölu. Svæðisvínið er hluti af hefð sunnudagsferða Rómverja til Castelli Romani."
+                  }
+                ],
+                "sources": [
+                  {
+                    "label": "Turismo Roma – vínhefð Rómar og Frascati",
+                    "url": "https://www.turismoroma.it/en/page/wine-drinking-culture-rome"
+                  },
+                  {
+                    "label": "Italia.it – Frascati í Castelli Romani",
+                    "url": "https://www.italia.it/en/lazio/rome/frascati-castelli-romani"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "Q1741": {
+      "qid": "Q1741",
+      "country": "AT",
+      "name": "Vín",
+      "heading": "Vín – matur og drykkur",
+      "intro": "Kaka og kaffidrykkur úr kaffihúsahefð Vínar.",
+      "partial": true,
+      "reviewed": "2026-12-04",
+      "sections": [
+        {
+          "title": "Dæmigerðir réttir",
+          "items": [
+            {
+              "id": "sachertorte",
+              "qid": "Q131442",
+              "title": "Sachertorte",
+              "text": "Vínversk súkkulaðikaka með apríkósusultu og súkkulaðihjúp. Á kaffihúsi má njóta kökusneiðar með þeyttum rjóma.",
+              "source": {
+                "label": "Wien.info – Sachertorte",
+                "url": "https://www.wien.info/en/dine-drink/viennese-cuisine/recipes/sweets-desserts/sachertorte-357042"
+              },
+              "history": {
+                "reviewed": "2026-12-04",
+                "paragraphs": [
+                  {
+                    "kind": "fact",
+                    "text": "Ferðamálastofa Vínar rekur kökuna til ársins 1832. Þá féll það í hlut lærlingins Franz Sacher að útbúa eftirrétt fyrir móttöku Metternichs fursta."
+                  }
+                ],
+                "sources": [
+                  {
+                    "label": "Wien.info – Sachertorte",
+                    "url": "https://www.wien.info/en/dine-drink/viennese-cuisine/recipes/sweets-desserts/sachertorte-357042"
+                  },
+                  {
+                    "label": "Wien.info – sælgætis- og kaffihúsahefð",
+                    "url": "https://www.wien.info/en/see-do/shopping/sweet-greetings-360694"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Dæmigerðir drykkir",
+          "items": [
+            {
+              "id": "melange",
+              "qid": "Q70461",
+              "title": "Wiener Melange",
+              "text": "Vínverskur kaffidrykkur úr espresso eða mokkakaffi sem er mildað með heitu vatni, með volgri mjólk og mjólkurfroðu. Hann er klassísk pöntun á kaffihúsi í Vín.",
+              "source": {
+                "label": "Wien.info – Melange og kaffihúsasaga",
+                "url": "https://www.wien.info/en/dine-drink/coffeehouses/wiener-kaffeehaus-fun-facts-433242"
+              },
+              "history": {
+                "reviewed": "2026-12-04",
+                "paragraphs": [
+                  {
+                    "kind": "fact",
+                    "text": "Drykkurinn er hluti af kaffihúsahefð Vínar. Ferðamálastofa borgarinnar lýsir því hvernig glas af vatni með kaffinu varð leið kaffihúsanna til að sýna gæði vatnsins. Það fékk sérstakt vægi þegar fyrsta fjallavatnsveita borgarinnar var tekin í notkun árið 1873."
+                  }
+                ],
+                "sources": [
+                  {
+                    "label": "Wien.info – Melange og kaffihúsasaga",
+                    "url": "https://www.wien.info/en/dine-drink/coffeehouses/wiener-kaffeehaus-fun-facts-433242"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "Q8818": {
+      "qid": "Q8818",
+      "country": "ES",
+      "name": "Valensía",
+      "heading": "Valensía – matur og drykkur",
+      "intro": "Hrísgrjónaréttur frá Valensíuhéraði og svaladrykkur tengdur Alboraya.",
+      "partial": true,
+      "reviewed": "2026-12-04",
+      "sections": [
+        {
+          "title": "Dæmigerðir réttir",
+          "items": [
+            {
+              "id": "paella",
+              "qid": "Q212121",
+              "title": "Paella valenciana · héraðshefð",
+              "text": "Hrísgrjónaréttur eldaður á breiðri pönnu, í klassískri gerð með kjúklingi, kanínu og baunum. Ein hefð er að setja pönnuna á mitt borðið og borða úr henni með tréskeið.",
+              "source": {
+                "label": "Visit València – paella valenciana",
+                "url": "https://blog.visitvalencia.com/en/paella-valenciana"
+              },
+              "history": {
+                "reviewed": "2026-12-04",
+                "paragraphs": [
+                  {
+                    "kind": "fact",
+                    "text": "Rétturinn á rætur í matargerð Valensíuhéraðs. Ferðamálastofa Valensíu tengir klassísku gerðina við hrísgrjónaræktina í l’Albufera og hráefni úr sveitunum í kring. Sjávarréttapaella er önnur gerð."
+                  }
+                ],
+                "sources": [
+                  {
+                    "label": "Visit València – paella valenciana",
+                    "url": "https://blog.visitvalencia.com/en/paella-valenciana"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Dæmigerðir drykkir",
+          "items": [
+            {
+              "id": "orxata",
+              "qid": "Q1587937",
+              "title": "Orxata de xufa · héraðshefð",
+              "text": "Sætur, svalandi drykkur úr jarðmöndlum (xufa). Hann er gjarnan drukkinn kaldur síðdegis með fartons, aflöngu sætu brauði sem er dýft í drykkinn.",
+              "source": {
+                "label": "Visit València – orxata og fartons",
+                "url": "https://blog.visitvalencia.com/en/tips-for-the-best-beach-day-in-valencia"
+              },
+              "history": {
+                "reviewed": "2026-12-04",
+                "paragraphs": [
+                  {
+                    "kind": "fact",
+                    "text": "Ferðamálastofa Valensíu rekur þessa gerð drykkjarins til Alboraya (Alboraia), bæjar við Valensíu þar sem drykkurinn hefur lengi verið hluti af matarhefðinni."
+                  }
+                ],
+                "sources": [
+                  {
+                    "label": "Visit València – orxata og fartons",
+                    "url": "https://blog.visitvalencia.com/en/tips-for-the-best-beach-day-in-valencia"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "Q23436": {
+      "qid": "Q23436",
+      "country": "GB",
+      "name": "Edinborg",
+      "heading": "Edinborg – matur og drykkur",
+      "intro": "Skosk landshefð sem ferðafólk kynnist í Edinborg og víðar í Skotlandi.",
+      "partial": true,
+      "reviewed": "2026-12-04",
+      "sections": [
+        {
+          "title": "Dæmigerðir réttir",
+          "items": [
+            {
+              "id": "haggis",
+              "qid": "Q209500",
+              "title": "Haggis · skosk landshefð",
+              "text": "Skoskur réttur úr kjöti, haframjöli, lauk og kryddi, að jafnaði borinn fram með rófum og kartöflum. Sú samsetning nefnist haggis, neeps and tatties.",
+              "source": {
+                "label": "VisitScotland – haggis og Burns-kvöld",
+                "url": "https://www.visitscotland.com/things-to-do/food-drink/haggis"
+              },
+              "history": {
+                "reviewed": "2026-12-04",
+                "paragraphs": [
+                  {
+                    "kind": "fact",
+                    "text": "Haggis var áður eldað í kindavömb en nú eru gjarnan notaðir nútímalegir belgir. Það er miðpunktur Burns-kvöldverðar, þar sem flutt er ljóðið Address to a Haggis eftir Robert Burns frá 1786."
+                  }
+                ],
+                "sources": [
+                  {
+                    "label": "VisitScotland – haggis og Burns-kvöld",
+                    "url": "https://www.visitscotland.com/things-to-do/food-drink/haggis"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Dæmigerðir drykkir",
+          "items": [
+            {
+              "id": "scotch",
+              "qid": "Q382947",
+              "title": "Skoskt viskí · skosk landshefð",
+              "text": "Brennivín eimað úr korni í Skotlandi. Skoskt viskí getur verið maltviskí, kornviskí eða blanda. Sumir drekka það með örlitlu vatni.",
+              "source": {
+                "label": "Scotch Whisky Association – saga skosks viskís",
+                "url": "https://www.scotch-whisky.org.uk/discover-scotch/story-of-scotch"
+              },
+              "history": {
+                "reviewed": "2026-12-04",
+                "paragraphs": [
+                  {
+                    "kind": "fact",
+                    "text": "Elsta varðveitta skráning um eimingu í Skotlandi er frá 1494. Á nítjándu öld gerði samfelld eiming kornviskí á stærri skala mögulegt og varð undirstaða þess að blanda malt- og kornviskíi."
+                  }
+                ],
+                "sources": [
+                  {
+                    "label": "Scotch Whisky Association – saga skosks viskís",
+                    "url": "https://www.scotch-whisky.org.uk/discover-scotch/story-of-scotch"
+                  },
+                  {
+                    "label": "Scotch Whisky Association – framleiðsla og neysla",
+                    "url": "https://www.scotch-whisky.org.uk/discover-scotch/faqs/"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
     "Q1748": {
       "qid": "Q1748",
       "country": "DK",
