@@ -6,14 +6,19 @@ const folded=v=>String(v||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase
 const values=(e,p)=>{const a=(e?.claims||e?.statements||{})[p]||[];const live=a.filter(x=>x.rank!=='deprecated'&&x.mainsnak?.snaktype==='value');return (live.some(x=>x.rank==='preferred')?live.filter(x=>x.rank==='preferred'):live).map(x=>x.mainsnak.datavalue?.value)};
 const https=(v,host)=>{try{const u=new URL(v);return u.protocol==='https:'&&u.hostname===host&&!u.port&&!u.username&&!u.password?u:null}catch{return null}};
 const text=v=>{if(typeof v!=='string'||v.length>20000)return '';const d=document.createElement('template');d.innerHTML=v;d.content.querySelectorAll('script,style,iframe,object').forEach(x=>x.remove());return d.content.textContent.replace(/\s+/g,' ').trim()};
+const point=c=>Number.isFinite(c?.latitude)&&Math.abs(c.latitude)<=90&&Number.isFinite(c.longitude)&&Math.abs(c.longitude)<=180;
+function distance(a,b){
+ const r=x=>x*Math.PI/180,h=Math.sin(r(a.latitude-b.latitude)/2)**2+Math.cos(r(a.latitude))*Math.cos(r(b.latitude))*Math.sin(r(a.longitude-b.longitude)/2)**2;
+ return 12742000*Math.asin(Math.sqrt(Math.min(1,h)));
+}
+const nearby=(e,place,radius)=>{const coordinates=values(e,'P625');return point(place)&&coordinates.length>0&&
+ coordinates.every(c=>c?.globe==='http://www.wikidata.org/entity/Q2'&&point(c)&&distance(c,place)<=radius)};
+const expectedTypes={market:['Q132510','Q385870'],event:['Q1656682','Q132241','Q18608583'],webcam:['Q29576']};
 function matches(place,e){
  if(!qid(place.wikidata)||e?.id!==place.wikidata||e.type!=='item')return false;
  const names=[...Object.values(e.labels||{}),...Object.values(e.aliases||{}).flat()].map(x=>folded(x?.value));
  if(folded(place.name).length<2||!names.includes(folded(place.name)))return false;
- const coords=values(e,'P625');if(!coords.length)return false;
- return coords.every(c=>{if(!c||c.globe!=='http://www.wikidata.org/entity/Q2'||!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||!Number.isFinite(place.latitude)||!Number.isFinite(place.longitude)||Math.abs(place.latitude)>90||Math.abs(place.longitude)>180)return false;
-  const r=x=>x*Math.PI/180,h=Math.sin(r(c.latitude-place.latitude)/2)**2+Math.cos(r(c.latitude))*Math.cos(r(place.latitude))*Math.sin(r(c.longitude-place.longitude)/2)**2;return 12742000*Math.asin(Math.sqrt(Math.min(1,h)))<=250;
- });
+ return nearby(e,place,250);
 }
 function historicalFacts(entity){
  const facts=[];
@@ -93,7 +98,7 @@ function metadata(data,file){
  return {file,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links:creditLinks(fields),license,licenseUrl:url.href};
 }
 function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
- const cache=new Map();let queue=[],running=false,epoch=0,active=null,blockedUntil=0,lastCall=0,notice=null,depictionSearches=0;
+ const cache=new Map(),cooldowns=new Map();let queue=[],running=false,epoch=0,active=null,lastCall=0,notice=null,depictionSearches=0,identitySearches=0;
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);const job=jobs.get(e.target);if(job){jobs.delete(e.target);queue.push(job)}}pump()},{rootMargin:'120px'}):null;
  let jobs=new WeakMap();
  function problem(){if(notice||host.hidden)return;notice=document.createElement('p');notice.className='notice nearby-photo-status';notice.textContent='Ekki tókst að sækja staðarmyndir. Staðalistinn er áfram aðgengilegur.';const anchor=host.querySelector('.nearby-results');if(anchor)anchor.after(notice);else host.append(notice)}
@@ -103,15 +108,16 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
  }
  async function read(u,signal){
   const wait=Math.max(0,300-(Date.now()-lastCall));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));if(signal.aborted)throw new DOMException('Aborted','AbortError');
-  if(Date.now()<blockedUntil)throw Error('cooldown');lastCall=Date.now();
+  const site=u.hostname,endpoint=site+u.pathname;
+  if([site,endpoint].some(key=>Date.now()<(cooldowns.get(key)||0)))throw Error('cooldown');lastCall=Date.now();
   const headers=u.pathname==='/w/api.php'?{'Api-User-Agent':AGENT}:undefined;
   const timeout=setTimeout(()=>active?.abort(),25000);
   try{const r=await fetch(u.href,{signal,credentials:'omit',referrerPolicy:'no-referrer',headers});
-   if(r.status===429||r.status===503){const raw=r.headers.get('Retry-After'),seconds=Number(raw),date=Date.parse(raw);blockedUntil=Date.now()+Math.min(3600000,Math.max(60000,Number.isFinite(seconds)&&seconds>0?seconds*1000:Number.isFinite(date)?date-Date.now():60000));throw Error('cooldown')}
+   if(r.status===429||r.status===503){const raw=r.headers.get('Retry-After'),seconds=Number(raw),date=Date.parse(raw);cooldowns.set(site,Date.now()+Math.min(3600000,Math.max(60000,Number.isFinite(seconds)&&seconds>0?seconds*1000:Number.isFinite(date)?date-Date.now():60000)));throw Error('cooldown')}
    if(!r.ok)throw Error('provider');
    const reader=r.body?.getReader();if(!reader)throw Error('empty');let size=0;const parts=[];
    try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>2000000)throw Error('large');parts.push(value)}}finally{await reader.cancel().catch(()=>{})}
-   const bytes=new Uint8Array(size);let offset=0;for(const p of parts){bytes.set(p,offset);offset+=p.byteLength}const d=JSON.parse(new TextDecoder().decode(bytes));if(d.error){if(d.error.code==='maxlag'||d.error.code==='ratelimited')blockedUntil=Date.now()+60000;throw Error('provider')}return d;
+   const bytes=new Uint8Array(size);let offset=0;for(const p of parts){bytes.set(p,offset);offset+=p.byteLength}const d=JSON.parse(new TextDecoder().decode(bytes));if(d.error){if(d.error.code==='maxlag')cooldowns.set(endpoint,Date.now()+60000);if(d.error.code==='ratelimited')cooldowns.set(site,Date.now()+60000);throw Error('provider')}return d;
   }finally{clearTimeout(timeout)}
  }
  async function record(id,props,signal){
@@ -119,11 +125,11 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
    const url=new URL('https://www.wikidata.org/wiki/Special:EntityData/'+id+'.json');
    const value=(await read(url,signal)).entities?.[id];
    if(value?.id===id&&value.type==='item')return value;
-  }catch(error){if(signal.aborted||Date.now()<blockedUntil)throw error}
+  }catch(error){if(signal.aborted||Date.now()<(cooldowns.get('www.wikidata.org')||0))throw error}
   return (await api('www.wikidata.org',{action:'wbgetentities',ids:id,...props},signal)).entities?.[id];
  }
  const validFile=f=>typeof f==='string'&&f.length>0&&f.length<=250&&!/[|#\u0000-\u001f]/.test(f);
- async function checkedPhoto(file,subject,requireDepiction,signal){
+ async function checkedPhoto(file,place,requireDepiction,signal){
   const info=await api('commons.wikimedia.org',{action:'query',formatversion:'2',titles:'File:'+file,
    prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:thumbnailWidth===960?'960':'240',
    iiextmetadatalanguage:'en'},signal);
@@ -134,15 +140,49 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
   const entity=media.entities?.[id];
   if(entity?.id!==id||entity.type!=='mediainfo')return null;
   const depicts=values(entity,'P180').map(value=>value?.id).filter(qid);
-  return depicts.includes(subject)||(!requireDepiction&&!depicts.length)?photo:null;
+  if(depicts.includes(place.wikidata)||(!requireDepiction&&!depicts.length))return photo;
+  // An overview may depict landmarks inside the verified city. Never use this on listing cards.
+  if(!place.overview||requireDepiction||depicts.length!==1)return null;
+  const landmark=await record(depicts[0],{props:'claims'},signal);
+  return landmark?.id===depicts[0]&&landmark.type==='item'&&nearby(landmark,place,5000)&&
+   values(landmark,'P131').some(value=>value?.id===place.wikidata)?photo:null;
+ }
+ async function resolvePlace(place,signal){
+  identitySearches++;
+  const language={BE:'fr',FR:'fr',AT:'de',DE:'de',IT:'it',ES:'es',FI:'fi',NL:'nl',CH:'de'}[place.country]||'en';
+  const ids=new Set();
+  for(const lang of new Set([language,'en'])){
+   try{
+    const exact=await api(lang+'.wikipedia.org',{action:'query',formatversion:'2',titles:place.name,
+     redirects:'1',prop:'pageprops'},signal);
+    const article=exact.query?.pages?.[0],id=article?.pageprops?.wikibase_item;
+    if(article?.ns===0&&article.pageprops?.disambiguation===undefined&&qid(id))ids.add(id);
+   }catch(error){if(signal.aborted)throw error}
+  }
+  if(!ids.size){
+   const found=await api('www.wikidata.org',{action:'wbsearchentities',search:place.name,language,type:'item',limit:'3'},signal);
+   for(const candidate of (found.search||[]).slice(0,3))if(qid(candidate.id))ids.add(candidate.id);
+  }
+  let verified=null;
+  const types=Object.hasOwn(expectedTypes,place.kind)?expectedTypes[place.kind]:null;
+  for(const id of ids){
+   const entity=await record(id,{props:'labels|aliases|claims'},signal);
+   if(!matches({...place,wikidata:id},entity)||types&&!values(entity,'P31').some(value=>types.includes(value?.id)))continue;
+   if(verified)return null;
+   verified=entity;
+  }
+  return verified;
  }
  async function load(place,signal,knownEntity,showReference){
-  const key=JSON.stringify([place.wikidata,place.name,place.latitude,place.longitude,place.knowledgeCategory,Boolean(showReference)]),saved=cache.get(key);
+  const key=JSON.stringify([place.wikidata,place.name,place.latitude,place.longitude,place.knowledgeCategory,place.kind,place.source,place.overview,place.subject,Boolean(showReference)]),saved=cache.get(key);
   if(saved&&saved.until>Date.now()){if(saved.reference)showReference?.(saved.reference);return saved.value}
   const props=showReference?{props:'labels|aliases|claims|sitelinks',sitefilter:'iswiki|enwiki'}:{props:'labels|aliases|claims'};
-  const entity=knownEntity||await record(place.wikidata,props,signal);
+  const discovered=!qid(place.wikidata);
+  if(discovered&&identitySearches>=6)return null;
+  const entity=knownEntity||(discovered?await resolvePlace(place,signal):await record(place.wikidata,props,signal));
   let photo=null,reference=null;
-  if(matches(place,entity)){
+  if(discovered&&entity)place={...place,wikidata:entity.id};
+  if(entity&&(place.subject||matches(place,entity))){
    if(showReference){
     const article=['iswiki','enwiki'].find(site=>typeof entity.sitelinks?.[site]?.title==='string'&&entity.sitelinks[site].title.trim());
     const notes=await window.NearbyCulture?.reviewedNotes(entity.id,place.knowledgeCategory,place.country)||[];
@@ -162,7 +202,7 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
    const primary=files.length===1?files:[];
    if(primary.length&&allowSecondaryImage&&normal.length===1&&normal[0]!==files[0])primary.push(normal[0]);
    for(const file of primary){
-    photo=await checkedPhoto(file,place.wikidata,false,signal);
+    photo=await checkedPhoto(file,place,discovered||Boolean(place.subject),signal);
     if(photo)break;
    }
    if(!photo&&depictionSearches<6&&!signal.aborted){
@@ -172,7 +212,7 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
     for(const item of (result.query?.search||[]).slice(0,2)){
      const file=item.ns===6&&typeof item.title==='string'&&item.title.startsWith('File:')&&item.title.slice(5);
      if(!validFile(file)||primary.includes(file))continue;
-     photo=await checkedPhoto(file,place.wikidata,true,signal);
+     photo=await checkedPhoto(file,place,true,signal);
      if(photo)break;
     }
    }
@@ -180,13 +220,14 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
   if(signal.aborted)throw new DOMException('Aborted','AbortError');cache.set(key,{value:photo,reference,until:Date.now()+(photo?3600000:600000)});if(cache.size>200)cache.delete(cache.keys().next().value);return photo;
  }
  function display(job,photo){
-  const {overview,card,own}=job;if(own!==epoch||!overview.isConnected||host.hidden)return;
+  const {overview,card,own,place}=job;if(own!==epoch||!overview.isConnected||host.hidden)return;
   const image=new Image();image.className='nearby-place-photo';image.width=104;image.height=78;image.alt='';image.decoding='async';image.referrerPolicy='no-referrer';
   image.onload=()=>{if(own!==epoch||!overview.isConnected||host.hidden)return;const frame=document.createElement('span');frame.className='nearby-photo-frame';frame.append(image);overview.prepend(frame);overview.classList.add('nearby-result-with-photo');
    const credit=document.createElement('details');credit.className='notice nearby-photo-credit';
    const line=document.createElement('summary');
    const link=(label,url)=>{const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
-   line.append(document.createTextNode(photo.author?'Mynd: '+photo.author:'Myndahöfundar'),
+   const label=place.overview?'Yfirlitsmynd af '+place.name+' · ':place.kind==='event'||place.kind==='webcam'?'Heimildarmynd · ':'';
+   line.append(document.createTextNode(label+(photo.author?'Mynd: '+photo.author:'Myndahöfundar')),
     document.createTextNode(' · '),link(photo.license,photo.licenseUrl),document.createTextNode(' · '),link('Heimild',photo.source));
    credit.append(line);
    const notes=document.createElement('p');notes.append(link(photo.title,photo.source),document.createTextNode(' · Smámynd.'));
@@ -199,14 +240,21 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
     credit.append(p);
    }
    card.append(credit);
+   if(place.kind==='event'||place.kind==='webcam'){
+    const note=document.createElement('p');note.className='notice';
+    note.textContent=place.kind==='event'?'Myndin staðfestir ekki núverandi viðburð.':'Myndin staðfestir ekki virkan straum.';
+    credit.before(note);
+   }
   };
   image.onerror=()=>{if(own===epoch&&overview.isConnected)problem()};image.src=photo.url;
  }
- async function pump(){if(running)return;running=true;try{while(queue.length){const job=queue.shift();if(job.own!==epoch||!job.overview.isConnected)continue;if(Date.now()<blockedUntil){problem();continue}const current=new AbortController();active=current;
+ async function pump(){if(running)return;running=true;try{while(queue.length){const job=queue.shift();if(job.own!==epoch||!job.overview.isConnected)continue;const current=new AbortController();active=current;
    try{const photo=await load(job.place,current.signal,job.entity,job.showReference);if(photo)display(job,photo)}catch(e){if(job.own===epoch)problem()}finally{if(active===current)active=null}
   }}finally{running=false}}
- return {
-  watch(place,overview,card,entity,referenceTarget){if(!qid(place.wikidata))return;const job={place,overview,card,entity,own:epoch};
+ function watch(place,overview,card,entity,referenceTarget){
+   if(!qid(place.wikidata)&&(!place.lookup||!point(place)||typeof place.name!=='string'||place.name.length>180||
+      /[|\u0000-\u001f]/.test(place.name)||folded(place.name).length<2))return;
+   const job={place,overview,card,entity,own:epoch};
    if(referenceTarget)job.showReference=reference=>{if(job.own!==epoch||!referenceTarget.isConnected||host.hidden)return;
     const add=(item,target)=>{
      const link=document.createElement('a');link.href=item.url;link.textContent=item.label;
@@ -225,8 +273,15 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
      referenceTarget.before(line);
     }
    };
-   if(observer){jobs.set(overview,job);observer.observe(overview)}else overview.parentElement.addEventListener('toggle',()=>{if(overview.parentElement.open&&job.own===epoch){queue.push(job);pump()}},{once:true})},
-  reset(){epoch++;active?.abort();queue=[];jobs=new WeakMap();observer?.disconnect();notice?.remove();notice=null}
+   if(observer){jobs.set(overview,job);observer.observe(overview)}
+   else queueMicrotask(()=>{if(job.own===epoch&&overview.isConnected){queue.push(job);pump()}});
+ }
+ return {
+  watch,
+  watchSubject(entity,title,card,kind){
+   if(entity?.type==='item'&&qid(entity.id))watch({wikidata:entity.id,name:title,subject:true,kind},card,card,entity);
+  },
+  reset(){epoch++;active?.abort();queue=[];jobs=new WeakMap();observer?.disconnect();notice?.remove();notice=null;identitySearches=0;depictionSearches=0}
  };
 }
 window.NearbyPhotos={mount,historicalFacts};

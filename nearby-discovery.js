@@ -213,7 +213,7 @@ function mount({host,button,context,request,requestSupplement,showPoints,clearPo
       }
      }).catch(()=>{});
     }
-    if(p.wikidata)photos?.watch({...p,knowledgeCategory:category},overview,card,undefined,actions);return card;
+    photos?.watch({...p,lookup:true,knowledgeCategory:category},overview,card,undefined,actions);return card;
  }
  function reset(){culture?.reset();opened=false;gps=null;home();host.hidden=true;button.setAttribute('aria-expanded','false')}
  function open(){opened=true;host.hidden=false;button.setAttribute('aria-expanded','true');refresh();view(null);close.focus({preventScroll:true})}
