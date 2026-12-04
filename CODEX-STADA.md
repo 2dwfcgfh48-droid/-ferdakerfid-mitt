@@ -877,3 +877,13 @@ git push -u origin rollback/nearby-release
 ```
 
 Síðasta samanburðarskipunin á að gefa tóman mismun þegar engar síðari breytingar eru á `main`. Við síðari breytingar er samanburðurinn yfirferðarpunktur. Eftir sameiningu afturköllunar-PR þarf að staðfesta `built` fyrir nýjan SHA í GitHub Pages og að vafrinn hlaði eldri framendaskrár. Engin hreinsun á einkagögnum eða offline-veski er hluti afturköllunarinnar. Afmörkuð Supabase-uppsetning var þegar til við upphaf þessarar útgáfu. Framendaafturköllunin fjarlægir köll nýja framendans og varðveitir þá uppsetningu. Ef sérstök heimild fæst síðar til að afturkalla bakendann skal fyrst fjarlægja `nearby-supplement` og beita síðan [afturköllunar-SQL](supabase/nearby-supplement-rollback.sql). Virka `nearby-places` aðgerðin er utan þeirrar aðgerðar.
+
+## GitHub Pages-birting — 4. desember 2026
+
+**Birt útgáfa.** Notandi samþykkti `d0b66d0ec61879d6a70769c4928c8d3f917f5969`. Fjarstaða `main` fyrir birtingu var `2c4bc0598723768720e1e865ae0b0d319a6cde99`. Útgáfan fór inn sem eitt commit, `b964ee1b7d368b2bb018bf258cee016b6dc49cb5`, með fyrri `main` sem eina foreldri. Skráatré útgáfucommitsins er eins og á samþykktu vinnugreininni. Ekkert var skrifað í ferðagögn, greiðslustillingar eða Supabase-aðgerðir.
+
+**Birtingarsönnun.** GitHub Pages skráði `built` fyrir `b964ee1` og keyrsla `47422128032` lauk með `success`. Birtingarstaðan tilgreindi venjulega appslóð. Ellefu framenda- og gagnaskrár, þar á meðal `index.html`, sex útgáfumerktar Uppgötva-skrár, þrjár JSON-skrár og `sw.js`, voru bæti fyrir bæti eins í birtingarpakka GitHub og útgáfucommitinu. Bein HTTPS-athugun á appslóðinni úr Cloud fékk `CONNECT 403` í netgáttinni. [Appið](https://2dwfcgfh48-droid.github.io/-ferdakerfid-mitt/) · [Keyrsla GitHub Pages](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/47422128032)
+
+**Lifandi leit bíður.** Opna venjulega appslóð í Safari á iPhone og endurhlaða. Ef appið er á heimaskjá skal loka því og opna aftur. Prófið í einangraðri ferð nær til útivistar í Brest með kortatilvísun, markaðar í Brussel með heimild og leiðsögn og dagskrár í París á völdum degi innan næstu 30 daga. Raunverulegt Edge-svar hefur ekki borist fyrir þessi tilvik í þessari lotu.
+
+**Afturköllun.** Á afturköllunargrein af `origin/main` skal keyra `git revert --no-edit b964ee1b7d368b2bb018bf258cee016b6dc49cb5` og senda PR á `main`. Staðbundin athugun á raunverulegu útgáfucommitinu skilaði sama skráatré og `2c4bc0598723768720e1e865ae0b0d319a6cde99`. Athuga nýjar breytingar á `main` áður en PR er sameinað og sannreyna nýja `built` stöðu í Pages eftir sameiningu. Supabase-uppsetning og ferðagögn haldast. Birtingarskráningin er varðveitt á vinnugreininni svo `main` hafi aðeins eitt nýtt útgáfucommit.
