@@ -212,6 +212,8 @@
     return response.json();
   }
 
+  const feedAvailableOrInactive = status => ['ok', 'empty', 'free_key_unconfirmed'].includes(status);
+
   async function queryLive(query, signal) {
     const useEdge = typeof query.requestSupplement === 'function';
     if (!query.center || (!useEdge && liveUnavailable)) return null;
@@ -255,7 +257,7 @@
       if (!response.ok) throw new Error('Live discovery is unavailable');
       const value = await response.json();
       if (useEdge && value?.version === 1 && isDay(value.reviewedOn) && Array.isArray(value.items) &&
-          value.feeds && Object.values(value.feeds).every(status => ['ok', 'empty', 'free_key_unconfirmed'].includes(status))) {
+          value.feeds && Object.values(value.feeds).every(feedAvailableOrInactive)) {
         if (supplementCache.size >= 24) supplementCache.delete(supplementCache.keys().next().value);
         supplementCache.set(key, {value, until:Date.now() + 60000});
       }
@@ -288,7 +290,7 @@
       const live = await queryLive(query, signal);
       if (!live) return null;
       const statuses = Object.values(live.feeds || {});
-      const partial = statuses.some(status => !['ok', 'empty'].includes(status));
+      const partial = statuses.some(status => !feedAvailableOrInactive(status));
       const quotaLimited = statuses.some(status => ['http_429', 'cooldown', 'budget'].includes(status));
       const retryable = statuses.some(status => ['pending', 'network_error', 'invalid_response', 'invalid_items'].includes(status) ||
         /^http_5\d\d$/.test(status));

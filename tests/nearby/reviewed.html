@@ -276,7 +276,7 @@
     // Exercise the same signed-request adapter used by the app with a publisher fixture.
     const edgeHost = document.body.appendChild(document.createElement('section'));
     const edgeButton = document.body.appendChild(document.createElement('button'));
-    let edgeCalls = 0, edgePoints = [], quota = false;
+    let edgeCalls = 0, edgePoints = [], quota = false, upstreamFailure = false;
     const edgeMarket = {id:'market-edge', name:'Marché Edge', country:'BE', validUntil:'2026-12-06',
       longitude:4.35, latitude:50.85, provider:'brussels_markets', kind:'market', marketDays:[4],
       source:'https://marches.bruxelles.be/marches/marche-gourmet'};
@@ -293,7 +293,8 @@
           'Edge adapter lost date range or shared more precise coordinates');
         if (quota) return new Response(null,{status:429});
         return Response.json({version:1,reviewedOn:'2026-11-29',calendarAvailable:false,
-          feeds:{brussels_markets:'ok'},items:[edgeMarket]});
+          feeds:{geoapify_markets:'free_key_unconfirmed',brussels_markets:upstreamFailure?'network_error':'ok'},
+          items:upstreamFailure?[]:[edgeMarket]});
       },
       showPoints:items => {edgePoints = items;}, clearPoints:() => {edgePoints = [];}});
     const edgeClick = async selector => {
@@ -307,12 +308,17 @@
     assert(edgePoints.some(p=>p.id==='reviewed-market-edge'&&p.latitude===50.85&&p.longitude===4.35) &&
       directions && new URL(directions.href).searchParams.get('destination') === '50.85,4.35' &&
       edgeCard.textContent.includes('Venjuleg markaðsdagskrá'), 'Edge market lost valid map, directions or source details');
+    const edgeStatus=()=>edgeHost.querySelector('[role=status]').textContent;
+    assert(!edgeStatus().includes('Hluti gagna'), 'An inactive optional provider was reported as an outage');
     await edgeClick('[data-nearby-filter=all]');
     assert(edgeCalls === 1, 'Repeated Edge search bypassed short browser cache');
+    upstreamFailure = true;
+    await edgeClick('[data-nearby-filter=market]');
+    assert(edgeCalls === 2 && edgeStatus().includes('Hluti gagna'), 'A real provider failure was hidden');
     quota = true;
     await edgeClick('[data-nearby-filter=event]');
     await edgeClick('[data-nearby-filter=market]');
-    assert(edgeCalls === 2 && edgeHost.querySelector('[role=status]').textContent.includes('kvóta'),
+    assert(edgeCalls === 3 && edgeStatus().includes('kvóta'),
       'App did not handle Edge invocation quota or called again during cooldown');
     document.querySelector('#report').textContent = 'PASS ' + checks;
   } catch (error) {

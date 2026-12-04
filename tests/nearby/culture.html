@@ -17,7 +17,7 @@
       claims:{P17:[claim({id:country}, 'preferred'),claim({id:'Q43'})],
         P625:[claim({globe:'http://www.wikidata.org/entity/Q2',latitude:40,longitude})]}};
   };
-  const countries = Object.fromEntries([['Q38','IT'],['Q29','ES']].map(([id,code]) => [
+  const countries = Object.fromEntries([['Q38','IT'],['Q29','ES'],['Q31','BE']].map(([id,code]) => [
     id, {id,type:'item',claims:{P297:[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:code}}}]}},
   ]));
   const article = '<h2>History</h2><p>A verified sample about the founding of the city with a source revision.</p>';
@@ -28,7 +28,7 @@
     const {records={Q100:place('Q100')}, name=stop.name, category='sights', countryCode=stop.country_code} = options;
     if(options.foreign)records.Q100.sitelinks[options.foreign+'wiki']={title:'Foreign source'};
     const requests=[];
-    const resolvedId=options.knowledge?'Q800':'Q100';
+    const resolvedId=options.knowledge?'Q800':options.destinationId||'Q100';
     const monument=place('Q200',{longitude:20.01});
     monument.labels={is:{value:'Prufuhringleikahús'}};
     monument.sitelinks={iswiki:{title:'Prufuhringleikahús'}};
@@ -79,6 +79,9 @@
         return Response.json({search:Object.keys(records).map(id=>({id}))});
       }
       const title = args.get('titles');
+      if(title==='Brussels')return Response.json({query:{rightsinfo,pages:[{ns:0,pageid:45,title,
+        pageprops:{wikibase_item:options.regionPageId||'Q240'}}]}});
+      if(args.get('pageid')==='45')return Response.json({parse:{pageid:45,revid:906,text:options.regionalArticle}});
       if(options.natureCards&&args.get('prop')?.includes('coordinates')){
         if(!args.has('gsrsearch'))throw Error('Nature fallback should search around the public city');
         return Response.json({query:{pages:[{ns:0,title:'Sample Park',pageprops:{wikibase_item:'Q300'}}]}});
@@ -109,13 +112,13 @@
       const foundPage = {ns:0,pageid:17,title,pageprops:{wikibase_item:resolvedId}};
       if (args.get('action') === 'parse') return Response.json({parse:{pageid:17,revid:is?901:902,text:options.article||article}});
       const pages = args.get('generator') === 'search' || title === 'Íslensk heimild' || title === 'English source' ||
-        (title === stop.name && !options.searchOnly) ? [foundPage] : [];
+        (title === (options.destinationId?name:stop.name) && !options.searchOnly) ? [foundPage] : [];
       return Response.json({query:{pages,rightsinfo}});
     };
     const host=document.createElement('div');document.body.append(host);
     const panel=window.NearbyCulture.mount({host});
     try {
-      panel.show(category,{...stop,name,country_code:countryCode},'test');
+      panel.show(category,{...stop,...options.center,name,country_code:countryCode},'test');
       host.querySelector('details').open=true;
       for(let i=0;i<400;i++){
         const body=host.querySelector('.nearby-culture-body');
@@ -308,6 +311,44 @@
       'English nature excerpt is attributed and can be copied');
     const outside=await run({...natureCard,subjectLongitude:23});
     assert(!outside.html.includes('wikidata.org/wiki/Q300'),'Outside Wikidata coordinates cannot supply a nature card');
+    const bxlCenter={latitude:50.85,longitude:4.35};
+    const municipality=place('Q239',{country:'Q31'}),metro=place('Q240',{country:'Q31'});
+    municipality.labels={is:{value:'Brussel'}};
+    metro.labels={is:{value:'Brussel-höfuðborgarsvæðið'}};
+    metro.sitelinks={enwiki:{title:'Brussels'}};
+    for(const entity of [municipality,metro])Object.assign(entity.claims.P625[0].mainsnak.datavalue.value,bxlCenter);
+    const regionalFestival='The Iris Festival celebrates the Brussels-Capital Region each spring.';
+    const regionalMarket='The Old Market sells antiques on the Place du Jeu de Balle in the Marolles neighbourhood.';
+    const regionalCase={category:'events',countryCode:'BE',center:bxlCenter,destinationId:'Q239',name:'Brussel',copy:true,
+      records:{Q239:municipality,Q240:metro},article:'<h2>Territorial history</h2><p>The municipality has a long documented territorial history.</p>',
+      regionalArticle:'<h2>Other cultural events and festivals</h2><p>'+regionalFestival+'</p>'+
+        '<h2>Sports</h2><p>Several athletics competitions take place around the region every year.</p>'+
+        '<h2>Shopping</h2><p>The shopping centre is known for luxury boutiques and the fashion retail market. '+regionalMarket+'</p>'};
+    const setCapital=(region,id)=>{
+      region.claims.P36=[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:{id}}}}];
+    };
+    setCapital(metro,'Q239');
+    const brussels=await run(regionalCase);
+    assert(brussels.sections[0].copy===regionalFestival&&brussels.sections[1].copy?.includes('athletics competitions')&&
+      brussels.sections[2].copy===regionalMarket&&brussels.copied===regionalFestival&&
+      brussels.html.includes('Svæðisfróðleikur · Brussel-höfuðborgarsvæðið')&&brussels.html.includes('oldid=906')&&
+      brussels.html.includes('Á ensku'),'A verified capital region fills missing sections with attributed, copyable English including relevant market prose');
+    const localFestival='Á hverju vori heldur sveitarfélagið sína eigin hátíð með tónleikum og sýningum.';
+    const exact=await run({...regionalCase,copy:false,article:'<h2>Hátíðir</h2><p>'+localFestival+'</p>'});
+    assert(exact.sections[0].copy===localFestival&&exact.sections[2].copy===regionalMarket,
+      'A regional excerpt does not replace the municipality’s own relevant text');
+    const shopping=await run({...regionalCase,copy:false,regionalArticle:regionalCase.regionalArticle.replace(regionalMarket,'')});
+    assert(shopping.sections[2].copy===undefined,'Shopping prose about the retail market is rejected');
+    for(const reason of ['relationship','country','distance','article identity']){
+      const candidate=structuredClone(metro);
+      if(reason==='relationship')setCapital(candidate,'Q29');
+      if(reason==='country')candidate.claims.P17[0].mainsnak.datavalue.value.id='Q29';
+      if(reason==='distance')candidate.claims.P625[0].mainsnak.datavalue.value.longitude=6;
+      const rejected=await run({...regionalCase,copy:false,records:{Q239:municipality,Q240:candidate},
+        regionPageId:reason==='article identity'?'Q29':undefined});
+      assert(!rejected.html.includes('Svæðisfróðleikur')&&!rejected.html.includes(regionalMarket),
+        'A region with invalid '+reason+' is rejected');
+    }
     report.textContent='PASS '+checks;
   } catch(error) {report.textContent='FAIL '+error.message;}
 })();

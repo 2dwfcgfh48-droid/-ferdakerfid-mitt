@@ -8,6 +8,9 @@ const CONFIG={
  outdoors:{title:'🌿 Upplifðu áfangastaðinn',groups:[['Náttúra og upplifanir',/parks?|gardens?|nature|landscape|náttúr|landslag|garðar/],['Hjólaferðir (allar)',/cycling|biking|hjóla/],['Leiðsagðar ferðir',/guided tours?|leiðsög/]]}
 };
 const LANDMARK_SECTION=/architecture|landmarks?|(?:^|\s)sights|attractions?|museums?|parks and gardens|kennileiti|byggingar|áhugaverðir staðir|söfn/u;
+// Reviewed municipality-to-capital-region pairs. Recheck the relationship before using one.
+const CAPITAL_REGIONS=new Map([['Q239','Q240']]);
+const PHYSICAL_MARKET=/\b(?:(?:flea|street|food|farmers['’]?|produce|fish|flower|outdoor|open[- ]air|weekly|sunday|saturday|christmas|covered|antique|old|traditional|public) markets?|market (?:stalls?|vendors?))\b/i;
 const TOURISM_SECTION=/tourism|ferðaþjónusta|ferðamennska|ferðamannastaðir/u;
 const HISTORY_SECTION=/^(history|construction|origins?|saga|bygging(?:arsaga)?|uppruni)$/;
 const OLYMPIC_EDITION=/^(?:(?:19|20)\d{2} (?:summer|winter) olympics|(?:sumar|vetrar)ólympíuleikarnir (?:19|20)\d{2})$/i;
@@ -359,6 +362,13 @@ function mount({host}){
    p.parents?.some(matches)&&
    !/^(economy|population|transport|tourism|atvinnulíf|íbúar|samgöngur)$/.test(p.heading));
   let rows=a.entries.filter(accepts);
+  if(group[0]==='Markaðir og messur'&&a.lang==='en'){
+   for(const paragraph of a.entries){
+    if(paragraph.heading!=='shopping')continue;
+    const text=sentences(paragraph.text).filter(sentence=>PHYSICAL_MARKET.test(sentence)).join(' ');
+    if(text.length>=40)rows.push({...paragraph,text});
+   }
+  }
   if(group[0]==='Dæmigerðir réttir')rows=rows.filter(p=>!CONFIG.food.groups[1][1].test(p.heading));
   if(history||cultural){
    if(history)rows=[...rows,...a.intro.flatMap(text=>sentences(text))
@@ -382,7 +392,8 @@ function mount({host}){
  function prose(row){
   const text=node('p',row.text);text.lang=row.original?'en':'is';
   const credit=sourceCredit(row.source,row.anchor,row.translated,row.sources);
-  if(!row.original)return [text,credit];
+  const scope=row.regionalName?[node('p','Svæðisfróðleikur · '+row.regionalName,'notice')]:[];
+  if(!row.original)return [...scope,text,credit];
   const block=node('div',null,'nearby-culture-original');
   const label=node('strong','Á ensku'),button=node('button','Afrita texta','btn small');
   const status=node('span',null,'notice');status.setAttribute('role','status');button.type='button';
@@ -398,7 +409,7 @@ function mount({host}){
     status.textContent=selection?' Texti valinn. Notaðu afritun í tækinu.':' Veldu textann til að afrita hann.';
    }
   });
-  block.append(label,text,credit,button,status);return [block];
+  block.append(label,text,credit,button,status);return [...scope,block];
  }
  function factLine(note){
   const p=node('p',note.text);p.lang='is';
@@ -621,6 +632,29 @@ function mount({host}){
   const originals=selectRows(english,groups.map((group,i)=>filled(rows[i],i)?[]:group),seen);
   originals.forEach((row,i)=>{if(row?.text)rows[i]={...row,original:true}});
   return rows;
+ }
+ async function fillRegionalBackground(regionId,destination,groups,rows,signal){
+  if(rows.every(row=>row?.text))return;
+  let region;
+  try{
+   region=await entityRecord(regionId,signal);
+   const points=coords(region);
+   const isCapital=claims(region,'P36').some(claim=>!claim.qualifiers?.P582?.length&&
+    claim.mainsnak.datavalue?.value?.id===destination.id);
+   if(!isCapital||!points.length||points.length!==values(region,'P625').length||
+      !points.every(point=>distance(point,stop)<=15000)||
+      !await countryMatches(region,String(stop.country_code).toUpperCase(),signal))return;
+  }catch(error){if(signal.aborted)throw error;return}
+  const seen=new Set(rows.flatMap(row=>[row?.text,row?.related?.text].filter(Boolean).flatMap(textKeys)));
+  for(const lang of ['is','en']){
+   let source;
+   try{source=await article(region,lang,signal)}catch(error){if(signal.aborted)throw error;continue}
+   if(!source)continue;
+   const regionalName=clean(region.labels?.is?.value||region.labels?.en?.value||source.title);
+   const candidates=selectRows(source,groups.map((group,i)=>rows[i]?.text?[]:group),seen);
+   candidates.forEach((row,i)=>{if(row)rows[i]={...row,regionalName,original:lang==='en'}});
+   if(rows.every(row=>row?.text))return;
+  }
  }
  async function landmarkPages(lang,query,center,signal,nature=false){
   const response=await api(lang+'.wikipedia.org',{action:'query',...query,
@@ -1029,10 +1063,16 @@ function mount({host}){
     try{foreign=await article(e,language,current.signal)}catch(error){if(current.signal.aborted)throw error;sourceError=error}
    }
    const canFindNature=category==='outdoors'&&String(stop.country_code).toUpperCase()!=='RU';
-   if(!is&&!en&&!foreign&&!foundReview&&!canFindNature&&sourceError)throw sourceError;
-   if(own!==epoch||!outer.open)return;if(!is&&!en&&!foreign&&!foundReview&&!canFindNature){body.replaceChildren(node('p','Fróðleikur fannst ekki í tiltækum heimildum fyrir þennan áfangastað.','notice'));return}
-   const rows=await localized(groups,is,[foreign,en],current.signal,reviewed,e,food);
+   const regionId=category==='events'?CAPITAL_REGIONS.get(e.id):null;
+   const hasSource=is||en||foreign||foundReview||canFindNature;
    if(own!==epoch||!outer.open)return;
+   const rows=hasSource||regionId?await localized(groups,is,[foreign,en],current.signal,reviewed,e,food):[];
+   if(regionId)await fillRegionalBackground(regionId,e,groups,rows,current.signal);
+   if(own!==epoch||!outer.open)return;
+   if(!hasSource&&!rows.some(row=>row?.text)){
+    if(sourceError)throw sourceError;
+    body.replaceChildren(node('p','Fróðleikur fannst ekki í tiltækum heimildum fyrir þennan áfangastað.','notice'));return;
+   }
    render(e,matchedTitle,is,en||foreign,rows,current.signal,own,food);loaded=true;
   }catch(e){if(own===epoch&&outer.open)body.replaceChildren(node('p',[...cooldowns.values()].some(until=>until>Date.now())?'Heimildaveitan takmarkar sókn tímabundið. Prófaðu aftur síðar.':'Ekki tókst að sækja fróðleik. Lokaðu kaflanum og opnaðu aftur til að reyna á ný.','notice'))}
   finally{if(own===epoch)body.removeAttribute('aria-busy')}
