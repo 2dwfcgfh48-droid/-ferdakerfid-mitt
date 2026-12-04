@@ -36,6 +36,7 @@
     const claim=value=>({rank:'normal',mainsnak:{snaktype:'value',datavalue:{value}}});
     const subject=place('Q300',{country:options.subjectCountry,longitude:options.subjectLongitude??20.05});
     subject.sitelinks={iswiki:{title:'Sérgrein'}};
+    if(options.natureEnglish)subject.sitelinks={enwiki:{title:'English park'}};
     subject.claims.P31=[claim({id:options.subjectType||'Q8072'})];
     subject.claims.P276=[claim({id:options.subjectVenue||'Q100'})];
     subject.claims.P582=[claim({time:'+2021-08-08T00:00:00Z'})];
@@ -78,6 +79,11 @@
         return Response.json({search:Object.keys(records).map(id=>({id}))});
       }
       const title = args.get('titles');
+      if(options.natureCards&&args.get('prop')?.includes('coordinates')){
+        if(!args.has('gsrsearch'))throw Error('Nature fallback should search around the public city');
+        return Response.json({query:{pages:[{ns:0,title:'Sample Park',pageprops:{wikibase_item:'Q300'}}]}});
+      }
+      if(title==='English park')return Response.json({query:{rightsinfo,pages:[{ns:0,pageid:37,title,pageprops:{wikibase_item:'Q300'}}]}});
       if(title===options.relatedTitle||title==='Sérgrein'){
         return Response.json({query:{rightsinfo,pages:[{ns:0,pageid:37,title,
           pageprops:{wikibase_item:title==='Sérgrein'&&options.wrongRelatedPage?'Q301':'Q300'}}]}});
@@ -119,6 +125,14 @@
             for(let n=0;n<180&&!body.querySelector('.nearby-landmark-item');n++)await new Promise(resolve=>setTimeout(resolve,25));
             body.querySelectorAll('.nearby-culture-section')[2].open=true;
             for(let n=0;n<180&&!body.querySelectorAll('.nearby-culture-section')[2].querySelector('[lang]');n++){
+              await new Promise(resolve=>setTimeout(resolve,25));
+            }
+          }
+          if(options.natureCards){
+            assert(!requests.some(([,method])=>method==='Q300'),'Nature cards wait until the section is opened');
+            const section=[...body.querySelectorAll('.nearby-culture-section')].find(s=>s.firstChild.textContent==='Náttúrustaðir við áfangastað');
+            section.open=true;
+            for(let n=0;n<350&&!section.querySelector('div')?.textContent.match(/15 km|fundust ekki|Ekki tókst/);n++){
               await new Promise(resolve=>setTimeout(resolve,25));
             }
           }
@@ -282,6 +296,18 @@
       relatedText:'Prufudrykkur er gerjaður drykkur úr berjum. Hann er oft drukkinn með mat á hátíðisdögum.'});
     assert(drinkCase.sections[1].copy?.includes('Prufudrykkur')&&!drinkCase.sections[0].copy?.includes('Prufudrykkur'),
       'Verified drinks are shown in the drink section');
+    const natureCard={category:'outdoors',natureCards:true,subjectType:'Q22698',
+      article:'<h2>Landscape</h2><p>Umhverfis áfangastaðinn er landslag þar sem dalir og gil skiptast á.</p>',
+      relatedText:'Garðurinn við bæinn geymir gömul tré og votlendi sem mótar landslagið.'};
+    const card=await run(natureCard);
+    assert(card.sections[3].copy===natureCard.relatedText&&card.html.includes('wikidata.org/wiki/Q300')&&card.html.includes('oldid=905'),
+      'A matching Wikimedia item with verified Wikidata coordinates can supply a nature card');
+    const englishText='The park has ancient trees and a wetland within its grounds.';
+    const englishCard=await run({...natureCard,natureEnglish:true,relatedText:englishText,copy:true});
+    assert(englishCard.sections[3].copy===englishText&&englishCard.copied===englishText&&englishCard.html.includes('Á ensku'),
+      'English nature excerpt is attributed and can be copied');
+    const outside=await run({...natureCard,subjectLongitude:23});
+    assert(!outside.html.includes('wikidata.org/wiki/Q300'),'Outside Wikidata coordinates cannot supply a nature card');
     report.textContent='PASS '+checks;
   } catch(error) {report.textContent='FAIL '+error.message;}
 })();

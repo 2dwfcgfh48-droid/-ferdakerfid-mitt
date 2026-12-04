@@ -2,6 +2,51 @@
   "version": 1,
   "items": [
     {
+      "id": "valencia-turia-riverbed",
+      "qid": "Q2713406",
+      "country": "ES",
+      "category": "outdoors",
+      "section": "",
+      "text": "Jardín del Turia liggur í gamla farvegi Turia-árinnar. Eftir flóðin 1957 var ánni veitt suður fyrir borgina. Á níunda áratugnum hófst uppbygging garðsins í gamla farveginum.",
+      "reviewedOn": "2026-12-04",
+      "sources": [
+        {
+          "label": "Ferðamálastofa Valensíu · Jardín del Turia",
+          "url": "https://blog.visitvalencia.com/curiosidades-barrios-de-valencia-para-contar-ninos"
+        }
+      ]
+    },
+    {
+      "id": "edinburgh-holyrood-park-geology",
+      "qid": "Q2640532",
+      "country": "GB",
+      "category": "outdoors",
+      "section": "",
+      "text": "Arthur’s Seat og klettarnir í Holyrood Park eru leifar eldfjalls sem gaus fyrir um 340 milljónum ára. Hæðirnar og klettarnir setja svip á austurhluta Edinborgar.",
+      "reviewedOn": "2026-12-04",
+      "sources": [
+        {
+          "label": "Historic Environment Scotland · saga Holyrood Park",
+          "url": "https://www.historicenvironment.scot/visit/all/holyrood-park/history-and-stories/"
+        }
+      ]
+    },
+    {
+      "id": "vienna-prater-park-history",
+      "qid": "Q264752",
+      "country": "AT",
+      "category": "outdoors",
+      "section": "",
+      "text": "Græni Prater í Vín var opnaður almenningi til útivistar af Jósef II árið 1766. Trjáprýdda aðalbrautin Hauptallee er um 4,5 km löng og liggur frá Praterstern að Lusthaus.",
+      "reviewedOn": "2026-12-04",
+      "sources": [
+        {
+          "label": "Vínarborg · Græni Prater",
+          "url": "https://www.wien.gv.at/freizeit/prater"
+        }
+      ]
+    },
+    {
       "id": "prado-protection",
       "qid": "Q160112",
       "country": "ES",
