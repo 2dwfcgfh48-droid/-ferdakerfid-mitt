@@ -158,7 +158,7 @@ async function reviewedNotes(id,category,country,place){
   reviewedCatalogue=(async()=>{
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);
    try{
-    const response=await fetch(new URL('./nearby-knowledge.json',assetBase),{
+    const response=await fetch(new URL('./nearby-knowledge.json?v=1',assetBase),{
      credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal,
     });
     if(!response.ok)return null;
