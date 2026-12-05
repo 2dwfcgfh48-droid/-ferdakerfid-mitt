@@ -1126,19 +1126,23 @@ function initBookingExtras(){
 function tripCostMetrics(){const result=budgetExpenses().reduce((a,e)=>{const total=expenseIsk(e),paid=expensePaidIsk(e),booked=expenseBookingStatus(e)==='booked';if(expenseMissingIsk(e))a.missingIsk++;a.total+=total;a.paid+=paid;if(booked){a.booked+=total;a.remainingBooked+=Math.max(0,total-paid)}else a.estimated+=total;return a},{total:0,booked:0,paid:0,remainingBooked:0,estimated:0,missingIsk:0});result.missingLodging=lodgingUnresolved().length;
  result.unpricedStays=state.items.filter(i=>i.category==='lodging'&&!i.metadata?.quick_cost&&lodgingUsed(i)&&!expenseForItem(i.id)).length;
  result.missingLodging+=result.unpricedStays;result.missingSplit=missingLodgingSplits();return result}
-function remainingValuationText(remaining,bookingRate,currentRate){
+function remainingValuationText(remaining,bookingRate,latestRate){
  const convert=rate=>!remaining?fmtIsk(0):rate>0?fmtIsk(remaining*rate):'Gengi vantar';
- return 'Eftirstöðvar á bókunargengi: '+convert(bookingRate)+' · Ógreitt á '+(isPastTrip()?'vistuðu gengi':'núgengi')+': '+convert(currentRate);
+ let label='Ógreitt';
+ if(isPastTrip())label+=' á vistuðu gengi';
+ else if(latestRate>0)label+=' á núgengi';
+ else if(bookingRate>0)label+=' á bókunargengi til vara';
+ return 'Eftirstöðvar á bókunargengi: '+convert(bookingRate)+' · '+label+': '+convert(latestRate||bookingRate);
 }
 function costValuationText(raw){
  const e=lodgingOurExpense(raw);
  if(e.share_incomplete||e.currency_original==='ISK'||e.amount_original==null)return '';
  const bookingRate=Number(e.booking_fx_to_isk);
  const remaining=expenseRemainingOriginal(e);
- const currentRate=(!isPastTrip()&&latestExpenseFx(e)?.rate)||bookingRate;
+ const latestRate=!isPastTrip()&&latestExpenseFx(e)?.rate;
  const current=expenseMissingIsk(e)?'Ófullgert':fmtIsk(expenseIsk(e));
  const booking=e.amount_isk_at_booking!=null?fmtIsk(e.amount_isk_at_booking):bookingRate>0?fmtIsk(e.amount_original*bookingRate):'Óskráð';
- return 'Bókunarviðmið: '+booking+' · '+remainingValuationText(remaining,bookingRate,currentRate)+' · '+(isPastTrip()?'Vistaður kostnaður':'Kostnaður núna')+': '+current;
+ return 'Bókunarviðmið: '+booking+' · '+remainingValuationText(remaining,bookingRate,latestRate)+' · '+(isPastTrip()?'Vistaður kostnaður':'Kostnaður núna')+': '+current;
 }
 function costInlineText(e){if(!e)return '';if(lodgingSplit(e))return lodgingSplitText(e)+' · '+(CostSharing.own(e)==null?'Greiðsla heildarbókunar: '+paymentStatusLabel(e):paymentStatusLabel(lodgingOurExpense(e)));const total=fmtMoney(e.amount_original,e.currency_original),paid=expensePaidOriginal(e),remain=expenseRemainingOriginal(e);let bits=[total,bookingStatusLabel(e)];if(paid>0)bits.push(`Greitt ${fmtMoney(paid,e.currency_original)}`);if(expenseBookingStatus(e)==='booked'&&remain>0)bits.push(`Eftirst. ${fmtMoney(remain,e.currency_original)}`);return bits.join(' · ')}
 const itemCountryCode=()=>{const stop=state.stops.find(x=>x.id===$('itemStop').value)||stopForDate(currentItemDate());return stop?.country_code||state.trip?.country_code||'IS'};
@@ -4083,9 +4087,9 @@ async function showPaymentPreview(quick){
   const paid=lodging?lodging.paidTotal/100:mode==='full'?amount:quickCostAmount($(quick?'quickCostPaid':'itemPaidAmount').value);
   if(!(paid>0)||paid>amount)return;
   const bookingRate=existing?.currency_original===currency?existing.booking_fx_to_isk:null;
-  const currentRate=(!isPastTrip()&&cachedFx(currency,'ISK')?.rate)||bookingRate;
+  const latestRate=!isPastTrip()&&cachedFx(currency,'ISK')?.rate;
   const own=lodging?lodging.own==null?null:lodging.own/100:amount;
-  const balances=own==null?' · Okkar hluti óákveðinn':' · '+remainingValuationText(Math.max(0,own-paid),bookingRate,currentRate);
+  const balances=own==null?' · Okkar hluti óákveðinn':' · '+remainingValuationText(Math.max(0,own-paid),bookingRate,latestRate);
   const oldPaid=existing?.currency_original===currency?expensePaidOriginal(existing):0;
   const actual=paymentCardTotal(existing,currency,paid,oldPaid,card.value,card.dataset.edited==='true');
   if(actual!=null){publish('Staðfest samanlögð kortagreiðsla: '+fmtIsk(actual)+balances);return}

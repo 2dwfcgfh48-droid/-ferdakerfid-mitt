@@ -426,3 +426,21 @@ with sync_playwright() as pw:
             verify_preview('5100')
             submit()
     print('Reopened 100 EUR invoice: fixed remaining 8400, current remaining 9000, paid 5200 or actual 5100, totals 14200 or 14100.')
+
+    # Same unpaid 60 EUR, first with only the booking rate and then with neither rate.
+    page.evaluate("fxCache.delete('EUR_ISK');localStorage.removeItem('travel-fx-v1:EUR_ISK')")
+    for rate in (140,None):
+        page.evaluate("r=>state.expenses[0].booking_fx_to_isk=r",rate)
+        page.evaluate("closeModal('itemModal',true);openCostModal()")
+        breakdown=page.locator('#costBreakdown').inner_text()
+        page.locator('#costBreakdown [data-cost-expense]').first.click()
+        if not page.locator('#bookingPaymentDetails').evaluate('e=>e.open'):
+            page.locator('#bookingPaymentDetails > summary').click()
+        for content in (breakdown,page.locator('#itemPaymentPreview').inner_text()):
+            assert 'Ógreitt á núgengi' not in content,content
+            if rate:
+                assert 'Ógreitt á bókunargengi til vara: ' in content
+                assert '8400' in numbers(content.split('Ógreitt á bókunargengi til vara: ')[1])
+            else:
+                assert 'Ógreitt: Gengi vantar' in content,content
+    print('Booking-rate fallback labelled in the budget and open editor; both report missing FX when neither rate is available.')
