@@ -32,7 +32,7 @@ def route(req):
         req.abort()
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
-    page=browser.new_page(viewport={'width':393,'height':852},service_workers='block')
+    page=browser.new_page(viewport={'width':393,'height':852},timezone_id='Asia/Tokyo',service_workers='block')
     page.on('pageerror',lambda e: print(str(e),file=sys.stderr))
     page.route('**/*',route)
     page.goto('http://fixture.test/')
@@ -253,7 +253,55 @@ with sync_playwright() as pw:
         assert page.evaluate('JSON.parse(state.expenses[0].notes.slice(15)).last_payment.card_total_isk')==8200
         print(('Quick cost' if quick else 'Lodging')+': unchanged edit, two rejected saves with zero writes, composite 6900 and confirmed total 8200 passed.')
 
+        # At this instant the device is already on June 9 while UTC is still June 8.
+        page.clock.set_fixed_time('2025-06-08T15:30:00Z')
+        page.evaluate("state.expenses[0].due_date='2025-08-12';writes.length=0")
+        open_form()
+        mode=page.locator('#'+('quickCostPayment' if quick else 'itemPaymentChoice'))
+        date_input=page.locator('#'+date_id)
+        snap=page.evaluate('JSON.stringify(state.expenses)')
+        assert date_input.input_value()==''
+        mode.select_option('full',force=True)
+        assert date_input.input_value()=='2025-06-09'
+        page.wait_for_function("id=>document.querySelector(id).textContent.includes('09-06-2025')",arg=output)
+        mode.select_option('partial',force=True)
+        assert date_input.input_value()==''
+        mode.select_option('unpaid',force=True)
+        mode.select_option('full',force=True)
+        assert date_input.input_value()=='2025-06-09'
+        field(date_id,'',True)
+        mode.select_option('partial',force=True)
+        mode.select_option('full',force=True)
+        assert date_input.input_value()==''
+        field(date_id,'2025-06-06',True)
+        mode.select_option('partial',force=True)
+        mode.select_option('full',force=True)
+        assert date_input.input_value()=='2025-06-06'
+        page.wait_for_function("id=>document.querySelector(id).textContent.includes('06-06-2025')",arg=output)
+        assert page.evaluate('writes')==[] and page.evaluate('JSON.stringify(state.expenses)')==snap
+        submit()
+        assert page.evaluate('state.expenses[0].amount_paid_original')==100
+        assert page.evaluate('JSON.parse(state.expenses[0].notes.slice(15)).last_payment.date')=='2025-06-06'
+        assert page.evaluate('state.expenses[0].due_date')=='2025-08-12'
+        page.evaluate('writes.length=0')
+        snap=page.evaluate('JSON.stringify(state.expenses)')
+        open_form()
+        assert mode.input_value()=='full' and date_input.input_value()==''
+        mode.select_option('partial',force=True)
+        mode.select_option('full',force=True)
+        assert date_input.input_value()=='' and page.evaluate('writes')==[]
+        assert page.evaluate('JSON.stringify(state.expenses)')==snap
+        print(('Quick cost' if quick else 'Lodging')+': local-day suggestion, withdrawal, manual clear/date, explicit save and fully paid reopen passed.')
+        page.clock.set_fixed_time('2026-12-05T12:00:00Z')
+
+    write_count=page.evaluate('writes.length')
     page.evaluate("openNewItem('lodging')")
+    split=page.locator('#lodgingSplitMode')
+    assert split.input_value()=='all'
+    assert split.locator('option').first.evaluate('o=>o.label')=='Allur kostnaður er okkar'
+    assert split.locator('option').last.get_attribute('value')=='undecided'
+    assert split.locator('option').last.evaluate('o=>o.label')=='Skipting ekki ákveðin'
+    assert page.evaluate('writes.length')==write_count
     for key,v in {'itemTitle':'New synthetic stay','itemStatus':'booked','itemCurrency':'EUR',
                   'itemAmount':'100','itemExpenseStatus':'booked','itemPaymentChoice':'partial',
                   'itemPaidAmount':'20','itemDate':'2027-04-02','itemLodgingEnd':'2027-04-04'}.items():
@@ -372,8 +420,10 @@ with sync_playwright() as pw:
     }""")
     assert 'Óúthlutað' in page.locator('#costBreakdown').inner_text()
     assert page.evaluate('tripCostMetrics().missingSplit')==1
+    write_count=page.evaluate('writes.length')
     page.locator('#costBreakdown [data-cost-expense]').first.click()
     assert page.locator('#lodgingSplitMode').input_value()=='undecided'
+    assert page.evaluate('writes.length')==write_count
     page.locator('#lodgingSplitMode').select_option('all',force=True)
     submit()
     assert page.evaluate('tripCostMetrics().total')==15000
