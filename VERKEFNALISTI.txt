@@ -3010,3 +3010,27 @@ Samþykkt og útfært á vinnugrein. Viðeigandi enskur Wikipedia-úrdráttur bi
 
 HUG-03/04 — SJÁLFVIRKAR MYNDIR Í UPPGÖTVA — 04-12-2026 — ÓLOKIÐ
 Notandi staðfestir að sjálfvirkar myndir vanti í markaðsfærslur og menningarfróðleik í Brussel. Krafan nær til sambærilegra færslna í öllum sex flokkum og nýrra áfangastaða án staðbundinna myndapara. Mynd þarf að sýna staðinn eða viðfangsefnið og birta höfund, heimild og leyfi. Almenn áfangastaðarmynd skal merkt yfirlitsmynd. Færsla og heimildir skulu haldast ef viðeigandi leyfileg mynd finnst ekki. Mynd staðfestir hvorki núverandi viðburð né virkan vefmyndavélastraum. Samþykktar myndir og leyfisupplýsingar í Napólí eru varðveisluviðmið. Myndaþekja og staðfesting í birta appinu bíða áfram.
+
+
+ÓLOKIN VERK — ÁRÉTTING NOTANDA 05-12-2026
+
+KOST-AAETLUN-01 — KOSTNAÐARSKIPTING OG SJÁLFVIRK HEILDARÁÆTLUN FERÐAR — SAMÞYKKT, BÍÐUR FRAMKVÆMDAR
+Heimild: notandi afhendir 05-12-2026 skjámyndir úr fyrra hugmyndaspjalli sem varðveita samþykki hans og afmörkun. Fyrri samantekt í þessari grein lýsti aðeins birtingarvanda og var ófullnægjandi; þessi færsla kemur í hennar stað. Hugmyndin hafði samkvæmt sýndum samtalsbrotum ekki verið færð í verkefnisskrá þegar hún var samþykkt.
+1. Kostnaðarskipting gistingar: þegar við greiðum allt sjálf telst allt bókunarverðið okkar ferðakostnaður. Skipting er valkostur þegar kostnaði er deilt með öðrum. „Ekki ákveðið enn“ má ekki sjálfkrafa láta venjulegar gistibókanir falla úr ferðafjárhag. Varðveita sérstaklega skráð skiptingargögn; ekki giska á óákveðinn okkar hlut í raunverulegri hópskiptingu.
+2. Sjálfvirk áætlun: ógreiddar bókanir reiknast á nýjasta tiltæka viðmiðunargengi, líka þegar gjalddagi er liðinn en enn ógreitt. Við skráða greiðslu er notað sögulegt gengi greiðsludags; ef gengi vantar þann dag er tekið síðasta tiltæka gengi fyrir hann og gengisdagsetning sýnd. Raunveruleg skráð kortagreiðsla í ISK hefur forgang. Greidd upphæð breytist ekki með síðari gengissveiflum. Bókunardagur, gjalddagi og raunverulegur greiðsludagur eru aðgreind; liðinn gjalddagi merkir ekki sjálfkrafa greitt.
+3. Yfirlit: sýna áætlaðan heildarkostnað ferðar, greiddan ferðakostnað og áætlaðan ógreiddan hluta. Heild og sundurliðun uppfærast sjálfkrafa við skráningu/breytingu greiðslu, viðmiðunargengis og raunverulegs kortakostnaðar. Sama reikniregla gildir í öllum kostnaðarflokkum, ekki aðeins gistingu. Varðveita aðgreiningu bókaðs/óbókaðs og koma í veg fyrir tvítalningu.
+4. Samþykkt græn/gul kostnaðarstika á bæði aðalyfirliti ferðafjárhags og sundurliðun kostnaðar, í samræmi við litaþema appsins. Grænt sýnir greiddan ferðakostnað; gult sýnir áætlaðan ógreiddan hluta á nýjasta tiltæka gengi. Sýna upphæðir og hlutföll. Stikan uppfærist með sömu útreikningum og verður öll græn þegar allur þekktur kostnaður hefur verið greiddur; óþekktur kostnaður má ekki líta út sem staðfest núll eða fullgreidd ferð.
+5. Varðveisla: notandi áréttar að sjálfvirkt gengi og skráning kortagreiðslu séu þegar til staðar. Sannreyna núverandi kóða fyrst og laga afmarkaða tengingu, kostnaðarskiptingu og yfirlit; ekki endursmíða gengis- eða greiðslukerfið. Varðveita greiðsludagsetningar, skráðar raungreiðslur, reiknivél, þjórfé og aðra samþykkta virkni.
+Sýnidæmi úr samþykktu hugmyndaspjalli: 80.567 kr. flug + 59.314 kr. Hotel Il Faro + 62.115 kr. M.A.M.A. Home = 201.996 kr.; greitt 80.567 kr. og áætlað ógreitt 121.429 kr. Gengið 137,3 kr./EUR og greiðslustaða gistinganna voru aðeins sýnidæmi, ekki sannreynd raunbókunargögn eða núverandi gengi. Ekki skrifa þessi dæmigildi í notandagögn.
+Ný iPhone-skjámynd IMG_1056.jpeg sýnir nú „Áætlað / óbókað: 0 kr.“ og Hotel Il Faro með „Okkar hluti óákveðinn“. Orsök þessa raunfráviks er enn ógreind. Engin viðgerð eða ný keyrsluprófun hefur farið fram við þessa skráningu; raunbókanir Tenerife og Ítalíuferðar eru verndaðar.
+
+FORGANGSRÖÐ ÚR SAMÞYKKTU HUGMYNDASPJALLI — VARÐVEITT 05-12-2026
+1. Klára Uppgötva nágrennið og sjálfvirkni allra sex undirflokkanna.
+2. Laga kostnaðarskiptingu og sjálfvirka kostnaðaráætlun ferðafjárhags, með samþykktri grænni/gulri stiku.
+3. Laga fána og áfangastaði á gististaðalistanum. Beiðnin er samþykkt en núverandi framkvæmdastaða þarf sannprófun í kóða; ekki merkja lokið út frá eldri reglum.
+Kostnaðar- og gistingarverk bíða samkvæmt þessari röð. Skráning þeirra er ekki heimild til að hefja samhliða framkvæmd eða breyta röðinni. Uppáhaldshugmyndin hér að neðan er einnig varðveitt; afstaða hennar innan þessarar eldri forgangsraðar hefur ekki verið ákveðin.
+
+HUG-UPPAHALD-01 — GEYMA FUNDNA STAÐI ÚR ÖLLUM SEX UPPGÖTVAFLOKKUM — SAMÞYKKT HUGMYND, ÓÚTFÆRT
+Notandi áréttar hugmynd um uppáhaldshnapp til að geyma staði sem finnast í Uppgötva nágrennið. Gildir um áhugaverða staði, viðburði og markaði, mat og drykk, afþreyingu og útivist, vefmyndavélar og hagnýtt nálægt mér. Staðina þarf að geta fundið aftur eftir leit. Nákvæm staðsetning uppáhaldslistans, tenging við ferð/notanda, samstilling og vistunarútfærsla eru ekki ákveðin með þessari skráningu. Uppáhaldsvistun á ekki ein og sér að stofna bókun eða kostnað. Enginn appkóði eða gagnagrunnur breytist við skráningu hugmyndarinnar.
+
+Önnur ólokin verkefni og fyrri samþykktir halda gildi.
