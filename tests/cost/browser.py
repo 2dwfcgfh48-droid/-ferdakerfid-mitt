@@ -9,10 +9,10 @@ source = (root / 'index.html').read_text()
 source = re.sub(r"^import .*?;\n", "", source, flags=re.M)
 source = re.sub(r'^const SUPABASE_.*?;\n', '', source, flags=re.M)
 source = source.replace('const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);',
-                        'const supabase={from:()=>window.mockQuery};')
+                        'const supabase={from:t=>window.fixtureDb?window.fixtureDb(t):window.mockQuery};')
 source = source.replace('\ninit();', '''
 Object.assign(window,{state,tripCostMetrics,renderCostSummary,openCostModal,bindUI,
-saveExpenseForItem,restoreLodgingCostForm,budgetExpenses,expensePaidIsk,fxCache,quickCostMeal,paymentDateFx});
+saveExpenseForItem,restoreLodgingCostForm,budgetExpenses,expensePaidIsk,fxCache,quickCostMeal,paymentDateFx,openEditItem,openQuickCost,openNewItem,populateCategories,populateCurrencies});
 ''')
 def route(req):
     url = req.request.url.split('?')[0]
@@ -26,6 +26,8 @@ def route(req):
         req.fulfill(content_type='application/json',body='[{"date":"2025-06-05","rate":125},{"date":"2025-06-06","rate":130}]')
     elif url.startswith('https://api.frankfurter.dev/v2/rate/') and 'date=2025-06-06' in req.request.url:
         req.fulfill(content_type='application/json',body='{"date":"2025-06-06","rate":130}')
+    elif url.startswith('https://api.frankfurter.dev/v2/rate/') and 'date=2025-06-09' in req.request.url:
+        req.fulfill(content_type='application/json',body='{"date":"2025-06-09","rate":140}')
     else:
         req.abort()
 with sync_playwright() as pw:
@@ -165,3 +167,96 @@ with sync_playwright() as pw:
     assert page.locator('#lodgingSplitSummary').text_content().count('Óákveðið')>=2
     assert page.evaluate('JSON.stringify([state.items,state.expenses])===fixtureBefore')
     print('Synthetic booked, unpaid EUR stay with due date and unchecked group payer preserved in lodging form.')
+    # Submit through both registered Save buttons with the form's original card value.
+    page.on('dialog',lambda d:d.accept())
+    for quick in (False,True):
+        page.goto('http://fixture.test/')
+        page.wait_for_function('window.tripCostMetrics')
+        page.evaluate("""quick=>{
+          populateCategories();populateCurrencies();bindUI();
+          state.trip={id:'test-trip',name:'Test',country_code:'IS',status:'planned'};
+          state.trips=[state.trip];state.user={id:'fixture-user'};state.stops=[];
+          const meta=quick?{quick_cost:true}:{lodging_cost_split:{v:1,mode:'all',currency:'EUR',
+            payer:'ours',payment_mode:'partial',people:2,ours:2,groups:2,manual:null,repaid_cents:0}};
+          state.items=[{id:'test-item',trip_id:state.trip.id,category:quick?'food':'lodging',
+            title:'Synthetic',status:'booked',local_date:'2027-02-01',end_local_date:'2027-02-02',metadata:meta}];
+          const notes=quick?{kind:'primary',category:'food'}:{kind:'primary',category:'lodging',lodging_split:meta.lodging_cost_split};
+          state.expenses=[{id:'test-expense',item_id:'test-item',trip_id:state.trip.id,title:'Synthetic',
+            currency_original:'EUR',booking_status:'booked',status:'booked',amount_original:100,
+            amount_paid_original:30,amount_paid_isk:4100,paid_isk_reference:3799,
+            occurred_on:'2027-02-01',booking_fx_to_isk:140,notes:'travel-cost-v1:'+JSON.stringify(notes)}];
+          window.writes=[];window.fixtureDb=table=>({
+            update(payload){this.payload=payload;writes.push(table);return this},
+            insert(payload){this.newId=table+'-new';this.payload=payload;writes.push(table);return this},
+            eq(){return this},is(){return this},select(){return this},
+            single(){return Promise.resolve({data:{...(this.newId?{id:this.newId}:table==='expenses'?state.expenses[0]:state.items[0]),...this.payload}})}
+          });
+        }""",quick)
+        def open_form():
+            page.evaluate("openQuickCost('test-item','test-expense')" if quick else "openEditItem('test-item')")
+        def submit():
+            button='saveQuickCostBtn' if quick else 'saveItemBtn'
+            page.evaluate("id=>document.getElementById(id).click()",button)
+            page.wait_for_function("!state.savingItem && !state.quickCost?.saving")
+        open_form()
+        paid_id='quickCostPaid' if quick else 'itemPaidAmount'
+        card_id='quickCostActualIsk' if quick else 'itemActualPaidIsk'
+        date_id='quickCostPaymentDate' if quick else 'itemPaymentDate'
+        def field(id,value,notify=False):
+            page.evaluate("""([id,v,notify])=>{const e=document.getElementById(id);e.value=v;
+                if(notify)e.dispatchEvent(new Event('input',{bubbles:true}));}""",[id,value,notify])
+        assert page.locator('#'+card_id).input_value()=='4100'
+        field('quickCostName' if quick else 'itemTitle','Synthetic edit')
+        submit()
+        assert page.evaluate('writes')==['trip_items','expenses'],page.locator('#toast').text_content()
+        assert page.evaluate('[state.expenses[0].amount_paid_isk,state.expenses[0].paid_isk_reference]')==[4100,3799]
+        open_form()
+        field(paid_id,'50')
+        assert page.locator('#'+card_id).input_value()=='4100'
+        page.evaluate('writes.length=0')
+        snapshot=page.evaluate('JSON.stringify([state.items,state.expenses])')
+        for date in ('2099-01-01','2025-04-04'):
+            field(date_id,date)
+            submit()
+            assert page.evaluate('writes')==[]
+            assert page.evaluate('JSON.stringify([state.items,state.expenses])')==snapshot
+        field(date_id,'2025-06-09')
+        submit()
+        assert page.evaluate('writes')==['trip_items','expenses'],page.locator('#toast').text_content()
+        assert page.evaluate('expensePaidIsk(state.expenses[0])')==6900
+        assert page.evaluate('state.expenses[0].amount_paid_isk') is None
+        assert page.evaluate('JSON.parse(state.expenses[0].notes.slice(15)).last_payment.previous_card_isk')==4100
+        open_form()
+        field(paid_id,'60')
+        field(card_id,'8200',True)
+        field(date_id,'2025-06-09')
+        submit()
+        assert page.evaluate('expensePaidIsk(state.expenses[0])')==8200
+        open_form()
+        field(paid_id,'65')
+        field(card_id,'8200',True)
+        field(date_id,'2025-06-09')
+        submit()
+        assert page.evaluate('state.expenses[0].amount_paid_isk')==8200
+        assert page.evaluate('JSON.parse(state.expenses[0].notes.slice(15)).last_payment.card_total_isk')==8200
+        print(('Quick cost' if quick else 'Lodging')+': unchanged edit, two rejected saves with zero writes, composite 6900 and confirmed total 8200 passed.')
+
+    page.evaluate("openNewItem('lodging')")
+    for key,v in {'itemTitle':'New synthetic stay','itemStatus':'booked','itemCurrency':'EUR',
+                  'itemAmount':'100','itemExpenseStatus':'booked','itemPaymentChoice':'partial',
+                  'itemPaidAmount':'20','itemDate':'2027-04-02','itemLodgingEnd':'2027-04-04'}.items():
+        field(key,v)
+    page.evaluate('writes.length=0')
+    before=page.evaluate('JSON.stringify([state.items,state.expenses])')
+    quick=False
+    for day in ('2099-01-01','2025-04-04'):
+        field('itemPaymentDate',day)
+        submit()
+        assert page.evaluate('writes')==[]
+        assert page.evaluate('JSON.stringify([state.items,state.expenses])')==before
+    field('itemPaymentDate','2025-06-09')
+    submit()
+    assert page.evaluate('writes')==['trip_items','expenses'],page.locator('#toast').text_content()
+    assert page.evaluate("state.expenses.at(-1).item_id")=='trip_items-new'
+    assert page.evaluate("expensePaidIsk(state.expenses.at(-1))")==2800
+    print('New lodging: two rejected saves with zero inserts, valid save linked new item and expense.')
