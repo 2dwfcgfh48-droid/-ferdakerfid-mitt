@@ -205,6 +205,12 @@ with sync_playwright() as pw:
         def field(id,value,notify=False):
             page.evaluate("""([id,v,notify])=>{const e=document.getElementById(id);e.value=v;
                 if(notify)e.dispatchEvent(new Event('input',{bubbles:true}));}""",[id,value,notify])
+        card=page.locator('#'+card_id)
+        card.evaluate("e=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
+        assert card.is_visible()
+        assert page.get_by_label('Samtals greitt hingað til í ISK (valfrjálst)',exact=True).filter(visible=True).count()==1
+        hint=page.locator('#'+card_id+'Hint')
+        assert hint.is_visible() and 'Ekki telja með ógreiddar eftirstöðvar.' in hint.inner_text()
         assert page.locator('#'+card_id).input_value()=='4100'
         field('quickCostName' if quick else 'itemTitle','Synthetic edit')
         submit()
