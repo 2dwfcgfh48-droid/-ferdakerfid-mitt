@@ -12,7 +12,7 @@ source = source.replace('const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
                         'const supabase={from:t=>window.fixtureDb?window.fixtureDb(t):window.mockQuery};')
 source = source.replace('\ninit();', '''
 Object.assign(window,{state,tripCostMetrics,renderCostSummary,openCostModal,bindUI,
-saveExpenseForItem,restoreLodgingCostForm,budgetExpenses,expensePaidIsk,fxCache,quickCostMeal,paymentDateFx,openEditItem,openQuickCost,openNewItem,populateCategories,populateCurrencies});
+saveExpenseForItem,restoreLodgingCostForm,budgetExpenses,expensePaidIsk,fxCache,quickCostMeal,paymentDateFx,openEditItem,openQuickCost,openNewItem,openCategory,closeModal,populateCategories,populateCurrencies});
 ''')
 def route(req):
     url = req.request.url.split('?')[0]
@@ -23,11 +23,11 @@ def route(req):
     elif url.startswith('https://api.frankfurter.dev/v2/rate/') and 'date=2025-06-08' in req.request.url:
         req.fulfill(status=404,body='')
     elif url.startswith('https://api.frankfurter.dev/v2/rates') and 'to=2025-06-08' in req.request.url:
-        req.fulfill(content_type='application/json',body='[{"date":"2025-06-05","rate":125},{"date":"2025-06-06","rate":130}]')
+        req.fulfill(content_type='application/json',body='[{"base":"EUR","quote":"ISK","date":"2025-06-05","rate":125},{"base":"EUR","quote":"ISK","date":"2025-06-06","rate":130}]')
     elif url.startswith('https://api.frankfurter.dev/v2/rate/') and 'date=2025-06-06' in req.request.url:
-        req.fulfill(content_type='application/json',body='{"date":"2025-06-06","rate":130}')
+        req.fulfill(content_type='application/json',body='{"base":"EUR","quote":"ISK","date":"2025-06-06","rate":130}')
     elif url.startswith('https://api.frankfurter.dev/v2/rate/') and 'date=2025-06-09' in req.request.url:
-        req.fulfill(content_type='application/json',body='{"date":"2025-06-09","rate":140}')
+        req.fulfill(content_type='application/json',body='{"base":"EUR","quote":"ISK","date":"2025-06-09","rate":140}')
     else:
         req.abort()
 with sync_playwright() as pw:
@@ -220,7 +220,11 @@ with sync_playwright() as pw:
             submit()
             assert page.evaluate('writes')==[]
             assert page.evaluate('JSON.stringify([state.items,state.expenses])')==snapshot
-        field(date_id,'2025-06-09')
+        field(date_id,'2025-06-09',True)
+        output='#'+('quickCost' if quick else 'item')+'PaymentPreview'
+        page.wait_for_function("id=>document.querySelector(id).textContent.includes('gengisdagur')",arg=output)
+        assert '6900' in re.sub(r'[^0-9]','',page.locator(output).text_content())
+        assert page.evaluate('writes')==[]
         submit()
         assert page.evaluate('writes')==['trip_items','expenses'],page.locator('#toast').text_content()
         assert page.evaluate('expensePaidIsk(state.expenses[0])')==6900
@@ -229,12 +233,14 @@ with sync_playwright() as pw:
         open_form()
         field(paid_id,'60')
         field(card_id,'8200',True)
+        assert 'Staðfest samanlögð kortagreiðsla' in page.locator(output).text_content()
         field(date_id,'2025-06-09')
         submit()
         assert page.evaluate('expensePaidIsk(state.expenses[0])')==8200
         open_form()
         field(paid_id,'65')
         field(card_id,'8200',True)
+        assert 'Staðfest samanlögð kortagreiðsla' in page.locator(output).text_content()
         field(date_id,'2025-06-09')
         submit()
         assert page.evaluate('state.expenses[0].amount_paid_isk')==8200
@@ -293,3 +299,130 @@ with sync_playwright() as pw:
                 'amount_paid_isk','paid_isk_reference','booking_fx_date','occurred_on','notes'):
         assert previous[key]==saved[key],key
     print('Cancellation: clearing a partially paid price rejected before writes or deletes; valid cancellation retained invoice and payment.')
+
+    # Category entry -> booking editor, then the same expense in the budget.
+    page.evaluate("closeModal('quickCostModal',true);closeModal('costModal',true)")
+    for category in ('flight','train','lodging'):
+        page.evaluate('''category=>{
+          const e=state.expenses[0],i=state.items[0];i.metadata={};i.category=category;
+          Object.assign(e,{notes:null,amount_paid_original:0,amount_paid_isk:null,
+            paid_isk_reference:null,booking_fx_to_isk:130,amount_isk_at_booking:13000});
+          fxCache.set('EUR_ISK',{rate:140,date:'2025-06-09',checked:Date.now()});
+          writes.length=0;openCategory(category);
+        }''',category)
+        label=page.locator('#categoryItems').inner_text()
+        numbers=lambda t:re.sub(r'[^0-9]','',t)
+        assert '13000' in numbers(label) and '14000' in numbers(label),label
+        page.evaluate('''fxCache.set('EUR_ISK',{rate:150,date:'2025-06-10',checked:Date.now()});
+            openCategory(state.items[0].category)''')
+        label=page.locator('#categoryItems').inner_text()
+        assert '13000' in numbers(label) and '15000' in numbers(label)
+        page.locator('#categoryItems [data-edit-item]').first.click()
+        assert page.locator('#itemPaymentPreview').text_content()==''
+        page.locator('#itemPaymentChoice').select_option('full',force=True)
+        field('itemPaymentDate','2025-06-06',True)
+        page.wait_for_function("document.getElementById('itemPaymentPreview').textContent.includes('gengisdagur')")
+        assert '13000' in numbers(page.locator('#itemPaymentPreview').text_content())
+        assert page.evaluate('writes')==[]
+        page.evaluate("closeModal('itemModal',true);document.querySelector('#tripCostSummary').click()")
+        label=page.locator('#costBreakdown').inner_text()
+        assert '13000' in numbers(label) and '15000' in numbers(label)
+        page.evaluate("closeModal('costModal',true)")
+    print('Flight, train and lodging category and budget: fixed 13000, current 14000 then 15000. Full payment preview 13000 before saving.')
+    page.evaluate("""() => {
+      openEditItem(state.items[0].id);
+      const fetchOriginal=window.fetch;window.historyCalls=0;
+      window.fetch=(url,options)=>{
+        if(!String(url).includes('date='))return fetchOriginal(url,options);
+        historyCalls++;
+        if(url.endsWith('2025-06-03'))return new Promise(resolve=>window.finishLate=()=>resolve(
+          new Response(JSON.stringify({base:'EUR',quote:'ISK',date:'2025-06-03',rate:90}))));
+        if(url.endsWith('2025-06-04'))return Promise.resolve(new Response(JSON.stringify(
+          {base:'USD',quote:'ISK',date:'2025-06-04',rate:999})));
+        return fetchOriginal(url,options);
+      };
+    }""")
+    field('itemPaymentDate','2025-06-03',True)
+    assert page.evaluate('historyCalls')==0
+    page.locator('#itemPaymentChoice').select_option('full',force=True)
+    page.wait_for_function('typeof window.finishLate==="function"')
+    field('itemPaymentDate','2025-06-04',True)
+    page.wait_for_function("document.getElementById('itemPaymentPreview').textContent.includes('Greiðslugengi vantar')")
+    field('itemPaymentDate','2025-06-06',True)
+    page.wait_for_function("document.getElementById('itemPaymentPreview').textContent.includes('gengisdagur')")
+    expected=page.locator('#itemPaymentPreview').text_content()
+    page.evaluate('async()=>{finishLate();await new Promise(resolve=>setTimeout(resolve,0))}')
+    assert page.locator('#itemPaymentPreview').text_content()==expected
+    assert page.evaluate('writes')==[]
+    print('Unpaid: zero historical calls. Wrong currency refused. Delayed earlier response discarded. Zero writes.')
+    # Confirm an ambiguous old split explicitly, then compare a real group advance.
+    page.evaluate("""() => {
+      closeModal('itemModal',true);
+      const e=state.expenses[0],meta={v:1,mode:'undecided',currency:'EUR',payer:'ours',
+        payment_mode:'unpaid',people:2,ours:1,groups:2,manual:null,repaid_cents:0};
+      e.notes='travel-cost-v1:'+JSON.stringify({kind:'primary',lodging_split:meta});
+      state.items[0].metadata={lodging_cost_split:meta};
+      openCostModal();
+    }""")
+    assert 'Óúthlutað' in page.locator('#costBreakdown').inner_text()
+    assert page.evaluate('tripCostMetrics().missingSplit')==1
+    page.locator('#costBreakdown [data-cost-expense]').first.click()
+    assert page.locator('#lodgingSplitMode').input_value()=='undecided'
+    page.locator('#lodgingSplitMode').select_option('all',force=True)
+    submit()
+    assert page.evaluate('tripCostMetrics().total')==15000
+    assert page.evaluate('tripCostMetrics().paid')==0
+    page.evaluate('openEditItem(state.items[0].id)')
+    assert page.locator('#lodgingSplitMode').input_value()=='all'
+    page.locator('#lodgingSplitMode').select_option('people',force=True)
+    field('lodgingSplitPeople','2',True)
+    field('lodgingSplitOurs','1',True)
+    page.locator('#itemPaymentChoice').select_option('full',force=True)
+    page.locator('#lodgingSplitAll').evaluate("e=>{e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}))}")
+    field('itemPaymentDate','2025-06-06',True)
+    page.wait_for_function("document.getElementById('itemPaymentPreview').textContent.includes('gengisdagur')")
+    assert '13000' in numbers(page.locator('#itemPaymentPreview').text_content())
+    submit()
+    assert page.evaluate('tripCostMetrics().paid')==6500
+    assert page.evaluate("JSON.parse(state.expenses[0].notes.slice(15)).advance.owed_cents")==5000
+    print('Unallocated 100 EUR explicitly assigned without payment. Group advance: paid 13000 ISK, own 6500 ISK, due back 50 EUR.')
+
+    # One invoice, observed in the open editor, both totals, and the reopened editor.
+    page.evaluate("""() => {
+      const e=state.expenses[0],i=state.items[0],meta=JSON.parse(e.notes.slice(15));
+      Object.assign(meta.lodging_split,{mode:'all',payment_mode:'unpaid',payer:'ours'});
+      meta.advance=null;delete meta.last_payment;delete meta.payment_history;
+      i.metadata.lodging_cost_split=meta.lodging_split;
+      Object.assign(e,{notes:'travel-cost-v1:'+JSON.stringify(meta),booking_fx_to_isk:140,
+        amount_isk_at_booking:14000,amount_paid_original:0,amount_paid_isk:null,paid_isk_reference:null});
+      openEditItem(i.id);writes.length=0;
+    }""")
+    page.locator('#itemPaymentChoice').select_option('partial',force=True)
+    field('itemPaidAmount','40',True)
+    field('itemPaymentDate','2025-06-06',True)
+    def verify_preview(paid):
+        if not page.locator('#bookingPaymentDetails').evaluate('e=>e.open'):
+            page.locator('#bookingPaymentDetails > summary').click()
+        assert page.locator('#itemPaymentPreview').is_visible()
+        page.wait_for_function("p=>document.getElementById('itemPaymentPreview').textContent.replace(/[^0-9]/g,'').includes(p)",arg=paid)
+        content=numbers(page.locator('#itemPaymentPreview').inner_text())
+        assert '8400' in content and '9000' in content,content
+    verify_preview('5200')
+    assert page.evaluate('writes')==[]
+    submit()
+    for paid,total in [(5200,14200),(5100,14100)]:
+        page.evaluate("renderCostSummary(); document.getElementById('tripCostSummary').click()")
+        for selector in ['#tripCostProgress','#costModalTotal .cost-progress']:
+            content=numbers(page.locator(selector).inner_text())
+            assert str(paid) in content and '9000' in content
+        assert str(total) in numbers(page.locator('#tripCostTotal').inner_text())
+        detail=numbers(page.locator('#costBreakdown').inner_text())
+        assert '8400' in detail and '9000' in detail
+        page.locator('#costBreakdown [data-cost-expense]').first.click()
+        assert page.locator('#lodgingSplitMode').input_value()=='all'
+        verify_preview(str(paid))
+        if paid==5200:
+            field('itemActualPaidIsk','5100',True)
+            verify_preview('5100')
+            submit()
+    print('Reopened 100 EUR invoice: fixed remaining 8400, current remaining 9000, paid 5200 or actual 5100, totals 14200 or 14100.')
