@@ -140,3 +140,28 @@ with sync_playwright() as pw:
     for key,value in json.loads(snapshot)[0].items():
         assert after[key]==value,(key,after[key],value)
     print('Missing payment FX refused before expense write; legacy baselines, dates, card and notes preserved on edit.')
+    # Earlier lodging form data may encode an intentional or default undecided selection.
+    page.evaluate("""() => {
+      const stay={id:'fixture-form-stay',category:'lodging',title:'Synthetic room',metadata:{}};
+      const config={v:1,mode:'undecided',currency:'EUR',payer:'ours',people:2,ours:2,groups:2,
+        manual:null,repaid_cents:0,payment_mode:'unpaid'};
+      state.items=[stay];state.editingItemId=stay.id;
+      state.expenses=[{id:'fixture-form-cost',item_id:stay.id,booking_status:'booked',status:'booked',
+        amount_original:73,amount_paid_original:0,currency_original:'EUR',due_date:'2025-03-12',
+        notes:'travel-cost-v1:'+JSON.stringify({lodging_split:config})}];
+      window.fixtureBefore=JSON.stringify([state.items,state.expenses]);
+      for(const [id,v] of Object.entries({itemCategory:'lodging',itemAmount:'73',itemCurrency:'EUR',
+        itemExpenseStatus:'booked',itemPaymentChoice:'unpaid',itemDueDate:'2025-03-12'})){
+        const el=document.getElementById(id);
+        if(el.tagName==='SELECT'&&![...el.options].some(x=>x.value===v))el.add(new Option(v,v));
+        el.value=v;
+      }
+      restoreLodgingCostForm(stay);
+    }""")
+    assert page.locator('#lodgingSplitMode').input_value()=='undecided'
+    assert not page.locator('#lodgingSplitAll').is_checked()
+    assert page.locator('#itemAmount').input_value()=='73'
+    assert page.locator('#itemDueDate').input_value()=='2025-03-12'
+    assert page.locator('#lodgingSplitSummary').text_content().count('Óákveðið')>=2
+    assert page.evaluate('JSON.stringify([state.items,state.expenses])===fixtureBefore')
+    print('Synthetic booked, unpaid EUR stay with due date and unchecked group payer preserved in lodging form.')
