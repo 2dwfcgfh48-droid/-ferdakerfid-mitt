@@ -294,7 +294,14 @@ with sync_playwright() as pw:
         print(('Quick cost' if quick else 'Lodging')+': local-day suggestion, withdrawal, manual clear/date, explicit save and fully paid reopen passed.')
         page.clock.set_fixed_time('2026-12-05T12:00:00Z')
 
+    write_count=page.evaluate('writes.length')
     page.evaluate("openNewItem('lodging')")
+    split=page.locator('#lodgingSplitMode')
+    assert split.input_value()=='all'
+    assert split.locator('option').first.evaluate('o=>o.label')=='Allur kostnaður er okkar'
+    assert split.locator('option').last.get_attribute('value')=='undecided'
+    assert split.locator('option').last.evaluate('o=>o.label')=='Skipting ekki ákveðin'
+    assert page.evaluate('writes.length')==write_count
     for key,v in {'itemTitle':'New synthetic stay','itemStatus':'booked','itemCurrency':'EUR',
                   'itemAmount':'100','itemExpenseStatus':'booked','itemPaymentChoice':'partial',
                   'itemPaidAmount':'20','itemDate':'2027-04-02','itemLodgingEnd':'2027-04-04'}.items():
@@ -413,8 +420,10 @@ with sync_playwright() as pw:
     }""")
     assert 'Óúthlutað' in page.locator('#costBreakdown').inner_text()
     assert page.evaluate('tripCostMetrics().missingSplit')==1
+    write_count=page.evaluate('writes.length')
     page.locator('#costBreakdown [data-cost-expense]').first.click()
     assert page.locator('#lodgingSplitMode').input_value()=='undecided'
+    assert page.evaluate('writes.length')==write_count
     page.locator('#lodgingSplitMode').select_option('all',force=True)
     submit()
     assert page.evaluate('tripCostMetrics().total')==15000
