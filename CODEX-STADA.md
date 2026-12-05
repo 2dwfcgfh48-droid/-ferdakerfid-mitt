@@ -1,3 +1,9 @@
+## Dagatalsáminningar í bókunarformi · drög 5. desember 2026
+
+Greiðsluáminning og afbókunaráminning hafa sérheiti, einnig þegar vista þarf bókun fyrst. Undir hvorum hnappi stendur að færslan sé fyrir dagatal símans og uppfærist ekki sjálfkrafa.
+
+`python tests/cost/browser.py` stóðst með tilbúinni gistingu í Chromium við 393 og 1024 px. Báðir hnappar opnuðu forskoðun með ICS-skrá án skrifa á vistaðri bókun. Við breytingu birtust vistunarheitin. Eldri dagatalsprufuskráin var yfirfarin fyrir heilsdagsfærslu og áminningartíma. Innflutningur í dagatal á raunverulegum síma er óprófaður.
+
 # HUG-03/04 — 29. nóvember 2026
 
 Grein `codex/hug-03-04-coverage`, frá `2c4bc059` á `origin/main`. Breytingacommit er commit þessarar stöðuskrár. Hin fjargreinin, `Ferðakerfið-mitt` á `5585bd4`, inniheldur eingöngu README.

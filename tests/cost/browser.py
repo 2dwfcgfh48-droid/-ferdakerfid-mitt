@@ -198,6 +198,31 @@ with sync_playwright() as pw:
             button='saveQuickCostBtn' if quick else 'saveItemBtn'
             page.evaluate("id=>document.getElementById(id).click()",button)
             page.wait_for_function("!state.savingItem && !state.quickCost?.saving")
+        if not quick:
+            page.evaluate("""state.expenses[0].due_date='2027-01-15';
+                state.items[0].metadata.cancellation={mode:'deadline',date:'2027-01-20',
+                    time:null,timezone:'Atlantic/Reykjavik',lead_days:3}""")
+            for width in (393,1024):
+                page.set_viewport_size({'width':width,'height':852})
+                open_form()
+                for kind,label in [('Payment','Greiðsluáminning'),('Cancellation','Afbókunaráminning')]:
+                    button=page.locator('#item'+kind+'Calendar')
+                    button.evaluate("e=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
+                    hint=button.locator('..').get_by_text('Færsla í dagatal símans. Uppfærist ekki sjálfkrafa.',exact=True)
+                    assert button.inner_text()==label+' í dagatal'
+                    assert hint.is_visible()
+                    b,h=button.bounding_box(),hint.bounding_box()
+                    assert h['y']>=b['y']+b['height']-1 and h['x']+h['width']<=width
+                    button.click()
+                    assert page.locator('#cancellationCalendarModal').is_visible()
+                    assert page.locator('#calendarDownload').get_attribute('download').endswith('.ics')
+                    page.evaluate("closeModal('cancellationCalendarModal',true)")
+                page.locator('#itemTitle').fill('Breytt prófbókun')
+                for kind,label in [('Payment','greiðsluáminningu'),('Cancellation','afbókunaráminningu')]:
+                    assert page.locator('#item'+kind+'Calendar').inner_text()=='Vista og setja '+label+' í dagatal'
+                assert page.evaluate('writes')==[]
+            page.set_viewport_size({'width':393,'height':852})
+            print('Both calendar actions, save-first labels, stacked hints and ICS previews passed at 393 and 1024 px.')
         open_form()
         paid_id='quickCostPaid' if quick else 'itemPaidAmount'
         card_id='quickCostActualIsk' if quick else 'itemActualPaidIsk'
