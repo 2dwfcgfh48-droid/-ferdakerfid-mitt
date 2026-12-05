@@ -60,7 +60,7 @@
   check(details.textContent.includes(attribution)&&details.textContent.includes(long.trim())&&
    details.textContent.includes('© Prufuhöfundur')&&details.textContent.includes('Prufumynd'),'All credit fields retained');
   check(Boolean(details.querySelector('a[href="https://example.org/credit"]')),'Additional attribution link retained');
-  fallback=true;
+  fallback=true;searches=0;
   const noPreferred={...entity,claims:{P625:entity.claims.P625}};
   const searchPhoto=async()=>{
    const card=document.createElement('article');card.textContent='Prufustaður';host.append(card);
@@ -88,7 +88,7 @@
   const item=(id,label,lat,lon,extra={})=>({id,type:'item',labels:{en:{value:label}},claims:{
    P625:claim({latitude:lat,longitude:lon,globe:earth}),...extra}});
   const city=item('Q239','Brussel',50.8467,4.3525,{P18:claim('Fixture.png')});
-  const garden=item('Q1865794','Mont des Arts',50.8442,4.3576,{P131:claim({id:'Q239'})});
+  const garden=item('Q1865794','Mont des Arts',50.8442,4.3576,{P131:claim({id:'Q239'}),P31:claim({id:'Q174782'})});
   const marketSubject=item('Q92','Marché Prufa',50.8367,4.3347,{P31:claim({id:'Q132510'})});
   const cafe=item('Q90','Café Prufa',48.85,2.35);
   const food=item('Q91','Prufuréttur',1,2,{P18:claim('Fixture.png')});
@@ -119,6 +119,7 @@
   const photoCard=async(place,accepted,entity)=>{
    const card=document.createElement('article');card.textContent=place.name;host.append(card);
    window.NearbyPhotos.mount({host}).watch(place,card,card,entity);
+   card.scrollIntoView();
    for(let i=0;i<(accepted?100:60)&&!card.querySelector('.nearby-photo-credit');i++)await new Promise(r=>setTimeout(r,25));
    return card;
   };
@@ -148,6 +149,54 @@
   recipe.scrollIntoView();
   for(let i=0;i<100&&!recipe.querySelector('img');i++)await new Promise(r=>setTimeout(r,25));
   check(recipe.querySelector('.nearby-photo-credit')?.textContent.includes(name),'A verified recipe subject uses a photo depicting the recipe itself');
+  const museum=item('Q80','Prufusafn',1,2,{P18:claim('Portrait.png')});
+  const scene=item('Q81','Prufuborg',1,2,{P18:claim('Festival crowd.png')});
+  const files={
+   'Festival crowd.png':{id:51,subject:scene.id,description:'Crowd during a festival in the old town'},
+   'Skyline.png':{id:52,subject:scene.id,description:'City skyline'},
+   'Portrait.png':{id:53,subject:museum.id,description:'Portrait painting from the museum collection'},
+   'Interior.png':{id:54,subject:museum.id,description:'Interior of the museum building',ported:true},
+   'Museum photograph.png':{id:55,subject:museum.id,description:'Museum photograph'},
+  };
+  window.fetch=async input=>{
+   const args=new URL(input).searchParams;
+   if(args.get('list')==='search'){
+    const subject=args.get('srsearch').split('=').at(-1);
+    return Response.json({query:{search:Object.entries(files).filter(([,file])=>file.subject===subject)
+     .map(([name])=>({ns:6,title:'File:'+name}))}});
+   }
+   if(args.get('action')==='wbgetentities'){
+    const id=args.get('ids'),file=Object.values(files).find(file=>'M'+file.id===id);
+    return Response.json({entities:{[id]:{id,type:'mediainfo',statements:{P180:claim({id:file.subject})}}}});
+   }
+   const title=args.get('titles'),file=files[title.slice(5)],slug=title.slice(5).replaceAll(' ','_');
+   return Response.json({query:{pages:[{ns:6,pageid:file.id,title,imageinfo:[{
+    mime:'image/png',descriptionurl:'https://commons.wikimedia.org/wiki/File:'+slug,thumburl:thumb,
+    extmetadata:{Artist:{value:name},ImageDescription:{value:file.description},
+     LicenseShortName:{value:file.ported?'CC BY-SA 3.0 pl':'CC BY-SA 4.0'},
+     LicenseUrl:{value:file.ported?'https://creativecommons.org/licenses/by-sa/3.0/pl/deed.en':license}},
+   }]}]}});
+  };
+  const scenePlace={wikidata:scene.id,name:'Prufuborg',latitude:1,longitude:2,overview:true};
+  const museumPlace={wikidata:museum.id,name:'Prufusafn',latitude:1,longitude:2};
+  const fileLink=(card,slug)=>Boolean(card.querySelector('.nearby-photo-credit a[href$="File:'+slug+'.png"]'));
+  const cityView=await photoCard(scenePlace,true,scene);
+  check(fileLink(cityView,'Skyline'),'The skyline outranks a festival crowd in the historic centre');
+  const museumView=await photoCard(museumPlace,true,museum);
+  check(fileLink(museumView,'Interior'),'The museum interior outranks a portrait even with the museum tagged');
+  check(museumView.querySelector('a[href="https://creativecommons.org/licenses/by-sa/3.0/pl/deed.en"]'),
+   'The selected museum photo retains its exact ported licence');
+  const genericMuseum={...museum,claims:{...museum.claims,P18:claim('Museum photograph.png')}};
+  const preferredVenue=await photoCard(museumPlace,true,genericMuseum);
+  check(fileLink(preferredVenue,'Interior'),'Positive venue evidence outranks a generic photo');
+  delete files['Interior.png'];
+  delete files['Museum photograph.png'];
+  const objectOnly=await photoCard(museumPlace,false,museum);
+  check(!objectOnly.querySelector('img')&&objectOnly.textContent==='Prufusafn',
+   'A portrait alone leaves the place card intact without a photo');
+  delete files['Skyline.png'];
+  const eventFallback=await photoCard(scenePlace,true,scene);
+  check(fileLink(eventFallback,'Festival_crowd'),'An otherwise verified event image is an overview fallback');
   report.textContent='PASS '+checks;
  }catch(error){report.textContent='FAIL '+error.message}
 })();

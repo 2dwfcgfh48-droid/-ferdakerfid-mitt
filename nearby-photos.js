@@ -72,6 +72,27 @@ function creditLinks(fields){
  }
  return [...links];
 }
+const overviewScene=/\b(?:panoram\p{L}*|cityscapes?|skylines?|aerial views?|old town|townscapes?)\b/iu;
+const venueScene=/\b(?:buildings?|facades?|façades?|exteriors?|interiors?|entrances?|castles?|palaces?|churches?|cathedrals?|town halls?|zamek|kastal\p{L}*|châteaux?|schloss|castell\p{L}*)\b/iu;
+const eventScene=/\b(?:festivals?|festiwal\p{L}*|carnivals?|carnavals?|parades?|concerts?|crowds?|demonstrations?|protests?|rallies?)\b/iu;
+const collectionObject=/\b(?:paintings?|portraits?|drawings?|engravings?|manuscripts?|artefacts?|artifacts?|coins?|safngrip\p{L}*|obrazy?|portret\p{L}*)\b/iu;
+const overviewLandmarkTypes=new Set([
+ 'Q41176','Q811979','Q23413','Q16560','Q16970','Q2977','Q174782','Q33506','Q207694','Q22698','Q4989906',
+]);
+const entityIds=(entity,property)=>values(entity,property).map(value=>value?.id).filter(qid);
+function photoPriority(photo,place){
+ const title=photo.file.replaceAll('_',' ')+' '+photo.title;
+ const context=title+' '+photo.description+' '+photo.categories;
+ if(place.overview){
+  if(eventScene.test(context))return 0;
+  if(overviewScene.test(context))return 3;
+  return photo.localLandmark||venueScene.test(context)?2:1;
+ }
+ if(place.subject||place.kind==='event'||place.kind==='webcam')return 3;
+ // Collection membership and a named venue are insufficient evidence of a view of the venue.
+ if(collectionObject.test(title)||(!venueScene.test(title)&&collectionObject.test(context)))return -1;
+ return venueScene.test(context)?3:1;
+}
 function metadata(data,file){
  const pages=data?.query?.pages;if(!Array.isArray(pages)||pages.length!==1)return null;
  const p=pages[0],i=p.imageinfo?.[0],m=i?.extmetadata||{};
@@ -86,16 +107,18 @@ function metadata(data,file){
  const url=license==='CC0'&&canonicalDedication.test(rawLicense)?
   new URL('https://creativecommons.org/publicdomain/zero/1.0/'):https(rawLicense,'creativecommons.org');
  const match=url?.pathname.match(/^\/licenses\/(by|by-sa)\/(1\.0|2\.0|2\.5|3\.0|4\.0)\/?$/);
+ const portedLicense=url?.pathname.match(/^\/licenses\/(by|by-sa)\/(2\.0|2\.5|3\.0)\/([a-z]{2})(?:\/deed(?:\.[a-zA-Z-]{2,18})?)?\/?$/);
  const cc0=license==='CC0'&&/^\/publicdomain\/zero\/1\.0\/?$/.test(url?.pathname||'')&&
   m.AttributionRequired?.value==='false';
- const attributionLicense=match&&license==='CC '+match[1].toUpperCase()+' '+match[2];
+ const attributionLicense=(match&&license==='CC '+match[1].toUpperCase()+' '+match[2])||
+  (portedLicense&&license==='CC '+portedLicense[1].toUpperCase()+' '+portedLicense[2]+' '+portedLicense[3]);
  if(!fullAuthor||(!attributionLicense&&!cc0)||url.search||url.hash||text(m.Restrictions?.value))return null;
  const author=creditName(m.Artist.value,fullAuthor);
  const fields=[m.Artist?.value,m.Attribution?.value,m.Credit?.value,m.CopyrightNotice?.value];
  const details=[...new Set([fullAuthor,...fields.slice(1)]
   .map(value=>value===fullAuthor?fullAuthor:text(value)).filter(value=>value&&value!==author))];
  const title=text(m.ObjectName?.value)||file;
- return {file,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links:creditLinks(fields),license,licenseUrl:url.href};
+ return {file,description:text(m.ImageDescription?.value),categories:text(m.Categories?.value),pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links:creditLinks(fields),license,licenseUrl:url.href};
 }
 function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
  const cache=new Map(),cooldowns=new Map();let queue=[],running=false,epoch=0,active=null,lastCall=0,notice=null,depictionSearches=0,identitySearches=0;
@@ -139,13 +162,14 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
   const media=await api('commons.wikimedia.org',{action:'wbgetentities',ids:id,props:'claims'},signal);
   const entity=media.entities?.[id];
   if(entity?.id!==id||entity.type!=='mediainfo')return null;
-  const depicts=values(entity,'P180').map(value=>value?.id).filter(qid);
+  const depicts=entityIds(entity,'P180');
   if(depicts.includes(place.wikidata)||(!requireDepiction&&!depicts.length))return photo;
   // An overview may depict landmarks inside the verified city. Never use this on listing cards.
   if(!place.overview||requireDepiction||depicts.length!==1)return null;
   const landmark=await record(depicts[0],{props:'claims'},signal);
   return landmark?.id===depicts[0]&&landmark.type==='item'&&nearby(landmark,place,5000)&&
-   values(landmark,'P131').some(value=>value?.id===place.wikidata)?photo:null;
+   entityIds(landmark,'P131').includes(place.wikidata)&&
+   entityIds(landmark,'P31').some(type=>overviewLandmarkTypes.has(type))?{...photo,localLandmark:true}:null;
  }
  async function resolvePlace(place,signal){
   identitySearches++;
@@ -196,26 +220,41 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
     showReference(reference);
    }
    const files=values(entity,'P18').filter(validFile);
+   const ranked=place.overview||(!place.subject&&place.kind!=='event'&&place.kind!=='webcam');
    const normal=(entity.claims?.P18||[]).filter(claim=>claim.rank==='normal'&&claim.mainsnak?.snaktype==='value')
     .map(claim=>claim.mainsnak.datavalue?.value).filter(validFile);
-   // Ambiguous image statements need independent evidence of the subject.
-   const primary=files.length===1?files:[];
-   if(primary.length&&allowSecondaryImage&&normal.length===1&&normal[0]!==files[0])primary.push(normal[0]);
+   const secondary=allowSecondaryImage&&files.length===1&&normal.length===1?normal[0]:null;
+   const primary=[...new Set(ranked?[...files,...normal]:files.length===1?[...files,secondary].filter(Boolean):[])].slice(0,4);
+   let priority=-1, failure=null;
+   async function consider(file,requireDepiction){
+    try{
+     const candidate=await checkedPhoto(file,place,requireDepiction,signal);
+     if(!candidate)return;
+     const score=photoPriority(candidate,place);
+     if(score>priority){photo=candidate;priority=score}
+    }catch(error){if(signal.aborted)throw error;failure=error}
+   }
+   const direct=files.length===1?files[0]:null;
    for(const file of primary){
-    photo=await checkedPhoto(file,place,discovered||Boolean(place.subject),signal);
-    if(photo)break;
+    await consider(file,discovered||Boolean(place.subject)||(file!==direct&&file!==secondary));
+    if(priority===3)break;
    }
-   if(!photo&&depictionSearches<6&&!signal.aborted){
+   // Search for stronger evidence when the Wikidata image is generic, event-focused or unsuitable.
+   if(priority<3&&depictionSearches<6&&!signal.aborted){
     depictionSearches++;
-    const result=await api('commons.wikimedia.org',{action:'query',list:'search',srnamespace:'6',
-     srlimit:'2',srprop:'',srsearch:'haswbstatement:P180='+place.wikidata},signal);
-    for(const item of (result.query?.search||[]).slice(0,2)){
-     const file=item.ns===6&&typeof item.title==='string'&&item.title.startsWith('File:')&&item.title.slice(5);
-     if(!validFile(file)||primary.includes(file))continue;
-     photo=await checkedPhoto(file,place,true,signal);
-     if(photo)break;
-    }
+    try{
+     const limit=ranked?5:2;
+     const result=await api('commons.wikimedia.org',{action:'query',list:'search',srnamespace:'6',
+      srlimit:String(limit),srprop:'',srsearch:'haswbstatement:P180='+place.wikidata},signal);
+     for(const item of (result.query?.search||[]).slice(0,limit)){
+      const file=item.ns===6&&typeof item.title==='string'&&item.title.startsWith('File:')&&item.title.slice(5);
+      if(!validFile(file)||primary.includes(file))continue;
+      await consider(file,true);
+      if(priority===3)break;
+     }
+    }catch(error){if(signal.aborted||!photo)throw error}
    }
+   if(!photo&&failure)throw failure;
   }
   if(signal.aborted)throw new DOMException('Aborted','AbortError');cache.set(key,{value:photo,reference,until:Date.now()+(photo?3600000:600000)});if(cache.size>200)cache.delete(cache.keys().next().value);return photo;
  }
