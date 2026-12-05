@@ -444,3 +444,35 @@ with sync_playwright() as pw:
             else:
                 assert 'Ógreitt: Gengi vantar' in content,content
     print('Booking-rate fallback labelled in the budget and open editor; both report missing FX when neither rate is available.')
+
+    page.evaluate("""state.trip.status='completed';state.items=[];
+      closeModal('itemModal',true);writes.length=0;
+      fxCache.set('EUR_ISK',{rate:999,date:'2025-06-10',checked:Date.now()});""")
+    for original_paid,card,fixed,stored,paid,unpaid,incomplete in [
+        (0,None,None,14000,0,14000,False), (40,5100,None,14000,5100,8400,False),
+        (40,None,5200,14000,5200,8400,False), (40,None,None,14000,0,8400,True),
+        (0,None,None,None,0,0,True)]:
+        page.evaluate("""([p,c,f,b])=>state.expenses=[{id:'legacy',amount_original:100,
+          currency_original:'EUR',booking_status:'booked',amount_paid_original:p,
+          amount_paid_isk:c,paid_isk_reference:f,booking_fx_to_isk:null,amount_isk_at_booking:b}]""",
+          [original_paid,card,fixed,stored])
+        snapshot=page.evaluate('JSON.stringify(state.expenses)')
+        page.evaluate('renderCostSummary();openCostModal()')
+        m=page.evaluate('tripCostMetrics()')
+        assert (m['paid'],m['remainingBooked'],m['total'],bool(m['missingIsk']))==(paid,unpaid,paid+unpaid,incomplete)
+        detail=page.locator('#costBreakdown').inner_text()
+        assert 'Ógreitt á vistuðu viðmiði:' in detail
+        if stored:
+            assert str(unpaid) in numbers(detail.split('Ógreitt á vistuðu viðmiði:')[1])
+        else:
+            assert 'Ógreitt á vistuðu viðmiði: Gengi vantar' in detail
+        for selector in ('#tripCostProgress','#costModalTotal .cost-progress'):
+            bar=page.locator(selector)
+            assert bool(bar.locator('.cost-track').count())!=incomplete
+            if incomplete:
+                assert 'Óreiknað' in bar.inner_text()
+            else:
+                assert str(paid) in numbers(bar.inner_text()) and str(unpaid) in numbers(bar.inner_text())
+        assert page.evaluate('JSON.stringify(state.expenses)')==snapshot
+        assert page.evaluate('writes')==[]
+    print('Archived legacy invoice: 14000 unpaid, 5100 + 8400 = 13500, fixed and unknown paid portions preserved; no writes.')

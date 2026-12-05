@@ -1008,7 +1008,13 @@ const fmtMoney=(amount,currency)=>{const n=Number(amount);if(!Number.isFinite(n)
 const fmtIsk=amount=>fmtMoney(amount,'ISK');
 const expenseForItem=id=>state.expenses.find(e=>e.item_id===id&&quickCostNotes(e)?.kind!=='additional')||null;
 const expenseBookingIsk=e=>e?(Number(e.amount_isk_at_booking)||((e.currency_original==='ISK')?Number(e.amount_original)||0:0)):0;
-const expenseIsk=e=>{if(!e)return 0;if((e.currency_original||'ISK')==='ISK')return Number(e.amount_original)||0;const remaining=expenseRemainingOriginal(e),fx=isPastTrip()?null:latestExpenseFx(e),baseline=Number(e.booking_fx_to_isk)||0;return expensePaidIsk(e)+remaining*(fx?.rate||baseline)};
+function archivedRemainingRate(e){
+ const rate=Number(e?.booking_fx_to_isk);
+ if(Number.isFinite(rate)&&rate>0)return rate;
+ const amount=Number(e?.amount_original),ratio=Number(e?.amount_isk_at_booking)/amount;
+ return amount>0&&Number.isFinite(ratio)&&ratio>0?ratio:0;
+}
+const expenseIsk=e=>{if(!e)return 0;if((e.currency_original||'ISK')==='ISK')return Number(e.amount_original)||0;if(isPastTrip())return archivedExpenseIsk(e);const remaining=expenseRemainingOriginal(e),fx=latestExpenseFx(e),baseline=Number(e.booking_fx_to_isk)||0;return expensePaidIsk(e)+remaining*(fx?.rate||baseline)};
 const tripTotalIsk=()=>budgetExpenses().reduce((sum,e)=>sum+expenseIsk(e),0);
 const expenseBookingStatus=e=>e?.booking_status||(e?.status==='estimated'?'estimated':'booked');
 const expensePaidOriginal=e=>Math.max(0,Number(e?.amount_paid_original??(e?.status==='paid'?e?.amount_original:0))||0);
@@ -1017,7 +1023,7 @@ const expenseRemainingOriginal=e=>Math.max(0,(Number(e?.amount_original)||0)-exp
 const expenseRemainingIsk=e=>Math.max(0,expenseIsk(e)-expensePaidIsk(e));
 function paymentStatusLabel(e){const total=Number(e?.amount_original)||0,paid=expensePaidOriginal(e);if(!total||paid<=0)return 'Ógreitt';if(paid>=total)return 'Greitt að fullu';return 'Greitt að hluta'}
 function bookingStatusLabel(e){return expenseBookingStatus(e)==='estimated'?'Áætlað / óbókað':'Bókað'}
-function expenseMissingIsk(e,archived=isPastTrip()){if(e.share_incomplete)return false;if(e.amount_original==null||e.amount_original==='')return true;if((e.currency_original||'ISK')==='ISK'||!(Number(e.amount_original)>0))return false;const paid=expensePaidOriginal(e),base=Number(e.booking_fx_to_isk)||0,rate=archived?(base||Number(e.amount_isk_at_booking)/Number(e.amount_original)):Number(latestExpenseFx(e)?.rate)||base;const paidKnown=e.amount_paid_isk!=null?Number.isFinite(Number(e.amount_paid_isk))&&Number(e.amount_paid_isk)>=0:e.paid_isk_reference!=null?Number(e.paid_isk_reference)>0:!quickCostNotes(e)?.last_payment&&base>0;return (paid>0&&!paidKnown)||(expenseRemainingOriginal(e)>0&&!(rate>0))}
+function expenseMissingIsk(e,archived=isPastTrip()){if(e.share_incomplete)return false;if(e.amount_original==null||e.amount_original==='')return true;if((e.currency_original||'ISK')==='ISK'||!(Number(e.amount_original)>0))return false;const paid=expensePaidOriginal(e),base=Number(e.booking_fx_to_isk)||0,rate=archived?archivedRemainingRate(e):Number(latestExpenseFx(e)?.rate)||base;const paidKnown=e.amount_paid_isk!=null?Number.isFinite(Number(e.amount_paid_isk))&&Number(e.amount_paid_isk)>=0:e.paid_isk_reference!=null?Number(e.paid_isk_reference)>0:!quickCostNotes(e)?.last_payment&&base>0;return (paid>0&&!paidKnown)||(expenseRemainingOriginal(e)>0&&!(rate>0))}
 function costIncompleteText(m){const lodging=m.missingLodging?'Gistibókanir þarfnast verðs, vals eða skýringar ('+m.missingLodging+'). Heildaráætlun er ófullgerð. ':'';return lodging+(m.missingSplit?'Kostnaðarskipting gistingar er óákveðin ('+m.missingSplit+'). Okkar ferðakostnaðarheild er ófullgerð. ':'')+(m.missingIsk?'Heild ófullgerð — gengi eða ISK-greiðslu vantar fyrir '+m.missingIsk+' '+(m.missingIsk===1?'færslu.':'færslur.')+' Reiknaður hluti: '+fmtIsk(m.total)+'.':'')}
 function costTotalLabel(m){return (m.missingIsk||m.missingLodging||m.missingSplit)?(m.total?fmtIsk(m.total)+' + óreiknað':'Ófullgerð heild'):(m.total?fmtIsk(m.total):'— kr.')}
 
@@ -1129,17 +1135,17 @@ function tripCostMetrics(){const result=budgetExpenses().reduce((a,e)=>{const to
 function remainingValuationText(remaining,bookingRate,latestRate){
  const convert=rate=>!remaining?fmtIsk(0):rate>0?fmtIsk(remaining*rate):'Gengi vantar';
  let label='Ógreitt';
- if(isPastTrip())label+=' á vistuðu gengi';
+ if(isPastTrip())label+=' á vistuðu viðmiði';
  else if(latestRate>0)label+=' á núgengi';
  else if(bookingRate>0)label+=' á bókunargengi til vara';
- return 'Eftirstöðvar á bókunargengi: '+convert(bookingRate)+' · '+label+': '+convert(latestRate||bookingRate);
+ return 'Eftirstöðvar á bókunargengi: '+convert(bookingRate)+' · '+label+': '+convert(isPastTrip()?latestRate:latestRate||bookingRate);
 }
 function costValuationText(raw){
  const e=lodgingOurExpense(raw);
  if(e.share_incomplete||e.currency_original==='ISK'||e.amount_original==null)return '';
  const bookingRate=Number(e.booking_fx_to_isk);
  const remaining=expenseRemainingOriginal(e);
- const latestRate=!isPastTrip()&&latestExpenseFx(e)?.rate;
+ const latestRate=isPastTrip()?archivedRemainingRate(e):latestExpenseFx(e)?.rate;
  const current=expenseMissingIsk(e)?'Ófullgert':fmtIsk(expenseIsk(e));
  const booking=e.amount_isk_at_booking!=null?fmtIsk(e.amount_isk_at_booking):bookingRate>0?fmtIsk(e.amount_original*bookingRate):'Óskráð';
  return 'Bókunarviðmið: '+booking+' · '+remainingValuationText(remaining,bookingRate,latestRate)+' · '+(isPastTrip()?'Vistaður kostnaður':'Kostnaður núna')+': '+current;
@@ -1638,7 +1644,7 @@ function tripPdfHtml(detailed=true){const t=state.trip;if(!t)return '';const exp
 function exportTripPdf(detailed=true){if(!state.trip)return;if(state.tripLoadError)return toast('Gögn ferðarinnar eru ófullkomin. Opnaðu ferðina aftur og reyndu síðan.');const win=window.open('about:blank','_blank');if(!win)return toast('Leyfðu nýjan glugga fyrir PDF-forskoðun og reyndu aftur.');try{win.opener=null;win.document.open();win.document.write(tripPdfHtml(detailed).replace('</head>','<style>.date-nowrap{display:inline-block;white-space:nowrap;overflow-wrap:normal;word-break:normal}</style></head>'));win.document.close();protectVisibleDates(win.document.body);win.document.getElementById('printTripPdf').onclick=()=>win.print();win.focus()}catch{win.close();toast('Ekki tókst að opna PDF-forskoðun. Reyndu aftur.')}}
 
 function renderHome(){loadCancellationReminders();const active=state.trips.filter(t=>!isPastTrip(t)),past=state.trips.filter(isPastTrip);const next=[...active].sort((a,b)=>(a.start_date||'9999').localeCompare(b.start_date||'9999'))[0];renderNext(next);$('myTrips').innerHTML=active.length?active.map(t=>tripCard(t)).join(''):'<div class="empty">Engar væntanlegar ferðir skráðar.</div>';$('pastTripsCount').textContent=past.length;$('pastTrips').replaceChildren();$('morePastTripsBtn').classList.add('hidden');if($('pastTripsSection').open)renderPastTrips();document.querySelectorAll('#myTrips [data-trip]').forEach(bindTripCard)}
-function archivedExpenseIsk(e){if((e.currency_original||'ISK')==='ISK')return Number(e.amount_original)||0;const base=Number(e.booking_fx_to_isk)||(Number(e.amount_original)>0?Number(e.amount_isk_at_booking)/Number(e.amount_original):0);return expensePaidIsk(e)+expenseRemainingOriginal(e)*base}
+function archivedExpenseIsk(e){if((e.currency_original||'ISK')==='ISK')return Number(e.amount_original)||0;return expensePaidIsk(e)+expenseRemainingOriginal(e)*archivedRemainingRate(e)}
 function archiveCostText(expenses,items=state.items){const splitMissing=missingLodgingSplits(items,expenses);expenses=budgetExpenses(expenses||[],items||[]);if(!expenses?.length)return splitMissing?'Heild ófullgerð — kostnaðarskipting gistingar óákveðin':lodgingUnresolved(items).length?'Heild ófullgerð — gistival vantar':'Enginn kostnaður skráður';const missing=expenses.some(e=>expenseMissingIsk(e,true));return (missing||splitMissing||lodgingUnresolved(items).length?'Hluti kostnaðar: ':'Skráður kostnaður: ')+fmtIsk(expenses.reduce((sum,e)=>sum+archivedExpenseIsk(e),0))+(missing?' · ISK-viðmið vantar':'')+(lodgingUnresolved(items).length?' · gistival ófullgert':'')+(splitMissing?' · kostnaðarskipting gistingar óákveðin':'')}
 function pastTripCard(t){return tripCard(t,true)}
 function renderPastTrips(){if(!$('pastTripsSection').open)return;const past=state.trips.filter(isPastTrip).sort((a,b)=>(b.end_date||b.start_date||'').localeCompare(a.end_date||a.start_date||'')),visible=past.slice(0,state.pastTripsLimit||10);$('pastTrips').innerHTML=visible.length?visible.map(pastTripCard).join(''):'<div class="empty">Engar farnar ferðir skráðar enn.</div>';$('morePastTripsBtn').classList.toggle('hidden',past.length<=visible.length);$('pastTrips').querySelectorAll('[data-trip]').forEach(bindTripCard);loadPastTripCosts(visible)}
@@ -4087,7 +4093,7 @@ async function showPaymentPreview(quick){
   const paid=lodging?lodging.paidTotal/100:mode==='full'?amount:quickCostAmount($(quick?'quickCostPaid':'itemPaidAmount').value);
   if(!(paid>0)||paid>amount)return;
   const bookingRate=existing?.currency_original===currency?existing.booking_fx_to_isk:null;
-  const latestRate=!isPastTrip()&&cachedFx(currency,'ISK')?.rate;
+  const latestRate=isPastTrip()?(existing?.currency_original===currency?archivedRemainingRate(existing):0):cachedFx(currency,'ISK')?.rate;
   const own=lodging?lodging.own==null?null:lodging.own/100:amount;
   const balances=own==null?' · Okkar hluti óákveðinn':' · '+remainingValuationText(Math.max(0,own-paid),bookingRate,latestRate);
   const oldPaid=existing?.currency_original===currency?expensePaidOriginal(existing):0;
