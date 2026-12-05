@@ -260,3 +260,36 @@ with sync_playwright() as pw:
     assert page.evaluate("state.expenses.at(-1).item_id")=='trip_items-new'
     assert page.evaluate("expensePaidIsk(state.expenses.at(-1))")==2800
     print('New lodging: two rejected saves with zero inserts, valid save linked new item and expense.')
+
+    # Cancel and clear the price in the same submit. Observe even attempted deletes.
+    page.evaluate("""() => {
+      state.items=[state.items.at(-1)];state.expenses=[state.expenses.at(-1)];
+      Object.assign(state.expenses[0],{amount_paid_original:40,amount_paid_isk:5500});
+      const db=window.fixtureDb;
+      window.fixtureDb=table=>Object.assign(db(table),{
+        delete(){writes.push('delete '+table);return this}
+      });
+      openEditItem(state.items[0].id);
+    }""")
+    before=page.evaluate('JSON.stringify([state.items,state.expenses])')
+    field('lodgingRole','cancelled')
+    page.locator('#lodgingCancelledConfirmed').evaluate('e=>e.checked=true')
+    field('itemAmount','',True)
+    page.locator('#itemPaymentChoice').select_option('unpaid',force=True)
+    page.evaluate('writes.length=0')
+    submit()
+    assert page.evaluate('writes')==[],page.evaluate('writes')
+    assert 'Varðveittu skráð verð' in page.locator('#toast').text_content(),page.locator('#toast').text_content()
+    assert page.evaluate('JSON.stringify([state.items,state.expenses])')==before
+    page.evaluate('openEditItem(state.items[0].id)')
+    field('lodgingRole','cancelled')
+    page.locator('#lodgingCancelledConfirmed').evaluate('e=>e.checked=true')
+    submit()
+    assert page.evaluate('writes')==['trip_items','expenses'],page.locator('#toast').text_content()
+    assert page.evaluate('state.items[0].metadata.lodging_plan.role')=='cancelled'
+    previous=json.loads(before)[1][0]
+    saved=page.evaluate('state.expenses[0]')
+    for key in ('id','item_id','amount_original','currency_original','amount_paid_original',
+                'amount_paid_isk','paid_isk_reference','booking_fx_date','occurred_on','notes'):
+        assert previous[key]==saved[key],key
+    print('Cancellation: clearing a partially paid price rejected before writes or deletes; valid cancellation retained invoice and payment.')
