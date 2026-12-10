@@ -48,7 +48,8 @@
 .nearby-attribution{display:flex;flex-wrap:wrap;gap:.5rem}
 .nearby-attribution[hidden]{display:none}
 .nearby-pin{background:var(--panel);color:var(--text);border:2px solid var(--accent);border-radius:50%;width:36px;height:36px;display:grid;place-items:center;cursor:pointer}
-#nearbyOpenBtn{margin-top:1rem;max-width:100%;white-space:normal}
+.nearby-entry-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1rem}
+#nearbyOpenBtn{max-width:100%;white-space:normal}
 .nearby-context label{overflow-wrap:anywhere}
 .nearby-context select{font:inherit}
 @media(max-width:480px){.nearby-context{grid-template-columns:minmax(0,1fr)}}
@@ -147,3 +148,9 @@
 .nearby-food-links{display:flex;flex-wrap:wrap;gap:.5em;margin:.5em 0}
 .nearby-food-links>.btn{font:inherit;min-height:44px;max-width:100%;white-space:normal;padding:.4em .6em}
 .nearby-food-reviewed time{white-space:nowrap}
+
+.nearby-saved{background:var(--bg,#12232e);color:var(--text,inherit);width:min(34rem,92vw);max-height:80dvh;overflow:auto;border-radius:12px;overflow-wrap:anywhere}
+.nearby-saved::backdrop{background:#0009}
+.nearby-saved article{padding:.6rem 0;border-bottom:1px solid var(--line)}
+.nearby-saved img{max-width:100%}
+.nearby-star{font-size:1.4rem;min-width:44px;min-height:44px}
