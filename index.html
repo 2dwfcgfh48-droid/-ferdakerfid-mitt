@@ -719,7 +719,7 @@ body .spotlight-hotel-compact.review-warning-card{padding:14px}
 .timeline-key-dot.selected{box-shadow:0 0 0 2px var(--timeline-selected)}
 .timeline-key-line{width:1.4em;flex:none;border-top:2px solid #77909c}
 .timeline-key-line.transport{border-top-style:dashed}
-</style><link rel="stylesheet" href="./nearby-discovery.css?v=163">
+</style><link rel="stylesheet" href="./nearby-discovery.css?v=164">
 </head>
 <body class="anim-on">
 <div class="app">
@@ -799,7 +799,7 @@ body .spotlight-hotel-compact.review-warning-card{padding:14px}
     <div id="calendarView" class="hidden"><div id="dayItems" class="day-items"></div><div id="dayOpenJourneys"></div><div class="unscheduled"><h3>ÓSKIPULAGT / OPIÐ</h3><div id="unscheduledItems" class="day-items"></div></div></div>
     <div id="todayView" class="hidden"><div id="todayNext" aria-label="Næst á dagskrá"></div><div id="todayItems" class="day-items"></div><div id="todayOpenJourneys"></div></div>
   </div>
-    <div class="card map-wrap" id="tripMapCard"><div class="map-toolbar"><strong>Ferðin mín</strong><div class="map-view-buttons"><button type="button" class="btn small" id="mapFitBtn">Sýna alla ferðina</button><button type="button" class="btn small" id="mapDestinationBtn">Sýna áfangastaði</button><button type="button" class="btn small" id="mapNextLegBtn" hidden></button></div></div><div id="mapFilters" class="map-filters"></div><div class="map-stage"><div id="map" class="map"></div><section id="mapInfo" class="map-info hidden" aria-label="Valinn staður" aria-live="polite"></section><button type="button" class="btn map-expand" id="mapExpandBtn" aria-label="Stækka kort" aria-expanded="false" title="Stækka kort">⛶</button></div><button type="button" class="btn" id="nearbyOpenBtn" aria-expanded="false" aria-controls="nearbyPanel">🧭 Uppgötva nágrennið</button><section id="nearbyPanel" hidden aria-label="Uppgötva nágrennið"></section><div id="mapBookingList" class="map-bookings"></div></div>
+    <div class="card map-wrap" id="tripMapCard"><div class="map-toolbar"><strong>Ferðin mín</strong><div class="map-view-buttons"><button type="button" class="btn small" id="mapFitBtn">Sýna alla ferðina</button><button type="button" class="btn small" id="mapDestinationBtn">Sýna áfangastaði</button><button type="button" class="btn small" id="mapNextLegBtn" hidden></button></div></div><div id="mapFilters" class="map-filters"></div><div class="map-stage"><div id="map" class="map"></div><section id="mapInfo" class="map-info hidden" aria-label="Valinn staður" aria-live="polite"></section><button type="button" class="btn map-expand" id="mapExpandBtn" aria-label="Stækka kort" aria-expanded="false" title="Stækka kort">⛶</button></div><div class="nearby-entry-actions"><button type="button" class="btn" id="nearbyOpenBtn" aria-expanded="false" aria-controls="nearbyPanel">🧭 Uppgötva nágrennið</button></div><section id="nearbyPanel" hidden aria-label="Uppgötva nágrennið"></section><div id="mapBookingList" class="map-bookings"></div></div>
   </div>
   <details class="card section planning-check" id="planningChecklist"><summary><strong>Hvað vantar í ferðina?</strong><span id="planningCount" class="notice" role="status" aria-live="polite"></span></summary><div id="planningChecklistBody"></div></details>
   <div class="card section"><h3>FERÐARHLUTAR</h3><div class="cats" id="categories"></div></div>
@@ -899,9 +899,10 @@ body .spotlight-hotel-compact.review-warning-card{padding:14px}
 <script src="./travel-navigation-v90.js?v=129"></script>
 <script src="./nearby-photos.js?v=167"></script>
 <script src="./nearby-food-data.js?v=170"></script>
-<script src="./nearby-culture.js?v=174"></script>
+<script src="./nearby-culture.js?v=175"></script>
 <script src="./nearby-reviewed.js?v=12"></script>
-<script src="./nearby-discovery.js?v=159.12"></script>
+<script src="./nearby-favorites.js?v=2"></script>
+<script src="./nearby-discovery.js?v=159.13"></script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.117.2';
 import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.11.2/dist/maplibre-gl.mjs';
@@ -1695,7 +1696,7 @@ async function renderNext(t){const version=state.nextRenderVersion=(state.nextRe
  const clock=$('nextTripClock');if(clock)clock.innerHTML=localClockHTML(zone);
  if(showPlace&&zone){weather.s={...weather.s,timezone:zone};weather.d=weatherLocalDate(zone)}
  state.nextWeatherContext={...weather,showPlace,clockZone:zone,tripId:t.id};refreshNextTripWeather();$('statBooked').textContent=(items||[]).filter(x=>x.status==='booked').length;$('statOpen').textContent=(items||[]).filter(x=>['open','maybe'].includes(x.status)).length;const planCosts=budgetExpenses(exp||[],items||[]),isk=planCosts.reduce((s,x)=>s+archivedExpenseIsk(x),0);$('statCost').textContent=(lodgingUnresolved(items||[]).length||missingLodgingSplits(items||[],exp||[]))?'Heild ófullgerð':isk?new Intl.NumberFormat('is-IS',{maximumFractionDigits:0}).format(isk)+' kr.':'— kr.'}
-async function openTrip(id){const t=state.trips.find(x=>x.id===id);if(!t)return;nearbyDiscovery?.reset();nearbyContextStopId=null;resetOptionalDisclosures($('tripScreen'));state.trip=t;state.tripLoadError=true;state.items=[];state.stops=[];state.expenses=[];state.notes=[];state.walletDocs=[];state.editingItemId=null;const loadVersion=state.tripLoadVersion=(state.tripLoadVersion||0)+1;state.archiveMapOpened=false;if(state.map){state.map.remove();state.map=null}state.mapCategory='all';state.mapView='destinations';const [stopsRes,itemsRes,expRes,notesRes,walletRes]=await Promise.all([supabase.from('trip_stops').select('*').eq('trip_id',id).order('order_index'),supabase.from('trip_items').select('*').eq('trip_id',id).order('local_date',{ascending:true,nullsFirst:false}).order('local_time',{ascending:true,nullsFirst:false}),supabase.from('expenses').select('*').eq('trip_id',id),supabase.from('trip_notes').select('*').eq('trip_id',id).order('note_date',{ascending:true,nullsFirst:false}).order('created_at',{ascending:true}),supabase.from('wallet_documents').select('*').eq('trip_id',id).order('document_date',{ascending:true,nullsFirst:false}).order('created_at',{ascending:true})]);if(loadVersion!==state.tripLoadVersion||state.trip?.id!==id)return;state.stops=stopsRes.data||[];state.items=itemsRes.data||[];if(state.items.some(x=>x.category==='transfer')&&!state.items.some(x=>x.category==='flight'))state.mapView='trip';state.expenses=expRes.data||[];state.notes=notesRes.data||[];state.walletDocs=walletRes.data||[];state.tripLoadError=[stopsRes,itemsRes,expRes,notesRes,walletRes].some(r=>r.error);if(state.tripLoadError)toast('Ekki tókst að sækja öll gögn ferðarinnar. Opnaðu hana aftur áður en þú vistar PDF eða eyðir.');if(isPastTrip(t)){state.pastTripCosts??=new Map();state.pastTripCosts.set(t.id,state.expenses);state.pastTripItems??=new Map();state.pastTripItems.set(t.id,state.items)}const today=tripTodayDate(),inProgress=tripInProgress(today);
+async function openTrip(id){const t=state.trips.find(x=>x.id===id);if(!t)return;nearbyDiscovery?.reset();nearbyContextStopId=null;resetOptionalDisclosures($('tripScreen'));state.trip=t;nearbyDiscovery?.contextChanged();state.tripLoadError=true;state.items=[];state.stops=[];state.expenses=[];state.notes=[];state.walletDocs=[];state.editingItemId=null;const loadVersion=state.tripLoadVersion=(state.tripLoadVersion||0)+1;state.archiveMapOpened=false;if(state.map){state.map.remove();state.map=null}state.mapCategory='all';state.mapView='destinations';const [stopsRes,itemsRes,expRes,notesRes,walletRes]=await Promise.all([supabase.from('trip_stops').select('*').eq('trip_id',id).order('order_index'),supabase.from('trip_items').select('*').eq('trip_id',id).order('local_date',{ascending:true,nullsFirst:false}).order('local_time',{ascending:true,nullsFirst:false}),supabase.from('expenses').select('*').eq('trip_id',id),supabase.from('trip_notes').select('*').eq('trip_id',id).order('note_date',{ascending:true,nullsFirst:false}).order('created_at',{ascending:true}),supabase.from('wallet_documents').select('*').eq('trip_id',id).order('document_date',{ascending:true,nullsFirst:false}).order('created_at',{ascending:true})]);if(loadVersion!==state.tripLoadVersion||state.trip?.id!==id)return;state.stops=stopsRes.data||[];state.items=itemsRes.data||[];if(state.items.some(x=>x.category==='transfer')&&!state.items.some(x=>x.category==='flight'))state.mapView='trip';state.expenses=expRes.data||[];state.notes=notesRes.data||[];state.walletDocs=walletRes.data||[];state.tripLoadError=[stopsRes,itemsRes,expRes,notesRes,walletRes].some(r=>r.error);if(state.tripLoadError)toast('Ekki tókst að sækja öll gögn ferðarinnar. Opnaðu hana aftur áður en þú vistar PDF eða eyðir.');if(isPastTrip(t)){state.pastTripCosts??=new Map();state.pastTripCosts.set(t.id,state.expenses);state.pastTripItems??=new Map();state.pastTripItems.set(t.id,state.items)}const today=tripTodayDate(),inProgress=tripInProgress(today);
  state.selectedDate=inProgress?today:t.start_date||null;
  refreshTripHeading();$('deleteTripBtn').classList.toggle('hidden',t.owner_id!==state.user?.id);
  showScreen('tripScreen');
@@ -5570,6 +5571,23 @@ function setupNearbyDiscovery(){
  const clear=()=>{pins.forEach(pin=>pin.remove());pins=[]};
  nearbyDiscovery=window.NearbyDiscovery.mount({host:$('nearbyPanel'),button:$('nearbyOpenBtn'),
   context:()=>({owner:state.user?.id,tripId:state.trip?.id,startDay:state.trip?.start_date,endDay:state.trip?.end_date,stopId:nearbyContextStopId,stops:state.stops.map(s=>({...s,label:(s.country_code?flag(s.country_code)+' ':'')+s.name}))}),
+  store:{
+   async list(trip){
+    const rows=[];
+    for(let offset=0;;offset+=500){
+     const {data,error}=await supabase.from('nearby_favorites').select('category,item_key,snapshot')
+      .eq('trip_id',trip).order('category').order('item_key').range(offset,offset+499);
+     if(error)throw error;
+     rows.push(...data);if(data.length<500)return rows;
+    }
+   },
+   async set(trip,row,remove){
+    const table=supabase.from('nearby_favorites');
+    const {error}=await (remove?table.delete().eq('trip_id',trip).eq('category',row.category).eq('item_key',row.item_key):
+     table.upsert({trip_id:trip,...row},{onConflict:'trip_id,category,item_digest',ignoreDuplicates:true}));
+    if(error)throw error;
+   }
+  },
   request:async(body,signal)=>{const {data}=await supabase.auth.getSession();if(!data.session?.access_token)return {error:'Skráðu þig inn til að leita.'};const response=await fetch(SUPABASE_URL+'/functions/v1/nearby-places',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal});const result=await response.json();return response.ok?result:{error:result.error||'Ekki tókst að sækja staði.'}},
   requestSupplement:async(body,signal)=>{
    const {data}=await supabase.auth.getSession();

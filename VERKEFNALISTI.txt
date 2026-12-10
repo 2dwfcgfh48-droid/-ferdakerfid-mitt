@@ -3035,3 +3035,7 @@ HUG-UPPAHALD-01 — GEYMA FUNDNA STAÐI ÚR ÖLLUM SEX UPPGÖTVAFLOKKUM — SAM�
 Notandi áréttar hugmynd um uppáhaldshnapp til að geyma staði sem finnast í Uppgötva nágrennið. Gildir um áhugaverða staði, viðburði og markaði, mat og drykk, afþreyingu og útivist, vefmyndavélar og hagnýtt nálægt mér. Staðina þarf að geta fundið aftur eftir leit. Nákvæm staðsetning uppáhaldslistans, tenging við ferð/notanda, samstilling og vistunarútfærsla eru ekki ákveðin með þessari skráningu. Uppáhaldsvistun á ekki ein og sér að stofna bókun eða kostnað. Enginn appkóði eða gagnagrunnur breytist við skráningu hugmyndarinnar.
 
 Önnur ólokin verkefni og fyrri samþykktir halda gildi.
+
+⭐ Geymt til seinna — samþykkt afmörkun 5. desember 2026, drög til yfirferðar
+HUG-VIST-01: Sameiginlegt stjörnusafn innan ferðar í öllum sex flokkum Uppgötva. Teljarar við kortið og í Uppgötva opna sama safn. Hægt er að sía, skoða upplýsingar og taka stjörnu af. Heimild, mynd og staðsetning fylgja tiltækum gögnum. „Vistaðir staðir“ er bókunarflokkur og heldur eldri færslum sínum. Stjörnusafnið á eigin töflu. Fyrri hugmyndir um eigin flokkun og athugasemdir bíða.
+Kóðacommit b23509318d9258f4b28b1ef7a64e55ad4ddb591d. Einangruð vafra- og gagnagrunnspróf eru skráð í CODEX-STADA.md. Sameining, framleiðslubreyting gagnagrunns og notandastaðfesting bíða.
