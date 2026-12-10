@@ -222,15 +222,27 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
  function display(job,photo){
   const {overview,card,own,place}=job;if(own!==epoch||!overview.isConnected||host.hidden)return;
   const image=new Image();image.className='nearby-place-photo';image.width=104;image.height=78;image.alt='';image.decoding='async';image.referrerPolicy='no-referrer';
-  image.onload=()=>{if(own!==epoch||!overview.isConnected||host.hidden)return;const frame=document.createElement('span');frame.className='nearby-photo-frame';frame.append(image);overview.prepend(frame);overview.classList.add('nearby-result-with-photo');
+  image.onload=()=>{if(own!==epoch||!overview.isConnected||host.hidden)return;const frame=document.createElement('span');frame.className='nearby-photo-frame';frame.append(image);
+   const result=card.classList.contains('nearby-result'),eventPhoto=result&&place.knowledgeCategory==='events';
+   if(eventPhoto){card.classList.add('nearby-event-photo');card.prepend(frame)}
+   else{overview.prepend(frame);overview.classList.add('nearby-result-with-photo')}
    const credit=document.createElement('details');credit.className='notice nearby-photo-credit';
    const line=document.createElement('summary');
    const link=(label,url)=>{const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
    const label=place.overview?'Yfirlitsmynd af '+place.name+' · ':place.kind==='event'||place.kind==='webcam'?'Heimildarmynd · ':'';
-   line.append(document.createTextNode(label+(photo.author?'Mynd: '+photo.author:'Myndahöfundar')),
+   const compact=eventPhoto&&photo.license==='CC BY-SA 4.0'&&photo.details.length===0;
+   const attribution=compact?document.createElement('p'):line;
+   if(compact){
+    credit.classList.add('nearby-photo-info');
+    line.setAttribute('aria-label','Um myndina');
+    line.title='Um myndina';
+    const icon=document.createElement('span');icon.textContent='ⓘ';icon.setAttribute('aria-hidden','true');
+    line.append(icon);
+   }
+   attribution.append(document.createTextNode(label+(photo.author?'Mynd: '+photo.author:'Myndahöfundar')),
     document.createTextNode(' · '),link(photo.license,photo.licenseUrl),document.createTextNode(' · '),link('Heimild',photo.source));
-   credit.append(line);
-   const notes=document.createElement('p');notes.append(link(photo.title,photo.source),document.createTextNode(' · Smámynd.'));
+   credit.append(line);if(compact)credit.append(attribution);
+   const notes=document.createElement('p');notes.append(link(photo.title,photo.source),document.createTextNode(eventPhoto?' · Smámynd, skorin að ramma.':' · Smámynd.'));
    credit.append(notes);
    for(const detail of photo.details){const p=document.createElement('p');p.textContent=detail;credit.append(p)}
    const extras=photo.links.filter(([url])=>url!==photo.source&&url!==photo.licenseUrl);
