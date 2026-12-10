@@ -2,9 +2,11 @@
 
 Kristján staðfesti virkni birta stjörnusafnsins á iPhone eftir PR #14 og óskaði eftir breyttri framsetningu. Grunnur `9f07b7658d7a2ed91192a53b56955e1e0220f0c0`. Útfærsla og próf `6167424c736b39924cab1b37afc27e458b8bbe29`.
 
-`nearby-discovery.css` aðskilur snertisvæði stjörnu og fellispjalds. `nearby-photos.js` setur mynd við vinstri brún viðburða og markaða þegar hún hefur hlaðist. Á þeim spjöldum opnar ⓘ myndupplýsingar fyrir staðfest Commons-leyfi CC BY-SA 4.0 þegar enginn viðbótartexti krefst mats. Andstæða hvíts tákns við ógegnsæjan dökkan grunn er yfir 17:1. Heimild, höfundur, leyfi og skurður sjást við opnun. Fyrri myndmerking helst í öðrum tilvikum. `index.html` vísar á nýjar skráarútgáfur.
+`nearby-discovery.css` aðskilur snertisvæði stjörnu og fellispjalds. `nearby-photos.js` setur mynd við vinstri brún viðburða og markaða þegar hún hefur hlaðist. Á leitarspjöldum, bæði stöðum og viðburðum, opnar ⓘ myndupplýsingar fyrir staðfest Commons-leyfi CC BY-SA 4.0 þegar enginn viðbótartexti krefst mats. Andstæða hvíts tákns við ógegnsæjan dökkan grunn er yfir 17:1. Heimild, höfundur, leyfi og skurður sjást við opnun. Fyrri myndmerking helst í öðrum tilvikum. `index.html` vísar á nýjar skráarútgáfur.
 
 `python tests/nearby/favorites-browser.py` og `git diff --check` stóðust. Prófað var um Uppgötva í Chromium við 320, 393 og 1024 px með löngu heiti, með og án myndar, sjálfstæðum smellum, Enter og bilslá, fókus, litum og vistunarstöðu. Skjáskot: `tests/nearby/uppgotva-spjold-393.png`. Mynd og heimildagögn í prófinu eru tilbúin. Nýtt útlit er óstaðfest á raun-iPhone og raunmynd La Bellone var ekki prófuð. Afturköllun nær aðeins til viðmóts og prófbreytinga í þessum drögum.
+
+Viðbót eftir yfirferð á PR #15: Smámynd venjulegs staðar heldur hlutföllum sínum. Viðeigandi myndmerking opnast með sjálfstæðum 44 × 44 px fleti í myndhorninu. Í einangruðu prófi við 320/393/1024 px mátti opna merkingu tilbúins menningarhúss með stjörnuna virka og spjaldið lokað. Sérstök myndmerking hélt sýnilegri höfundarlínu og Geoapify/OSM-heimildir voru sýnilegar. Skjáskot: `tests/nearby/uppgotva-stadur-393.png`.
 
 ## Stjarna á sama stað eftir breytt veituauðkenni · PR #14
 

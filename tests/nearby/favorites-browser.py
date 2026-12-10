@@ -203,10 +203,13 @@ with sync_playwright() as pw:
     source='https://commons.wikimedia.org/wiki/File:Fixture.png'
     license='https://creativecommons.org/licenses/by-sa/4.0/'
     thumb='https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Fixture.png'
+    extra_credit=False
     def commons(r):
         page={'ns':6,'pageid':42,'title':'File:Fixture.png','imageinfo':[{'mime':'image/png',
               'descriptionurl':source,'thumburl':thumb,'extmetadata':{'Artist':{'value':'Prufuhöfundur'},
               'LicenseShortName':{'value':'CC BY-SA 4.0'},'LicenseUrl':{'value':license}}}]}
+        if extra_credit:
+            page['imageinfo'][0]['extmetadata']['Attribution']={'value':'Sérstök myndmerking prófs'}
         r.fulfill(json={'entities':{'M42':{'id':'M42','type':'mediainfo'}}} if 'wbgetentities' in r.request.url else {'query':{'pages':[page]}})
     layout.route('https://commons.wikimedia.org/w/api.php*',commons)
     layout.route(thumb,lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#287c89"/><circle cx="80" cy="45" r="28" fill="#b8e2d3"/></svg>'))
@@ -258,6 +261,43 @@ with sync_playwright() as pw:
             assert image.evaluate("e=>getComputedStyle(e).objectFit")=='cover'
         if width==393 and os.environ.get('NEARBY_CARD_SCREENSHOT'):
             layout.locator('.nearby-results').screenshot(path=os.environ['NEARBY_CARD_SCREENSHOT'])
+    back(layout)
+    sight_title='Prufuhús lista og menningar í gamla bænum'
+    entity['labels']['is']['value']=sight_title
+    sight_fixture="t=>{NearbyReviewed.search=async()=>({results:[{id:'hall',name:t,kind:'sight',provider:'geoapify_sights',latitude:60,longitude:10,wikidata:'Q40'}]})}"
+    layout.evaluate(sight_fixture,sight_title)
+    open_results(layout,'sights')
+    hall=layout.locator('[data-nearby-result=hall]')
+    info=hall.get_by_label('Um myndina',exact=True)
+    overview=hall.locator('.nearby-result-overview')
+    star=hall.locator('.nearby-star')
+    expect(info).to_be_visible()
+    for width in (320,393,1024):
+        layout.set_viewport_size({'width':width,'height':852})
+        photo=hall.locator('img')
+        target,pic=info.bounding_box(),photo.bounding_box()
+        assert target['width']==44 and target['height']==44
+        assert abs(target['x']-pic['x'])<=1 and abs(target['y']-pic['y'])<=1
+        assert photo.evaluate("e=>getComputedStyle(e).objectFit")=='contain'
+        star.click();expect(star).to_have_text('★')
+        info.click()
+        assert not overview.evaluate('e=>e.parentElement.open')
+        expect(star).to_have_text('★')
+        expect(hall.get_by_text('Mynd: Prufuhöfundur',exact=False)).to_be_visible()
+        expect(hall.locator('a[href="'+license+'"]')).to_be_visible()
+        expect(hall.locator('a[href="'+source+'"]').first).to_be_visible()
+        info.press('Space');overview.press('Enter')
+        assert overview.evaluate('e=>e.parentElement.open') and not info.evaluate('e=>e.parentElement.open')
+        overview.press('Enter');star.click();expect(star).to_have_text('☆')
+        if width==393 and os.environ.get('NEARBY_CARD_SCREENSHOT'):
+            hall.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('uppgotva-stadur-393.png'))
+    extra_credit=True
+    layout.reload();layout.evaluate(sight_fixture,sight_title)
+    layout.locator('#nearbyOpenBtn').click();open_results(layout,'sights')
+    expect(hall.locator('.nearby-photo-credit>summary')).to_contain_text('Prufuhöfundur')
+    expect(info).to_have_count(0)
+    for label in ('Powered by Geoapify','© OpenStreetMap contributors'):
+        expect(layout.get_by_role('link',name=label)).to_be_visible()
     print('Search cards, independent controls, photo bounds and attribution passed at 320, 393 and 1024 px.')
     browser.close()
 print('393 px, six categories, both counters, filtering, two clients, reopen, trip switch, event identity, removals and denied access passed.')

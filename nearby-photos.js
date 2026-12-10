@@ -230,7 +230,7 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
    const line=document.createElement('summary');
    const link=(label,url)=>{const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
    const label=place.overview?'Yfirlitsmynd af '+place.name+' · ':place.kind==='event'||place.kind==='webcam'?'Heimildarmynd · ':'';
-   const compact=eventPhoto&&photo.license==='CC BY-SA 4.0'&&photo.details.length===0;
+   const compact=result&&photo.license==='CC BY-SA 4.0'&&photo.details.length===0;
    const attribution=compact?document.createElement('p'):line;
    if(compact){
     credit.classList.add('nearby-photo-info');
