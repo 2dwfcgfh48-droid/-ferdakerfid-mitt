@@ -58,7 +58,7 @@ def route(req):
         return req.fulfill(content_type='text/javascript',body="""
 window.NearbyReviewed={today:()=>'2026-12-05',isDay:x=>!!x,
  search:async({category})=>({results:[{id:category+'-'+variant,name:'Prufa '+category,
- latitude:60,longitude:10,kind:category==='events'?'event':'sight',source:category==='practical'?null:'https://fixture.example/source',
+ latitude:window.fixtureLat??60,longitude:10,wikidata:window.fixtureQid,kind:category==='events'?'event':'sight',source:category==='practical'?null:'https://fixture.example/source',
  dates:category==='events'?[eventDay]:undefined}]})};
 """)
     if path.endswith(('.css','.js')) and '/' not in path and (root/path).is_file():
@@ -84,11 +84,15 @@ with sync_playwright() as pw:
         return p.locator('.nearby-result .nearby-star').first
     def back(p):p.locator('.nearby-toolbar button').first.click()
     for p in (first,second):p.locator('#nearbyOpenBtn').click()
+    first.evaluate("fixtureQid='Q12345'")
+    second.evaluate("fixtureQid='Q12345';variant=8")
     a,b=open_results(first,'food'),open_results(second,'food')
     expect(a).to_have_text('☆')
     a.evaluate('b=>{b.click();b.click()}')
     b.click()
     assert len(rows)==1 and len(writes)==2
+    first.evaluate('fixtureQid=null')
+    second.evaluate('fixtureQid=null')
     back(first)
     for cat in categories:
         if cat=='food':continue
@@ -126,6 +130,37 @@ with sync_playwright() as pw:
     outsider=device('outside');outer(outsider).click()
     expect(collection(outsider).get_by_text('Ekki tókst',exact=False)).to_be_visible()
     assert len(rows)==5
+    first.evaluate("switchFixture('private');fixtureQid='Q12345'")
+    first.locator('#nearbyOpenBtn').click()
+    sight=open_results(first,'sights');sight.click()
+    expect(outer(first)).to_have_text('⭐ Geymt til seinna (1)')
+    back(first);first.evaluate('variant=3')
+    sight=open_results(first,'sights');expect(sight).to_have_text('★')
+    sight.click();expect(outer(first)).to_have_text('⭐ Geymt til seinna (0)')
+    sight.click()
+    back(first);first.evaluate("fixtureLat=60.001")
+    expect(open_results(first,'sights')).to_have_text('☆')
+    back(first);first.evaluate("fixtureLat=60;variant=4;fixtureQid='Q12346'")
+    expect(open_results(first,'sights')).to_have_text('☆')
+    back(first);first.evaluate("variant=5;fixtureQid=null")
+    expect(open_results(first,'sights')).to_have_text('☆')
+    # Restore the old provider-key row, and add a separate cultural subject with the same QID.
+    old=next(r for (t,_,_),r in rows.items() if t=='private')
+    rows.pop(('private','sights',old['item_key']))
+    old['snapshot'].pop('providerId',None)
+    for item_key,snapshot in [('provider-old',old['snapshot']),('Q12345',{'name':'Prufa sights','wikidata':'Q12345','subject':True})]:
+        rows['private','sights',item_key]={'category':'sights','item_key':item_key,'snapshot':snapshot}
+    before=len(writes)
+    first.evaluate("switchFixture('private');fixtureQid='Q12345';variant=6")
+    first.locator('#nearbyOpenBtn').click()
+    sight=open_results(first,'sights');expect(sight).to_have_text('★')
+    assert len(writes)==before
+    sight.click()
+    assert ('private','sights','provider-old') not in rows and ('private','sights','Q12345') in rows
+    expect(sight).to_have_text('☆')
+    sight.click();outer(first).click()
+    collection(first).locator('article').filter(has_text='Prufuborg').locator('.nearby-star').click()
+    expect(outer(first)).to_have_text('⭐ Geymt til seinna (1)')
     # The existing food-culture fixture supplies a reviewed dish and drink with licensed images.
     culture=browser.new_page(viewport={'width':393,'height':852})
     def culture_route(req):

@@ -14,6 +14,26 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
  let rows=new Map(), scope='', version=0, ready=false, loadId=0, error='';
  const pending=new Set(), stars=new WeakMap();
  const key=r=>JSON.stringify([r.category,r.item_key]);
+ // Search cards have always stored a boolean referenceOnly. Culture cards do not:
+ // a Wikidata subject in an article is not a saved place.
+ const legacyPlaces=new Map(), providerPlaces=new Map();
+ function placeKey(category,p){
+  if(category==='events'||category==='webcams'||p.referenceOnly!==false||!point(p)||
+     typeof p.wikidata!=='string'||!/^Q[1-9][0-9]{0,14}$/.test(p.wikidata))return null;
+  return JSON.stringify(['place',p.wikidata,p.latitude,p.longitude]);
+ }
+ function logicalKey(r){return key({category:r.category,item_key:placeKey(r.category,r.snapshot)||r.item_key})}
+ function providerKey(r){
+  const p=r.snapshot;
+  return JSON.stringify([r.category,p.providerId||r.item_key,p.latitude,p.longitude]);
+ }
+ function savedRow(r){
+  const direct=rows.get(key(r))||legacyPlaces.get(key(r));
+  if(direct||r.snapshot.referenceOnly!==false)return direct;
+  const byProvider=providerPlaces.get(providerKey(r));
+  // A provider can add or omit a QID between searches for its existing listing.
+  if(byProvider&&(!r.snapshot.wikidata||!byProvider.snapshot.wikidata))return byProvider;
+ }
  const identity=()=>JSON.stringify([context().owner,context().tripId]);
  function sync(){
   if(scope===identity())return;
@@ -21,17 +41,25 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
   if(dialog.open)dialog.close();filter.value='';paint();
  }
  function paintStar(b,r){
-  const saved=rows.has(key(r));b.textContent=saved?'★':'☆';
+  const saved=!!savedRow(r);b.textContent=saved?'★':'☆';
   b.setAttribute('aria-label',(saved?'Fjarlægja úr safni: ':'Geyma til seinna: ')+r.snapshot.name);
-  b.setAttribute('aria-pressed',String(saved));b.disabled=!ready||pending.has(key(r));
+  b.setAttribute('aria-pressed',String(saved));b.disabled=!ready||pending.has(logicalKey(r));
  }
- function star(parent,category,id,snapshot){
+ function star(parent,category,id,snapshot,stored=false){
   if(!id||!snapshot.name)return;
-  const r={category,item_key:String(id),snapshot}, b=node('button','','btn small nearby-star');
+  const stable=stored?null:placeKey(category,snapshot);
+  const r={category,item_key:stable||String(id),snapshot:stable?{...snapshot,providerId:String(id)}:snapshot};
+  const b=node('button','','btn small nearby-star');
   b.type='button';stars.set(b,r);paintStar(b,r);parent.append(b);
   const own=identity();b.onclick=()=>{if(own===identity())toggle(r)};
  }
  function paint(){
+  legacyPlaces.clear();providerPlaces.clear();
+  for(const row of rows.values()){
+   if(row.snapshot.referenceOnly===false)providerPlaces.set(providerKey(row),row);
+   const id=placeKey(row.category,row.snapshot);
+   if(id&&id!==row.item_key)legacyPlaces.set(key({category:row.category,item_key:id}),row);
+  }
   for(const b of [outer,inner])b.textContent='⭐ Geymt til seinna ('+(ready?rows.size:'…')+')';
   for(const b of host.querySelectorAll('.nearby-star')){const r=stars.get(b);if(r)paintStar(b,r)}
   if(!dialog.open)return;
@@ -48,7 +76,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
     const map=node('button','Sýna á korti','btn small');map.onclick=()=>{dialog.close();showPoints([{...p,id:r.item_key}],true);(document.getElementById('map')||button).scrollIntoView({block:'center'})};details.append(map);
     if(!p.referenceOnly)link('Leiðsögn í Google Maps ↗',navigation(p));
    }
-   card.prepend(details);star(card,r.category,r.item_key,p);list.append(card);
+   card.prepend(details);star(card,r.category,r.item_key,p,true);list.append(card);
    if(!window.NearbyCulture?.savedFoodPicture?.(p,summary))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card);
   }
   if(ready&&!list.children.length&&!error)message.textContent='Engin geymd atriði í þessu vali.';
@@ -65,17 +93,17 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
   paint();
  }
  async function toggle(r){
-  sync();const k=key(r),trip=context().tripId,own=version;
+  sync();const k=logicalKey(r),trip=context().tripId,own=version;
   if(!ready||pending.has(k)||!trip)return;
-  const previous=rows.get(k),remove=!!previous;
+  const previous=savedRow(r),remove=!!previous;
   pending.add(k);loadId++;
-  if(remove)rows.delete(k);else rows.set(k,r);
+  if(remove)rows.delete(key(previous));else rows.set(key(r),r);
   paint();
-  try{await store.set(trip,r,remove);
+  try{await store.set(trip,previous||r,remove);
    if(own!==version||scope!==identity())return;
    error='';
   }catch{if(own!==version||scope!==identity())return;
-   if(previous)rows.set(k,previous);else rows.delete(k);
+   if(previous)rows.set(key(previous),previous);else rows.delete(key(r));
    error='Ekki tókst að breyta safninu. Reyndu aftur.';if(!dialog.open)dialog.showModal()}
   finally{if(own===version){pending.delete(k);paint()}}
  }
