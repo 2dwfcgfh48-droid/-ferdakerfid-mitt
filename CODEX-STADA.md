@@ -1,3 +1,9 @@
+## Stjarna á sama stað eftir breytt veituauðkenni · PR #14
+
+Útfærslucommit `37021d40d0e4b5696dac0ce77dc3ce22e07e9460`. Grunnpróf á `7515b9e` sýndi ☆ eftir breytt veituauðkenni staðar með Q12345. Í `nearby-favorites.js` fá staðarniðurstöður með gilt Wikidata-auðkenni og nákvæmlega sömu hnit sama lykil innan ferðar og flokks. Fyrri lykill eldri færslu er notaður við eyðingu. Lestur skrifar engin gögn. Fróðleiksefni, viðburðardagar og punktar sem eru aðeins tilvísun halda eigin auðkenningu. `index.html` vísar á nýja skráarútgáfu.
+
+`python tests/nearby/favorites-browser.py` prófar þessa leið í Chromium við 393 px með tilbúnum gögnum, ásamt fjarlægingu úr leit og safni, ólíkum hnitum, öðru QID, stað án QID og fróðleik um sama QID. Endurkeyrð voru einnig `python tests/cost/browser.py`, `python -m unittest discover -s tests/nearby -p test_routes_and_device.py` (7), `node tests/nearby/favorites-db.mjs` í PGlite, eldri `browser-matrix.mjs` (160 athuganir) og `git diff --check`. Prófin stóðust í einangrun. Raun-iPhone og framleiðslusamstilling eru óstaðfest. Eldri færslur eru ekki endurskrifaðar eða hreinsaðar sjálfkrafa. Engin SQL-breyting fylgir þessari lagfæringu.
+
 ## ⭐ Geymt til seinna · 10. desember 2026 · drög
 
 Grunnur `5f73b932940b550ba734e7e0d1347e5a9745fe2b`, útfærsla og próf `b23509318d9258f4b28b1ef7a64e55ad4ddb591d`. Nýrra samþykki Kristjáns afmarkar þessa lotu við sameiginlegt safn. Eldri „Vistaðir staðir“ er flokkur í `trip_items`. Engin flutningsaðgerð fylgir.
