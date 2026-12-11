@@ -178,3 +178,9 @@
 .nearby-sight-photo .nearby-photo-frame{flex:0 0 min(37cqw,240px);width:min(37cqw,240px);max-width:none;height:auto;aspect-ratio:1.4}
 .nearby-sight-photo .nearby-place-photo{width:100%;height:100%;object-fit:cover;border-radius:.6rem}
 .nearby-sight-photo .nearby-result-copy{overflow-wrap:anywhere}
+
+.nearby-credit-preview{display:block;width:64px;height:44px;object-fit:contain}
+.nearby-sight-photo:not(:has(>details:first-child[open])) .nearby-result-overview{position:static;min-height:calc(min(37cqw,240px)/1.4 + .7rem);padding-left:calc(min(37cqw,240px) + .85rem)}
+.nearby-sight-photo:not(:has(>details:first-child[open])) .nearby-photo-frame{position:absolute;inset:.35rem auto .35rem .35rem;height:auto;aspect-ratio:auto}
+.nearby-sight-photo>.nearby-photo-credit{margin-left:calc(min(37cqw,240px) + .85rem);padding-left:0}
+.nearby-sight-photo:has(>.nearby-star):not(:has(>details:first-child[open])) .nearby-result-overview::after{right:calc(50px + .8rem)}

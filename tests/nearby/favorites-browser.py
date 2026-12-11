@@ -208,13 +208,21 @@ with sync_playwright() as pw:
         page={'ns':6,'pageid':42,'title':'File:Fixture.png','imageinfo':[{'mime':'image/png',
               'descriptionurl':source,'thumburl':thumb,'extmetadata':{'Artist':{'value':'Prufuhöfundur'},
               'LicenseShortName':{'value':'CC BY-SA 4.0'},'LicenseUrl':{'value':license}}}]}
+        if 'Other.png' in r.request.url:
+            page['title']='File:Other.png'
+            page['imageinfo'][0].update(descriptionurl=source.replace('Fixture.png','Other.png'),thumburl=thumb.replace('Fixture.png','Other.png'))
         if extra_credit:
-            page['imageinfo'][0]['extmetadata']['Attribution']={'value':'Sérstök myndmerking prófs'}
+            meta=page['imageinfo'][0]['extmetadata']
+            meta.update(Artist={'value':'Photograph by <a rel="author" href="https://commons.wikimedia.org/wiki/User:Fixture">Prufuhöfundur</a> (<a href="https://www.fixture.example/">www.fixture.example</a>)'},Credit={'value':'Own work'},CopyrightNotice={'value':'© 2026 Prufuhöfundur'},LicenseShortName={'value':'CC BY 4.0'})
+            if extra_credit is True:
+                meta['Attribution']={'value':'Display credit directly beside the photograph.'}
         r.fulfill(json={'entities':{'M42':{'id':'M42','type':'mediainfo'}}} if 'wbgetentities' in r.request.url else {'query':{'pages':[page]}})
     layout.route('https://commons.wikimedia.org/w/api.php*',commons)
     layout.route(thumb,lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#287c89"/><path d="M15 75 65 20 100 60 125 40 160 75" fill="#b8e2d3"/><text x="80" y="85" text-anchor="middle" font-size="12" fill="white">Tilbúin mynd</text></svg>'))
-    layout.evaluate("t=>{let n=0;NearbyReviewed.search=async()=>({page:{offset:n?20:0,has_more:!n,next_offset:n?null:20,capped:false},results:n++?[{id:'later',name:t+' III',kind:'event',latitude:60,longitude:10,wikidata:'Q41'},{id:'layout',name:t,latitude:60,longitude:10}]:[{id:'layout',name:t,kind:'event',latitude:60,longitude:10,wikidata:'Q40'},{id:'plain',name:t+' II',kind:'event',latitude:60,longitude:10}]})}",title)
-    later={**entity,'id':'Q41','labels':{'is':{'value':title+' III'}}}
+    layout.route(thumb.replace('Fixture.png','Other.png'),lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40"><rect width="60" height="40" fill="navy"/></svg>'))
+    layout.evaluate("t=>{let n=0;NearbyReviewed.search=async()=>({page:{offset:n?20:0,has_more:!n,next_offset:n?null:20,capped:false},results:n++?[{id:'later',name:t,kind:'event',latitude:60,longitude:10,wikidata:'Q41'},{id:'layout',name:t,latitude:60,longitude:10}]:[{id:'layout',name:t,kind:'event',latitude:60,longitude:10,wikidata:'Q40'},{id:'plain',name:t+' II',kind:'event',latitude:60,longitude:10}]})}",title)
+    later={**entity,'id':'Q41','labels':{'is':{'value':title}}}
+    later['claims']={**entity['claims'],'P18':claim('Other.png')}
     layout.route('https://www.wikidata.org/wiki/Special:EntityData/Q41.json',lambda r:r.fulfill(json={'entities':{'Q41':later}}))
     layout.locator('#nearbyOpenBtn').click()
     open_results(layout,'events')
@@ -275,7 +283,10 @@ with sync_playwright() as pw:
     credit.click();more.click()
     expect(more).to_be_hidden()
     expect(sources.locator('li')).to_have_count(2)
-    expect(sources.get_by_text(title+' III',exact=True)).to_be_visible()
+    expect(sources.locator('li strong',has_text=title)).to_have_count(2)
+    for entry,file in zip(sources.locator('li').all(),('Fixture.png','Other.png')):
+        expect(entry.locator('img')).to_have_attribute('src',thumb.replace('Fixture.png',file))
+        expect(entry.get_by_role('link',name='Heimild',exact=True)).to_have_attribute('href',source.replace('Fixture.png',file))
     if os.environ.get('NEARBY_CARD_SCREENSHOT'):
         bar.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('myndheimildir-listi.png'))
     back(layout)
@@ -301,7 +312,7 @@ with sync_playwright() as pw:
         assert photo.evaluate("e=>getComputedStyle(e).objectFit")=='cover'
         bounds=hall.bounding_box()
         assert abs(pic['width']-min(.37*(bounds['width']-2),240))<2
-        assert abs(pic['width']/pic['height']-1.4)<.03
+        assert bounds['height']-15<=pic['height']<=bounds['height']
         copy=hall.locator('.nearby-result-copy')
         assert copy.bounding_box()['x']>=pic['x']+pic['width'] and copy.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
         assert layout.locator('[data-nearby-result=square] .nearby-photo-frame').count()==0
@@ -318,11 +329,26 @@ with sync_playwright() as pw:
         overview.press('Enter');star.click();expect(star).to_have_text('☆')
         if width==393 and os.environ.get('NEARBY_CARD_SCREENSHOT'):
             layout.locator('.nearby-results').screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('uppgotva-stadur-393.png'))
+    license='https://creativecommons.org/licenses/by/4.0/'
+    extra_credit='ordinary'
+    layout.reload();layout.evaluate(sight_fixture,sight_title)
+    layout.locator('#nearbyOpenBtn').click();open_results(layout,'sights')
+    info.click()
+    expect(sources).to_contain_text('Photograph by Prufuhöfundur (www.fixture.example)')
+    expect(sources).to_contain_text('© 2026 Prufuhöfundur')
+    expect(sources.locator('a[href="https://www.fixture.example/"]')).to_be_visible()
+    expect(sources.get_by_role('link',name='CC BY 4.0')).to_be_visible()
     extra_credit=True
     layout.reload();layout.evaluate(sight_fixture,sight_title)
     layout.locator('#nearbyOpenBtn').click();open_results(layout,'sights')
     expect(hall.locator('.nearby-photo-credit>summary')).to_contain_text('Prufuhöfundur')
     expect(info).to_be_hidden()
+    for width in (320,393):
+        layout.set_viewport_size({'width':width,'height':852})
+        card_height=hall.bounding_box()['height']
+        image_height=hall.locator('img').bounding_box()['height']
+        assert card_height-15<=image_height
+        print(f'{width}px with inline credit: photo {image_height:.1f}px / card {card_height:.1f}px')
     for label in ('Powered by Geoapify','© OpenStreetMap contributors'):
         expect(layout.get_by_role('link',name=label)).to_be_visible()
     print('Search cards, independent controls, photo bounds and attribution passed at 320, 393 and 1024 px.')
