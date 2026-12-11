@@ -97,7 +97,7 @@ function metadata(data,file){
  const title=text(m.ObjectName?.value)||file;
  return {file,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links:creditLinks(fields),license,licenseUrl:url.href};
 }
-function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
+function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
  const cache=new Map(),cooldowns=new Map();let queue=[],running=false,epoch=0,active=null,lastCall=0,notice=null,depictionSearches=0,identitySearches=0;
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);const job=jobs.get(e.target);if(job){jobs.delete(e.target);queue.push(job)}}pump()},{rootMargin:'120px'}):null;
  let jobs=new WeakMap();
@@ -222,15 +222,22 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
  function display(job,photo){
   const {overview,card,own,place}=job;if(own!==epoch||!overview.isConnected||host.hidden)return;
   const image=new Image();image.className='nearby-place-photo';image.width=104;image.height=78;image.alt='';image.decoding='async';image.referrerPolicy='no-referrer';
-  image.onload=()=>{if(own!==epoch||!overview.isConnected||host.hidden)return;const frame=document.createElement('span');frame.className='nearby-photo-frame';frame.append(image);overview.prepend(frame);overview.classList.add('nearby-result-with-photo');
-   const credit=document.createElement('details');credit.className='notice nearby-photo-credit';
-   const line=document.createElement('summary');
-   const link=(label,url)=>{const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
+  image.onload=()=>{if(own!==epoch||!overview.isConnected||host.hidden)return;const frame=document.createElement('span');frame.className='nearby-photo-frame';frame.append(image);
+   const result=card.classList.contains('nearby-result'),eventPhoto=result&&place.knowledgeCategory==='events';
+   const sightPhoto=result&&place.knowledgeCategory==='sights';
+   if(sightPhoto)card.classList.add('nearby-sight-photo');
+   if(eventPhoto){card.classList.add('nearby-event-photo');card.prepend(frame)}
+   else{overview.prepend(frame);overview.classList.add('nearby-result-with-photo')}
+   const shared=result&&addCredit&&photo.license==='CC BY-SA 4.0'&&photo.details.length===0;
+   const credit=document.createElement(shared?'li':'details');credit.className='notice nearby-photo-credit';
+   if(shared){const name=document.createElement('strong');name.textContent=place.name;credit.append(name)}
+   const attribution=document.createElement(shared?'p':'summary');
+   const link=(label,url)=>{const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a};
    const label=place.overview?'Yfirlitsmynd af '+place.name+' · ':place.kind==='event'||place.kind==='webcam'?'Heimildarmynd · ':'';
-   line.append(document.createTextNode(label+(photo.author?'Mynd: '+photo.author:'Myndahöfundar')),
+   attribution.append(document.createTextNode(label+(photo.author?'Mynd: '+photo.author:'Myndahöfundar')),
     document.createTextNode(' · '),link(photo.license,photo.licenseUrl),document.createTextNode(' · '),link('Heimild',photo.source));
-   credit.append(line);
-   const notes=document.createElement('p');notes.append(link(photo.title,photo.source),document.createTextNode(' · Smámynd.'));
+   credit.append(attribution);
+   const notes=document.createElement('p');notes.append(link(photo.title,photo.source),document.createTextNode(eventPhoto||sightPhoto?' · Smámynd, skorin að ramma.':' · Smámynd.'));
    credit.append(notes);
    for(const detail of photo.details){const p=document.createElement('p');p.textContent=detail;credit.append(p)}
    const extras=photo.links.filter(([url])=>url!==photo.source&&url!==photo.licenseUrl);
@@ -239,11 +246,11 @@ function mount({host,thumbnailWidth=240,allowSecondaryImage=false}){
     extras.forEach(([url,label],i)=>{if(i)p.append(document.createTextNode(' · '));p.append(link(label,url))});
     credit.append(p);
    }
-   card.append(credit);
+   if(shared)addCredit(credit);else card.append(credit);
    if(place.kind==='event'||place.kind==='webcam'){
     const note=document.createElement('p');note.className='notice';
     note.textContent=place.kind==='event'?'Myndin staðfestir ekki núverandi viðburð.':'Myndin staðfestir ekki virkan straum.';
-    credit.before(note);
+    if(shared)card.append(note);else credit.before(note);
    }
   };
   image.onerror=()=>{if(own===epoch&&overview.isConnected)problem()};image.src=photo.url;

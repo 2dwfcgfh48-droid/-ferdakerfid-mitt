@@ -3039,3 +3039,7 @@ Notandi áréttar hugmynd um uppáhaldshnapp til að geyma staði sem finnast í
 ⭐ Geymt til seinna — samþykkt afmörkun 5. desember 2026, drög til yfirferðar
 HUG-VIST-01: Sameiginlegt stjörnusafn innan ferðar í öllum sex flokkum Uppgötva. Teljarar við kortið og í Uppgötva opna sama safn. Hægt er að sía, skoða upplýsingar og taka stjörnu af. Heimild, mynd og staðsetning fylgja tiltækum gögnum. „Vistaðir staðir“ er bókunarflokkur og heldur eldri færslum sínum. Stjörnusafnið á eigin töflu. Fyrri hugmyndir um eigin flokkun og athugasemdir bíða.
 Kóðacommit b23509318d9258f4b28b1ef7a64e55ad4ddb591d. Einangruð vafra- og gagnagrunnspróf eru skráð í CODEX-STADA.md. Sameining, framleiðslubreyting gagnagrunns og notandastaðfesting bíða.
+
+Uppgötva — drög 10. desember 2026: stjarna í hægra horni leitarspjalda, myndflötur vinstra megin á viðburðum og mörkuðum, eitt ⓘ undir efri „Sýna fleiri“ opnar sameiginlegan lista „Myndheimildir“ fyrir viðeigandi myndleyfi. Chromium-próf við 320/393/1024 px staðfest. Raun-iPhone-próf nýs útlits bíður. Sjá CODEX-STADA.md.
+
+PR #15 · Áhugaverðir staðir: stærri mynd vinstra megin í 1,4:1 ramma. Prófað í Chromium við 320/393/1024 px.
