@@ -224,6 +224,8 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
   const image=new Image();image.className='nearby-place-photo';image.width=104;image.height=78;image.alt='';image.decoding='async';image.referrerPolicy='no-referrer';
   image.onload=()=>{if(own!==epoch||!overview.isConnected||host.hidden)return;const frame=document.createElement('span');frame.className='nearby-photo-frame';frame.append(image);
    const result=card.classList.contains('nearby-result'),eventPhoto=result&&place.knowledgeCategory==='events';
+   const sightPhoto=result&&place.knowledgeCategory==='sights';
+   if(sightPhoto)card.classList.add('nearby-sight-photo');
    if(eventPhoto){card.classList.add('nearby-event-photo');card.prepend(frame)}
    else{overview.prepend(frame);overview.classList.add('nearby-result-with-photo')}
    const shared=result&&addCredit&&photo.license==='CC BY-SA 4.0'&&photo.details.length===0;
@@ -235,7 +237,7 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    attribution.append(document.createTextNode(label+(photo.author?'Mynd: '+photo.author:'Myndahöfundar')),
     document.createTextNode(' · '),link(photo.license,photo.licenseUrl),document.createTextNode(' · '),link('Heimild',photo.source));
    credit.append(attribution);
-   const notes=document.createElement('p');notes.append(link(photo.title,photo.source),document.createTextNode(eventPhoto?' · Smámynd, skorin að ramma.':' · Smámynd.'));
+   const notes=document.createElement('p');notes.append(link(photo.title,photo.source),document.createTextNode(eventPhoto||sightPhoto?' · Smámynd, skorin að ramma.':' · Smámynd.'));
    credit.append(notes);
    for(const detail of photo.details){const p=document.createElement('p');p.textContent=detail;credit.append(p)}
    const extras=photo.links.filter(([url])=>url!==photo.source&&url!==photo.licenseUrl);

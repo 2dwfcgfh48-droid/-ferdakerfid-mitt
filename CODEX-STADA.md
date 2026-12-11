@@ -1,3 +1,9 @@
+## Áhugaverðir staðir · stærri myndir · 11. desember 2026
+
+Frá `de0db461` í PR #15. Hlaðin mynd í staðaspjaldi tekur 37% af innri breidd spjalds, mest 240 px, í 1,4:1 ramma með litlu innskoti. Skurður kemur fram í myndheimildum. Myndlaust spjald nýtir fyrri textaflöt. Breyttar skrár eru nearby-photos.js, nearby-discovery.css og útgáfutilvísanir í index.html.
+
+`python tests/nearby/favorites-browser.py` stóðst í Chromium við 320, 393 og 1024 px með tilbúnum gögnum. Prófið mældi myndramma, pláss fyrir langt orð, aðskilin stýrisvæði og viðburðamynd við brún. `git diff --check` stóðst. Skjáskot af tveimur staðaspjöldum er í tests/nearby/uppgotva-stadur-393.png. Raun-iPhone bíður staðfestingar.
+
 ## Uppgötva · sameiginlegar myndheimildir · drög 11. desember 2026
 
 Eitt ⓘ opnar „Myndheimildir“ í efri niðurstöðustikunni, undir „Sýna fleiri“. Listinn tengir hverja mynd við heiti niðurstöðunnar, höfund, leyfi, frumheimild og upplýsingar um skurð eftir því sem við á. Hann tekur við staðfestum Commons CC BY-SA 4.0 myndum án viðbótarmerkja þegar þær hlaðast. Við leitarskipti tæmist listinn. Táknið sést meðan listinn inniheldur heimildir, líka á síðustu síðu. Eldri lýsing á tákni í myndhorni hér að neðan lýsir fyrri drögum.

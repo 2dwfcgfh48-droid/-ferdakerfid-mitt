@@ -212,7 +212,7 @@ with sync_playwright() as pw:
             page['imageinfo'][0]['extmetadata']['Attribution']={'value':'Sérstök myndmerking prófs'}
         r.fulfill(json={'entities':{'M42':{'id':'M42','type':'mediainfo'}}} if 'wbgetentities' in r.request.url else {'query':{'pages':[page]}})
     layout.route('https://commons.wikimedia.org/w/api.php*',commons)
-    layout.route(thumb,lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#287c89"/><circle cx="80" cy="45" r="28" fill="#b8e2d3"/></svg>'))
+    layout.route(thumb,lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#287c89"/><path d="M15 75 65 20 100 60 125 40 160 75" fill="#b8e2d3"/><text x="80" y="85" text-anchor="middle" font-size="12" fill="white">Tilbúin mynd</text></svg>'))
     layout.evaluate("t=>{let n=0;NearbyReviewed.search=async()=>({page:{offset:n?20:0,has_more:!n,next_offset:n?null:20,capped:false},results:n++?[{id:'later',name:t+' III',kind:'event',latitude:60,longitude:10,wikidata:'Q41'},{id:'layout',name:t,latitude:60,longitude:10}]:[{id:'layout',name:t,kind:'event',latitude:60,longitude:10,wikidata:'Q40'},{id:'plain',name:t+' II',kind:'event',latitude:60,longitude:10}]})}",title)
     later={**entity,'id':'Q41','labels':{'is':{'value':title+' III'}}}
     layout.route('https://www.wikidata.org/wiki/Special:EntityData/Q41.json',lambda r:r.fulfill(json={'entities':{'Q41':later}}))
@@ -281,9 +281,9 @@ with sync_playwright() as pw:
     back(layout)
     expect(credit).to_be_hidden()
     expect(sources.locator('li')).to_have_count(0)
-    sight_title='Prufuhús lista og menningar í gamla bænum'
+    sight_title='Menningarsögusafnið við torgið'
     entity['labels']['is']['value']=sight_title
-    sight_fixture="t=>{NearbyReviewed.search=async()=>({results:[{id:'hall',name:t,kind:'sight',provider:'geoapify_sights',latitude:60,longitude:10,wikidata:'Q40'}]})}"
+    sight_fixture="t=>{NearbyReviewed.search=async()=>({results:[{id:'hall',name:t,kind:'sight',provider:'geoapify_sights',latitude:60,longitude:10,wikidata:'Q40'},{id:'square',name:'Gamla torgið',kind:'sight',latitude:60.1,longitude:10}]})}"
     layout.evaluate(sight_fixture,sight_title)
     open_results(layout,'sights')
     hall=layout.locator('[data-nearby-result=hall]')
@@ -298,7 +298,14 @@ with sync_playwright() as pw:
         target,pic=info.bounding_box(),photo.bounding_box()
         assert target['width']==44 and target['height']==44
         assert target['y']+44<=pic['y']
-        assert photo.evaluate("e=>getComputedStyle(e).objectFit")=='contain'
+        assert photo.evaluate("e=>getComputedStyle(e).objectFit")=='cover'
+        bounds=hall.bounding_box()
+        assert abs(pic['width']-min(.37*(bounds['width']-2),240))<2
+        assert abs(pic['width']/pic['height']-1.4)<.03
+        copy=hall.locator('.nearby-result-copy')
+        assert copy.bounding_box()['x']>=pic['x']+pic['width'] and copy.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+        assert layout.locator('[data-nearby-result=square] .nearby-photo-frame').count()==0
+        assert overview.bounding_box()['x']+overview.bounding_box()['width']<=star.bounding_box()['x']
         star.click();expect(star).to_have_text('★')
         info.click()
         assert not overview.evaluate('e=>e.parentElement.open')
@@ -310,7 +317,7 @@ with sync_playwright() as pw:
         assert overview.evaluate('e=>e.parentElement.open') and not info.evaluate('e=>e.parentElement.open')
         overview.press('Enter');star.click();expect(star).to_have_text('☆')
         if width==393 and os.environ.get('NEARBY_CARD_SCREENSHOT'):
-            hall.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('uppgotva-stadur-393.png'))
+            layout.locator('.nearby-results').screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('uppgotva-stadur-393.png'))
     extra_credit=True
     layout.reload();layout.evaluate(sight_fixture,sight_title)
     layout.locator('#nearbyOpenBtn').click();open_results(layout,'sights')
