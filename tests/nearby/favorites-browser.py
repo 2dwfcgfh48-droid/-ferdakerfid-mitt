@@ -213,7 +213,9 @@ with sync_playwright() as pw:
         r.fulfill(json={'entities':{'M42':{'id':'M42','type':'mediainfo'}}} if 'wbgetentities' in r.request.url else {'query':{'pages':[page]}})
     layout.route('https://commons.wikimedia.org/w/api.php*',commons)
     layout.route(thumb,lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#287c89"/><circle cx="80" cy="45" r="28" fill="#b8e2d3"/></svg>'))
-    layout.evaluate("t=>{NearbyReviewed.search=async()=>({results:[{id:'layout',name:t,kind:'event',latitude:60,longitude:10,wikidata:'Q40'},{id:'plain',name:t+' II',kind:'event',latitude:60,longitude:10}]})}",title)
+    layout.evaluate("t=>{let n=0;NearbyReviewed.search=async()=>({page:{offset:n?20:0,has_more:!n,next_offset:n?null:20,capped:false},results:n++?[{id:'later',name:t+' III',kind:'event',latitude:60,longitude:10,wikidata:'Q41'},{id:'layout',name:t,latitude:60,longitude:10}]:[{id:'layout',name:t,kind:'event',latitude:60,longitude:10,wikidata:'Q40'},{id:'plain',name:t+' II',kind:'event',latitude:60,longitude:10}]})}",title)
+    later={**entity,'id':'Q41','labels':{'is':{'value':title+' III'}}}
+    layout.route('https://www.wikidata.org/wiki/Special:EntityData/Q41.json',lambda r:r.fulfill(json={'entities':{'Q41':later}}))
     layout.locator('#nearbyOpenBtn').click()
     open_results(layout,'events')
     card=layout.locator('[data-nearby-result=layout]')
@@ -237,22 +239,27 @@ with sync_playwright() as pw:
             assert overview.evaluate('e=>e.parentElement.open')
             expect(star).to_have_text('★');overview.press('Enter');star.click()
             expect(star).to_have_text('☆')
-        credit=card.get_by_label('Um myndina',exact=True)
+        bar=layout.locator('.nearby-result-bar')
+        sources=bar.locator('.nearby-photo-sources')
+        credit=sources.get_by_label('Myndheimildir',exact=True)
+        more=bar.get_by_role('button',name='Sýna fleiri')
+        mb=more.bounding_box()
         target=credit.bounding_box()
         assert target['width']>=44 and target['height']>=44
+        assert target['y']>=mb['y']+mb['height'] and abs(target['x']+44-mb['x']-mb['width'])<2
         icon=credit.locator('span')
         assert icon.evaluate("e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor]")==['rgb(255, 255, 255)','rgb(16, 24, 32)']
         credit.focus();credit.press('Enter')
         assert credit.evaluate('e=>e.parentElement.open')
-        assert icon.evaluate("e=>getComputedStyle(e).outlineStyle")=='solid'
+        assert credit.evaluate("e=>getComputedStyle(e).outlineStyle")=='solid'
         credit.press('Space')
         credit.click()
         assert not card.locator('.nearby-result-overview').evaluate('e=>e.parentElement.open')
         expect(card.locator('.nearby-star')).to_have_text('☆')
-        expect(card.get_by_text('Mynd: Prufuhöfundur',exact=False)).to_be_visible()
-        expect(card.locator('a[href="'+license+'"]')).to_be_visible()
-        expect(card.locator('a[href="'+source+'"]').first).to_be_visible()
-        expect(card.get_by_text('skorin að ramma',exact=False)).to_be_visible()
+        expect(sources.get_by_text('Mynd: Prufuhöfundur',exact=False)).to_be_visible()
+        expect(sources.locator('a[href="'+license+'"]')).to_be_visible()
+        expect(sources.locator('a[href="'+source+'"]').first).to_be_visible()
+        expect(sources.get_by_text('skorin að ramma',exact=False)).to_be_visible()
         for expanded in (True,False):
             if not expanded:credit.click()
             box,pic=card.bounding_box(),image.bounding_box()
@@ -261,14 +268,27 @@ with sync_playwright() as pw:
             assert image.evaluate("e=>getComputedStyle(e).objectFit")=='cover'
         if width==393 and os.environ.get('NEARBY_CARD_SCREENSHOT'):
             layout.locator('.nearby-results').screenshot(path=os.environ['NEARBY_CARD_SCREENSHOT'])
+    layout.set_viewport_size({'width':393,'height':852})
+    expect(sources.locator('li')).to_have_count(1)
+    if os.environ.get('NEARBY_CARD_SCREENSHOT'):
+        bar.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('myndheimildir-stika.png'))
+    credit.click();more.click()
+    expect(more).to_be_hidden()
+    expect(sources.locator('li')).to_have_count(2)
+    expect(sources.get_by_text(title+' III',exact=True)).to_be_visible()
+    if os.environ.get('NEARBY_CARD_SCREENSHOT'):
+        bar.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('myndheimildir-listi.png'))
     back(layout)
+    expect(credit).to_be_hidden()
+    expect(sources.locator('li')).to_have_count(0)
     sight_title='Prufuhús lista og menningar í gamla bænum'
     entity['labels']['is']['value']=sight_title
     sight_fixture="t=>{NearbyReviewed.search=async()=>({results:[{id:'hall',name:t,kind:'sight',provider:'geoapify_sights',latitude:60,longitude:10,wikidata:'Q40'}]})}"
     layout.evaluate(sight_fixture,sight_title)
     open_results(layout,'sights')
     hall=layout.locator('[data-nearby-result=hall]')
-    info=hall.get_by_label('Um myndina',exact=True)
+    info=credit
+    expect(sources.locator('li strong')).to_have_text(sight_title)
     overview=hall.locator('.nearby-result-overview')
     star=hall.locator('.nearby-star')
     expect(info).to_be_visible()
@@ -277,15 +297,15 @@ with sync_playwright() as pw:
         photo=hall.locator('img')
         target,pic=info.bounding_box(),photo.bounding_box()
         assert target['width']==44 and target['height']==44
-        assert abs(target['x']-pic['x'])<=1 and abs(target['y']-pic['y'])<=1
+        assert target['y']+44<=pic['y']
         assert photo.evaluate("e=>getComputedStyle(e).objectFit")=='contain'
         star.click();expect(star).to_have_text('★')
         info.click()
         assert not overview.evaluate('e=>e.parentElement.open')
         expect(star).to_have_text('★')
-        expect(hall.get_by_text('Mynd: Prufuhöfundur',exact=False)).to_be_visible()
-        expect(hall.locator('a[href="'+license+'"]')).to_be_visible()
-        expect(hall.locator('a[href="'+source+'"]').first).to_be_visible()
+        expect(sources.get_by_text('Mynd: Prufuhöfundur',exact=False)).to_be_visible()
+        expect(sources.locator('a[href="'+license+'"]')).to_be_visible()
+        expect(sources.locator('a[href="'+source+'"]').first).to_be_visible()
         info.press('Space');overview.press('Enter')
         assert overview.evaluate('e=>e.parentElement.open') and not info.evaluate('e=>e.parentElement.open')
         overview.press('Enter');star.click();expect(star).to_have_text('☆')
@@ -295,7 +315,7 @@ with sync_playwright() as pw:
     layout.reload();layout.evaluate(sight_fixture,sight_title)
     layout.locator('#nearbyOpenBtn').click();open_results(layout,'sights')
     expect(hall.locator('.nearby-photo-credit>summary')).to_contain_text('Prufuhöfundur')
-    expect(info).to_have_count(0)
+    expect(info).to_be_hidden()
     for label in ('Powered by Geoapify','© OpenStreetMap contributors'):
         expect(layout.get_by_role('link',name=label)).to_be_visible()
     print('Search cards, independent controls, photo bounds and attribution passed at 320, 393 and 1024 px.')

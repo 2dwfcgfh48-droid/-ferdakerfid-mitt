@@ -1,3 +1,9 @@
+## Uppgötva · sameiginlegar myndheimildir · drög 11. desember 2026
+
+Eitt ⓘ opnar „Myndheimildir“ í efri niðurstöðustikunni, undir „Sýna fleiri“. Listinn tengir hverja mynd við heiti niðurstöðunnar, höfund, leyfi, frumheimild og upplýsingar um skurð eftir því sem við á. Hann tekur við staðfestum Commons CC BY-SA 4.0 myndum án viðbótarmerkja þegar þær hlaðast. Við leitarskipti tæmist listinn. Táknið sést meðan listinn inniheldur heimildir, líka á síðustu síðu. Eldri lýsing á tákni í myndhorni hér að neðan lýsir fyrri drögum.
+
+Einangrað Chromium-próf með tilbúnum leitarniðurstöðum stóðst við 320, 393 og 1024 px (`python tests/nearby/favorites-browser.py`). Prófaðar voru síðari myndir, endurtekin niðurstaða, leitarskipti, lyklaborð, stjörnur og áframhaldandi birting sérmerkinga. Eldra myndheimildapróf stóðst allar 17 athuganir. Skjáskot eru í `tests/nearby/myndheimildir-stika.png` og `tests/nearby/myndheimildir-listi.png`. Raun-iPhone og raunmynd La Bellone eru óstaðfest.
+
 ## Uppgötva · stjarna, viðburðarmynd og myndupplýsingar · drög 10. desember 2026
 
 Kristján staðfesti virkni birta stjörnusafnsins á iPhone eftir PR #14 og óskaði eftir breyttri framsetningu. Grunnur `9f07b7658d7a2ed91192a53b56955e1e0220f0c0`. Útfærsla og próf `6167424c736b39924cab1b37afc27e458b8bbe29`.
