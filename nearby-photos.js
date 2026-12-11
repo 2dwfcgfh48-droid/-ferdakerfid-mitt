@@ -72,6 +72,19 @@ function creditLinks(fields){
  }
  return [...links];
 }
+// Only move familiar credit forms. Unrecognized instructions keep their local disclosure.
+function ordinaryCredit(raw,author,license,links){
+ if(!raw)return true;
+ const value=text(raw);
+ if(!value)return false;
+ if(value==='Own work')return true;
+ if(/^Photograph by [\p{Lu}][\p{L}’-]*(?: [\p{Lu}][\p{L}’-]*){1,4} \((?:www\.)?[a-z0-9.-]+\.[a-z]{2,}\)$/u.test(value))return true;
+ let rest=value.replace(/^Photograph by /i,'').replace(/^©\s*(?:\d{4}\s*)?/,'');
+ if(!author||!rest.includes(author))return false;
+ rest=rest.replace(author,'').replace(license,'').replace('Wikimedia Commons','');
+ for(const [,label] of links)if(/^(?:www\.)?[a-z0-9.-]+\.[a-z]{2,}$/i.test(label))rest=rest.replace(label,'');
+ return /^[\s(),./·–—-]*$/.test(rest);
+}
 function metadata(data,file){
  const pages=data?.query?.pages;if(!Array.isArray(pages)||pages.length!==1)return null;
  const p=pages[0],i=p.imageinfo?.[0],m=i?.extmetadata||{};
@@ -95,7 +108,9 @@ function metadata(data,file){
  const details=[...new Set([fullAuthor,...fields.slice(1)]
   .map(value=>value===fullAuthor?fullAuthor:text(value)).filter(value=>value&&value!==author))];
  const title=text(m.ObjectName?.value)||file;
- return {file,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links:creditLinks(fields),license,licenseUrl:url.href};
+ const links=creditLinks(fields);
+ const listCredit=fields.every(raw=>ordinaryCredit(raw,author,license,links));
+ return {file,listCredit,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links,license,licenseUrl:url.href};
 }
 function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
  const cache=new Map(),cooldowns=new Map();let queue=[],running=false,epoch=0,active=null,lastCall=0,notice=null,depictionSearches=0,identitySearches=0;
@@ -228,9 +243,11 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    if(sightPhoto)card.classList.add('nearby-sight-photo');
    if(eventPhoto){card.classList.add('nearby-event-photo');card.prepend(frame)}
    else{overview.prepend(frame);overview.classList.add('nearby-result-with-photo')}
-   const shared=result&&addCredit&&photo.license==='CC BY-SA 4.0'&&photo.details.length===0;
+   const shared=result&&addCredit&&(sightPhoto
+    ? (photo.license==='CC BY-SA 4.0'||photo.license==='CC BY 4.0')&&photo.listCredit
+    : photo.license==='CC BY-SA 4.0'&&photo.details.length===0);
    const credit=document.createElement(shared?'li':'details');credit.className='notice nearby-photo-credit';
-   if(shared){const name=document.createElement('strong');name.textContent=place.name;credit.append(name)}
+   if(shared){const name=document.createElement('strong');name.textContent=place.name;credit.append(name);const preview=image.cloneNode();preview.className='nearby-credit-preview';credit.append(preview)}
    const attribution=document.createElement(shared?'p':'summary');
    const link=(label,url)=>{const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a};
    const label=place.overview?'Yfirlitsmynd af '+place.name+' · ':place.kind==='event'||place.kind==='webcam'?'Heimildarmynd · ':'';

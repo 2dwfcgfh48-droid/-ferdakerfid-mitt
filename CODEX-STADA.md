@@ -1,3 +1,17 @@
+## Myndheimildir og myndhæð í Áhugaverðum stöðum · 11. desember 2026
+
+Grunnur `764db810c35810239c4ef6aa6893b1f8189ceea9`. Breyting í nearby-photos.js, nearby-discovery.css og útgáfutilvísunum index.html.
+
+Í birtri útgáfu þurfti nákvæmlega CC BY-SA 4.0 og tóman lista viðbótartexta til að myndheimild færi undir ⓘ. Í Áhugaverðum stöðum tekur listinn nú líka við staðfestu CC BY 4.0 og þekktum höfundar-, uppruna- og höfundarréttarlínum. Óþekkt fyrirmæli og áskilin staðsetning halda merkingunni á spjaldinu. Fullur texti, tenglar og skurðmerking fylgja færslunni. Smámynd og skráartengill greina myndir með sama staðarheiti að. Lokuð staðaspjöld nýta alla hæðina innan innskots, einnig við sérstaka merkingu.
+
+Grein 3(a)(2) heimilar sanngjarna framsetningu eftir miðli og samhengi. Listinn er einum smelli frá niðurstöðum. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en#s3a) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en#s3a).
+
+Skoðaðar voru dæmaskrár fyrir [Mike Peel](https://commons.wikimedia.org/wiki/File:Casa_Fuerte_de_Adeje_2021_078.jpg), [Dietmar Rabich](https://commons.wikimedia.org/wiki/File:Adeje_%28Tenerife,_Spain%29,_Casa_Fuerte_--_2026_--_5649.jpg) og [-wuppertaler](https://commons.wikimedia.org/wiki/File:ESP_Tenerife,_Adeje,_Iglesia_de_Santa_%C3%9Arsula_0004.jpg). Peel biður um fulla höfundarlínu, Rabich sýnir sérstakt form til nafngreiningar og síðasta skráin tilgreinir CC BY 4.0. Nákvæman skráartengil eða myndauðkenni úr hverju spjaldi í Safari vantar til að staðfesta samsvörun. Drögin byggja á gögnum hverrar myndar.
+
+Próf með tilbúnum gögnum: `python tests/nearby/favorites-browser.py`, Chromium 320/393/1024 px. Sama heiti á tveimur myndum, fullur höfundartexti og tenglar, höfundarréttarlína, staðbundin birting við staðsetningarkröfu, myndhæð, stjörnur og kortaheimildir. `git diff --check`. Raun-iPhone bíður prófunar.
+
+Með áskilinni staðbundinni merkingu mældist mynd/spjald 161,0/174,2 px við 320 px og 144,2/157,4 px við 393 px. Mismunurinn er rammi og innskot.
+
 ## Áhugaverðir staðir · stærri myndir · 11. desember 2026
 
 Frá `de0db461` í PR #15. Hlaðin mynd í staðaspjaldi tekur 37% af innri breidd spjalds, mest 240 px, í 1,4:1 ramma með litlu innskoti. Skurður kemur fram í myndheimildum. Myndlaust spjald nýtir fyrri textaflöt. Breyttar skrár eru nearby-photos.js, nearby-discovery.css og útgáfutilvísanir í index.html.
