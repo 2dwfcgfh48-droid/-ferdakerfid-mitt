@@ -34,7 +34,9 @@ with sync_playwright() as pw:
     expect(cards).to_have_count(2)
     expect(cards.first.locator('summary')).to_contain_text('City panorama')
     cards.first.locator('summary').click()
-    expect(cards.first.get_by_text('24 klst. tímaruna ↗')).to_be_visible()
+    day=cards.first.get_by_role('link',name='24 klst. tímaruna á síðu Windy ↗')
+    expect(day).to_be_visible()
+    expect(day).to_have_attribute('href','https://www.windy.com/webcams/510051')
     expect(cards.first.get_by_text('Kyrrmynd hjá Windy ↗')).to_be_visible()
     assert not cards.first.get_by_text('LIVE-spilari hjá Windy ↗').count()
     cards.last.locator('summary').click()
@@ -45,7 +47,7 @@ with sync_playwright() as pw:
     cards.first.locator('.nearby-star').click()
     expect(cards.first.locator('.nearby-star')).to_have_attribute('aria-pressed','true')
     saved=page.evaluate('saved')
-    assert saved['snapshot']['source']=='https://www.windy.com/webcams/51'
+    assert saved['snapshot']['source']=='https://www.windy.com/webcams/510051'
     assert saved['item_key']==cards.first.get_attribute('data-nearby-result')
     assert all(k not in saved['snapshot'] for k in ('dayPlayer','livePlayer','images'))
     page.get_by_role('button',name='⭐ Geymt til seinna (1)').last.click()

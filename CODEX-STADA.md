@@ -1089,3 +1089,7 @@ Prófað með tilbúnum gögnum:
 - python tests/nearby/favorites-browser.py — sex flokkar, tveir hermdir notendur, vistað safn og tengdar skjábreiddir stóðust.
 - python -m unittest discover -s tests/nearby -p SKRA — keyrt sér fyrir test_provider_probe.py (14), test_local_open_data.py (2), test_live_discovery.py (10), test_routes_and_device.py (7) og test_swiss_trails.py (1). Alls 34 stóðust.
 - git diff --check — engin frávik.
+
+## Framhald PR #20 · Windy v3 og V37
+
+Verkpunktur 11a3cda. Frumskjöl og opinn R189-samanburður í UPPGOTVA-AFSTEMMING.md. providers.mjs þekkir V37-varasnið, nearby-reviewed.js og nearby-discovery.js birta örugga varasíðu fyrir spilara með fyrirspurnarhluta. Stöðug vistun helst. python tests/nearby/windy-browser.py stóðst (Edge og Chromium 393 px, skráður LIVE-spilari, nafngreind 24 klst. aðgerð, vistun og fjarlæging). Bein keyrsla á queryWindy úr V37 API með hermdu fetch staðfesti samanburðardæmið. node tests/nearby/municipal-fixtures.mjs og git diff --check stóðust. Birting bíður staðfests ókeypis aðgangs, lifandi samþættingarprófs og yfirferðar.

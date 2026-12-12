@@ -38,8 +38,8 @@ function reviewedLinks(p){
     if(p.provider==='swiss_trails')publicLinks.push(['SchweizMobil · geo.admin.ch','https://www.geo.admin.ch/']);
     if(p.provider==='windy'){
      if(p.hasStill)publicLinks.push(['Kyrrmynd hjá Windy ↗',p.source]);
-     if(p.dayPlayer)publicLinks.push(['24 klst. tímaruna ↗',p.dayPlayer]);
-     if(p.livePlayer)publicLinks.push(['LIVE-spilari hjá Windy ↗',p.livePlayer]);
+     if(p.dayPlayer)publicLinks.push([p.dayPlayer===p.source?'24 klst. tímaruna á síðu Windy ↗':'24 klst. tímaruna ↗',p.dayPlayer]);
+     if(p.livePlayer)publicLinks.push([p.livePlayer===p.source?'Skráður LIVE-spilari á síðu Windy ↗':'LIVE-spilari hjá Windy ↗',p.livePlayer]);
     }
     if(p.provider==='opentripmap')publicLinks.push(['OpenTripMap','https://opentripmap.com/']);
  return publicLinks;

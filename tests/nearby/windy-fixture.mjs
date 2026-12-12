@@ -44,8 +44,10 @@ const generic=await exercise(true,cameras);
 assert.equal(generic.items.length,50);
 assert.ok(generic.items.every(row=>row.view==='Önnur sýn' && !row.livePlayer));
 center=[141.35,43.06]; // Second search, Sapporo.
-const scenic=camera(51,'City panorama');
-scenic.player={day:'https://webcams.windy.com/player/day/51',live:'https://other.invalid/live'};
+// V37 compatibility case, with aliases actually consumed by its API.
+const scenic={id:'510051',name:'City panorama',location:{lat:'43.06',lng:'141.35',countryCode:'JP'},
+  images:{daylight:{thumbnail:'https://unused.invalid/?ephemeral'}}};
+scenic.player={day:'https://webcams.windy.com/webcams/public/embed/player/510051/day?token=ephemeral',live:'https://other.invalid/live'};
 const street=camera(1,'Gata');
 street.player={live:'https://webcams.windy.com/player/live/1'};
 const labels=[['Old town','Gamli bær'],['Castle','Kennileiti'],['Harbour','Vatn / höfn'],['Mountain','Náttúra']];
@@ -54,7 +56,15 @@ for(const [title,label] of labels)assert.equal(tagged.items.find(x=>x.name===tit
 const data=await exercise(true,[street,scenic,scenic,{...camera(3,'Óvirk'),status:'inactive'}]);
 assert.equal(data.items.length,2);
 assert.equal(data.items.find(x=>x.name==='Gata').id,generic.items[0].id);
-const view=data.items.find(x=>x.name===scenic.title);
+const view=data.items.find(x=>x.name===scenic.name);
 assert.ok(view.dayPlayer && view.hasStill && !view.livePlayer);
 assert.equal(view.view,'Borgaryfirlit');
+assert.equal(view.dayPlayer,view.source);
+assert.equal(view.source,'https://www.windy.com/webcams/510051');
+const official={...street,webcamId:1358084658,location:{...street.location,country_code:'JP'},
+  urls:{detail:'https://www.windy.com/webcams/1358084658'},
+  player:{day:'https://webcams.windy.com/webcams/public/embed/player/1358084658/day'}};
+const checked=await exercise(true,[official,{...official,webcamId:'-1'},{...official,webcamId:35,location:{lat:null,lng:null}}]);
+assert.equal(checked.items.length,1);
+assert.equal(checked.items[0].dayPlayer,official.player.day);
 process.stdout.write(JSON.stringify(data));

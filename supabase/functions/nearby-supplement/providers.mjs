@@ -404,14 +404,19 @@ function trail(provider, row, q) {
 }
 
 function windyCamera(row) {
-  const id = row.webcamId;
-  if (!Number.isSafeInteger(id) || id <= 0 || row.status !== "active") return null;
-  const detail = new URL(row.urls.detail);
-  if (detail.protocol !== "https:" || !["www.windy.com", "windy.com"].includes(detail.host) ||
-      detail.username || detail.password || detail.pathname.match(/^\/webcams\/(\d+)(?:\/|$)/)?.[1] !== String(id)) return null;
+  const rawId = row.webcamId ?? row.id;
+  if (typeof rawId !== "string" && !Number.isSafeInteger(rawId)) return null;
+  const id = String(rawId);
+  if (!/^[1-9]\d{0,17}$/.test(id) || (row.status != null && row.status !== "active")) return null;
+  // V37 also accepted entries without urls.detail. A stable link tied to the
+  // verified ID never persists a provider redirect or a temporary token.
   const source = "https://www.windy.com/webcams/" + id;
-  const tags = (Array.isArray(row.categories) ? row.categories : []).map(c => c.id);
-  const words = [row.title, ...tags].join(" ").toLowerCase();
+  const location = row.location || {};
+  const coordinate = value => typeof value === "number" ||
+      (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+  const tags = (Array.isArray(row.categories) ? row.categories : []).flatMap(c => [c?.id,c?.name]);
+  const name = row.title || row.name || "Windy vefmyndavél";
+  const words = [name, ...tags].join(" ").toLowerCase();
   const views = [
     ["Gamli bær", /old town|historic cent(?:re|er)|altstadt/],
     ["Kennileiti", /landmark|monument|castle|cathedral/],
@@ -424,16 +429,20 @@ function windyCamera(row) {
     try {
       const url = new URL(value);
       if (url.protocol === "https:" && ["player.windy.com","webcams.windy.com","embed.windy.com"].includes(url.host) &&
-          !url.username && !url.password && !url.search && !url.hash) return url.href;
+          !url.username && !url.password) {
+        // A qualified player may be signed. Link to the durable camera page
+        // instead of storing the qualified URL in the shared response cache.
+        return url.search || url.hash ? source : url.href;
+      }
     } catch { /* Optional player data. */ }
     return null;
   }
   return {
-    name: row.title, kind: "webcam", country: row.location.country_code || row.location.countryCode || "",
-    point: [row.location.longitude,row.location.latitude], source,
+    name, kind: "webcam", country: location.country_code || location.countryCode || "",
+    point: [coordinate(location.longitude ?? location.lon ?? location.lng), coordinate(location.latitude ?? location.lat)], source,
     view: views.find(([,pattern]) => pattern.test(words))?.[0] || "Önnur sýn",
-    hasStill: Boolean(row.images?.current?.preview || row.images?.current?.icon),
-    dayPlayer: player(row.player?.day), livePlayer: player(row.player?.live),
+    hasStill: [row.images?.current, row.images?.daylight].some(image => [image?.preview, image?.thumbnail, image?.icon].some(value => typeof value === "string" && value.startsWith("https://"))),
+    dayPlayer: player(row.player?.day), livePlayer: row.status === "active" ? player(row.player?.live) : null,
   };
 }
 

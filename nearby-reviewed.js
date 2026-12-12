@@ -198,8 +198,8 @@
         ...(row.provider === 'windy' ? {
           view: ['Gamli bær','Kennileiti','Vatn / höfn','Náttúra','Borgaryfirlit'].includes(row.view) ? row.view : 'Önnur sýn',
           hasStill: row.hasStill === true,
-          dayPlayer: sourceUrl(row.dayPlayer,['player.windy.com','embed.windy.com','webcams.windy.com']),
-          livePlayer: sourceUrl(row.livePlayer,['player.windy.com','embed.windy.com','webcams.windy.com']),
+          dayPlayer: row.dayPlayer === source ? source : sourceUrl(row.dayPlayer,['player.windy.com','embed.windy.com','webcams.windy.com']),
+          livePlayer: row.livePlayer === source ? source : sourceUrl(row.livePlayer,['player.windy.com','embed.windy.com','webcams.windy.com']),
         } : {}),
         detailKind: generated && Object.hasOwn(detailKinds, row.provider) &&
           detailKinds[row.provider].includes(row.detailKind) ? row.detailKind : null,
