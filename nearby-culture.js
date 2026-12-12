@@ -218,26 +218,41 @@ function sourceUrl(value){try{const u=new URL(value);return u.protocol==='https:
   const bundled=asset&&/^[a-f0-9]{64}$/.test(image.sha256)&&asset.sha256===image.sha256&&typeof asset.data==='string'&&asset.data.length<=1500000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(asset.data);
   return {...image,source,licenseUrl:license,local:bundled?asset.data:new URL(image.src,assetBase).href};
  }
-function savedFoodPicture(p,parent){
+ const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+ const link=(text,url)=>{const e=node('a',text);e.href=url;e.target='_blank';e.rel='noopener noreferrer';return e};
+function photoList(){
+ const list=node('details',null,'nearby-photo-sources nearby-list-credits'),summary=node('summary');
+ summary.setAttribute('aria-label','Myndheimildir');summary.title='Myndheimildir';summary.append(node('span','ⓘ'));
+ list.hidden=true;list.append(summary,node('strong','Myndheimildir'),node('ul'));return list;
+}
+function foodCredit(list,item,image){
+ const entry=node('li');entry.append(node('strong',item.title),document.createTextNode(' · '),link(image.title||image.alt||item.title,image.source),document.createTextNode(' · '+image.author+' · '),link(image.license,image.licenseUrl));
+ if(image.credit)entry.append(document.createTextNode(' · '+image.credit));
+ entry.append(document.createTextNode(' · Mynd skorin að ramma.'));list.querySelector('ul').append(entry);list.hidden=false;
+}
+function savedFoodPicture(p,card,list){
  const profile=window.NearbyFoodData?.profiles?.[p.foodProfile];
  const item=profile?.sections?.flatMap(s=>s.items).find(i=>i.title===p.name&&i.source.url===p.source);
  const photo=foodImage(item?.image);if(!photo)return false;
- const img=document.createElement('img');img.src=photo.local;img.alt=photo.alt||p.name;img.width=104;
- const credit=document.createElement('a');credit.href=photo.source;credit.target='_blank';credit.rel='noopener noreferrer';credit.textContent=photo.author;
- const license=document.createElement('a');license.href=photo.licenseUrl;license.textContent=photo.license;license.target='_blank';license.rel='noopener noreferrer';
- parent.append(img,credit,' · ',license);return true;
+ const frame=node('span',null,'nearby-photo-frame'),img=node('img');img.src=photo.local;img.alt=photo.alt||p.name;frame.append(img);card.prepend(frame);
+ foodCredit(list,item,photo);return true;
 }
 function mount({host,addStar}){
  const outer=document.createElement('details');outer.className='nearby-culture';outer.hidden=true;
  const title=document.createElement('summary'),body=document.createElement('div');body.className='nearby-culture-body';outer.append(title,body);host.append(outer);
  const photos=window.NearbyPhotos?.mount({host:body,thumbnailWidth:960});
- const cardPhotos=window.NearbyPhotos?.mount({host:body,allowSecondaryImage:true});
+ function addCardCredit(entry,card){
+  const section=card.closest('.nearby-culture-section')||body;
+  let list=section.querySelector(':scope > .nearby-list-credits');
+  if(!list){list=photoList();const heading=section.querySelector(':scope > summary, :scope > .nearby-culture-hero');if(heading)heading.after(list);else section.prepend(list)}
+  list.querySelector('ul').append(entry);list.hidden=false;
+ }
+ const cardPhotos=window.NearbyPhotos?.mount({host:body,allowSecondaryImage:true,addCredit:addCardCredit});
  let category=null,stop=null,stamp='',epoch=0,controller=null,loaded=false,lastCall=0;
  const identities=new Map(),articles=new Map(),countries=new Map(),items=new Map(),cooldowns=new Map(),translations=new Map(),landmarks=new Map(),natureCards=new Map();
  const landmarkJobs=new WeakMap();
  let translationUnavailable=false;
- const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
- const link=(text,url)=>{const e=node('a',text);e.href=url;e.target='_blank';e.rel='noopener noreferrer';return e};
+
  function cache(map,key,value){map.set(key,{value,until:Date.now()+3600000});if(map.size>40)map.delete(map.keys().next().value);return value}
  function get(map,key){const c=map.get(key);return c?.until>Date.now()?c.value:undefined}
  async function read(url,signal){
@@ -924,9 +939,9 @@ function mount({host,addStar}){
      const text=node('p',example);text.lang='is';
      (section.querySelector('.nearby-culture-original')||section.querySelector('.notice'))?.remove();
      const heading=node('h4',card.title);
-     section.insertBefore(heading,section.children[1]||null);
-     heading.after(text,sourceCredit(card.native,'',false));
-     addStar?.(section,category,card.place.id,{name:card.title,...card.point,wikidata:card.place.id,description:example,source:card.native.url});
+     const item=node('article');item.append(heading,text,sourceCredit(card.native,'',false));
+     section.insertBefore(item,section.children[1]||null);
+     addStar?.(item,category,card.place.id,{name:card.title,...card.point,wikidata:card.place.id,description:example,source:card.native.url});
      return;
     }
    }catch(error){if(!signal.aborted)started=false}
@@ -1013,7 +1028,8 @@ function mount({host,addStar}){
   for(const group of profile.sections){
    const section=node('details',null,'nearby-culture-section nearby-food-section');section.open=true;section.append(node('summary',group.title));
    const list=node('div',null,'nearby-food-list');
-   for(const item of group.items)list.append(renderFoodItem(item,profile,picture(item.image)));
+   const notices=photoList();section.append(notices);
+   for(const item of group.items){const frame=picture(item.image);list.append(renderFoodItem(item,profile,frame));if(frame)foodCredit(notices,item,foodImage(item.image))}
    section.append(list);body.append(section);
   }
   const sources=node('details',null,'nearby-culture-section nearby-food-sources');sources.append(node('summary','Heimildir og myndaleyfi'));
@@ -1040,12 +1056,11 @@ function mount({host,addStar}){
    else if(row?.text){
     if(row.reviewed)section.append(factLine(row));
     else{
-     if(row.heading)section.append(node('h5',row.heading));
-     section.append(...prose(row));
-     showSubjectPhoto(section,row);
-     if(row.related){
-      section.append(node('h5',row.related.heading),...prose(row.related));
-      showSubjectPhoto(section,row.related);
+     for(const entry of [row,row.related].filter(Boolean)){
+      const content=entry.subject?node('article'):section;
+      if(content!==section)section.append(content);
+      if(entry.heading)content.append(node('h5',entry.heading));
+      content.append(...prose(entry));showSubjectPhoto(content,entry);
      }
     }
    }else if(!row?.foodExample&&!items?.length){
@@ -1110,5 +1125,5 @@ function mount({host,addStar}){
  outer.addEventListener('toggle',()=>{if(outer.open)load();else clear()});
  return {show(key,s,scope){const next=JSON.stringify([key,s?.id,s?.name,s?.latitude,s?.longitude,s?.country_code,scope]);if(next===stamp)return;stamp=next;clear();outer.open=false;category=CONFIG[key]?key:null;stop=s;outer.hidden=!category;title.replaceChildren();if(category){const [icon,...words]=CONFIG[key].title.split(' ');title.append(node('span',icon+' ','nearby-culture-icon'),node('span',words.join(' '),'nearby-culture-label'))}},reset(){stamp='';clear();outer.open=false;outer.hidden=true;category=null;stop=null}};
 }
-window.NearbyCulture={mount,savedFoodPicture,heritageNotes,reviewedNotes};
+window.NearbyCulture={mount,photoList,savedFoodPicture,heritageNotes,reviewedNotes};
 })();

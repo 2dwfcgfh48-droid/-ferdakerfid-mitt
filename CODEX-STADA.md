@@ -1,3 +1,26 @@
+## Sex flokkar Uppgötva · 12. desember 2026
+
+Grunnur `c16233f` eftir PR #14–16. Framsetning í nearby-discovery.css, nearby-culture.js, nearby-photos.js og nearby-favorites.js.
+
+Leitarspjöld flokkanna sex, einstök fróðleiksspjöld og ferðasafnið fá sömu stjörnu og vinstri myndflöt. Fyllt gul stjarna á dökkum grunni, hlutlaus útlína og 44 px sjálfstæður hnappur. Í Napólí notar forsíðumyndin fyrri birtingu. ⓘ opnar myndheimildir ef heimildir sem má safna saman eru tiltækar. Aðrar heimildir halda staðbundinni birtingu. Innbyggðar matarmyndir vísa einnig á fyrri heimildaskrá.
+
+| Flokkur | Leið sem var yfirfarin |
+|---|---|
+| Áhugaverðir staðir | Leitarspjald, myndheimildir og sérstök merking; fróðleikur um staka staði |
+| Viðburðir og markaðir | Leitarspjald, síðuskipti, sama heiti á tveimur myndum; menningarfróðleikur |
+| Matur og drykkur | Leitarspjald, Napólí → Smakkaðu áfangastaðinn → réttir og drykkir, innbyggðar myndir og safn |
+| Afþreying og útivist | Leitarspjald; stök náttúruspjöld nota sömu birtingu |
+| Vefmyndavélar | Leitarspjald; heimildarmynd er áfram aðgreind frá virkum straumi |
+| Hagnýtt nálægt mér | Leitarspjald, kort og leiðsagnartengill í safninu |
+
+Próf: `python tests/nearby/favorites-browser.py`. Mynd með tilbúnum veitusvörum í hverjum flokki við 320/393/1024 px, myndlaus spjöld, vistun og fjarlæging, litur og ástand, tveir inngangar með sameiginlegri talningu, enduropnun og aðgangur. Napólí notar innbyggð matargögn, einangraða prufuferð og hermda geymslu. Prófaðir voru „Saga og uppruni“, „Hvar fæst þetta?“, upplýsingafellir, kort með hermdum kortahlut og slóð til Google Maps. Ytri leiðsögn, lifandi veitur og Safari á raun-iPhone bíða staðfestingar. Sjaldgæfar fróðleiksgreinar voru raktar í kóða. Kostnaðar- og dagatalsprófin í `python tests/cost/browser.py` og `git diff --check` stóðust.
+
+Afturköllun: loka má drögunum fyrir birtingu. Eftir samþykkta birtingu má afturkalla þetta breytingasett með sérstöku PR. Það breytir eingöngu birtingu, skráartilvísunum, prófum og skjölum. Vistuð atriði og auðkenni þurfa enga gagnavinnslu.
+
+Mynd í Napólí-skjáskoti: [Kos88, Pizza Margherita in Naples 2015](https://commons.wikimedia.org/wiki/File:Pizza_Margherita_in_Naples_2015.JPG), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), skorin í myndramma. Viðburðarmyndin er tilbúin prófmynd.
+
+Eldra safnið `node tests/nearby/browser-matrix.mjs http://127.0.0.1:8977/` stóðst 160 athuganir við 320/393/768/1280 px gegn staðbundnum prófþjóni.
+
 ## Myndheimildir og myndhæð í Áhugaverðum stöðum · 11. desember 2026
 
 Grunnur `764db810c35810239c4ef6aa6893b1f8189ceea9`. Breyting í nearby-photos.js, nearby-discovery.css og útgáfutilvísunum index.html.

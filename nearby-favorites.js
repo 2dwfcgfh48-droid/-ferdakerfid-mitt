@@ -10,7 +10,8 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
  filter.add(new Option('Allir flokkar',''));
  for(const [key,,name] of categories)filter.add(new Option(name,key));
  message.setAttribute('role','status');dialog.append(title,close,filter,message,list);document.body.append(dialog);
- const photos=window.NearbyPhotos?.mount({host:dialog});
+ const foodCredits=window.NearbyCulture?.photoList?.();if(foodCredits)list.before(foodCredits);
+ const photos=window.NearbyPhotos?.mount({host:dialog,addCredit:foodCredits?entry=>{foodCredits.querySelector('ul').append(entry);foodCredits.hidden=false}:undefined});
  let rows=new Map(), scope='', version=0, ready=false, loadId=0, error='';
  const pending=new Set(), stars=new WeakMap();
  const key=r=>JSON.stringify([r.category,r.item_key]);
@@ -50,7 +51,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
   const stable=stored?null:placeKey(category,snapshot);
   const r={category,item_key:stable||String(id),snapshot:stable?{...snapshot,providerId:String(id)}:snapshot};
   const b=node('button','','btn small nearby-star');
-  b.type='button';stars.set(b,r);paintStar(b,r);parent.append(b);
+  parent.classList.add('nearby-star-card');b.type='button';stars.set(b,r);paintStar(b,r);parent.append(b);
   const own=identity();b.onclick=()=>{if(own===identity())toggle(r)};
  }
  function paint(){
@@ -63,7 +64,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
   for(const b of [outer,inner])b.textContent='⭐ Geymt til seinna ('+(ready?rows.size:'…')+')';
   for(const b of host.querySelectorAll('.nearby-star')){const r=stars.get(b);if(r)paintStar(b,r)}
   if(!dialog.open)return;
-  photos?.reset();list.replaceChildren();message.textContent=error||(!ready?'Sæki safnið…':'');
+  photos?.reset();list.replaceChildren();if(foodCredits){foodCredits.querySelector('ul').replaceChildren();foodCredits.hidden=true;foodCredits.open=false}message.textContent=error||(!ready?'Sæki safnið…':'');
   for(const r of rows.values()){
    if(filter.value&&filter.value!==r.category)continue;
    const p=r.snapshot,card=node('article'),details=node('details'),summary=node('summary',p.name);
@@ -77,7 +78,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
     if(!p.referenceOnly)link('Leiðsögn í Google Maps ↗',navigation(p));
    }
    card.prepend(details);star(card,r.category,r.item_key,p,true);list.append(card);
-   if(!window.NearbyCulture?.savedFoodPicture?.(p,summary))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card);
+   if(!window.NearbyCulture?.savedFoodPicture?.(p,card,foodCredits))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card);
   }
   if(ready&&!list.children.length&&!error)message.textContent='Engin geymd atriði í þessu vali.';
  }
