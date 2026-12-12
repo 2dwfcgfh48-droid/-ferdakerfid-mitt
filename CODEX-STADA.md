@@ -1,3 +1,13 @@
+## Löng fróðleiksspjöld · 12. desember 2026
+
+Grunnur `a168660deb607386de38b780da04ed209b618602` eftir PR #18.
+
+Í Napólí → Kynntu þér áfangastaðinn → Vinsælir staðir getur löng frásögn teygt vinstri myndramma í mjóan renning. Í einstökum fróðleiksspjöldum með a.m.k. 300 stöfum í birtum megintexta situr myndin nú efst, með 16:9 viðmið, hámarkshæð 22 rem og sjálfstæðu plássi fyrir stjörnuna. Fyrirsögn og megintexti nýta breiddina fyrir neðan. Lengd lokaðrar sögu, heimilda og hnappa telur ekki með. Reglan nær líka til stakra náttúru-, matargerðar- og menningarfrásagna. Hún tekur aðeins pláss fyrir mynd þegar myndrammi er til staðar.
+
+Einangrað Chromium-próf fer í gegnum Uppgötva og raunverulega fellilista fyrir „Vinsælir staðir“ og „Náttúrustaðir við áfangastað“. Prófgögnin nota frumsaminn enskan texta, tilbúna mynd og hermd veitusvör. Prófið mælir mynd, stjörnu og textabreidd við 320/393/1024 px, langt og stutt spjald og myndlaust spjald. Eldri leitar-, myndheimilda- og safnpróf eru í sömu keyrslu. Skipanir: `python tests/nearby/favorites-browser.py` og `git diff --check`.
+
+Afturköllun fyrir birtingu er að loka drögunum. Eftir samþykkta birtingu má afturkalla þetta breytingasett í sérstöku PR. Breytingin er á framsetningu í nearby-culture.js og nearby-discovery.css og útgáfutilvísunum í index.html. Sannprófun á raun-iPhone með þeirri mynd og grein sem birtist Kristjáni bíður.
+
 ## Yfirferð draga #18 · 12. desember 2026
 
 Almenn þröng regla fyrir CC BY-SA 3.0 Unported í nearby-photos.js kemur í stað sérreglu við 1e02bb5. Xerse og P199 eru sjálfstæð prófdæmi. Myndaskrá, höfundur og leyfisslóð eru sannreynd fyrir hverja mynd. Sérmerkingar halda fyrri staðsetningu.

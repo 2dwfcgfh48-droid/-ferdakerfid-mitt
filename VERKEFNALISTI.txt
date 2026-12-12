@@ -3045,3 +3045,5 @@ Uppgötva — drög 10. desember 2026: stjarna í hægra horni leitarspjalda, my
 PR #15 · Áhugaverðir staðir: stærri mynd vinstra megin í 1,4:1 ramma. Prófað í Chromium við 320/393/1024 px.
 
 Uppgötva · sex flokkar: gul vistuð stjarna efst til hægri, mynd við vinstri brún og aðskildar myndheimildir í listum. Drög prófuð með einangruðum gögnum, sbr. CODEX-STADA.md.
+
+Kynntu þér áfangastaðinn og sambærileg fróðleiksspjöld · Mynd efst við langan megintexta. Drög og próf skráð í CODEX-STADA.md.

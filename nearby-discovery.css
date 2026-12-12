@@ -180,3 +180,11 @@
 
 .nearby-local-credit-body{overflow-wrap:anywhere;min-width:0;padding:0 .85rem .7rem;font-size:.9em;color:var(--text)}
 .nearby-local-credit-body a{color:var(--accent)}
+
+/* A long culture article gives the narrative the whole line below its photo. */
+.nearby-culture-body .nearby-long-narrative:has(>.nearby-photo-frame){display:block;padding-left:0}
+.nearby-culture-body .nearby-long-narrative>.nearby-photo-frame{position:static;width:100%;max-width:none;height:auto;aspect-ratio:16/9;max-height:22rem;margin-bottom:.65rem;border-radius:8px}
+.nearby-culture-body .nearby-long-narrative:has(>.nearby-star)>.nearby-photo-frame{width:calc(100% - 48px)}
+.nearby-culture-body .nearby-long-narrative>.nearby-food-copy,
+.nearby-culture-body .nearby-long-narrative:has(>.nearby-photo-frame)>h5{padding-right:0}
+.nearby-long-narrative:has(>.nearby-star):not(:has(>.nearby-photo-frame))>.nearby-food-copy>h5{min-height:44px;padding-right:48px}
