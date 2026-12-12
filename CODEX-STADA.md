@@ -1,3 +1,19 @@
+## Yfirferð draga #18 · 12. desember 2026
+
+Almenn þröng regla fyrir CC BY-SA 3.0 Unported í nearby-photos.js kemur í stað sérreglu við 1e02bb5. Xerse og P199 eru sjálfstæð prófdæmi. Myndaskrá, höfundur og leyfisslóð eru sannreynd fyrir hverja mynd. Sérmerkingar halda fyrri staðsetningu.
+
+## Myndheimild Xerse · 12. desember 2026
+
+Grunnur `5b4a051d29d71c6464d06ddd59f5856db5f964d9`. Framsetning í nearby-photos.js og nearby-discovery.css, skráartilvísanir í index.html.
+
+Í Áhugaverðum stöðum birtist mynd Xerse af Garibaldi í sama „Myndheimildir“ lista og aðrar samþykktar myndir. Færslan hefur sama vægi og aðrar myndheimildir og er aðgengileg með einum smelli á ⓘ undir efri „Sýna fleiri“. Fyrir CC BY-SA 3.0 Unported þarf nákvæma kanóníska leyfisslóð, samsvarandi staðfest Commons-lýsigögn, venjulegar eignunarlínur og ótvíræðan nafngreindan höfund með samsvarandi Commons-notandatengli. Óljós viðbótarfyrirmæli halda heimildinni við spjaldið. Við opnun hennar birtist textinn í sérstakri röð undir spjaldinu. Myndrammi og skurður haldast stöðug.
+
+[Frumskrá](https://commons.wikimedia.org/wiki/File:Garibaldi_Statua_Napoli_2011_C.jpg) og lýsigögn Commons staðfesta höfundinn Xerse, heitið Garibaldi Statua Napoli 2011 C, „Own work“ og CC BY-SA 3.0 Unported. Engin sérstök krafa um staðsetningu fannst þar. [Grein 4(c)](https://creativecommons.org/licenses/by-sa/3.0/legalcode#s4c) kveður á um nafngreiningu sem hæfir birtingarmiðlinum og sambærilegt vægi í sameiginlegri höfundaskrá. Uppruna-, höfundar- og leyfistenglar, heiti, tilkynningar og skurðmerking fylgja hér.
+
+Einangrað Chromium-próf fór í gegnum Uppgötva → Áhugaverðir staðir með tilbúnum myndbætum og lýsigögnum sem endurspegla frumskrána. Prófað við 320/393/1024 px, ásamt staðbundinni kröfu fyrir tvo tilgreinda höfunda, leyfisútgáfum 3.0 og 4.0, stjörnum og safni í öllum sex flokkum. Með staðbundinni kröfu mældist mynd fyrir og eftir opnun 108,8 × 205,2 px við 320 px, 135,8 × 132,0 px við 393 px og 240,0 × 95,4 px við 1024 px. Prófanir: `python tests/nearby/favorites-browser.py` og `git diff --check`.
+
+Skjáskot notar greinilega merkta tilbúna prufumynd. Á raun-iPhone bíður staðfestingar að heimildin opnist í efri listanum og að staðbundinn texti opnist án breytingar á myndramma í Safari. Fjöldi Garibaldi-niðurstaðna og val myndar eru utan breytingarinnar. Afturköllun fyrir birtingu er að loka drögunum; eftir samþykkta birtingu má afturkalla breytingasettið í sérstöku PR án gagnavinnslu.
+
 ## Þemalitur stjörnu · viðbót við drög #17
 
 Óvistuð stjarna notar sömu liti og venjulegur hnappur í þema appsins. Í Chromium mældist grunnurinn #102833 í cockpit og #f4f7f8 í ljósu þema. Fyllt gul stjarna á #243447 hefur birtuskil 9,39:1 í báðum. Napólí-prófið notar stílblað appsins og litastillingar frá applySettings. Skjáskot við 393 px sýna báðar stöður.
