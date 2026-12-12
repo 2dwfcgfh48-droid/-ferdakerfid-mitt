@@ -34,3 +34,7 @@ Windy Free heimilar tengla eða innfelldan spilara, takmarkar myndstærð og há
 Ólesnar frumheimildir í Library voru HUG-03/04 heildaryfirlit, heildarafhending, gildandi ákvarðanir (Library-eintak), útivistarsamþykkt, CODEX-HANDOFF.md, R189 ZIP, V34 notandastaðfesting og V37 API/UI. Bæði tilgreindu Hug-spjöllin og Vinnsluspjall 6 voru óaðgengileg. Ákvörðunarskráin í Git og frásögn Kristjáns voru tiltækar. Næsti verkpunktur er að bera manifest og plástur R189 og V37 saman við drögin þegar frumskrárnar berast, síðan prófa afmarkaða lifandi Windy-beiðni með staðfestum ókeypis aðgangi í einangrun. Framleiðsla er óbreytt.
 
 Afturköllun: loka óbirtum drögum. Ef þessar breytingar verða síðar samþykktar má slökkva á Windy-leit með óvirkri NEARBY_WINDY_FREE_CONFIRMED stillingu og afturkalla kóðann í sérstöku PR. Geymdar færslur nota fyrra snið og stöðuga heimildarsíðu. Engin gagnaeyðing fylgir.
+
+### Næsta lota á sömu grein
+
+Nýtt aðgengi: textalesari Library skilaði nú beint V37 API og UI, V34 skýrslu, HUG-heildaryfirliti, heildarafhendingu, ákvörðunarskrá, útivistarsamþykkt og CODEX-HANDOFF.md. V37 API staðfestir id-varaleið, staðsetningu, day-spilara og varasíðu með auðkenni. V37 UI mýkti röðun og leyfði alla niðurstöðuna. Handoff staðfestir átta slóðir miðað við eldri grunn. Næsti verkpunktur er að bera sjálfan plásturinn og v3-dæmið við núverandi kóða og prófa gegnum flísina. Enginn staðfestur ókeypis lykill er tiltækur í vinnuumhverfinu.
