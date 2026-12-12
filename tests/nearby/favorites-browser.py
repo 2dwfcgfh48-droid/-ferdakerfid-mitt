@@ -232,6 +232,54 @@ with sync_playwright() as pw:
     dishes.locator('article summary').first.click()
     expect(dishes.get_by_text('Heimild ↗').first).to_be_visible()
     expect(dishes.get_by_text('Sýna á korti')).to_have_count(0)
+    sample=("This fictional coastal landmark overlooks a sheltered harbour. "
+            "Visitors can follow the old stone walkway to a courtyard where the harbour wall meets the shore. "
+            "From the upper terrace the path turns inland through a small garden before returning to the water. "
+            "This passage was written for the layout test and describes an invented setting.")
+    for cat,long_text,has_photo in [('sights',True,True),('outdoors',True,True),('sights',False,True),('sights',True,False)]:
+        culture.reload()
+        culture.evaluate((root/'tests/nearby/narrative-fixture.js').read_text(),{
+            'category':cat,'passage':sample if long_text else sample.split('. ')[0]+'.','hasPhoto':has_photo})
+        culture.route('**/Narrative_fixture.png',lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#588a9e"/><path d="M0 140L76 83l82 38 65-55 97 60v54H0" fill="#295361"/><text x="16" y="160" fill="white">Tilbúin mynd</text></svg>'))
+        culture.locator('#open').click();culture.locator('[data-nearby-category='+cat+']').click()
+        culture.locator('.nearby-culture > summary').click()
+        section=culture.locator('.nearby-culture-section').filter(has=culture.get_by_text(
+            'Vinsælir staðir' if cat=='sights' else 'Náttúrustaðir við áfangastað',exact=True)).first
+        section.locator(':scope > summary').click(timeout=30000)
+        article=section.locator('.nearby-landmark-item').first
+        text=article.locator('.nearby-food-copy > .nearby-culture-original p[lang=en]')
+        expect(text).to_contain_text('fictional coastal landmark',timeout=30000)
+        expect(article.locator('.nearby-food-copy > .nearby-culture-original strong')).to_have_text('Á ensku')
+        expect(text).to_have_text(sample if long_text else sample.split('. ')[0]+'.')
+        expect(article.get_by_role('link',name='Texti: höfundar Wikipedia').first).to_have_attribute('href','https://en.wikipedia.org/w/index.php?oldid=903')
+        if cat=='sights':
+            history=article.locator('.nearby-food-detail').first
+            history.locator('summary').click();assert history.evaluate('e=>e.open')
+            history.locator('summary').click()
+        button=article.get_by_role('button',name='Afrita texta').first
+        button.click()
+        expect(article.locator('.nearby-culture-original [role=status]').first).to_contain_text(re.compile('afritaður|valinn'))
+        if has_photo:
+            credits=section.get_by_label('Myndheimildir',exact=True)
+            credits.click();expect(section.locator('.nearby-photo-sources li')).to_contain_text('Prufuhöfundur');credits.click()
+        for width in (320,393,1024):
+            culture.set_viewport_size({'width':width,'height':852})
+            frame=article.locator(':scope > .nearby-photo-frame')
+            if not has_photo:
+                expect(frame).to_have_count(0)
+                assert text.bounding_box()['width']>=article.bounding_box()['width']*.94
+                continue
+            expect(frame).to_be_visible(timeout=15000)
+            picture=frame.bounding_box();copy=text.bounding_box();box=article.bounding_box()
+            if long_text:
+                assert copy['y']>=picture['y']+picture['height'] and copy['width']>=box['width']*.94
+                assert picture['width']>box['width']*.75 and picture['height']<=picture['width']*9/16+1
+                star=article.locator(':scope > .nearby-star')
+                assert star.bounding_box()['x']>=picture['x']+picture['width']
+                star.click();expect(star).to_have_text('★');star.click()
+                if cat=='sights' and os.environ.get('NEARBY_CARD_SCREENSHOT'):
+                    article.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name(f'narrative-{width}.png'))
+            else:assert copy['x']>=picture['x']+picture['width']
     # Real search and photo rendering with isolated Commons and Wikidata responses.
     layout=device('first')
     title='Tónleikar og markaður í gamla leikhúsinu við höfnina'

@@ -424,6 +424,10 @@ function mount({host,addStar}){
   for(const record of sources)attribution.append(document.createTextNode(' · '),link(record.label,record.url));
   return attribution;
  }
+ // Count only the main narrative supplied by the renderer, before any disclosure text.
+ function markNarrative(card,text){
+  if(text?.length>=300)card.classList.add('nearby-long-narrative');
+ }
  function prose(row){
   const text=node('p',row.text);text.lang=row.original?'en':'is';
   const credit=sourceCredit(row.source,row.anchor,row.translated,row.sources);
@@ -783,6 +787,7 @@ function mount({host,addStar}){
      copy.append(link('Staðarheimild ↗','https://www.wikidata.org/wiki/'+place.id));
      card.append(copy);list.append(card);
      addStar?.(card,category,place.id,{name:title,...point,wikidata:place.id,source:'https://www.wikidata.org/wiki/'+place.id,description:description?.text});
+     markNarrative(card,description?.text);
      cardPhotos?.watch({wikidata:place.id,name:title,...point},card,card,place);
     }
     content.replaceChildren(node('p','Fróðleikur um staði innan 15 km frá miðju áfangastaðar.','notice'),list);
@@ -903,6 +908,7 @@ function mount({host,addStar}){
      if(!story&&!facts.length&&!heritage.length)dates.append(node('p','Heimildastaðfest saga á íslensku fannst ekki.','notice'));
      copy.append(dates,link('Staðarheimild',itemUrl));card.append(copy);list.append(card);
      addStar?.(card,category,place.id,{name:title,...point,wikidata:place.id,source:'https://www.wikidata.org/wiki/'+place.id,description:description?.text});
+     markNarrative(card,[(!description||description.original)&&localDescription,description?.text].filter(Boolean).join(' '));
      cardPhotos?.watch({wikidata:place.id,name:title,...point},card,card,place);
     }
     content.replaceChildren(cards.length?list:node('p','Staðfestir áhugaverðir staðir fundust ekki í heimildunum.','notice'));
@@ -986,7 +992,7 @@ function mount({host,addStar}){
   if(!shown)return false;detail.append(reviewLine(data.reviewed),node('p','Skráning á netseðli tryggir ekki framboð á komudegi. Staðfestið við staðinn.','notice'));return true;
  }
  function renderFoodItem(item,profile,photo){
-  const row=node('article',null,'nearby-food-item');if(photo)row.append(photo);
+  const row=node('article',null,'nearby-food-item');if(photo){row.append(photo);markNarrative(row,item.text)}
   const copy=node('div',null,'nearby-food-copy'),heading=node('h5'),source=link(item.title,sourceUrl(item.source.url));
   source.title='Heimild: '+item.source.label;source.setAttribute('aria-label',item.title+' — heimild: '+item.source.label);
   heading.append(source);copy.append(heading,node('p',item.text));row.append(copy);
@@ -1011,6 +1017,7 @@ function mount({host,addStar}){
   }
   block.append(link('Upprunatengsl í Wikidata ↗','https://www.wikidata.org/wiki/'+example.id));
   addStar?.(block,'food',example.id,{name:example.heading,description:example.text,subject:true,wikidata:example.id,source:'https://www.wikidata.org/wiki/'+example.id});
+  markNarrative(block,[...shown].join(' '));
   cardPhotos?.watchSubject(example.subject,example.heading,block);
   return block;
  }
@@ -1047,6 +1054,7 @@ function mount({host,addStar}){
    if(!row.subject)return;
    addStar?.(section,category,row.subject.id,{name:row.heading||row.source.title,wikidata:row.subject.id,subject:true,kind:category==='events'?'event':undefined,description:row.text,source:row.source.revision});
    const picture=node('div');section.append(picture);
+   markNarrative(section,row.text);
    cardPhotos?.watchSubject(row.subject,row.source.title,picture,category==='events'?'event':undefined);
   };
   for(let index=0;index<config.groups.length;index++){
