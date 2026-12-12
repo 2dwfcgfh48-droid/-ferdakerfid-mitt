@@ -30,7 +30,12 @@ function reviewedLinks(p){
     if(p.provider==='vienna_water')publicLinks.push(['Vínarborg · CC BY 4.0','https://www.data.gv.at/katalog/datasets/2ed52078-7e55-40ea-8036-0d89118a06f4']);
     if(p.provider==='brest_trails')publicLinks.push(['Brest Métropole · opin landupplýsingagögn','https://www.data.gouv.fr/datasets/les-donnees-geographiques-publiques-de-brest-metropole']);
     if(p.provider==='swiss_trails')publicLinks.push(['SchweizMobil · geo.admin.ch','https://www.geo.admin.ch/']);
-    if(p.provider==='windy')publicLinks.push(['Webcams provided by Windy.com','https://www.windy.com/']);
+    if(p.provider==='windy'){
+     if(p.hasStill)publicLinks.push(['Kyrrmynd hjá Windy ↗',p.source]);
+     if(p.dayPlayer)publicLinks.push(['24 klst. tímaruna ↗',p.dayPlayer]);
+     if(p.livePlayer)publicLinks.push(['LIVE-spilari hjá Windy ↗',p.livePlayer]);
+     publicLinks.push(['Webcams provided by windy.com','https://www.windy.com/'],['add new webcam','https://www.windy.com/webcams/add']);
+    }
     if(p.provider==='opentripmap')publicLinks.push(['OpenTripMap','https://opentripmap.com/']);
  return publicLinks;
 }
@@ -84,6 +89,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  function addCredit(entry){creditList.append(entry);credits.hidden=false}
  const list=node('div',null,'nearby-results');host.append(list);
  const more=node('button','Sýna fleiri','btn small nearby-more');more.type='button';more.hidden=true;host.append(more);
+ const windyAttr=node('p',null,'notice nearby-windy-credit');windyAttr.hidden=true;host.append(windyAttr);
  const attr=node('p',null,'notice nearby-attribution');for(const [text,url] of [['Powered by Geoapify','https://www.geoapify.com/'],['© OpenStreetMap contributors','https://www.openstreetmap.org/copyright']]){const a=node('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';attr.append(a,document.createTextNode(' '))}attr.hidden=true;host.append(attr);
  function syncMore(){moreTop.hidden=more.hidden;moreTop.disabled=more.disabled;moreTop.textContent=more.textContent}
  function describe(){const stop=select.selectedOptions[0];summary.textContent=(stop?.textContent||'Áfangastaður óvalinn')+' · Radíus: '+radius.value+' km';radiusValue.value=radius.value+' km';radius.setAttribute('aria-valuetext',radius.value+' km')}
@@ -95,7 +101,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  function view(key){const chosen=categories.find(c=>c[0]===key);heading.textContent=chosen?chosen[1]+' '+chosen[2]:'🧭 Uppgötva nágrennið';back.hidden=!chosen;summary.hidden=!chosen;form.hidden=!!chosen;radiusSlot.hidden=!chosen;const radiusParent=chosen?radiusSlot:form;if(radiusLabel.parentElement!==radiusParent)radiusParent.append(radiusLabel);grid.hidden=!!chosen;modeLabel.hidden=!chosen;dates.hidden=!reviewed||key!=='events';buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.nearbyCategory===key)));paintFilters();describe();syncCulture(key)}
  function syncCulture(key=category){const ctx=context(),stop=select.value==='gps'?null:(ctx.stops||[]).find(s=>s.id===select.value);culture?.show(key,stop,JSON.stringify([ctx.owner,ctx.tripId]))}
  function home(message){const previous=category;category=null;subtype='all';cuisines=[];cuisineInputs.forEach(x=>x.checked=false);cuisinePanel.open=false;invalidate();view(null);status.textContent=message||'Veldu flokk til að leita í nágrenninu.';return buttons.find(b=>b.dataset.nearbyCategory===previous)}
- function invalidate(){photos?.reset();creditList.replaceChildren();credits.open=false;credits.hidden=true;version++;controller?.abort();controller=null;busy=false;nextOffset=null;retry=false;more.hidden=true;more.disabled=false;more.textContent='Sýna fleiri';syncMore();results=[];list.replaceChildren();clearPoints();attr.hidden=true;host.removeAttribute('aria-busy')}
+ function invalidate(){photos?.reset();creditList.replaceChildren();credits.open=false;credits.hidden=true;version++;controller?.abort();controller=null;busy=false;nextOffset=null;retry=false;more.hidden=true;more.disabled=false;more.textContent='Sýna fleiri';syncMore();results=[];list.replaceChildren();clearPoints();windyAttr.hidden=true;attr.hidden=true;host.removeAttribute('aria-busy')}
  function refresh(){const ctx=context();lastStopId=ctx.stopId;manualCenter=false;const stops=ctx.stops||[];select.replaceChildren();for(const s of stops){const o=node('option',s.label||s.name);o.value=s.id;o.disabled=!point(s);select.append(o)}
   if(gps){const o=node('option','Núverandi staðsetning');o.value='gps';select.append(o);select.value='gps'}else if(stops.some(s=>s.id===ctx.stopId))select.value=ctx.stopId;else{const first=stops.find(s=>point(s));if(first)select.value=first.id}
   contextKey=JSON.stringify([ctx.owner,ctx.tripId,stops.map(s=>[s.id,s.latitude,s.longitude])]);describe();status.textContent=stops.some(point)||gps?'Veldu flokk til að leita í nágrenninu.':'Veldu staðsetningu áfangastaðar eða notaðu núverandi staðsetningu.';
@@ -126,7 +132,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
   const publicQuery={category:key,subtype:expected.subtype,radiusKm:expected.radiusKm,
        start:startDay.value,end:endDay.value,country:String(stop.country_code||'').toUpperCase(),
        center:select.value==='gps'?null:center,distanceTo:target=>distanceMeters(center,target)};
-  if(requestSupplement&&['events','outdoors'].includes(key)){
+  if(requestSupplement&&['events','outdoors','webcams'].includes(key)){
    publicQuery.supplementOwner=ctx.owner;
    publicQuery.supplementTrip=ctx.tripId;
    publicQuery.requestSupplement=requestSupplement;
@@ -173,6 +179,12 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
    nextOffset=page?.has_more?page.next_offset:null;retry=false;more.hidden=nextOffset===null;
    showPoints(results,false);attr.hidden=!!usesReviewed&&!results.some(p=>p.provider?.startsWith('geoapify_'));
    if(usesReviewed){
+    if(results.some(p=>p.provider==='windy')){
+     windyAttr.hidden=false;windyAttr.replaceChildren();
+     for(const [label,url] of [['Webcams provided by windy.com','https://www.windy.com/'],['add new webcam','https://www.windy.com/webcams/add']]){
+      const a=node('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';windyAttr.append(a,document.createTextNode(' '));
+     }
+    }
     status.textContent=results.length?'Færslur með heimild: '+results.length+'. Listinn er ekki tæmandi.'
       :data.expired?'Yfirferð gagna fyrir þessa leit er útrunnin.':'Engar yfirfarnar færslur fyrir þessa leit.';
     if(results.length&&data.expired)status.textContent+=' Eldri færslum var sleppt.';
@@ -195,7 +207,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  function addResult(p,center,usesReviewed){const card=node('article',null,'nearby-result');card.dataset.nearbyResult=p.id;const details=node('details'),overview=node('summary',null,'nearby-result-overview'),body=node('div',null,'nearby-result-details');const copy=node('span',null,'nearby-result-copy');copy.append(node('strong',p.name));overview.append(copy);
     const publicKind=usesReviewed?(listingDetails[p.detailKind]||reviewedKinds[p.kind]):null;
     const trailReference=usesReviewed&&['wiki_trails','swiss_trails','brest_trails'].includes(p.provider);
-    const km=Number.isFinite(p.distance_m)?(p.distance_m<1000?p.distance_m+' m':(p.distance_m/1000).toLocaleString('is-IS',{maximumFractionDigits:1})+' km'):'';const meta=[km?km+' frá leitarmiðju':'',publicKind||kind(p)].filter(Boolean).join(' · ');if(meta)copy.append(node('span',meta,'notice'));
+    const km=Number.isFinite(p.distance_m)?(p.distance_m<1000?p.distance_m+' m':(p.distance_m/1000).toLocaleString('is-IS',{maximumFractionDigits:1})+' km'):'';const meta=[km?km+' frá leitarmiðju':'',publicKind||kind(p),p.view].filter(Boolean).join(' · ');if(meta)copy.append(node('span',meta,'notice'));
     details.append(overview,body);card.append(details);
     const source=safe(p.source)||safe(p.website);
     const days=Array.isArray(p.dates)&&p.dates.length?[...p.dates].sort():p.range;
@@ -239,7 +251,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
       }
      }).catch(()=>{});
     }
-    photos?.watch({...p,lookup:true,knowledgeCategory:category},overview,card,undefined,actions);return card;
+    if(p.provider!=='windy')photos?.watch({...p,lookup:true,knowledgeCategory:category},overview,card,undefined,actions);return card;
  }
  function reset(){culture?.reset();opened=false;gps=null;home();host.hidden=true;button.setAttribute('aria-expanded','false')}
  function open(){favorites?.refresh();opened=true;host.hidden=false;button.setAttribute('aria-expanded','true');refresh();view(null);close.focus({preventScroll:true})}

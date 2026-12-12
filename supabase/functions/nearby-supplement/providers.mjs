@@ -69,6 +69,7 @@ function extent(q, radius = q.radius) {
 }
 
 export function sources(q) {
+  if (q.category === "webcams") return ["windy"];
   const close = (country, lat, lon) =>
     q.country === country && metres(q.lat, q.lon, lat, lon) <= q.radius + 20000;
   if (q.category === "outdoors") {
@@ -107,6 +108,10 @@ export const group = (provider) =>
     : provider;
 
 export function endpoint(provider, q) {
+  if (provider === "windy") return link("https://api.windy.com/webcams/api/v3/webcams", {
+    nearby: [q.lat, q.lon, Math.ceil(q.radius / 1000)].join(","),
+    limit: "50", include: "location,categories,images,urls,player", lang: "en",
+  });
   const circle = [q.lon, q.lat, q.radius].join(",");
   if (geo[provider]) {
     return link("https://api.geoapify.com/v2/places", {
@@ -398,8 +403,42 @@ function trail(provider, row, q) {
   };
 }
 
+function windyCamera(row) {
+  const id = row.webcamId;
+  if (!Number.isSafeInteger(id) || id <= 0 || row.status !== "active") return null;
+  const detail = new URL(row.urls.detail);
+  if (detail.protocol !== "https:" || !["www.windy.com", "windy.com"].includes(detail.host) ||
+      detail.username || detail.password || detail.pathname.match(/^\/webcams\/(\d+)(?:\/|$)/)?.[1] !== String(id)) return null;
+  const source = "https://www.windy.com/webcams/" + id;
+  const tags = (Array.isArray(row.categories) ? row.categories : []).map(c => c.id);
+  const words = [row.title, ...tags].join(" ").toLowerCase();
+  const views = [
+    ["Gamli bær", /old town|historic cent(?:re|er)|altstadt/],
+    ["Kennileiti", /landmark|monument|castle|cathedral/],
+    ["Vatn / höfn", /harbou?r|marina|lake|beach|coast|river|sea\b/],
+    ["Náttúra", /mountain|landscape|nature|valley|forest/],
+    ["Borgaryfirlit", /panorama|skyline|cityscape|city overview/],
+  ];
+  function player(value) {
+    if (!value) return null;
+    try {
+      const url = new URL(value);
+      if (url.protocol === "https:" && ["player.windy.com","webcams.windy.com","embed.windy.com"].includes(url.host) &&
+          !url.username && !url.password && !url.search && !url.hash) return url.href;
+    } catch { /* Optional player data. */ }
+    return null;
+  }
+  return {
+    name: row.title, kind: "webcam", country: row.location.country_code || row.location.countryCode || "",
+    point: [row.location.longitude,row.location.latitude], source,
+    view: views.find(([,pattern]) => pattern.test(words))?.[0] || "Önnur sýn",
+    hasStill: Boolean(row.images?.current?.preview || row.images?.current?.icon),
+    dayPlayer: player(row.player?.day), livePlayer: player(row.player?.live),
+  };
+}
+
 export async function normalize(provider, payload, q) {
-  const rows = geo[provider] || provider === "brest_trails"
+  const rows = provider === "windy" ? payload?.webcams : geo[provider] || provider === "brest_trails"
     ? payload?.features
     : provider === "helsinki_events"
     ? payload?.data
@@ -415,7 +454,7 @@ export async function normalize(provider, payload, q) {
     if (!row || typeof row !== "object") continue;
     let item;
     try {
-      item = geo[provider]
+      item = provider === "windy" ? windyCamera(row) : geo[provider]
         ? place(provider, row, q)
         : provider === "brussels_markets"
         ? market(row)
@@ -452,7 +491,7 @@ export async function normalize(provider, payload, q) {
     });
   }
   const selected = [...all.values()].sort((a, b) => a.distance - b.distance)
-    .slice(0, 25);
+    .slice(0, provider === "windy" ? 50 : 25);
   const items = await Promise.all(selected.map(async ({ item }) => {
     const bytes = new TextEncoder().encode(
       JSON.stringify([item.kind, item.source, item.dates]),

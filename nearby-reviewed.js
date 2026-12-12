@@ -195,6 +195,12 @@
         dates, range, marketDays, lengthKm: Number.isFinite(row.lengthKm) && row.lengthKm > 0 ? row.lengthKm : null,
         distance, provider: generated ? row.provider : null, stale: row.stale === true,
         listsLive: row.listsLive === true,
+        ...(row.provider === 'windy' ? {
+          view: ['Gamli bær','Kennileiti','Vatn / höfn','Náttúra','Borgaryfirlit'].includes(row.view) ? row.view : 'Önnur sýn',
+          hasStill: row.hasStill === true,
+          dayPlayer: sourceUrl(row.dayPlayer,['player.windy.com','embed.windy.com','webcams.windy.com']),
+          livePlayer: sourceUrl(row.livePlayer,['player.windy.com','embed.windy.com','webcams.windy.com']),
+        } : {}),
         detailKind: generated && Object.hasOwn(detailKinds, row.provider) &&
           detailKinds[row.provider].includes(row.detailKind) ? row.detailKind : null,
         publisher: row.provider === 'openagenda' ? row.publisher : null,
@@ -295,7 +301,7 @@
       const retryable = statuses.some(status => ['pending', 'network_error', 'invalid_response', 'invalid_items'].includes(status) ||
         /^http_5\d\d$/.test(status));
       const utcDay = new Date().toISOString().slice(0, 10);
-      return {...select(live, query, utcDay, true), partial, quotaLimited, retryable,
+      return {...select(live, query, utcDay, true), unavailable:query.category==='webcams' && live.feeds?.windy==='free_key_unconfirmed', partial, quotaLimited, retryable,
         calendarAvailable: live.calendarAvailable === true};
     })());
     if (hasSnapshots) jobs.push(load(generatedUrl, signal).then(data => select(data, query, day, true)));
@@ -317,9 +323,10 @@
         }
       }
     }
-    results.sort((a, b) => a.distance - b.distance || a.id.localeCompare(b.id));
+    const categoryRank = row => Number(query.category === 'webcams' && row.view === 'Önnur sýn');
+    results.sort((a, b) => (categoryRank(a)-categoryRank(b)) || a.distance - b.distance || a.id.localeCompare(b.id));
     const missing = catalogs.some(result => result.status === 'rejected');
-    return {results, expired: available.some(catalog => catalog.expired),
+    return {results, unavailable:!results.length && available.every(catalog=>catalog.unavailable), expired: available.some(catalog => catalog.expired),
       calendarAvailable: available.some(catalog => catalog.calendarAvailable) ||
         results.some(row => row.kind === 'event'),
       partial: missing || available.some(catalog => catalog.partial),

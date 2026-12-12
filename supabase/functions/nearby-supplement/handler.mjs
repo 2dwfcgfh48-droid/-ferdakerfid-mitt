@@ -48,7 +48,7 @@ function query(body, now) {
   } = body || {};
   if (
     typeof trip_id !== "string" || !uuid.test(trip_id) ||
-    !["events", "outdoors"].includes(category) ||
+    !["events", "outdoors", "webcams"].includes(category) ||
     !["all", ...(category === "events" ? ["event", "market"] : [])].includes(
       subtype,
     ) ||
@@ -96,6 +96,7 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
   const base = env("SUPABASE_URL");
   const anon = env("SUPABASE_ANON_KEY");
   const service = env("SUPABASE_SERVICE_ROLE_KEY");
+  const windyKey = env("NEARBY_WINDY_FREE_CONFIRMED") === "1" ? env("WINDY_API_KEY") : "";
   const geoKey = env("NEARBY_GEOAPIFY_FREE_CONFIRMED") === "1"
     ? env("GEOAPIFY_API_KEY")
     : "";
@@ -136,7 +137,7 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
 
   async function lookup(provider, q) {
     const p_group = group(provider);
-    if (p_group === "geoapify" && !geoKey) {
+    if ((p_group === "geoapify" && !geoKey) || (provider === "windy" && !windyKey)) {
       return { status: "free_key_unconfirmed", items: [] };
     }
     const isEvent = provider.endsWith("_events");
@@ -173,7 +174,7 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
       const response = await fetcher(url, {
         redirect: "error",
         signal: AbortSignal.timeout(3800),
-        headers: { Accept: "application/json" },
+        headers: { Accept: "application/json", ...(provider === "windy" ? {"x-windy-api-key":windyKey} : {}) },
       });
       if (!response.ok) {
         result.status = "http_" + response.status;
@@ -190,8 +191,8 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
         ...args,
         p_status: result.status,
         p_items: result.items,
-        p_fresh: result.status === "empty" ? 600 : isEvent ? 1800 : 10800,
-        p_expire: isEvent ? 7200 : 14400,
+        p_fresh: provider === "windy" ? 300 : result.status === "empty" ? 600 : isEvent ? 1800 : 10800,
+        p_expire: provider === "windy" ? 900 : isEvent ? 7200 : 14400,
         p_retry: retry,
       });
     } catch {
