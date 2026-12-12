@@ -3043,3 +3043,5 @@ Kóðacommit b23509318d9258f4b28b1ef7a64e55ad4ddb591d. Einangruð vafra- og gagn
 Uppgötva — drög 10. desember 2026: stjarna í hægra horni leitarspjalda, myndflötur vinstra megin á viðburðum og mörkuðum, eitt ⓘ undir efri „Sýna fleiri“ opnar sameiginlegan lista „Myndheimildir“ fyrir viðeigandi myndleyfi. Chromium-próf við 320/393/1024 px staðfest. Raun-iPhone-próf nýs útlits bíður. Sjá CODEX-STADA.md.
 
 PR #15 · Áhugaverðir staðir: stærri mynd vinstra megin í 1,4:1 ramma. Prófað í Chromium við 320/393/1024 px.
+
+Uppgötva · sex flokkar: gul vistuð stjarna efst til hægri, mynd við vinstri brún og aðskildar myndheimildir í listum. Drög prófuð með einangruðum gögnum, sbr. CODEX-STADA.md.

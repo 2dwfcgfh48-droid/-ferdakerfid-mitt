@@ -18,6 +18,7 @@ const supabase={from(table){
 }};
 """)
 app = app.replace('\ninit();', """
+window.testTheme=theme=>applySettings({theme});
 window.maplibregl={Marker:class{setLngLat(){return this}addTo(){return this}remove(){}}};
 state.map={easeTo:options=>window.focusedPoint=options.center};
 window.switchFixture=trip=>{
@@ -97,7 +98,7 @@ with sync_playwright() as pw:
     back(first)
     for cat in categories:
         if cat=='food':continue
-        open_results(first,cat).click();back(first)
+        b=open_results(first,cat);b.click();expect(b).to_have_css('color','rgb(255, 220, 66)');b.click();expect(b).to_have_attribute('aria-pressed','false');b.click();back(first)
     for btn in (inner(first),outer(first)):expect(btn).to_have_text('⭐ Geymt til seinna (6)')
     first.evaluate('variant=2')
     expect(open_results(first,'events')).to_have_text('★')
@@ -109,7 +110,7 @@ with sync_playwright() as pw:
     for cat in categories:
         d.locator('select').select_option(cat)
         expect(d.locator('article')).to_have_count(2 if cat=='events' else 1)
-    d.locator('summary').click()
+    d.locator('article summary').click()
     expect(d.get_by_text('Sýna á korti')).to_be_visible()
     expect(d.get_by_text('Heimild ↗')).to_have_count(0)
     assert d.bounding_box()['width']<=393
@@ -169,6 +170,8 @@ with sync_playwright() as pw:
         if path=='':
             html=(root/'tests/nearby/device.html').read_text().replace('<script src="./nearby-discovery.js">',
                 '<script src="./nearby-favorites.js"></script><script src="./nearby-discovery.js">')
+            style=re.search(r'<style>.*?</style>',app,re.S).group()
+            html=html.replace('<link rel="stylesheet"',style+'<link rel="stylesheet"',1)
             return req.fulfill(content_type='text/html',body=html)
         if path=='device.js':
             js=(root/'tests/nearby/device.js').read_text().replace('host:panel,', """host:panel,
@@ -182,11 +185,50 @@ with sync_playwright() as pw:
     culture.locator('#open').click();culture.locator('[data-nearby-category=food]').click()
     culture.locator('.nearby-culture > summary').click()
     for group in culture.locator('.nearby-food-section').first, culture.locator('.nearby-food-section').nth(1):
-        group.locator('.nearby-food-item > .nearby-star').first.click()
+        b=group.locator('.nearby-food-item > .nearby-star').first
+        b.click();expect(b).to_have_css('color','rgb(255, 220, 66)')
+        b.click();expect(b).to_have_attribute('aria-pressed','false');b.click()
+    item=culture.locator('.nearby-food-item').first
+    toggle=item.locator(':scope > .nearby-star')
+    for theme in ('light','cockpit'):
+        first.evaluate('t=>testTheme(t)',theme)
+        palette=first.evaluate('()=>[document.documentElement.style.cssText,document.body.className]')
+        culture.evaluate('([vars,classes])=>{document.documentElement.style.cssText=vars;document.body.className=classes}',palette)
+        toggle.click()
+        expect(toggle).to_have_text('☆')
+        neutral={'light':'rgb(244, 247, 248)','cockpit':'rgb(16, 40, 51)'}[theme]
+        expect(toggle).to_have_css('background-color',neutral)
+        expect(toggle).to_have_css('color','rgb(237, 245, 247)' if theme=='cockpit' else 'rgb(18, 35, 44)')
+        if theme=='cockpit':
+            assert max(map(int,re.findall(r'\d+',neutral)[:3]))<128
+            if os.environ.get('NEARBY_CARD_SCREENSHOT'):
+                item.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('napoli-ovistad.png'))
+        toggle.click()
+        expect(toggle).to_have_css('color','rgb(255, 220, 66)')
+        expect(toggle).to_have_css('background-color','rgb(36, 52, 71)')
+        box=toggle.bounding_box();assert box['width']==44 and box['height']==44
+    for width in (320,393,1024):
+        culture.set_viewport_size({'width':width,'height':852})
+        photo=item.locator('img').bounding_box();box=item.bounding_box()
+        assert abs(photo['x']-box['x'])<2 and abs(photo['height']-box['height'])<=2
+        expect(item.locator(':scope > .nearby-star')).to_have_css('color','rgb(255, 220, 66)')
+        notices=culture.locator('.nearby-food-section').first.locator('.nearby-list-credits')
+        notices.locator('summary').click();expect(notices.locator('li').first).to_be_visible();notices.locator('summary').click()
+        for detail in item.locator('.nearby-food-detail').all():
+            detail.locator('summary').click();assert detail.evaluate('e=>e.open');detail.locator('summary').click()
+        if width==393 and os.environ.get('NEARBY_CARD_SCREENSHOT'):
+            item.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('napoli-rettur.png'))
     culture.locator('#open + button').click()
     dishes=collection(culture)
     expect(dishes.locator('article')).to_have_count(2)
-    expect(dishes.locator('img').first).to_be_visible()
+    expect(dishes.locator('article img').first).to_be_visible()
+    dishes.get_by_label('Myndheimildir',exact=True).click()
+    expect(dishes.locator('.nearby-list-credits li')).to_have_count(2)
+    expect(dishes.locator('.nearby-list-credits')).to_contain_text('Kos88')
+    dishes.get_by_label('Myndheimildir',exact=True).click()
+    saved=dishes.locator('article').first
+    assert abs(saved.locator('img').bounding_box()['height']-saved.bounding_box()['height'])<=2
+    expect(saved.locator('.nearby-star')).to_have_css('color','rgb(255, 220, 66)')
     dishes.locator('article summary').first.click()
     expect(dishes.get_by_text('Heimild ↗').first).to_be_visible()
     expect(dishes.get_by_text('Sýna á korti')).to_have_count(0)
@@ -351,6 +393,20 @@ with sync_playwright() as pw:
         print(f'{width}px with inline credit: photo {image_height:.1f}px / card {card_height:.1f}px')
     for label in ('Powered by Geoapify','© OpenStreetMap contributors'):
         expect(layout.get_by_role('link',name=label)).to_be_visible()
+    extra_credit=False
+    license='https://creativecommons.org/licenses/by-sa/4.0/'
+    for cat in categories:
+        layout.reload();layout.evaluate(sight_fixture,sight_title)
+        layout.locator('#nearbyOpenBtn').click();open_results(layout,cat)
+        expect(hall.locator('img')).to_be_visible()
+        expect(info).to_be_visible()
+        for width in (320,393,1024):
+            layout.set_viewport_size({'width':width,'height':852})
+            box=hall.bounding_box();pic=hall.locator('img').bounding_box()
+            assert abs(pic['x']-box['x'])<=2 and abs(pic['height']-box['height'])<=2
+        if star.get_attribute('aria-pressed')=='true':star.click()
+        star.click();expect(star).to_have_css('color','rgb(255, 220, 66)')
+        star.click();expect(star).to_have_text('☆')
     print('Search cards, independent controls, photo bounds and attribution passed at 320, 393 and 1024 px.')
     browser.close()
 print('393 px, six categories, both counters, filtering, two clients, reopen, trip switch, event identity, removals and denied access passed.')
