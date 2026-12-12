@@ -263,6 +263,12 @@ with sync_playwright() as pw:
             page['title']='File:Garibaldi Statua Napoli 2011 C.jpg'
             meta=page['imageinfo'][0]['extmetadata']
             meta.update(Artist={'value':'<a href="//commons.wikimedia.org/w/index.php?title=User:Xerse&amp;action=edit&amp;redlink=1">Xerse</a>'},Credit={'value':'Own work'},LicenseShortName={'value':'CC BY-SA 3.0'},ObjectName={'value':'Garibaldi Statua Napoli 2011 C'})
+            meta.update(License={'value':'cc-by-sa-3.0'},UsageTerms={'value':'Creative Commons Attribution-Share Alike 3.0'},AttributionRequired={'value':'true'})
+            if garibaldi in ('lake','unknown','other','ported'):
+                page['title']='File:Lake on the Mountain.JPG'
+                meta.update(Artist={'value':'<a href="//commons.wikimedia.org/wiki/User:P199">P199</a>'},ObjectName={'value':'Lake on the Mountain'})
+                if garibaldi=='unknown':meta['UsageTerms']={'value':'Refer to the separate terms supplied by the photographer.'}
+                if garibaldi=='other':meta['LicenseShortName']={'value':'CC BY 3.0'}
             if garibaldi=='local':
                 meta.update(Artist={'value':'Xerse / Prufuhöfundur'},Attribution={'value':'Display both names beside the photograph.'})
         r.fulfill(json={'entities':{'M42':{'id':'M42','type':'mediainfo'}}} if 'wbgetentities' in r.request.url else {'query':{'pages':[page]}})
@@ -433,6 +439,42 @@ with sync_playwright() as pw:
             assert (before['width'],before['height'])==(after['width'],after['height'])
             if local: print(f"Local credit at {width}px: {after['width']:.1f} × {after['height']:.1f}px before and after")
             disclosure.click()
+    source='https://commons.wikimedia.org/wiki/File:Lake_on_the_Mountain.JPG'
+    entity['claims']['P18']=claim('Lake on the Mountain.JPG')
+    entity['labels']['is']['value']='Lake on the Mountain'
+    for garibaldi in ('lake','unknown','other','ported'):
+        license={'other':'https://creativecommons.org/licenses/by/3.0/','ported':'https://creativecommons.org/licenses/by-sa/3.0/de/'}.get(garibaldi,'https://creativecommons.org/licenses/by-sa/3.0/')
+        layout.reload();layout.evaluate(sight_fixture,'Lake on the Mountain')
+        layout.locator('#nearbyOpenBtn').click()
+        if garibaldi=='ported':
+            # A depiction search follows rejection of the primary file by the validator.
+            with layout.expect_request(lambda r:'srsearch=' in r.url):
+                open_results(layout,'sights')
+            expect(hall.locator('img')).to_have_count(0);expect(info).to_be_hidden()
+            continue
+        open_results(layout,'sights')
+        if garibaldi=='lake':
+            info.click()
+            expect(sources.get_by_role('link',name='P199')).to_have_attribute('href','https://commons.wikimedia.org/wiki/User:P199')
+            expect(sources.get_by_role('link',name='Lake on the Mountain')).to_have_attribute('href',source)
+        else:
+            local_summary=hall.locator('.nearby-photo-credit>summary')
+            local_summary.click();panel=layout.locator('.nearby-results > .nearby-local-credit-body')
+            expect(panel).to_be_visible()
+            assert abs(panel.bounding_box()['width']-hall.bounding_box()['width'])<2
+            if garibaldi=='unknown':
+                expect(panel).to_contain_text('separate terms')
+                if star.get_attribute('aria-pressed')=='false':star.click()
+                outer(layout).click();saved=collection(layout)
+                saved.locator('select').select_option('sights')
+                saved_card=saved.locator('article').filter(has_text='Lake on the Mountain').first
+                expect(saved.locator('.nearby-local-credit-body')).to_have_count(1)
+                saved_card.locator('.nearby-photo-credit>summary').press('Enter')
+                expect(saved.locator('.nearby-local-credit-body:visible')).to_have_count(1)
+                saved.locator('select').select_option('events')
+                expect(saved.locator('.nearby-local-credit-body')).to_have_count(0)
+                saved.get_by_text('Loka',exact=True).click()
+        back(layout);expect(layout.locator('.nearby-results > .nearby-local-credit-body')).to_have_count(0)
     garibaldi=False
     source='https://commons.wikimedia.org/wiki/File:Fixture.png'
     entity['claims']['P18']=claim('Fixture.png')

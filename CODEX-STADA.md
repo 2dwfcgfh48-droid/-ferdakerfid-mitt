@@ -1,8 +1,12 @@
+## Yfirferð draga #18 · 12. desember 2026
+
+Almenn þröng regla fyrir CC BY-SA 3.0 Unported í nearby-photos.js kemur í stað sérreglu við 1e02bb5. Xerse og P199 eru sjálfstæð prófdæmi. Myndaskrá, höfundur og leyfisslóð eru sannreynd fyrir hverja mynd. Sérmerkingar halda fyrri staðsetningu.
+
 ## Myndheimild Xerse · 12. desember 2026
 
 Grunnur `5b4a051d29d71c6464d06ddd59f5856db5f964d9`. Framsetning í nearby-photos.js og nearby-discovery.css, skráartilvísanir í index.html.
 
-Í Áhugaverðum stöðum birtist mynd Xerse af Garibaldi í sama „Myndheimildir“ lista og aðrar samþykktar myndir. Færslan hefur sama vægi og aðrar myndheimildir og er aðgengileg með einum smelli á ⓘ undir efri „Sýna fleiri“. Undantekningin nær til nákvæms Commons-skráartengils, höfundarins Xerse og staðfests CC BY-SA 3.0, ásamt fyrri athugunum á aukamerkingum. Aðrar 3.0 skrár fá áfram staðbundna merkingu. Við opnun hennar birtist textinn í sérstakri röð undir spjaldinu. Myndrammi og skurður haldast stöðug.
+Í Áhugaverðum stöðum birtist mynd Xerse af Garibaldi í sama „Myndheimildir“ lista og aðrar samþykktar myndir. Færslan hefur sama vægi og aðrar myndheimildir og er aðgengileg með einum smelli á ⓘ undir efri „Sýna fleiri“. Fyrir CC BY-SA 3.0 Unported þarf nákvæma kanóníska leyfisslóð, samsvarandi staðfest Commons-lýsigögn, venjulegar eignunarlínur og ótvíræðan nafngreindan höfund með samsvarandi Commons-notandatengli. Óljós viðbótarfyrirmæli halda heimildinni við spjaldið. Við opnun hennar birtist textinn í sérstakri röð undir spjaldinu. Myndrammi og skurður haldast stöðug.
 
 [Frumskrá](https://commons.wikimedia.org/wiki/File:Garibaldi_Statua_Napoli_2011_C.jpg) og lýsigögn Commons staðfesta höfundinn Xerse, heitið Garibaldi Statua Napoli 2011 C, „Own work“ og CC BY-SA 3.0 Unported. Engin sérstök krafa um staðsetningu fannst þar. [Grein 4(c)](https://creativecommons.org/licenses/by-sa/3.0/legalcode#s4c) kveður á um nafngreiningu sem hæfir birtingarmiðlinum og sambærilegt vægi í sameiginlegri höfundaskrá. Uppruna-, höfundar- og leyfistenglar, heiti, tilkynningar og skurðmerking fylgja hér.
 

@@ -85,6 +85,15 @@ function ordinaryCredit(raw,author,license,links){
  for(const [,label] of links)if(/^(?:www\.)?[a-z0-9.-]+\.[a-z]{2,}$/i.test(label))rest=rest.replace(label,'');
  return /^[\s(),./·–—-]*$/.test(rest);
 }
+function linkedCommonsAuthor(raw,author){
+ const links=creditLinks([raw]);
+ if(!author||text(raw)!==author||links.length!==1||links[0][1]!==author)return false;
+ const url=new URL(links[0][0]);
+ if(url.hostname!=='commons.wikimedia.org')return false;
+ const user='User:'+author.replaceAll(' ','_');
+ return url.pathname==='/wiki/'+user||
+  (url.pathname==='/w/index.php'&&url.searchParams.get('title')===user);
+}
 function metadata(data,file){
  const pages=data?.query?.pages;if(!Array.isArray(pages)||pages.length!==1)return null;
  const p=pages[0],i=p.imageinfo?.[0],m=i?.extmetadata||{};
@@ -105,12 +114,21 @@ function metadata(data,file){
  if(!fullAuthor||(!attributionLicense&&!cc0)||url.search||url.hash||text(m.Restrictions?.value))return null;
  const author=creditName(m.Artist.value,fullAuthor);
  const fields=[m.Artist?.value,m.Attribution?.value,m.Credit?.value,m.CopyrightNotice?.value];
+ const standardUsage='Creative Commons Attribution-Share Alike 3.0';
+ if(license==='CC BY-SA 3.0'){
+  if(m.UsageTerms?.value!==standardUsage)fields.push(m.UsageTerms?.value);
+  fields.push(m.Permission?.value);
+ }
  const details=[...new Set([fullAuthor,...fields.slice(1)]
   .map(value=>value===fullAuthor?fullAuthor:text(value)).filter(value=>value&&value!==author))];
  const title=text(m.ObjectName?.value)||file;
  const links=creditLinks(fields);
  const listCredit=fields.every(raw=>ordinaryCredit(raw,author,license,links));
- return {file,listCredit,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links,license,licenseUrl:url.href};
+ const unportedCredit=license==='CC BY-SA 3.0'&&
+  (rawLicense==='https://creativecommons.org/licenses/by-sa/3.0'||rawLicense==='https://creativecommons.org/licenses/by-sa/3.0/')&&
+  m.License?.value==='cc-by-sa-3.0'&&m.UsageTerms?.value===standardUsage&&m.AttributionRequired?.value==='true'&&
+  !m.Permission?.value&&listCredit&&linkedCommonsAuthor(m.Artist.value,author);
+ return {file,listCredit,unportedCredit,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links,license,licenseUrl:url.href};
 }
 let localCreditId=0;
 function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
@@ -245,10 +263,8 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    const fill=result||!!owner;
    if(fill){const target=owner||card;target.classList.add('nearby-media-card');target.prepend(frame)}
    else{overview.prepend(frame);overview.classList.add('nearby-result-with-photo')}
-   // Reviewed Commons file and author, with the existing checks on attribution instructions.
-   const reviewedGaribaldi=photo.source==='https://commons.wikimedia.org/wiki/File:Garibaldi_Statua_Napoli_2011_C.jpg'&&photo.author==='Xerse'&&photo.license==='CC BY-SA 3.0';
    const shared=fill&&addCredit&&(sightPhoto
-    ? (photo.license==='CC BY-SA 4.0'||photo.license==='CC BY 4.0'||reviewedGaribaldi)&&photo.listCredit
+    ? photo.unportedCredit||((photo.license==='CC BY-SA 4.0'||photo.license==='CC BY 4.0')&&photo.listCredit)
     : photo.license==='CC BY-SA 4.0'&&photo.details.length===0);
    const credit=document.createElement(shared?'li':'details');credit.className='notice nearby-photo-credit';
    if(shared){const name=document.createElement('strong');name.textContent=place.name;credit.append(name);const preview=image.cloneNode();preview.className='nearby-credit-preview';credit.append(preview)}
