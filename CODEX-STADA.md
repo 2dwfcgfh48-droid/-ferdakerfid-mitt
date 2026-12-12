@@ -1,3 +1,7 @@
+## Þemalitur stjörnu · viðbót við drög #17
+
+Óvistuð stjarna notar sömu liti og venjulegur hnappur í þema appsins. Í Chromium mældist grunnurinn #102833 í cockpit og #f4f7f8 í ljósu þema. Fyllt gul stjarna á #243447 hefur birtuskil 9,39:1 í báðum. Napólí-prófið notar stílblað appsins og litastillingar frá applySettings. Skjáskot við 393 px sýna báðar stöður.
+
 ## Sex flokkar Uppgötva · 12. desember 2026
 
 Grunnur `c16233f` eftir PR #14–16. Framsetning í nearby-discovery.css, nearby-culture.js, nearby-photos.js og nearby-favorites.js.

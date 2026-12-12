@@ -18,6 +18,7 @@ const supabase={from(table){
 }};
 """)
 app = app.replace('\ninit();', """
+window.testTheme=theme=>applySettings({theme});
 window.maplibregl={Marker:class{setLngLat(){return this}addTo(){return this}remove(){}}};
 state.map={easeTo:options=>window.focusedPoint=options.center};
 window.switchFixture=trip=>{
@@ -169,6 +170,8 @@ with sync_playwright() as pw:
         if path=='':
             html=(root/'tests/nearby/device.html').read_text().replace('<script src="./nearby-discovery.js">',
                 '<script src="./nearby-favorites.js"></script><script src="./nearby-discovery.js">')
+            style=re.search(r'<style>.*?</style>',app,re.S).group()
+            html=html.replace('<link rel="stylesheet"',style+'<link rel="stylesheet"',1)
             return req.fulfill(content_type='text/html',body=html)
         if path=='device.js':
             js=(root/'tests/nearby/device.js').read_text().replace('host:panel,', """host:panel,
@@ -186,6 +189,24 @@ with sync_playwright() as pw:
         b.click();expect(b).to_have_css('color','rgb(255, 220, 66)')
         b.click();expect(b).to_have_attribute('aria-pressed','false');b.click()
     item=culture.locator('.nearby-food-item').first
+    toggle=item.locator(':scope > .nearby-star')
+    for theme in ('light','cockpit'):
+        first.evaluate('t=>testTheme(t)',theme)
+        palette=first.evaluate('()=>[document.documentElement.style.cssText,document.body.className]')
+        culture.evaluate('([vars,classes])=>{document.documentElement.style.cssText=vars;document.body.className=classes}',palette)
+        toggle.click()
+        expect(toggle).to_have_text('☆')
+        neutral={'light':'rgb(244, 247, 248)','cockpit':'rgb(16, 40, 51)'}[theme]
+        expect(toggle).to_have_css('background-color',neutral)
+        expect(toggle).to_have_css('color','rgb(237, 245, 247)' if theme=='cockpit' else 'rgb(18, 35, 44)')
+        if theme=='cockpit':
+            assert max(map(int,re.findall(r'\d+',neutral)[:3]))<128
+            if os.environ.get('NEARBY_CARD_SCREENSHOT'):
+                item.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('napoli-ovistad.png'))
+        toggle.click()
+        expect(toggle).to_have_css('color','rgb(255, 220, 66)')
+        expect(toggle).to_have_css('background-color','rgb(36, 52, 71)')
+        box=toggle.bounding_box();assert box['width']==44 and box['height']==44
     for width in (320,393,1024):
         culture.set_viewport_size({'width':width,'height':852})
         photo=item.locator('img').bounding_box();box=item.bounding_box()
