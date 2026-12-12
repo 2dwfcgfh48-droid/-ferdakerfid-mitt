@@ -1077,3 +1077,15 @@ Grunnur: main 6c6966fa9eb5065849ed953f84a37296548d11cf. Í index.html tengist su
 Prófanir: python tests/cost/browser.py og git diff --check stóðust. Formpróf við 393 px í Chromium prófuðu gistingu og flýtikostnað. Klukkan var 15:30 UTC þann 8. júní 2025, þegar kominn var 9. júní í Tókýó. Bæði formin lögðu til 9. júní. Eftir handval á 6. júní sýndi forskoðunin þann gengisdag og vistunarhnappurinn skráði greiðslu þann dag. Fyrir vistun voru gagnaskrif núll; gjalddagi og eldri gögn héldust. Enduropnun fullgreiddrar færslu skildi dagsetningarreit nýrrar greiðslu auðan. Eingöngu tilbúnar færslur og stýrð gengissvör. Nýja breytingin er óprófuð á raun-iPhone og með lifandi gengissvari.
 
 Valmynd kostnaðarskiptingar gistingar í PR #6: „Allur kostnaður er okkar“ er efst og forvalið í nýrri gistingu. „Skipting ekki ákveðin“ er neðst með gildið undecided. Einangrað vafrapróf við 393 px staðfesti röðina, forvalið og enduropnun eldri tilbúinnar undecided-færslu með sama vali. Hvorug opnun olli skrifum. python tests/cost/browser.py og git diff --check stóðust. Röðin var ekki prófuð á raun-iPhone.
+
+## Uppgötva · afstemming sex flokka og Windy · 12. desember 2026
+
+Sérgrein codex/uppgotva-sjalfvirkni frá a168660. Fyrsti verkpunktur 146ac9b. Niðurstöður og opin atriði eru í UPPGOTVA-AFSTEMMING.md. Breytingar ná til nearby-supplement, nearby-reviewed.js, nearby-discovery.js, nearby-favorites.js og útgáfutilvísana í index.html. Engin uppsetning eða breyting á gagnagrunni.
+
+Prófað með tilbúnum gögnum:
+
+- node tests/nearby/municipal-fixtures.mjs — 7 veitu-/lagadæmi stóðust.
+- python tests/nearby/windy-browser.py — kallar einnig á windy-fixture.mjs; Edge, flís, röðun, heimild, miðlategundir og safn stóðust við 393 px.
+- python tests/nearby/favorites-browser.py — sex flokkar, tveir hermdir notendur, vistað safn og tengdar skjábreiddir stóðust.
+- python -m unittest discover -s tests/nearby -p SKRA — keyrt sér fyrir test_provider_probe.py (14), test_local_open_data.py (2), test_live_discovery.py (10), test_routes_and_device.py (7) og test_swiss_trails.py (1). Alls 34 stóðust.
+- git diff --check — engin frávik.

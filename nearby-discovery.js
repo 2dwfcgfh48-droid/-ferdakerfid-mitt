@@ -20,6 +20,12 @@ function distanceMeters(center,target){
  const a=Math.sin(dLat/2)**2+Math.cos(center[1]*radians)*Math.cos(target[1]*radians)*Math.sin(dLon/2)**2;
  return 12742000*Math.asin(Math.sqrt(Math.min(1,a)));
 }
+function windyCredit(){
+ const line=document.createElement('p');line.className='nearby-windy-credit';
+ function link(text,url){const a=document.createElement('a');a.textContent=text;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+ line.append('Webcams provided by ',link('windy.com','https://www.windy.com/'),' - ',link('add new webcam','https://www.windy.com/webcams/add'));
+ return line;
+}
 function reviewedLinks(p){
     const publicLinks=[['Heimild ↗',p.source],['Opinberir miðar ↗',p.tickets]];
     if(p.provider==='helsinki_events')publicLinks.push(['Linked Events · CC BY 4.0','https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta']);
@@ -34,7 +40,6 @@ function reviewedLinks(p){
      if(p.hasStill)publicLinks.push(['Kyrrmynd hjá Windy ↗',p.source]);
      if(p.dayPlayer)publicLinks.push(['24 klst. tímaruna ↗',p.dayPlayer]);
      if(p.livePlayer)publicLinks.push(['LIVE-spilari hjá Windy ↗',p.livePlayer]);
-     publicLinks.push(['Webcams provided by windy.com','https://www.windy.com/'],['add new webcam','https://www.windy.com/webcams/add']);
     }
     if(p.provider==='opentripmap')publicLinks.push(['OpenTripMap','https://opentripmap.com/']);
  return publicLinks;
@@ -55,7 +60,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);
  const summary=node('p','', 'nearby-summary');summary.hidden=true;host.append(summary);
- const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,navigation:p=>directions(p,mode.value)});
+ const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,windyCredit,navigation:p=>directions(p,mode.value)});
  function addStar(parent,key,id,data){
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});
@@ -89,7 +94,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  function addCredit(entry){creditList.append(entry);credits.hidden=false}
  const list=node('div',null,'nearby-results');host.append(list);
  const more=node('button','Sýna fleiri','btn small nearby-more');more.type='button';more.hidden=true;host.append(more);
- const windyAttr=node('p',null,'notice nearby-windy-credit');windyAttr.hidden=true;host.append(windyAttr);
+ const windyAttr=windyCredit();windyAttr.hidden=true;list.before(windyAttr);
  const attr=node('p',null,'notice nearby-attribution');for(const [text,url] of [['Powered by Geoapify','https://www.geoapify.com/'],['© OpenStreetMap contributors','https://www.openstreetmap.org/copyright']]){const a=node('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';attr.append(a,document.createTextNode(' '))}attr.hidden=true;host.append(attr);
  function syncMore(){moreTop.hidden=more.hidden;moreTop.disabled=more.disabled;moreTop.textContent=more.textContent}
  function describe(){const stop=select.selectedOptions[0];summary.textContent=(stop?.textContent||'Áfangastaður óvalinn')+' · Radíus: '+radius.value+' km';radiusValue.value=radius.value+' km';radius.setAttribute('aria-valuetext',radius.value+' km')}
@@ -179,12 +184,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
    nextOffset=page?.has_more?page.next_offset:null;retry=false;more.hidden=nextOffset===null;
    showPoints(results,false);attr.hidden=!!usesReviewed&&!results.some(p=>p.provider?.startsWith('geoapify_'));
    if(usesReviewed){
-    if(results.some(p=>p.provider==='windy')){
-     windyAttr.hidden=false;windyAttr.replaceChildren();
-     for(const [label,url] of [['Webcams provided by windy.com','https://www.windy.com/'],['add new webcam','https://www.windy.com/webcams/add']]){
-      const a=node('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';windyAttr.append(a,document.createTextNode(' '));
-     }
-    }
+    windyAttr.hidden=!results.some(p=>p.provider==='windy');
     status.textContent=results.length?'Færslur með heimild: '+results.length+'. Listinn er ekki tæmandi.'
       :data.expired?'Yfirferð gagna fyrir þessa leit er útrunnin.':'Engar yfirfarnar færslur fyrir þessa leit.';
     if(results.length&&data.expired)status.textContent+=' Eldri færslum var sleppt.';

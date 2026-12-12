@@ -1,5 +1,5 @@
 /* Shared trip collection. Search remains usable when the collection cannot be read. */
-window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, reviewedLinks, navigation}) {
+window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, reviewedLinks, windyCredit, navigation}) {
  const outer=node('button','','btn'), inner=node('button','','btn small');
  outer.type=inner.type='button';
  button.after(outer);host.querySelector('.nearby-toolbar').after(inner);
@@ -10,6 +10,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
  filter.add(new Option('Allir flokkar',''));
  for(const [key,,name] of categories)filter.add(new Option(name,key));
  message.setAttribute('role','status');dialog.append(title,close,filter,message,list);document.body.append(dialog);
+ const webcamCredit=windyCredit();webcamCredit.hidden=true;list.before(webcamCredit);
  const foodCredits=window.NearbyCulture?.photoList?.();if(foodCredits)list.before(foodCredits);
  const photos=window.NearbyPhotos?.mount({host:dialog,addCredit:foodCredits?entry=>{foodCredits.querySelector('ul').append(entry);foodCredits.hidden=false}:undefined});
  let rows=new Map(), scope='', version=0, ready=false, loadId=0, error='';
@@ -64,9 +65,10 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
   for(const b of [outer,inner])b.textContent='⭐ Geymt til seinna ('+(ready?rows.size:'…')+')';
   for(const b of host.querySelectorAll('.nearby-star')){const r=stars.get(b);if(r)paintStar(b,r)}
   if(!dialog.open)return;
-  photos?.reset();list.replaceChildren();if(foodCredits){foodCredits.querySelector('ul').replaceChildren();foodCredits.hidden=true;foodCredits.open=false}message.textContent=error||(!ready?'Sæki safnið…':'');
+  webcamCredit.hidden=true;photos?.reset();list.replaceChildren();if(foodCredits){foodCredits.querySelector('ul').replaceChildren();foodCredits.hidden=true;foodCredits.open=false}message.textContent=error||(!ready?'Sæki safnið…':'');
   for(const r of rows.values()){
    if(filter.value&&filter.value!==r.category)continue;
+   if(r.snapshot.provider==='windy')webcamCredit.hidden=false;
    const p=r.snapshot,card=node('article'),details=node('details'),summary=node('summary',p.name);
    const meta=node('p',[p.destination,categories.find(c=>c[0]===r.category)?.[2]].filter(Boolean).join(' · '),'notice');
    details.append(summary);card.append(meta);
@@ -78,7 +80,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
     if(!p.referenceOnly)link('Leiðsögn í Google Maps ↗',navigation(p));
    }
    card.prepend(details);star(card,r.category,r.item_key,p,true);list.append(card);
-   if(!window.NearbyCulture?.savedFoodPicture?.(p,card,foodCredits))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card);
+   if(p.provider!=='windy'&&!window.NearbyCulture?.savedFoodPicture?.(p,card,foodCredits))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card);
   }
   if(ready&&!list.children.length&&!error)message.textContent='Engin geymd atriði í þessu vali.';
  }

@@ -46,7 +46,12 @@ assert.ok(generic.items.every(row=>row.view==='Önnur sýn' && !row.livePlayer))
 center=[141.35,43.06]; // Second search, Sapporo.
 const scenic=camera(51,'City panorama');
 scenic.player={day:'https://webcams.windy.com/player/day/51',live:'https://other.invalid/live'};
-const data=await exercise(true,[camera(1,'Gata'),scenic,scenic,{...camera(3,'Óvirk'),status:'inactive'}]);
+const street=camera(1,'Gata');
+street.player={live:'https://webcams.windy.com/player/live/1'};
+const labels=[['Old town','Gamli bær'],['Castle','Kennileiti'],['Harbour','Vatn / höfn'],['Mountain','Náttúra']];
+const tagged=await exercise(true,labels.map(([title],i)=>camera(i+10,title)));
+for(const [title,label] of labels)assert.equal(tagged.items.find(x=>x.name===title).view,label);
+const data=await exercise(true,[street,scenic,scenic,{...camera(3,'Óvirk'),status:'inactive'}]);
 assert.equal(data.items.length,2);
 assert.equal(data.items.find(x=>x.name==='Gata').id,generic.items[0].id);
 const view=data.items.find(x=>x.name===scenic.title);

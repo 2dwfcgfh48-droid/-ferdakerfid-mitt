@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright, expect
 here = Path(__file__).resolve().parent
 root = here.parents[1]
 data = json.loads(subprocess.check_output(['node',str(here/'windy-fixture.mjs')]))
-script = (here/'device.js').read_text().replace("40.8518,14.2681,'IT'", "43.06,141.35,'JP'").replace(
+script = (here/'device.js').read_text().replace("'Napólí',40.8518,14.2681,'IT'", "'Sapporo',43.06,141.35,'JP'").replace(
     'showPoints:updateMap,', 'store:{list:async()=>window.saved?[window.saved]:[],set:async(t,row,remove)=>{window.saved=remove?null:row}},requestSupplement:async body=>{window.sent=body;return Response.json('+json.dumps(data)+')},showPoints:updateMap,')
 def route(req):
     url=urlsplit(req.request.url)
@@ -37,7 +37,10 @@ with sync_playwright() as pw:
     expect(cards.first.get_by_text('24 klst. tímaruna ↗')).to_be_visible()
     expect(cards.first.get_by_text('Kyrrmynd hjá Windy ↗')).to_be_visible()
     assert not cards.first.get_by_text('LIVE-spilari hjá Windy ↗').count()
-    expect(page.locator('.nearby-windy-credit')).to_be_visible()
+    cards.last.locator('summary').click()
+    expect(cards.last.get_by_text('LIVE-spilari hjá Windy ↗')).to_be_visible()
+    assert not cards.last.get_by_text('24 klst. tímaruna ↗').count()
+    expect(page.locator('#panel .nearby-windy-credit')).to_be_visible()
     assert page.evaluate('sent.center')==[141.35,43.06]
     cards.first.locator('.nearby-star').click()
     expect(cards.first.locator('.nearby-star')).to_have_attribute('aria-pressed','true')
@@ -47,6 +50,7 @@ with sync_playwright() as pw:
     assert all(k not in saved['snapshot'] for k in ('dayPlayer','livePlayer','images'))
     page.get_by_role('button',name='⭐ Geymt til seinna (1)').last.click()
     expect(page.locator('dialog article summary')).to_have_text('City panorama')
+    expect(page.locator('dialog .nearby-windy-credit')).to_be_visible()
     page.locator('dialog .nearby-star').click()
     expect(page.locator('dialog article')).to_have_count(0)
     browser.close()

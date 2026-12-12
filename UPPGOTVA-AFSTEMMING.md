@@ -16,3 +16,21 @@ Engar raunferðir notaðar. Leitarniðurstaða þarf auðkennda veitu og svar ti
 Coverage c39dc7f og Nature ed01f45 voru sóttar úr Git. Coverage hafði próflesara, Nature bætti m.a. við staðfestum náttúrutengingum. Main hefur nýrri nearby-culture.js, nearby-reviewed.js og Edge-handler/providers sem vantaði í Coverage. Leitar-, miðlunar- og fróðleikshlutverk eru því borin saman óháð skráarheitum. R189, CODEX-HANDOFF, frumskjöl Sources/Hug og V34/V37 þarf að bera saman við þessar greinar úr upphaflegu afhendingunni. Library-lesari gat ekki sótt nein af níu tilgreindum skjölum; öll þrjú tilgreind Project-spjöll svöruðu að samtal væri óaðgengilegt. Skrá-fyrir-skrá niðurstaða um R189 er óstaðfest.
 
 Verkpunktur fyrir áframhald á þessari grein: staðfesta sýnilega Windy-heimild í safninu, skrá lokaniðurstöður og skila þessum sömu drögum. Windy-leitin og geymsla stöðugrar heimildarsíðu hafa staðist einangrað Chromium-próf við 393 px. Sapporo er nýtt tilbúið dæmi og 50 almennar Tókýó-vélar héldust inni í svörum prófveitunnar.
+
+### Niðurstaða draga
+
+Verkpunkturinn í 146ac9b er varðveittur. Upprunamerking sést bæði ofan við niðurstöður og í opnu safni þegar Windy-færsla er sýnd. Flísin sendir ávalin hnit valins áfangastaðar með fyrri aðgangs-, kvóta- og skyndiminnisvörnum. Leit er aðeins möguleg með skýrt staðfestum ókeypis lykli á þjónshlið. Kyrrmynd opnast á heimildarsíðu. Tímaruna og LIVE-spilari eru aðskildir tenglar úr svarinu þegar þeir liggja fyrir. Hvorki virkur spilaratengill né skráning hjá PocketWorld/OpenEye staðfestir að bein útsending sé í gangi. Engin sjálfvirk leit var staðfest hjá ZenitMap eða Skyline.
+
+| Sönnun í þessari lotu | Niðurstaða |
+|---|---|
+| Sömu JS-föll fyrir veituval og úrvinnslu og á main | Tilbúinn Brussel-markaður hélt tveimur vikudögum. París og Helsinki héldu réttum staðardegi yfir miðnætti og Toulouse sínum skráða degi. Brest-ganga og bæði svissnesku lögin héldu heimild og tilvísunarhnitum úr línu. |
+| Raunveitubeiðnir | Sjö opinberir endapunktar fyrir þessi dæmi skiluðu HTTP 403 úr vinnuumhverfinu. Engin ný talning, lifandi viðburðadagsetning eða leið staðfest. |
+| Windy Edge, hermdur notandi, gagnalag og veita | Engin Windy-beiðni þegar ókeypis aðgangur er óstaðfestur. Allar 50 almennar vélar teknar með. Sex íslensk merki prófuð. Óvirkri vél sleppt. Sama auðkenni þrátt fyrir breytt heiti. |
+| Uppgötva → Vefmyndavélar í Chromium, 393 px | Sapporo-dæmið setti útsýni fyrst, hélt götuvél, sýndi aðeins tiltækar aðgerðir og geymdi stöðugt auðkenni með Windy-heimild. Prófið opnaði safnið og fjarlægði vél. Allar ytri nettengingar voru lokaðar. |
+| Notandastaðfestingar | Brussel 25 markaðir og V34 hnitaleit/tímaruna eru fyrri staðfestingar. Nýja Windy-tengingin hefur hvorki sótt lifandi svar með ókeypis lykli né verið prófuð á raun-iPhone. |
+
+Windy Free heimilar tengla eða innfelldan spilara, takmarkar myndstærð og hámarks-offset við 1000. Verðsíðan tilgreinir 15 mínútna gildistíma myndslóða. Þessi útfærsla geymir hvorki mynd né myndslóð. Eigin takmörk forritsins eru sjálfstæð gagnvart kvóta Windy. [Verðskrá](https://api.windy.com/webcams/pricing) · [Skilmálar og nafngreining](https://account.windy.com/agreements/windy-api-webcams-terms-of-use).
+
+Ólesnar frumheimildir í Library voru HUG-03/04 heildaryfirlit, heildarafhending, gildandi ákvarðanir (Library-eintak), útivistarsamþykkt, CODEX-HANDOFF.md, R189 ZIP, V34 notandastaðfesting og V37 API/UI. Bæði tilgreindu Hug-spjöllin og Vinnsluspjall 6 voru óaðgengileg. Ákvörðunarskráin í Git og frásögn Kristjáns voru tiltækar. Næsti verkpunktur er að bera manifest og plástur R189 og V37 saman við drögin þegar frumskrárnar berast, síðan prófa afmarkaða lifandi Windy-beiðni með staðfestum ókeypis aðgangi í einangrun. Framleiðsla er óbreytt.
+
+Afturköllun: loka óbirtum drögum. Ef þessar breytingar verða síðar samþykktar má slökkva á Windy-leit með óvirkri NEARBY_WINDY_FREE_CONFIRMED stillingu og afturkalla kóðann í sérstöku PR. Geymdar færslur nota fyrra snið og stöðuga heimildarsíðu. Engin gagnaeyðing fylgir.
