@@ -246,6 +246,7 @@ with sync_playwright() as pw:
     license='https://creativecommons.org/licenses/by-sa/4.0/'
     thumb='https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Fixture.png'
     extra_credit=False
+    garibaldi=False
     def commons(r):
         page={'ns':6,'pageid':42,'title':'File:Fixture.png','imageinfo':[{'mime':'image/png',
               'descriptionurl':source,'thumburl':thumb,'extmetadata':{'Artist':{'value':'Prufuhöfundur'},
@@ -258,6 +259,12 @@ with sync_playwright() as pw:
             meta.update(Artist={'value':'Photograph by <a rel="author" href="https://commons.wikimedia.org/wiki/User:Fixture">Prufuhöfundur</a> (<a href="https://www.fixture.example/">www.fixture.example</a>)'},Credit={'value':'Own work'},CopyrightNotice={'value':'© 2026 Prufuhöfundur'},LicenseShortName={'value':'CC BY 4.0'})
             if extra_credit is True:
                 meta['Attribution']={'value':'Display credit directly beside the photograph.'}
+        if garibaldi:
+            page['title']='File:Garibaldi Statua Napoli 2011 C.jpg'
+            meta=page['imageinfo'][0]['extmetadata']
+            meta.update(Artist={'value':'<a href="//commons.wikimedia.org/w/index.php?title=User:Xerse&amp;action=edit&amp;redlink=1">Xerse</a>'},Credit={'value':'Own work'},LicenseShortName={'value':'CC BY-SA 3.0'},ObjectName={'value':'Garibaldi Statua Napoli 2011 C'})
+            if garibaldi=='local':
+                meta.update(Artist={'value':'Xerse / Prufuhöfundur'},Attribution={'value':'Display both names beside the photograph.'})
         r.fulfill(json={'entities':{'M42':{'id':'M42','type':'mediainfo'}}} if 'wbgetentities' in r.request.url else {'query':{'pages':[page]}})
     layout.route('https://commons.wikimedia.org/w/api.php*',commons)
     layout.route(thumb,lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#287c89"/><path d="M15 75 65 20 100 60 125 40 160 75" fill="#b8e2d3"/><text x="80" y="85" text-anchor="middle" font-size="12" fill="white">Tilbúin mynd</text></svg>'))
@@ -393,6 +400,43 @@ with sync_playwright() as pw:
         print(f'{width}px with inline credit: photo {image_height:.1f}px / card {card_height:.1f}px')
     for label in ('Powered by Geoapify','© OpenStreetMap contributors'):
         expect(layout.get_by_role('link',name=label)).to_be_visible()
+    garibaldi=True
+    extra_credit=False
+    source='https://commons.wikimedia.org/wiki/File:Garibaldi_Statua_Napoli_2011_C.jpg'
+    license='https://creativecommons.org/licenses/by-sa/3.0'
+    entity['claims']['P18']=claim('Garibaldi Statua Napoli 2011 C.jpg')
+    entity['labels']['is']['value']='Piazza Garibaldi'
+    for local in (False,True):
+        garibaldi='local' if local else True
+        layout.reload();layout.evaluate(sight_fixture,'Piazza Garibaldi')
+        layout.locator('#nearbyOpenBtn').click();open_results(layout,'sights')
+        for width in (320,393,1024):
+            layout.set_viewport_size({'width':width,'height':852})
+            picture=hall.locator('img')
+            expect(picture).to_be_visible()
+            before=picture.bounding_box()
+            disclosure=hall.locator('.nearby-photo-credit>summary') if local else info
+            disclosure.click()
+            if local:
+                panel=layout.locator('.nearby-local-credit-body')
+                expect(panel).to_contain_text('Display both names beside the photograph.')
+                expect(disclosure).to_contain_text('Xerse / Prufuhöfundur')
+                assert panel.bounding_box()['y']>=hall.bounding_box()['y']+hall.bounding_box()['height']-1
+            else:
+                expect(sources).to_contain_text('Xerse')
+                expect(sources).to_contain_text('skorin að ramma')
+                for name,url in [('Garibaldi Statua Napoli 2011 C',source),('CC BY-SA 3.0',license),('Xerse','https://commons.wikimedia.org/w/index.php?title=User:Xerse&action=edit&redlink=1')]:
+                    expect(sources.get_by_role('link',name=name,exact=True)).to_have_attribute('href',url)
+                if width==393 and os.environ.get('NEARBY_CARD_SCREENSHOT'):
+                    bar.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('garibaldi-heimild.png'))
+            after=picture.bounding_box()
+            assert (before['width'],before['height'])==(after['width'],after['height'])
+            if local: print(f"Local credit at {width}px: {after['width']:.1f} × {after['height']:.1f}px before and after")
+            disclosure.click()
+    garibaldi=False
+    source='https://commons.wikimedia.org/wiki/File:Fixture.png'
+    entity['claims']['P18']=claim('Fixture.png')
+    entity['labels']['is']['value']=sight_title
     extra_credit=False
     license='https://creativecommons.org/licenses/by-sa/4.0/'
     for cat in categories:

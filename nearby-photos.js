@@ -112,6 +112,7 @@ function metadata(data,file){
  const listCredit=fields.every(raw=>ordinaryCredit(raw,author,license,links));
  return {file,listCredit,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links,license,licenseUrl:url.href};
 }
+let localCreditId=0;
 function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
  const cache=new Map(),cooldowns=new Map();let queue=[],running=false,epoch=0,active=null,lastCall=0,notice=null,depictionSearches=0,identitySearches=0;
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);const job=jobs.get(e.target);if(job){jobs.delete(e.target);queue.push(job)}}pump()},{rootMargin:'120px'}):null;
@@ -244,8 +245,10 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    const fill=result||!!owner;
    if(fill){const target=owner||card;target.classList.add('nearby-media-card');target.prepend(frame)}
    else{overview.prepend(frame);overview.classList.add('nearby-result-with-photo')}
+   // Reviewed Commons file and author, with the existing checks on attribution instructions.
+   const reviewedGaribaldi=photo.source==='https://commons.wikimedia.org/wiki/File:Garibaldi_Statua_Napoli_2011_C.jpg'&&photo.author==='Xerse'&&photo.license==='CC BY-SA 3.0';
    const shared=fill&&addCredit&&(sightPhoto
-    ? (photo.license==='CC BY-SA 4.0'||photo.license==='CC BY 4.0')&&photo.listCredit
+    ? (photo.license==='CC BY-SA 4.0'||photo.license==='CC BY 4.0'||reviewedGaribaldi)&&photo.listCredit
     : photo.license==='CC BY-SA 4.0'&&photo.details.length===0);
    const credit=document.createElement(shared?'li':'details');credit.className='notice nearby-photo-credit';
    if(shared){const name=document.createElement('strong');name.textContent=place.name;credit.append(name);const preview=image.cloneNode();preview.className='nearby-credit-preview';credit.append(preview)}
@@ -265,6 +268,15 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
     credit.append(p);
    }
    if(shared)addCredit(credit,card);else card.append(credit);
+   if(!shared&&fill&&(!owner||owner===card)){
+    const panel=document.createElement('div');panel.className='nearby-local-credit-body';
+    while(attribution.nextSibling)panel.append(attribution.nextSibling);
+    panel.hidden=true;card.after(panel);
+    // The expanded notes occupy their own row below the unchanged card.
+    const notesId='nearby-credit-'+(++localCreditId);
+    panel.id=notesId;panel.setAttribute('role','group');panel.setAttribute('aria-label','Myndheimild: '+place.name);attribution.setAttribute('aria-controls',notesId);
+    credit.addEventListener('toggle',()=>{panel.hidden=!credit.open});
+   }
    if(place.kind==='event'||place.kind==='webcam'){
     const note=document.createElement('p');note.className='notice';
     note.textContent=place.kind==='event'?'Myndin staðfestir ekki núverandi viðburð.':'Myndin staðfestir ekki virkan straum.';
