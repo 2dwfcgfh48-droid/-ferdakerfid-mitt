@@ -114,3 +114,9 @@ Næst á vél með lesaðgangi að opinberu veitunum: keyra skipanir hér að ne
     python tests/nearby/municipal-browser.py --live-outdoors
 
 Afturköllun: afturkalla þessa einu lotu á vinnugreininni til að fá fyrri textaforgang og skriptutilvísun. Engar breytingar á gagnasniði eða vistuðum ferðum fylgja.
+
+### Raunveituathuganir á útivist og heimildum, 13. desember
+
+Óbreyttur handler úr `83e7912` var keyrður með tveimur gerviferðum og hermdu aðgangs-/gagnalagi. Opinberu veiturnar svöruðu í þessari keyrslu með `ok` gegnum `municipal-edge.mjs live`. Brest skilaði einni gönguleið: [Au fil de la Penfeld](https://geo.brest-metropole.fr/arcgis/rest/services/public/GPB_PTL/MapServer/2011006/query?objectIds=467&returnGeometry=false&f=pjson), tilvísunarpunktur (48.41157, −4.52785). Luzern skilaði níu gönguleiðum og átta hjólaleiðum, m.a. [Nord-Süd-Route, Luzern–Flüelen](https://api3.geo.admin.ch/rest/services/api/MapServer/ch.astra.veloland/3.03?lang=de), tilvísunarpunktur (47.04979, 8.30936). Úttakið innihélt hvorki leiðarlínu né miðasölu. Þetta staðfestir raunveitusvör í handler en ekki birtingu þeirra á raun-iPhone eða í framleiðslu. Fyrri flísar- og kortapróf notuðu stýrð svör og hermt MapLibre.
+
+Beinar beiðnir á opinbert API Wikipedia staðfestu að hvorugt heitið á samsvarandi grein á íslensku undir þessum titlum, að enska Costa Adeje-greinin tengist Q2998365 og Adeje-greinin Q353618, og að [enskur inngangur Costa Adeje](https://en.wikipedia.org/w/index.php?oldid=1256581602) sé tiltækur. Það sannreynir tiltæk gögn og mun á auðkennum en ekki sjálfvirka birtingu eða alhliða íslenska þýðingu. Ekkert handskráð ferðagagn var notað og framleiðsla var óbreytt.
