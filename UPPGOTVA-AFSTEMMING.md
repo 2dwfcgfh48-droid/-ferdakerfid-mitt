@@ -69,3 +69,15 @@ Viðbótarprófin keyrðu óbreyttan handler úr `d56c5b2` á annarri prófunarv
 - **Toulouse** skilaði `empty` fyrir 13.–20. desember við prófskilyrðin. **Helsinki** skilaði `network_error`; það jafngildir ekki engum viðburðum.
 
 Engin handskráð ferðagögn, framleiðslugögn eða virkniskrár breyttust. PR er enn drög. Næsta raunpróf á að sannreyna birtingu úr nýsóttum gögnum og útiloka að dagsetningarröð eða hámark feli síðari viðburði; ekki endurprófa samþykkta Windy-tímarunu.
+
+### París · þéttur fyrsti dagur · 13. desember
+
+Staðfest í kóða og einangruðu samanburðarprófi við 510223c: ODS fær date_start í hækkandi röð og limit=25 fyrir allt bilið. Radius, gild heimild og stakur staðardagur eru síuð eftir að þessar 25 raðir berast. Síðasta nálægðarröðun getur aðeins valið úr því sem eftir stendur. Í tilbúnu svari voru 32 raðir 13. desember og átta 18. desember. Gamli handler fékk nákvæmlega einn hráan dag, sleppti einni fjarlægri færslu og birti 24 frá 13. desember. Fyrra lifandi prófið skráði aðeins dagsetningar eftir síun; dreifing óunnu raðanna í þeirri keyrslu er óþekkt.
+
+Breyting eingöngu fyrir Paris Data: skipt í mest þrjá samfellda hluta án skörunar, hver með sérstöku kvóta-/skyndiminniskalli og 3,8 sek. tímamörkum fyrir veitusókn. Köll fara samhliða. Hámark 75 hráar raðir og 25 Parísarniðurstöður samanlagt. Færslur eru sóttar til skiptis úr nálægðarröðuðum hlutum þar til 25 sætum er náð. Dagþekja er áfram takmörkuð innan hvers hluta, einkum ef einn dagur fyllir hluta eða hráar færslur eru utan radíuss.
+
+Sama gerviferð í Chromium 393 px gaf 17 niðurstöður 13. des. og átta 18. des.; prófið opnaði seinna spjaldið og staðfesti paris.fr-heimild og dagsetningu. Önnur fjögur markaðs-/viðburðaflísarpróf stóðust. Ný rauntilraun gaf network_error í öllum þremur hlutum. Útleiðarproxy hafnaði einnig beinni HTTPS-beiðni. Engin ný lifandi dagadreifing staðfest.
+
+Næsta skref á vél með aðgang að Paris Data: keyra eftirfarandi úr rót PR #20 með Node, Python Playwright og Chromium í /usr/bin/chromium. Prófið notar gerviferð og hermt aðgangs-/gagnalag. Það prentar fjölda hrára raða og ólíka staðardaga fyrir hvern hluta, síðan stöðu, fjölda spjalda, dagsetningar og dæmi um heimildir. Skoða skal hvort raunveruleg síðari dagsetning komi fram. Fast dagabil er ætlað samanburði við fyrri mælingu; söguleg gögn kunna síðar að falla út hjá veitunni.
+
+    python tests/nearby/municipal-browser.py --live-paris 2026-12-13 2026-12-20

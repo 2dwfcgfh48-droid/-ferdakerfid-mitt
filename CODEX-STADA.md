@@ -1097,3 +1097,7 @@ Verkpunktur 11a3cda. Frumskjöl og opinn R189-samanburður í UPPGOTVA-AFSTEMMIN
 ## 13. desember · bæjarmarkaðir og dagsettir viðburðir
 
 Framhald draga #20 frá 161ba71. python tests/nearby/municipal-browser.py stóðst fjögur einangruð flísarpróf við 393 px. node tests/nearby/municipal-fixtures.mjs og git diff --check stóðust. Sama vafrapróf með --live reyndi opinberar rauntengingar; allar fjórar skiluðu network_error, engin raunveitufærsla staðfest í lotunni. Nákvæm greining, fyrri staðfesting Brussel og ný iPhone-staðfesting Kristjáns á Windy-tímarunu eru í UPPGOTVA-AFSTEMMING.md. Aðeins próf og skjöl breytt.
+
+## París · dagadreifing í PR #20
+
+Grunnur 510223cb. Breytt Parísarleit í nearby-supplement/handler.mjs og tests/nearby/municipal-edge.mjs og municipal-browser.py. Í samanburðarprófi 24/0 fyrir fyrri og síðari dag áður, 17/8 eftir. python tests/nearby/municipal-browser.py stóðst öll fimm flísarprófin. git diff --check stóðst. Lifandi próf og skipun fyrir endurkeyrslu í UPPGOTVA-AFSTEMMING.md. Engin birting.

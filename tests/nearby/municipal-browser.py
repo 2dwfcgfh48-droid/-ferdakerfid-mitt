@@ -10,11 +10,15 @@ from playwright.sync_api import sync_playwright, expect
 here = Path(__file__).resolve().parent
 trip = '00000000-0000-4000-8000-000000000001'
 first, last = '2026-12-13', '2026-12-20'
-live = sys.argv[1:] == ['--live']
-cases = [('Paris','fixture'),('Bruxelles','fixture'),('Paris','empty'),('Paris','error')]
+live = sys.argv[1:2] in (['--live'], ['--live-paris'])
+cases = [('Paris','saturated'),('Paris','fixture'),('Bruxelles','fixture'),('Paris','empty'),('Paris','error')]
 if live:
     first, last = date.today().isoformat(), (date.today()+timedelta(days=7)).isoformat()
     cases = [('Paris','live'),('Bruxelles','live'),('Helsinki','live'),('Toulouse','live')]
+    if sys.argv[1]=='--live-paris':
+        cases=[('Paris','live')]
+        if len(sys.argv)==4:
+            first,last=sys.argv[2:4]
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
     for city, mode in cases:
@@ -50,18 +54,28 @@ with sync_playwright() as pw:
         page.goto('https://fixture.invalid/fresh/')
         page.locator('#open').click()
         page.locator('[data-nearby-category=events]').click()
-        page.locator('.nearby-filters').get_by_role('button',name='Markaðir' if city=='Bruxelles' else 'Viðburðir',exact=True).click()
+        if not live:
+            page.locator('.nearby-filters').get_by_role('button',name='Markaðir' if city=='Bruxelles' else 'Viðburðir',exact=True).click()
         cards=page.locator('[data-nearby-result]')
         status=page.locator('.nearby-result-bar [role=status]')
         if live:
             expect(status).not_to_contain_text('Sæki staði',timeout=25000)
             data=responses[-1]
             print(city,first,last,data['feeds'],cards.count(),status.inner_text())
+            print('Returned dates:',sorted({day for row in data['items'] for day in row.get('dates',[])}))
             for row in data['items'][:3]:
                 print(row['name'],row.get('dates',row.get('marketDays')),row['source'])
             page.close()
             continue
-        if mode=='fixture':
+        if mode=='saturated':
+            expect(cards).to_have_count(25)
+            expect(cards.filter(has_text='Concert 0').locator('summary')).to_have_count(0)
+            later=cards.filter(has_text='Concert 32').first
+            later.locator('summary').click()
+            expect(later).to_contain_text('18.12.2026')
+            expect(later.get_by_role('link',name='Heimild ↗')).to_have_attribute('href','https://www.paris.fr/evenements/concert-32')
+            assert any('2026-12-13' in row['dates'] for row in responses[-1]['items'])
+        elif mode=='fixture':
             expect(cards).to_have_count(1)
             cards.locator('summary').click()
             expect(cards).to_contain_text('13.12.2026' if city=='Paris' else 'þriðjudaga, fimmtudaga')

@@ -254,20 +254,38 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
       return json({ error: "unavailable" }, 503);
     }
 
-    const providers = sources(q);
-    const results = await Promise.all(
-      providers.map((provider) => lookup(provider, q)),
-    );
-    const feeds = Object.fromEntries(
-      providers.map((provider, i) => [provider, results[i].status]),
-    );
+    const searches = sources(q).flatMap(provider => {
+      if (provider !== "paris_events") return [{provider, query:q, feed:provider}];
+      const days = 1 + (Date.parse(q.last) - Date.parse(q.first)) / 86400000;
+      const count = Math.min(3, days);
+      return Array.from({length:count}, (_, i) => ({
+        provider,
+        feed: i === 0 ? provider : provider + "_" + (i + 1),
+        query: {...q, first:daysAfter(q.first, Math.floor(i * days / count)),
+          last:daysAfter(q.first, Math.floor((i + 1) * days / count) - 1)},
+      }));
+    });
+    const results = await Promise.all(searches.map(s => lookup(s.provider, s.query)));
+    const feeds = Object.fromEntries(searches.map((s,i) => [s.feed, results[i].status]));
+    const paris = results.filter((_,i) => searches[i].provider === "paris_events");
+    const items = results.flatMap((r,i) => searches[i].provider === "paris_events" ? [] : r.items);
+    // Keep the nearest results within each date window, sharing 25 slots across windows.
+    let picked = 0;
+    for (let rank = 0; rank < 25 && picked < 25; rank++) {
+      for (const window of paris) {
+        if (window.items[rank] && picked < 25) {
+          items.push(window.items[rank]);
+          picked++;
+        }
+      }
+    }
     return json({
       version: 1,
       reviewedOn: q.today,
       feeds,
-      items: results.flatMap((result) => result.items),
-      calendarAvailable: providers.some((provider) =>
-        provider.endsWith("_events") && successful(feeds[provider])
+      items,
+      calendarAvailable: searches.some(({provider, feed}) =>
+        provider.endsWith("_events") && successful(feeds[feed])
       ),
     });
   };
