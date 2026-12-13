@@ -81,3 +81,9 @@ Sama gerviferð í Chromium 393 px gaf 17 niðurstöður 13. des. og átta 18. d
 Næsta skref á vél með aðgang að Paris Data: keyra eftirfarandi úr rót PR #20 með Node, Python Playwright og Chromium í /usr/bin/chromium. Prófið notar gerviferð og hermt aðgangs-/gagnalag. Það prentar fjölda hrára raða og ólíka staðardaga fyrir hvern hluta, síðan stöðu, fjölda spjalda, dagsetningar og dæmi um heimildir. Skoða skal hvort raunveruleg síðari dagsetning komi fram. Fast dagabil er ætlað samanburði við fyrri mælingu; söguleg gögn kunna síðar að falla út hjá veitunni.
 
     python tests/nearby/municipal-browser.py --live-paris 2026-12-13 2026-12-20
+
+### Raunpróf eftir lagfæringu Parísarleitar
+
+13. desember 2026 var `48a742a` keyrt með óbreyttum handler, gerviferð og hermdu aðgangs- og gagnalagi. Node-flutningur skilaði `network_error` í þessari keyrslu. Sama prófunartól með curl sem flutningslagi sótti nákvæmlega þær þrjár fyrirspurnir sem handlerinn smíðaði til opinberrar Parísarveitu. Allir þrír hlutar skiluðu `ok`. Frumsvar hvers hluta var 25 færslur á fyrsta degi þess hluta: 13., 15. og 18. desember. Eftir síun og dreifingu sýndi handlerinn alls 25 færslur: 9 þann 13., 8 þann 15. og 8 þann 18. desember. Fyrra beina raunprófið á öllu 13.–20. desember tímabilinu gaf 18 færslur, allar þann 13. desember. Staðfest dæmi af síðari degi: [Home Sweet Môme, 18. desember](https://www.paris.fr/evenements/home-sweet-mome-un-spectacle-jeune-public-au-theatre-douze-128699).
+
+Þetta sannreynir að raungögn komast frá fleiri hlutum dagabilsins í svar handlersins; ekki að allir dagar séu tæmandi. Þéttur dagur getur enn fyllt einn hluta. Fimm sjálfvirk flísarpróf í Chromium notuðu stýrð svör; raunveitubirting á iPhone og framleiðslu hafa ekki verið prófaðar. Engin framleiðslubreyting var gerð.
