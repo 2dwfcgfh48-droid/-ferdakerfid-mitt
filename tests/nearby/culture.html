@@ -5,6 +5,7 @@
 <pre id="report">RUNNING</pre>
 <script src="../../nearby-food-data.js"></script>
 <script src="../../nearby-culture.js"></script>
+<script src="../../nearby-discovery.js"></script>
 <script>
 (async () => {
   const report = document.querySelector('#report');
@@ -51,6 +52,8 @@
         throw Error('Request must omit trip data and credentials');
       }
       if (url.pathname.endsWith('/nearby-knowledge.json')) return Response.json({version:1,items:[
+        {qid:'Q300',country:'BE',category:'outdoors',section:'',reviewedOn:'2026-11-29',
+         text:'Yfirfarinn fróðleikur prófsins um gamlan almenningsgarð.',sources:[{label:'Staðarheimild',url:'https://www.wikidata.org/wiki/Q300'}]},
         {qid:'Q800',country:'IT',category:'sights',section:'Yfirlit og saga',reviewedOn:'2026-11-29',
          text:'Yfirfarin íslensk samantekt um sögu staðarins með tilvísun.',
          sources:[{label:'Heimsminjaskrá UNESCO',url:'https://whc.unesco.org/en/list/91/'}]},
@@ -117,10 +120,15 @@
       return Response.json({query:{pages,rightsinfo}});
     };
     const host=document.createElement('div');document.body.append(host);
-    const panel=window.NearbyCulture.mount({host});
+    const destination={...stop,...options.center,id:'fixture-stop',name,country_code:countryCode};
+    const button=document.createElement('button');host.before(button);
+    const panel=window.NearbyDiscovery.mount({host,button,
+      context:()=>({owner:'fixture',tripId:'fixture',stopId:destination.id,stops:[destination]}),
+      request:async()=>({results:[]}),clearPoints(){},showPoints(){}});
     try {
-      panel.show(category,{...stop,...options.center,name,country_code:countryCode},'test');
-      host.querySelector('details').open=true;
+      button.click();
+      host.querySelector('[data-nearby-category="'+category+'"]').click();
+      host.querySelector('.nearby-culture > summary').click();
       for(let i=0;i<400;i++){
         const body=host.querySelector('.nearby-culture-body');
         if(body.textContent.trim()&&!body.hasAttribute('aria-busy')){
@@ -160,7 +168,7 @@
         await new Promise(resolve=>setTimeout(resolve,25));
       }
       throw Error('Unfinished culture request');
-    } finally {panel.reset();host.remove();}
+    } finally {panel.reset();button.remove();host.remove();}
   }
   try {
     const local=await run({localFailure:true,copy:true});
@@ -241,13 +249,26 @@
       !reviewed.html.includes('Ósamþykktur texti'),'Reviewed material survives an outage and enforces source identity');
     const native=await run({knowledge:true,keepNative:true,records:{Q800:place('Q800')},
       article:'<h2>Saga</h2><p>Prufuvík var stofnuð sem miðstöð verslunar árið 1840. Borgin varð síðar miðpunktur menningar héraðsins.</p>'});
-    assert(native.html.includes('miðstöð verslunar')&&!native.html.includes('Yfirfarin íslensk samantekt'),
-      'Native Icelandic source keeps precedence over the local catalogue');
+    assert(native.sections[0].copy?.includes('Yfirfarin íslensk samantekt')&&native.html.includes('Fyrirfram yfirfarið'),
+      'Reviewed Icelandic source takes precedence in its matching section');
     const intro='Prufuvík er höfuðborg héraðsins og stærsta hafnarborg þessa landshluta.';
     const introArticle='<p>'+intro+'</p>';
     const overview=await run({article:introArticle});
     assert(overview.sections[0].copy===intro&&overview.sections.slice(1).every(section=>!section.copy)&&
       overview.html.includes('oldid=901'),'Verified Icelandic introduction can fill only the overview');
+    const englishIntro='The sample town grew around its harbour and its original market square.';
+    const englishOverview=await run({localFailure:true,article:'<p>'+englishIntro+'</p>'});
+    assert(englishOverview.sections[0].copy===englishIntro&&englishOverview.html.includes('Á ensku')&&englishOverview.html.includes('oldid=902'),
+      'Verified English introduction is visible with revision when Icelandic overview is unavailable');
+    const adeje=place('Q100',{country:'Q29'});
+    adeje.labels={en:{value:'Adeje'}};
+    const coast=await run({name:'Costa Adeje',records:{Q100:adeje},countryCode:'ES',searchOnly:true});
+    assert(!coast.html.includes('<h4>')&&!coast.html.includes('oldid='),'Costa Adeje must not inherit a nearby Adeje article');
+    const foodOriginal='The sample town has a documented cooking tradition described in its municipal archive.';
+    const foodHistory=await run({category:'food',localFailure:true,translation:'Óyfirfarin prófþýðing.',
+      article:'<h2>Cuisine</h2><p>'+foodOriginal+'</p>'});
+    assert(foodHistory.sections[0].copy===foodOriginal&&foodHistory.html.includes('Á ensku')&&
+      !foodHistory.html.includes('Óyfirfarin prófþýðing.'),'Food background uses verified original prose without machine translation');
     const unrelatedFood=await run({category:'food',article:introArticle});
     assert(!unrelatedFood.html.includes(intro),'General introduction cannot fill food or drink');
     const reviewedIntro=await run({knowledge:true,keepNative:true,records:{Q800:place('Q800')},article:introArticle});
@@ -307,6 +328,9 @@
     const card=await run(natureCard);
     assert(card.sections[3].copy===natureCard.relatedText&&card.html.includes('wikidata.org/wiki/Q300')&&card.html.includes('oldid=905'),
       'A matching Wikimedia item with verified Wikidata coordinates can supply a nature card');
+    const reviewedPark=await run({...natureCard,countryCode:'BE',subjectCountry:'Q31',records:{Q100:place('Q100',{country:'Q31'})}});
+    assert(reviewedPark.sections[3].copy?.startsWith('Yfirfarinn fróðleikur prófsins')&&
+      !reviewedPark.html.includes(natureCard.relatedText),'Reviewed park prose precedes an available Icelandic park article');
     const englishText='The park has ancient trees and a wetland within its grounds.';
     const englishCard=await run({...natureCard,natureEnglish:true,relatedText:englishText,copy:true});
     assert(englishCard.sections[3].copy===englishText&&englishCard.copied===englishText&&englishCard.html.includes('Á ensku'),

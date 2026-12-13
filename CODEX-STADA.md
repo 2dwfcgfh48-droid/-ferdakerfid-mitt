@@ -1101,3 +1101,7 @@ Framhald draga #20 frá 161ba71. python tests/nearby/municipal-browser.py stóð
 ## París · dagadreifing í PR #20
 
 Grunnur 510223cb. Breytt Parísarleit í nearby-supplement/handler.mjs og tests/nearby/municipal-edge.mjs og municipal-browser.py. Í samanburðarprófi 24/0 fyrir fyrri og síðari dag áður, 17/8 eftir. python tests/nearby/municipal-browser.py stóðst öll fimm flísarprófin. git diff --check stóðst. Lifandi próf og skipun fyrir endurkeyrslu í UPPGOTVA-AFSTEMMING.md. Engin birting.
+
+## Útivist og íslenskur fróðleikur · PR #20 frá c9173ce
+
+Brest-ganga og svissnesk hjólaleið, báðar tilbúnar: python tests/nearby/municipal-browser.py --outdoors stóðst í fullum index-inngangi með hermdu korti. --live-outdoors fékk 403 á útleið. python -m unittest discover -s tests/nearby -p test_swiss_trails.py stóðst. Í nearby-culture.js var forgangur yfirfarins íslensks texta leiðréttur og heimildabundnum enskum inngangi bætt í yfirlit þegar við á. Skriptuútgáfa uppfærð í index.html. python tests/nearby/culture-browser.py: PASS 64, einangraður Chromium við 393 px. git diff --check stóðst. Sjá UPPGOTVA-AFSTEMMING.md fyrir takmörk, endurkeyrslu og afturköllun.

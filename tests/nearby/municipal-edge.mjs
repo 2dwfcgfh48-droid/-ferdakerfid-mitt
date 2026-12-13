@@ -1,13 +1,14 @@
 // Synthetic access/cache layer. Only public municipality URLs may leave the process in live mode.
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHandler} from '../../supabase/functions/nearby-supplement/handler.mjs';
 const [mode, json] = process.argv.slice(2);
 const body = JSON.parse(json);
 const trip = '00000000-0000-4000-8000-000000000001';
 assert.equal(body.trip_id,trip);
-assert.equal(body.category,'events');
+assert.ok(['events','outdoors'].includes(body.category));
 const env = {SUPABASE_URL:'https://fixture.invalid',SUPABASE_ANON_KEY:'fixture',SUPABASE_SERVICE_ROLE_KEY:'fixture'};
-const handler=createHandler({env:k=>env[k],now:()=>Date.parse(body.start+'T12:00:00Z'),fetcher:async(target, options)=>{
+const handler=createHandler({env:k=>env[k],now:()=>body.start ? Date.parse(body.start+'T12:00:00Z') : Date.now(),fetcher:async(target, options)=>{
   const url=new URL(target);
   if(url.hostname==='fixture.invalid'){
     if(url.pathname==='/auth/v1/user')return Response.json({});
@@ -16,7 +17,23 @@ const handler=createHandler({env:k=>env[k],now:()=>Date.parse(body.start+'T12:00
     assert.ok(url.pathname.endsWith('_finish'));
     return Response.json({});
   }
-  assert.ok(['opendata.brussels.be','opendata.paris.fr','api.hel.fi','data.toulouse-metropole.fr'].includes(url.hostname));
+  assert.ok(['opendata.brussels.be','opendata.paris.fr','api.hel.fi','data.toulouse-metropole.fr','geo.brest-metropole.fr','api3.geo.admin.ch'].includes(url.hostname));
+  if(body.category==='outdoors'){
+    if(mode==='live'){
+      // Public data only. Preserve upstream HTTP errors separately from connection failures.
+      const raw=execFileSync('curl',['--silent','--show-error','--max-time','6','--max-filesize','1000000',
+        '--write-out','\n%{http_code}',url.href],{encoding:'utf8',maxBuffer:1010000});
+      const cut=raw.lastIndexOf('\n');
+      return new Response(raw.slice(0,cut),{status:Number(raw.slice(cut+1))});
+    }
+    const [lon,lat]=body.center;
+    const geometry={type:'LineString',coordinates:[[lon,lat],[lon+.002,lat+.001]]};
+    if(url.hostname==='geo.brest-metropole.fr')return Response.json({type:'FeatureCollection',features:[{
+      type:'Feature',id:31,properties:{OBJECTID_12:31,DESIG:'Circuit témoin',TYPE:'APIEDS'},geometry}]});
+    if(!url.searchParams.get('layers').endsWith('.veloland'))return Response.json({results:[]});
+    return Response.json({results:[{type:'Feature',featureId:'21.1',id:'21.1',layerBodId:'ch.astra.veloland',
+      properties:{chmobil_route_number:21,chmobil_title:'Veloroute témoin'},geometry}]});
+  }
   if(mode==='live'){
     const response=await fetch(url,options);
     if(response.ok && url.hostname==='opendata.paris.fr'){
