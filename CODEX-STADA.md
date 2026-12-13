@@ -1093,3 +1093,7 @@ Prófað með tilbúnum gögnum:
 ## Framhald PR #20 · Windy v3 og V37
 
 Verkpunktur 11a3cda. Frumskjöl og opinn R189-samanburður í UPPGOTVA-AFSTEMMING.md. providers.mjs þekkir V37-varasnið, nearby-reviewed.js og nearby-discovery.js birta örugga varasíðu fyrir spilara með fyrirspurnarhluta. Stöðug vistun helst. python tests/nearby/windy-browser.py stóðst (Edge og Chromium 393 px, skráður LIVE-spilari, nafngreind 24 klst. aðgerð, vistun og fjarlæging). Bein keyrsla á queryWindy úr V37 API með hermdu fetch staðfesti samanburðardæmið. node tests/nearby/municipal-fixtures.mjs og git diff --check stóðust. Birting bíður staðfests ókeypis aðgangs, lifandi samþættingarprófs og yfirferðar.
+
+## 13. desember · bæjarmarkaðir og dagsettir viðburðir
+
+Framhald draga #20 frá 161ba71. python tests/nearby/municipal-browser.py stóðst fjögur einangruð flísarpróf við 393 px. node tests/nearby/municipal-fixtures.mjs og git diff --check stóðust. Sama vafrapróf með --live reyndi opinberar rauntengingar; allar fjórar skiluðu network_error, engin raunveitufærsla staðfest í lotunni. Nákvæm greining, fyrri staðfesting Brussel og ný iPhone-staðfesting Kristjáns á Windy-tímarunu eru í UPPGOTVA-AFSTEMMING.md. Aðeins próf og skjöl breytt.

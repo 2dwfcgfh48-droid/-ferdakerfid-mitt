@@ -1,0 +1,82 @@
+"""Exercise the discovery tile through its regular supplement handler, with an in-memory trip."""
+from pathlib import Path
+from urllib.parse import urlsplit
+import json
+import subprocess
+import sys
+from datetime import date, timedelta
+from playwright.sync_api import sync_playwright, expect
+
+here = Path(__file__).resolve().parent
+trip = '00000000-0000-4000-8000-000000000001'
+first, last = '2026-12-13', '2026-12-20'
+live = sys.argv[1:] == ['--live']
+cases = [('Paris','fixture'),('Bruxelles','fixture'),('Paris','empty'),('Paris','error')]
+if live:
+    first, last = date.today().isoformat(), (date.today()+timedelta(days=7)).isoformat()
+    cases = [('Paris','live'),('Bruxelles','live'),('Helsinki','live'),('Toulouse','live')]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+    for city, mode in cases:
+        page = browser.new_page(viewport={'width':393,'height':852})
+        loc = {'Paris':"'Paris',48.86,2.35,'FR'",'Bruxelles':"'Bruxelles',50.85,4.35,'BE'",
+               'Helsinki':"'Helsinki',60.17,24.94,'FI'",'Toulouse':"'Toulouse',43.60,1.44,'FR'"}[city]
+        responses=[]
+        script = (here/'device.js').read_text().replace("'Napólí',40.8518,14.2681,'IT'",loc).replace(
+            "tripId:'device-fixture'",f"tripId:'{trip}',startDay:'{first}',endDay:'{last}'").replace(
+            'showPoints:updateMap,', "requestSupplement:async body=>fetch('/test-edge',{method:'POST',body:JSON.stringify(body)}),showPoints:updateMap,")
+        def route(req):
+            u=urlsplit(req.request.url)
+            if u.hostname!='fixture.invalid':
+                return req.abort()
+            name=u.path.split('/')[-1]
+            if name=='test-edge':
+                body=req.request.post_data
+                assert (json.loads(body)['start'],json.loads(body)['end'])==(first,last)
+                data=subprocess.check_output(['node',str(here/'municipal-edge.mjs'),mode,body])
+                responses.append(json.loads(data))
+                return req.fulfill(content_type='application/json',body=data)
+            if not name:
+                return req.fulfill(path=here/'device.html')
+            if name=='device.js':
+                return req.fulfill(content_type='application/javascript',body=script)
+            if name.endswith('.json'):
+                return req.fulfill(json={'version':1,'reviewedOn':first,'items':[]})
+            asset=here.parents[1]/name
+            if asset.is_file() and name.endswith(('.js','.css')):
+                return req.fulfill(path=asset)
+            return req.abort()
+        page.route('**/*',route)
+        page.goto('https://fixture.invalid/fresh/')
+        page.locator('#open').click()
+        page.locator('[data-nearby-category=events]').click()
+        page.locator('.nearby-filters').get_by_role('button',name='Markaðir' if city=='Bruxelles' else 'Viðburðir',exact=True).click()
+        cards=page.locator('[data-nearby-result]')
+        status=page.locator('.nearby-result-bar [role=status]')
+        if live:
+            expect(status).not_to_contain_text('Sæki staði',timeout=25000)
+            data=responses[-1]
+            print(city,first,last,data['feeds'],cards.count(),status.inner_text())
+            for row in data['items'][:3]:
+                print(row['name'],row.get('dates',row.get('marketDays')),row['source'])
+            page.close()
+            continue
+        if mode=='fixture':
+            expect(cards).to_have_count(1)
+            cards.locator('summary').click()
+            expect(cards).to_contain_text('13.12.2026' if city=='Paris' else 'þriðjudaga, fimmtudaga')
+            source=cards.get_by_role('link',name='Heimild ↗')
+            expect(source).to_be_visible()
+            assert source.get_attribute('href').startswith('https://www.paris.fr/evenements/concert-temoin' if city=='Paris' else 'https://opendata.brussels.be/explore/dataset/')
+            if city=='Bruxelles':
+                expect(cards).not_to_contain_text('13.12.2026')
+        else:
+            expect(status).to_contain_text('Engar yfirfarnar')
+            if mode=='error':
+                expect(status).to_contain_text('Hluti gagna er óaðgengilegur')
+            else:
+                expect(status).not_to_contain_text('óaðgengilegur')
+            expect(cards).to_have_count(0)
+        print(city,mode,'PASS')
+        page.close()
+    browser.close()
