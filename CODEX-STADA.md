@@ -1105,3 +1105,7 @@ Grunnur 510223cb. Breytt Parísarleit í nearby-supplement/handler.mjs og tests/
 ## Útivist og íslenskur fróðleikur · PR #20 frá c9173ce
 
 Brest-ganga og svissnesk hjólaleið, báðar tilbúnar: python tests/nearby/municipal-browser.py --outdoors stóðst í fullum index-inngangi með hermdu korti. --live-outdoors fékk 403 á útleið. python -m unittest discover -s tests/nearby -p test_swiss_trails.py stóðst. Í nearby-culture.js var forgangur yfirfarins íslensks texta leiðréttur og heimildabundnum enskum inngangi bætt í yfirlit þegar við á. Skriptuútgáfa uppfærð í index.html. python tests/nearby/culture-browser.py: PASS 64, einangraður Chromium við 393 px. git diff --check stóðst. Sjá UPPGOTVA-AFSTEMMING.md fyrir takmörk, endurkeyrslu og afturköllun.
+
+## Geymt til seinna · tilvísunarpunktur · PR #20 frá 4801fee
+
+Breytt orðalag í nearby-favorites.js fyrir referenceOnly og útgáfutilvísun v5 í index.html. python tests/nearby/saved-trail-browser.py stóðst fyrir tvö endurspiluð Edge-dæmi Dot á 393 px, auk venjulegs vistaðs staðar. git diff --check stóðst. Umfang og takmörk í UPPGOTVA-AFSTEMMING.md. Afturköllun þessa commits færir hnappatextann og skyndiminnistilvísunina til baka án gagnaaðgerðar.
