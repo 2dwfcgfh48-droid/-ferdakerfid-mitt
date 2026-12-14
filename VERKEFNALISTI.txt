@@ -1,3 +1,56 @@
+GILDANDI STÖÐUYFIRLIT — 14-12-2026
+Þetta yfirlit tekur við af eldri stöðuhausum hér að neðan. Eldri ákvarðanir, verkefni, notandastaðfestingar og prófunarsaga eru varðveitt í heild. Yfirlitið afgreiðir ekki ólokin verk og breytir ekki efnislegum kröfum.
+
+VINNUFYRIRKOMULAG
+Kristján samþykkti 14-12-2026 að halda utan um áframhaldið í þessu þróunarspjalli og nota einn uppfærðan verkefnalista á GitHub sem aðalheimild um framkvæmdastöðu. Dot er ekki nauðsynlegt milliskref. Nýrri bein fyrirmæli Kristjáns ganga framar. Ekki hefja tvöfalda útfærslu á sama verki. Athuga nýjustu GitHub-stöðu áður en næsta lota hefst; þessi færsla hvorki stöðvar né endurræsir önnur Codex-verkefni.
+Samþykkt krafa, kóðaútfærsla, próf og staðfesting í birta appinu eru aðgreind. Engin sameining, framendabirting, Edge-uppsetning eða gagnagrunnsbreyting er heimiluð með þessari skjalauppfærslu.
+
+STAÐFEST GITHUB-STAÐA VIÐ YFIRFERÐ
+Main: a168660deb607386de38b780da04ed209b618602. GitHub Pages-keyrsla lauk með success 12-12-2026 kl. 09:00:41 UTC fyrir sama commit. Þetta staðfestir birtingarferlið, ekki nýtt innskráð raunpróf.
+- KOST-AAETLUN-01: PR #5 sameinað 05-12-2026. Sameiginleg kostnaðarsamtala og græn/gul stika eru í index.html. Greiðslugengi, kortafjárhæðir og varðveislupróf eru skjalfest í CODEX-STADA.md. Þar er afmarkað iPhone-próf með lifandi gengi skráð. Ekki alhæfa það yfir alla greiðsluferla.
+- PR #6 og #7 sameinuð 05-12-2026: tillaga að greiðsludegi og skýrari greiðslu-/afbókunaráminningar.
+- HUG-UPPAHALD-01 / Geymt til seinna: PR #14 sameinað 10-12-2026. nearby-favorites.js á main hefur stjörnur, tvo innganga, fjöldatalningu og flokkaval; index.html notar nearby_favorites. Einangruð vistunar-, aðgangs- og samnýtingarpróf eru skráð í PR #14. Framleiðslureglur gagnagrunns og raunsamstilling tveggja síma voru ekki staðfestar í þessari yfirferð; ekki jafna sameiningu við slíka staðfestingu.
+- PR #15–18 sameinuð 11.–12-12-2026: framsetning stjarna/mynda og myndheimildir.
+- PR #19: opin drög, bd0790bfb6cb3cbb38cce16554bd36690fffa41d. Breið mynd yfir löngum fróðleik; óbirt, raun-iPhone bíður. Sjálfstætt frá #20.
+- PR #20: opin drög, 874ae5c66cdcdfd9539b0c5161b355327a37146b, síðast uppfært 14-12-2026 kl. 17:10:58 UTC. Windy, dagadreifing Parísarleitar, textaforgangur og tilvísunarpunktar vistaðra leiða. Óbirt á main; ekki staðfest uppsetning þessara breytinga í framleiðslu.
+- PR #3 (myndaval) og #4 (eldri kröfuskráning) standa opin. Meta tengsl þeirra við nýrri vinnu áður en þeim er lokað; engin lokun eða sameining í þessari lotu.
+Nákvæmar slóðir: https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pulls
+
+PR #20 — SÖNNUNARSTAÐA, EKKI NÝ ENDURKEYRSLA
+Heimild: UPPGOTVA-AFSTEMMING.md og CODEX-STADA.md á ofangreindu PR-commiti.
+- Windy Free: skráð raunveitusvar með 12 vélum í Róm og notandastaðfest 24 klst. tímaruna á iPhone í einangruðu Vercel-prófi. Aðgangs-/gagnalag var hermt. Bein útsending og birting í innskráðu framleiðsluappi eru ekki staðfest með því.
+- París: skráð raunpróf á þremur fyrirspurnarhlutum með curl-flutningslagi skilaði 25 færslum á 13., 15. og 18. desember. Dagþekja er ekki tæmandi. Stýrð flísarpróf og raunveitupróf eru aðskilin.
+- Brest/Luzern: skráð raunveitupróf skilaði einni Brest-gönguleið og 17 svissneskum göngu-/hjólaleiðum. Kortapróf notuðu MapLibre-staðgengil. Punktur er tilvísun, hvorki staðfest upphaf né leiðarlína; ekki sönnun um bókanlega ferð.
+- Vistaðar leiðir: skráð Chromium-próf við 393 px staðfesti varðveislu heimildar/hnita, merkingu tilvísunarpunkts og falda leiðsögn fyrir referenceOnly. Hermt ferðasafn og kort; engin ný raunveitusókn eða iPhone-prófun.
+- Fróðleikur: skráðar 64 stýrðar Chromium-athuganir, forgangur yfirfarinnar íslensku og merktur enskur inngangur. #11 er áfram opið; aðgreining Adeje/Costa Adeje í einu neikvæðu prófi leysir ekki sjálfkrafa sögukröfuna.
+Eldri Brussel-staðfesting með 25 mörkuðum úr Edge-svari stendur með sínu upprunalega umfangi. Engin af þessum eldri prófatölum er ný keyrsla í þessari skjalalotu.
+
+NÆSTA VERK — LOKAYFIRFERÐ PR #20
+Ekki bæta nýjum veitum eða óskyldum útlitsverkum í lotuna.
+1. Festa head-commit við upphaf yfirferðar og bera lokamismun við main saman við umfangið. Greina Pages-skrár, Edge-kóða og þjónsstillingar sérstaklega. Varðveita bókanir, kostnað, ferðagögn og fyrirliggjandi aðgangs-/kvótavarnir.
+2. Endurnýta skráðar raunveitusannanir og fyrri tækipróf með réttum fyrirvörum. Keyra aðeins tengd varðveislupróf eða ný próf sem breyting eða óleyst áhyggjuefni kallar á. Ekki láta Kristján endurtaka óbreytta Windy-tímarunu af venju.
+3. Skrá skýrt uppsetningarforsendur Windy og Edge án lykla: hvað er þegar virkt, hvað bíður og hvernig óvirk þjónusta birtist. Ekki flytja leyndarmál eða virkja þjónustu í skjalalotu.
+4. Ljúka yfirferð með skýrri niðurstöðu fyrir nákvæmlega sama commit: tilbúið til birtingarákvörðunar, eða afmörkuð hindrun og næsta aðgerð. Aðgreina raunveitupróf, innskráningu/vistun, hermt kort og raun-iPhone. Við samþykkta birtingu þarf afmarkað samþættingarpróf með einangraðri prófferð; óstaðfest atriði skulu áfram sjást.
+5. Setja fram endanlegt umfang, viðeigandi prófniðurstöður, uppsetningarröð og afturköllun sem varðveitir gögn. Bíða birtingarsamþykkis Kristjáns.
+
+SAMÞYKKT ÓLOKIN VERK — HALDA STÖÐU
+- #11: saga Adeje inni í appi og örugg aðgreining Costa Adeje.
+- #12: hjólaviðgerðir og farangursgeymsla fyrst; síðar sjálfsafgreiðsluþvottahús og stoppistöðvar.
+- #8: áreiðanleg tegundarmerking í öllum sex sambærilegum flokkum.
+- #9: meiri, áður ósýndur fróðleikur við endurkomu.
+- #10: nálæg svæði án nýrrar ferðaskráningar.
+- Almenn viðeigandi myndaþekja, saga, staðfest matarframboð, sjálfvirkur íslenskur fróðleikur og bókanlegar/leiðsagðar ferðir eru ekki fullafgreidd. Yfirfarinn borgarefnisbanki er ekki almenn sjálfvirk heimsþekja.
+- Samanburður R189-manifests/plásturs við núverandi kóða og óaðgengileg fyrri Project-spjöll eru áfram óstaðfest samkvæmt afstemmingunni.
+Öll önnur eldri opin verk hér neðar halda stöðu; þessi stutti listi kemur ekki í stað þeirra.
+
+HEIMILDASAMRÆMI
+Sources-eintökin sem voru aðgengileg við yfirferð: gildandi ákvarðanir sameinaðar 30-10-2026; verkefnalisti 01-11-2026/116; hugmyndalisti 09-11-2026; HUG-heildaryfirlit 14-11-2026. Þau varðveita kröfur/sögu en lýsa ekki nýjustu framkvæmdastöðu. Sources-skjölunum var ekki breytt.
+CODEX-STADA.md og PR-lýsingar geyma ítarlegar prófanir; þessi skrá geymir samræmda verkefnastöðu. Eldri orðalag um „drög“, „bíður birtingar“ eða „nýjustu stöðu“ hér neðar er dagsett saga nema nýrri skýr færsla staðfesti annað.
+Yfirferð þessi las skjöl, kóðabrot, PR-stöðu og Pages-keyrslur; engin próf endurkeyrð, engin ferðagögn lesin eða skrifuð. Innri Codex-keyrslur og notkunarbókhald dot/Codex voru ekki aðgengileg.
+
+ELDRI VERKEFNASKRÁ OG STAÐFESTINGAR — ÓBREYTT SAGA HÉR FYRIR NEÐAN
+================================================================
+
 NÝJASTA STAÐA — 21-11-2026 — AFHENDING159, NAPÓLÍ-SÖGUR OG SEÐILSTENGINGAR
 Notandi staðfestir sýnda matarkaflaframsetningu158 á iPhone sem „miklu betra“ og áréttar vantaðar sögur/framboð og mikilvægi almennrar sjálfvirkni.159 hefur íslenskar heimildastuddar sögur fyrir7 atriði,5 staðasértækar matseðilstengingar og2 fyrirtækisvínskráningar með skýru óstaðfestu útibúsframboði.108 stýrð Chromium-vafrapróf standast; raun-iPhone/Safari159 og framleiðslubirting óstaðfest. Almenn sjálfvirk efnis-/mynda-/matseðilsöflun fyrir alla áfangastaði ENN ÓLOKIN. Myndir/útlit158 og eldri staðfestingar varðveitt. Nákvæm afmörkun og heimildir neðst.
 
