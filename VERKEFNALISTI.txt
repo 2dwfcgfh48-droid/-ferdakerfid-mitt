@@ -1,3 +1,26 @@
+VEFMYNDAVÉLAR — REKJANLEIKI FYRRI NOTANDAPRÓFA — 15-12-2026
+Þessi færsla leiðréttir þá almennu framsetningu að „hinar veiturnar séu óprófaðar“. Notandapróf eru til. Tenging þeirra við núverandi app er hins vegar ólokin; ekki biðja Kristján að endurtaka fyrri óbreytt próf.
+Heimild: Sources, HUG-03/04 heildaryfirlit 14-11-2026, kaflar 3.1–3.4 og varðveisluregla; notandi áréttaði fyrri prófin 15-12-2026.
+- ZenitMap, Bardolino–Porto/Garda: notandi staðfesti lifandi, snúanlega myndavél á iPhone. Prófið gildir um ytri upprunasíðu. Engin opin sjálfvirk staðsetningarleit eða innfelling í núverandi app staðfest.
+- SkylineWebcams, Los Cristianos/Tenerife: notandi staðfesti lifandi myndband á iPhone. Fleiri Tenerife-síður voru skoðaðar, en ekki hver vél fullstaðfest. Ekki afgreiða þessar staðfestingar sem aðeins hugmyndir.
+- Windy: fyrri staðsetningarleit og tímaruna varðveitt. Auk þess skráir PR #20-athugasemd 15-12-2026 kl. 17:36:44 UTC nýja innskráða leit með 12 myndavélum í Róm úr ferskri sókn, samkvæmt staðfestingu Dot; ekki endurkeyrt í þessari skjalalotu. Edge-útgáfa 7 og prófnotandi/prófferð eru samkvæmt sömu skráningu; hreinsun bíður. Pages og sameining PR #20 bíða samþykkis.
+
+KÓÐASAMANBURÐUR — MAIN a168660 / PR #20 874ae5c
+- nearby-reviewed.json: 6 færslur, engin webcam-færsla.
+- nearby-generated.json: 196 færslur, engin webcam-færsla. Skrárnar eru óbreyttar milli þessara grunna samkvæmt PR-mismun.
+- PR #20, supabase/functions/nearby-supplement/providers.mjs, sources(), lína 72: category webcams velur eingöngu windy. Windy er því eina sjálfvirka myndavélaveitan í þessari leið, ekki útfærð varaleið eftir Skyline/ZenitMap.
+- nearby-discovery.js, reviewedLinks(), línur 39–42 og addResult(), línur 235–238: Windy-aðgerðir eru tenglar með target=_blank. Enginn innfelldur myndavélaspilari er í þessu flæði. Tilvist iframe fyrir skjalaskoðun í index.html er ekki myndavélainnfelling.
+- UPPGOTVA-AFSTEMMING.md nefnir eldri ZenitMap/Skyline-opnanir, en það eitt tengir þær ekki inn í niðurstöðulista.
+Niðurstaða: fyrri prófanir glötuðust ekki úr heimildunum; sjálfar tengingarnar fundust ekki í yfirförnum virkum gagnaskrám og myndavélaflæði. Ekki fullyrða að þær hafi nýlega verið fjarlægðar án samanburðar við eldri keyrslukóða.
+
+OPIÐ VERK — HUG-03/04 MYNDAVÉLAR, AÐSKILIÐ FRÁ LOKUN PR #20
+1. Endurheimta nákvæmar, áður prófaðar myndavélasíður úr frumafhendingu/rannsóknarskrá. Sources-yfirlitið gefur almenn veituföng en ekki fulla sérslóð á hvora myndavél; ekki giska á þær eða hnit.
+2. Tengja fyrri staðfestar heimildir inn í sameiginlegt sex-flokka flæði með upprunamerkingu, korti þar sem hnit eru staðfest, stjörnu og varanlegri heimildarsíðu. Einstakir yfirfarnir tenglar eru varðveisla og varaleið, ekki almenn sjálfvirk lausn.
+3. Greina sjálfvirka þekju og forgang milli Windy, annarra samþykktra veitna og yfirfarinna upprunatengla. Ekki skilgreina nýja forgangsröð sem samþykkta án stoðar; fyrra skjal nefnir Windy sem mögulegan leitargrunn, ekki eingöngu varaleið. Sama útsending á ekki að birtast tvisvar.
+4. Kristján spyr sérstaklega um opnun inni í appinu. Kanna opinberlega studda og heimila innfellingu fyrir hverja veitu; staðfest ytri spilun jafngildir henni ekki. Ef hún er ekki tiltæk þarf skýra ytri opnun. Ekki skrapa, afrita strauma eða lofa innfellingu áður en hún er staðfest. Upprunalega skjalið heimilaði ekki óstaðfesta Skyline-innfellingu.
+5. Prófa breytt samþætt flæði með einangruðum gögnum. Endurnýta fyrri veitustaðfestingar; kalla aðeins á nýtt iPhone-próf vegna raunverulegrar breytingar á appflæði/spilara, með skýrri afmörkun.
+PR #20 lýkur Windy-áfanga, ekki þessum margveitu- og spilunarmarkmiðum. Þessi færsla heimilar enga birtingu eða nýja þjónustu.
+
 VIÐBÓT — AFMÖRKUÐ KÓÐAYFIRFERÐ PR #20
 Yfirfarið head 874ae5c66cdcdfd9539b0c5161b355327a37146b á móti main a168660. Lesinn mismunur keyrsluskráa, viðeigandi Edge-aðgangs-/kvótaskyndiminni og ný próf. Index-breytingin er aðeins fjórar skriptuútgáfur; engin bókunar- eða kostnaðarföll breytast í þessu PR. Engin SQL-breyting fylgir. Þetta er ekki full öryggisúttekt eða staðfesting framleiðslustillinga.
 Nýjar keyrslur í yfirferð: node --check stóðst fyrir sex breyttar JS/MJS-keyrslueiningar. node tests/nearby/municipal-fixtures.mjs stóðst sjö veitu-/lagadæmi. node tests/nearby/windy-fixture.mjs lauk með exit 0 og hermdu Windy-svari. Vafraprófin gátu ekki ræst: /usr/bin/chromium er ræsingarskrá en /usr/lib/chromium/chromium vantar í þessu umhverfi. Engin ný vafraprófun stóðst hér; þetta er umhverfishindrun, ekki staðfest appbilun. Eldri vafrapróf halda afmörkuðu gildi sínu.
