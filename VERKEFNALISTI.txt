@@ -1,3 +1,93 @@
+ÁRÉTTUÐ KRAFA KRISTJÁNS — MARGAR ÁREIÐANLEGAR MYNDAVÉLAVEITUR — 15-12-2026
+„Ég vill allar veiturnar og eins margar áreiðanlegar og hægt er.“
+Umfang: varðveita allar áður tilgreindar veitur í samanburði og endurnýta þær sem eru raunhæfar, áreiðanlegar og heimilar innan 0 kr. skilyrðisins. Ekki þrengja myndavélaverkefnið að Windy eða tveimur föstum borgartenglum. Almennt sjálfvirkt flæði skal nýtast á nýjum áfangastöðum. Ótengjanleg veita skal vera skýrt skráð með ástæðu, ekki hverfa úr verkefnalista eða teljast samþætt.
+Viðfangsefni úr Sources: Windy, SkylineWebcams, ZenitMap, opinberar/staðbundnar myndavélasíður (m.a. Adeje, Trieste og Bol), EarthCam og OSM/Overpass-merki. Feratel og opinber YouTube Live-spilun eru rannsóknarframbjóðendur, ekki staðfest samþætting. Meta fleiri áreiðanlegar heimildir eftir sömu reglum, án greiðslukorts/gjaldskyldrar virkjunar eða óheimils skraps.
+Afhending skal sýna fyrir hverja veitu: sjálfvirka staðsetningarleit eða yfirfarna tengla; staðfest staðsetning og heimild; leyfileg/nothæf innfelld spilun eða ytri opnun; kyrrmynd/tímaruna/bein útsending; áreiðanleikastaða og villumeðferð; þekja og kvótamörk. Skráðar vélar og tímabundnir spilaratenglar eru ekki sönnun á virkri útsendingu. Hreinsa tvítekningar milli veitna, halda stjörnum og stöðugum heimildarsíðum, aðgreina tómt svar frá bilun og sækja aðeins við notkun.
+Birtingarstaða: PR #20 enn opið og ósameinað við athugun, head 874ae5c. Nýja krafan fellir ekki Windy-áfangann úr gildi. Hægt er að leggja hann fyrir eiganda sem afmarkaða hlutabirtingu með greinilegum eftirstöðvum; hún er ekki lokun myndavélaverkefnisins. Spurning Kristjáns um hvort birta eigi er EKKI birtingarheimild. Ekki stækka yfirfarið PR #20 með óyfirförnum nýjum veitum.
+Varðveita sérstaklega ólokið: innfellda spilun þar sem leyfileg, upprunatengla fyrri ZenitMap/Skyline-prófa, hreinsun prófferðar/prófnotanda, sjálfstætt útlitsverk PR #19 og aðra sex-flokka sjálfvirkni. Ekki telja fyrri notandapróf ný eða endurtaka þau án breytinga á tengdu flæði.
+Þessi lota uppfærir aðeins verkefnisskrá í PR #21; engin veita virkjuð eða prófuð, engin sameining/birting.
+
+VEFMYNDAVÉLAR — REKJANLEIKI FYRRI NOTANDAPRÓFA — 15-12-2026
+Þessi færsla leiðréttir þá almennu framsetningu að „hinar veiturnar séu óprófaðar“. Notandapróf eru til. Tenging þeirra við núverandi app er hins vegar ólokin; ekki biðja Kristján að endurtaka fyrri óbreytt próf.
+Heimild: Sources, HUG-03/04 heildaryfirlit 14-11-2026, kaflar 3.1–3.4 og varðveisluregla; notandi áréttaði fyrri prófin 15-12-2026.
+- ZenitMap, Bardolino–Porto/Garda: notandi staðfesti lifandi, snúanlega myndavél á iPhone. Prófið gildir um ytri upprunasíðu. Engin opin sjálfvirk staðsetningarleit eða innfelling í núverandi app staðfest.
+- SkylineWebcams, Los Cristianos/Tenerife: notandi staðfesti lifandi myndband á iPhone. Fleiri Tenerife-síður voru skoðaðar, en ekki hver vél fullstaðfest. Ekki afgreiða þessar staðfestingar sem aðeins hugmyndir.
+- Windy: fyrri staðsetningarleit og tímaruna varðveitt. Auk þess skráir PR #20-athugasemd 15-12-2026 kl. 17:36:44 UTC nýja innskráða leit með 12 myndavélum í Róm úr ferskri sókn, samkvæmt staðfestingu Dot; ekki endurkeyrt í þessari skjalalotu. Edge-útgáfa 7 og prófnotandi/prófferð eru samkvæmt sömu skráningu; hreinsun bíður. Pages og sameining PR #20 bíða samþykkis.
+
+KÓÐASAMANBURÐUR — MAIN a168660 / PR #20 874ae5c
+- nearby-reviewed.json: 6 færslur, engin webcam-færsla.
+- nearby-generated.json: 196 færslur, engin webcam-færsla. Skrárnar eru óbreyttar milli þessara grunna samkvæmt PR-mismun.
+- PR #20, supabase/functions/nearby-supplement/providers.mjs, sources(), lína 72: category webcams velur eingöngu windy. Windy er því eina sjálfvirka myndavélaveitan í þessari leið, ekki útfærð varaleið eftir Skyline/ZenitMap.
+- nearby-discovery.js, reviewedLinks(), línur 39–42 og addResult(), línur 235–238: Windy-aðgerðir eru tenglar með target=_blank. Enginn innfelldur myndavélaspilari er í þessu flæði. Tilvist iframe fyrir skjalaskoðun í index.html er ekki myndavélainnfelling.
+- UPPGOTVA-AFSTEMMING.md nefnir eldri ZenitMap/Skyline-opnanir, en það eitt tengir þær ekki inn í niðurstöðulista.
+Niðurstaða: fyrri prófanir glötuðust ekki úr heimildunum; sjálfar tengingarnar fundust ekki í yfirförnum virkum gagnaskrám og myndavélaflæði. Ekki fullyrða að þær hafi nýlega verið fjarlægðar án samanburðar við eldri keyrslukóða.
+
+OPIÐ VERK — HUG-03/04 MYNDAVÉLAR, AÐSKILIÐ FRÁ LOKUN PR #20
+1. Endurheimta nákvæmar, áður prófaðar myndavélasíður úr frumafhendingu/rannsóknarskrá. Sources-yfirlitið gefur almenn veituföng en ekki fulla sérslóð á hvora myndavél; ekki giska á þær eða hnit.
+2. Tengja fyrri staðfestar heimildir inn í sameiginlegt sex-flokka flæði með upprunamerkingu, korti þar sem hnit eru staðfest, stjörnu og varanlegri heimildarsíðu. Einstakir yfirfarnir tenglar eru varðveisla og varaleið, ekki almenn sjálfvirk lausn.
+3. Greina sjálfvirka þekju og forgang milli Windy, annarra samþykktra veitna og yfirfarinna upprunatengla. Ekki skilgreina nýja forgangsröð sem samþykkta án stoðar; fyrra skjal nefnir Windy sem mögulegan leitargrunn, ekki eingöngu varaleið. Sama útsending á ekki að birtast tvisvar.
+4. Kristján spyr sérstaklega um opnun inni í appinu. Kanna opinberlega studda og heimila innfellingu fyrir hverja veitu; staðfest ytri spilun jafngildir henni ekki. Ef hún er ekki tiltæk þarf skýra ytri opnun. Ekki skrapa, afrita strauma eða lofa innfellingu áður en hún er staðfest. Upprunalega skjalið heimilaði ekki óstaðfesta Skyline-innfellingu.
+5. Prófa breytt samþætt flæði með einangruðum gögnum. Endurnýta fyrri veitustaðfestingar; kalla aðeins á nýtt iPhone-próf vegna raunverulegrar breytingar á appflæði/spilara, með skýrri afmörkun.
+PR #20 lýkur Windy-áfanga, ekki þessum margveitu- og spilunarmarkmiðum. Þessi færsla heimilar enga birtingu eða nýja þjónustu.
+
+VIÐBÓT — AFMÖRKUÐ KÓÐAYFIRFERÐ PR #20
+Yfirfarið head 874ae5c66cdcdfd9539b0c5161b355327a37146b á móti main a168660. Lesinn mismunur keyrsluskráa, viðeigandi Edge-aðgangs-/kvótaskyndiminni og ný próf. Index-breytingin er aðeins fjórar skriptuútgáfur; engin bókunar- eða kostnaðarföll breytast í þessu PR. Engin SQL-breyting fylgir. Þetta er ekki full öryggisúttekt eða staðfesting framleiðslustillinga.
+Nýjar keyrslur í yfirferð: node --check stóðst fyrir sex breyttar JS/MJS-keyrslueiningar. node tests/nearby/municipal-fixtures.mjs stóðst sjö veitu-/lagadæmi. node tests/nearby/windy-fixture.mjs lauk með exit 0 og hermdu Windy-svari. Vafraprófin gátu ekki ræst: /usr/bin/chromium er ræsingarskrá en /usr/lib/chromium/chromium vantar í þessu umhverfi. Engin ný vafraprófun stóðst hér; þetta er umhverfishindrun, ekki staðfest appbilun. Eldri vafrapróf halda afmörkuðu gildi sínu.
+Birtingarmat er ENN ÓLOKIÐ. Næsta Codex-lota á sama PR skal staðfesta tengd vafrapróf á tiltækri vél, athuga raunverulega stöðu Edge-uppsetningar og Windy-stillinga án þess að prenta lykla, og skila uppsetningarröð og afturköllun fyrir nákvæmlega yfirfarið commit. Ekki opna nýtt samhliða útfærsluverk, endurtaka alla veituleit eða krefja notanda um sömu óbreyttu Windy-staðfestingu. Engin kóðabreyting, uppsetning eða birting framkvæmd í þessari yfirferð.
+
+GILDANDI STÖÐUYFIRLIT — 14-12-2026
+Þetta yfirlit tekur við af eldri stöðuhausum hér að neðan. Eldri ákvarðanir, verkefni, notandastaðfestingar og prófunarsaga eru varðveitt í heild. Yfirlitið afgreiðir ekki ólokin verk og breytir ekki efnislegum kröfum.
+
+VINNUFYRIRKOMULAG
+Kristján samþykkti 14-12-2026 að halda utan um áframhaldið í þessu þróunarspjalli og nota einn uppfærðan verkefnalista á GitHub sem aðalheimild um framkvæmdastöðu. Dot er ekki nauðsynlegt milliskref. Nýrri bein fyrirmæli Kristjáns ganga framar. Ekki hefja tvöfalda útfærslu á sama verki. Athuga nýjustu GitHub-stöðu áður en næsta lota hefst; þessi færsla hvorki stöðvar né endurræsir önnur Codex-verkefni.
+Samþykkt krafa, kóðaútfærsla, próf og staðfesting í birta appinu eru aðgreind. Engin sameining, framendabirting, Edge-uppsetning eða gagnagrunnsbreyting er heimiluð með þessari skjalauppfærslu.
+
+STAÐFEST GITHUB-STAÐA VIÐ YFIRFERÐ
+Main: a168660deb607386de38b780da04ed209b618602. GitHub Pages-keyrsla lauk með success 12-12-2026 kl. 09:00:41 UTC fyrir sama commit. Þetta staðfestir birtingarferlið, ekki nýtt innskráð raunpróf.
+- KOST-AAETLUN-01: PR #5 sameinað 05-12-2026. Sameiginleg kostnaðarsamtala og græn/gul stika eru í index.html. Greiðslugengi, kortafjárhæðir og varðveislupróf eru skjalfest í CODEX-STADA.md. Þar er afmarkað iPhone-próf með lifandi gengi skráð. Ekki alhæfa það yfir alla greiðsluferla.
+- PR #6 og #7 sameinuð 05-12-2026: tillaga að greiðsludegi og skýrari greiðslu-/afbókunaráminningar.
+- HUG-UPPAHALD-01 / Geymt til seinna: PR #14 sameinað 10-12-2026. nearby-favorites.js á main hefur stjörnur, tvo innganga, fjöldatalningu og flokkaval; index.html notar nearby_favorites. Einangruð vistunar-, aðgangs- og samnýtingarpróf eru skráð í PR #14. Framleiðslureglur gagnagrunns og raunsamstilling tveggja síma voru ekki staðfestar í þessari yfirferð; ekki jafna sameiningu við slíka staðfestingu.
+- PR #15–18 sameinuð 11.–12-12-2026: framsetning stjarna/mynda og myndheimildir.
+- PR #19: opin drög, bd0790bfb6cb3cbb38cce16554bd36690fffa41d. Breið mynd yfir löngum fróðleik; óbirt, raun-iPhone bíður. Sjálfstætt frá #20.
+- PR #20: opin drög, 874ae5c66cdcdfd9539b0c5161b355327a37146b, síðast uppfært 14-12-2026 kl. 17:10:58 UTC. Windy, dagadreifing Parísarleitar, textaforgangur og tilvísunarpunktar vistaðra leiða. Óbirt á main; ekki staðfest uppsetning þessara breytinga í framleiðslu.
+- PR #3 (myndaval) og #4 (eldri kröfuskráning) standa opin. Meta tengsl þeirra við nýrri vinnu áður en þeim er lokað; engin lokun eða sameining í þessari lotu.
+Nákvæmar slóðir: https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pulls
+
+PR #20 — SÖNNUNARSTAÐA, EKKI NÝ ENDURKEYRSLA
+Heimild: UPPGOTVA-AFSTEMMING.md og CODEX-STADA.md á ofangreindu PR-commiti.
+- Windy Free: skráð raunveitusvar með 12 vélum í Róm og notandastaðfest 24 klst. tímaruna á iPhone í einangruðu Vercel-prófi. Aðgangs-/gagnalag var hermt. Bein útsending og birting í innskráðu framleiðsluappi eru ekki staðfest með því.
+- París: skráð raunpróf á þremur fyrirspurnarhlutum með curl-flutningslagi skilaði 25 færslum á 13., 15. og 18. desember. Dagþekja er ekki tæmandi. Stýrð flísarpróf og raunveitupróf eru aðskilin.
+- Brest/Luzern: skráð raunveitupróf skilaði einni Brest-gönguleið og 17 svissneskum göngu-/hjólaleiðum. Kortapróf notuðu MapLibre-staðgengil. Punktur er tilvísun, hvorki staðfest upphaf né leiðarlína; ekki sönnun um bókanlega ferð.
+- Vistaðar leiðir: skráð Chromium-próf við 393 px staðfesti varðveislu heimildar/hnita, merkingu tilvísunarpunkts og falda leiðsögn fyrir referenceOnly. Hermt ferðasafn og kort; engin ný raunveitusókn eða iPhone-prófun.
+- Fróðleikur: skráðar 64 stýrðar Chromium-athuganir, forgangur yfirfarinnar íslensku og merktur enskur inngangur. #11 er áfram opið; aðgreining Adeje/Costa Adeje í einu neikvæðu prófi leysir ekki sjálfkrafa sögukröfuna.
+Eldri Brussel-staðfesting með 25 mörkuðum úr Edge-svari stendur með sínu upprunalega umfangi. Engin af þessum eldri prófatölum er ný keyrsla í þessari skjalalotu.
+
+NÆSTA VERK — LOKAYFIRFERÐ PR #20
+Ekki bæta nýjum veitum eða óskyldum útlitsverkum í lotuna.
+1. Festa head-commit við upphaf yfirferðar og bera lokamismun við main saman við umfangið. Greina Pages-skrár, Edge-kóða og þjónsstillingar sérstaklega. Varðveita bókanir, kostnað, ferðagögn og fyrirliggjandi aðgangs-/kvótavarnir.
+2. Endurnýta skráðar raunveitusannanir og fyrri tækipróf með réttum fyrirvörum. Keyra aðeins tengd varðveislupróf eða ný próf sem breyting eða óleyst áhyggjuefni kallar á. Ekki láta Kristján endurtaka óbreytta Windy-tímarunu af venju.
+3. Skrá skýrt uppsetningarforsendur Windy og Edge án lykla: hvað er þegar virkt, hvað bíður og hvernig óvirk þjónusta birtist. Ekki flytja leyndarmál eða virkja þjónustu í skjalalotu.
+4. Ljúka yfirferð með skýrri niðurstöðu fyrir nákvæmlega sama commit: tilbúið til birtingarákvörðunar, eða afmörkuð hindrun og næsta aðgerð. Aðgreina raunveitupróf, innskráningu/vistun, hermt kort og raun-iPhone. Við samþykkta birtingu þarf afmarkað samþættingarpróf með einangraðri prófferð; óstaðfest atriði skulu áfram sjást.
+5. Setja fram endanlegt umfang, viðeigandi prófniðurstöður, uppsetningarröð og afturköllun sem varðveitir gögn. Bíða birtingarsamþykkis Kristjáns.
+
+SAMÞYKKT ÓLOKIN VERK — HALDA STÖÐU
+- #11: saga Adeje inni í appi og örugg aðgreining Costa Adeje.
+- #12: hjólaviðgerðir og farangursgeymsla fyrst; síðar sjálfsafgreiðsluþvottahús og stoppistöðvar.
+- #8: áreiðanleg tegundarmerking í öllum sex sambærilegum flokkum.
+- #9: meiri, áður ósýndur fróðleikur við endurkomu.
+- #10: nálæg svæði án nýrrar ferðaskráningar.
+- Almenn viðeigandi myndaþekja, saga, staðfest matarframboð, sjálfvirkur íslenskur fróðleikur og bókanlegar/leiðsagðar ferðir eru ekki fullafgreidd. Yfirfarinn borgarefnisbanki er ekki almenn sjálfvirk heimsþekja.
+- Samanburður R189-manifests/plásturs við núverandi kóða og óaðgengileg fyrri Project-spjöll eru áfram óstaðfest samkvæmt afstemmingunni.
+Öll önnur eldri opin verk hér neðar halda stöðu; þessi stutti listi kemur ekki í stað þeirra.
+
+HEIMILDASAMRÆMI
+Sources-eintökin sem voru aðgengileg við yfirferð: gildandi ákvarðanir sameinaðar 30-10-2026; verkefnalisti 01-11-2026/116; hugmyndalisti 09-11-2026; HUG-heildaryfirlit 14-11-2026. Þau varðveita kröfur/sögu en lýsa ekki nýjustu framkvæmdastöðu. Sources-skjölunum var ekki breytt.
+CODEX-STADA.md og PR-lýsingar geyma ítarlegar prófanir; þessi skrá geymir samræmda verkefnastöðu. Eldri orðalag um „drög“, „bíður birtingar“ eða „nýjustu stöðu“ hér neðar er dagsett saga nema nýrri skýr færsla staðfesti annað.
+Yfirferð þessi las skjöl, kóðabrot, PR-stöðu og Pages-keyrslur; engin próf endurkeyrð, engin ferðagögn lesin eða skrifuð. Innri Codex-keyrslur og notkunarbókhald dot/Codex voru ekki aðgengileg.
+
+ELDRI VERKEFNASKRÁ OG STAÐFESTINGAR — ÓBREYTT SAGA HÉR FYRIR NEÐAN
+================================================================
+
 NÝJASTA STAÐA — 21-11-2026 — AFHENDING159, NAPÓLÍ-SÖGUR OG SEÐILSTENGINGAR
 Notandi staðfestir sýnda matarkaflaframsetningu158 á iPhone sem „miklu betra“ og áréttar vantaðar sögur/framboð og mikilvægi almennrar sjálfvirkni.159 hefur íslenskar heimildastuddar sögur fyrir7 atriði,5 staðasértækar matseðilstengingar og2 fyrirtækisvínskráningar með skýru óstaðfestu útibúsframboði.108 stýrð Chromium-vafrapróf standast; raun-iPhone/Safari159 og framleiðslubirting óstaðfest. Almenn sjálfvirk efnis-/mynda-/matseðilsöflun fyrir alla áfangastaði ENN ÓLOKIN. Myndir/útlit158 og eldri staðfestingar varðveitt. Nákvæm afmörkun og heimildir neðst.
 
