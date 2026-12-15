@@ -174,7 +174,7 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
       const response = await fetcher(url, {
         redirect: "error",
         signal: AbortSignal.timeout(3800),
-        headers: { Accept: "application/json", ...(provider === "windy" ? {"x-windy-api-key":windyKey} : {}) },
+        headers: { Accept: "application/json", ...(provider === "digitraffic" ? {"Digitraffic-User":"FerdakerfidMitt/1"} : {}), ...(provider === "windy" ? {"x-windy-api-key":windyKey} : {}) },
       });
       if (!response.ok) {
         result.status = "http_" + response.status;

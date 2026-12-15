@@ -1109,3 +1109,6 @@ Brest-ganga og svissnesk hjólaleið, báðar tilbúnar: python tests/nearby/mun
 ## Geymt til seinna · tilvísunarpunktur · PR #20 frá 4801fee
 
 Breytt orðalag í nearby-favorites.js fyrir referenceOnly og útgáfutilvísun v5 í index.html. python tests/nearby/saved-trail-browser.py stóðst fyrir tvö endurspiluð Edge-dæmi Dot á 393 px, auk venjulegs vistaðs staðar. git diff --check stóðst. Umfang og takmörk í UPPGOTVA-AFSTEMMING.md. Afturköllun þessa commits færir hnappatextann og skyndiminnistilvísunina til baka án gagnaaðgerðar.
+
+## 15-12-2026 · Myndavélaveitur
+Birtur grunnur 01e5d16, Edge v7. Ný drög snerta nearby-reviewed, nearby-discovery, myndavélaskrá og Edge-heimildavinnslu. Sjá MYNDAVELAVEITUR.md fyrir rekjanleika og afturköllun. node tests/nearby/camera-sources.mjs og python tests/nearby/windy-browser.py stóðust með einangruðum gögnum (393 px Chromium, opnun/lokun innfellds ramma, Skyline og stjarna). Börnin í iframe voru ekki sótt. Raunveitupróf Fintraffic, ný iPhone-prófun og samþykki bíða.

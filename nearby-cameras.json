@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "reviewedOn": "2026-11-15",
+  "items": [
+    {
+      "id": "bardolino-porto",
+      "name": "Bardolino–Porto",
+      "provider": "feratel",
+      "country": "IT",
+      "latitude": 45.54703,
+      "longitude": 10.71933,
+      "source": "https://www.feratel.com/en/webcams/italy/veneto/bardolino-porto",
+      "kind": "webcam",
+      "validUntil": "2027-06-15"
+    },
+    {
+      "id": "los-cristianos",
+      "name": "Playa de Los Cristianos",
+      "provider": "skyline",
+      "country": "ES",
+      "latitude": 28.0504,
+      "longitude": -16.7168,
+      "source": "https://www.skylinewebcams.com/en/webcam/espana/canarias/santa-cruz-de-tenerife/playa-los-cristianos.html",
+      "kind": "webcam",
+      "validUntil": "2027-06-15"
+    },
+    {
+      "id": "playa-fanabe",
+      "name": "Playa de Fañabé",
+      "provider": "skyline",
+      "country": "ES",
+      "latitude": 28.0877,
+      "longitude": -16.7358,
+      "source": "https://www.skylinewebcams.com/en/webcam/espana/canarias/santa-cruz-de-tenerife/playa-de-fanabe.html",
+      "kind": "webcam",
+      "validUntil": "2027-06-15"
+    },
+    {
+      "id": "bol-luka",
+      "name": "Bol · Luka",
+      "country": "HR",
+      "latitude": 43.2615,
+      "longitude": 16.6551,
+      "provider": "livecamcroatia",
+      "kind": "webcam",
+      "validUntil": "2027-06-15",
+      "source": "https://www.livecamcroatia.com/hr/kamera/bol-luka-i-riva-live-web-kamera-bol-otok-brac"
+    }
+  ]
+}

@@ -36,6 +36,10 @@ function reviewedLinks(p){
     if(p.provider==='vienna_water')publicLinks.push(['Vínarborg · CC BY 4.0','https://www.data.gv.at/katalog/datasets/2ed52078-7e55-40ea-8036-0d89118a06f4']);
     if(p.provider==='brest_trails')publicLinks.push(['Brest Métropole · opin landupplýsingagögn','https://www.data.gouv.fr/datasets/les-donnees-geographiques-publiques-de-brest-metropole']);
     if(p.provider==='swiss_trails')publicLinks.push(['SchweizMobil · geo.admin.ch','https://www.geo.admin.ch/']);
+    if(p.provider==='digitraffic'){
+     publicLinks.push(['Kyrrmynd hjá Fintraffic ↗',p.still],['Fintraffic / Digitraffic · CC BY 4.0','https://www.digitraffic.fi/en/terms-of-service/']);
+    }
+    if(p.provider==='feratel')publicLinks.push(['Bardolino hjá ZenitMap ↗','https://zenitmap.com/en/webcams/it/bardolino/']);
     if(p.provider==='windy'){
      if(p.hasStill)publicLinks.push(['Kyrrmynd hjá Windy ↗',p.source]);
      if(p.dayPlayer)publicLinks.push([p.dayPlayer===p.source?'24 klst. tímaruna á síðu Windy ↗':'24 klst. tímaruna ↗',p.dayPlayer]);
@@ -214,7 +218,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
     const eventKey=category==='events'&&source&&Array.isArray(days)&&days.length?
      JSON.stringify([source,p.name,days]):p.id;
     addStar(card,category,eventKey,{name:p.name,description:[p.address,days?.join(' – ')].filter(Boolean).join(' · '),
-     latitude:p.latitude,longitude:p.longitude,source,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:trailReference});
+     latitude:p.latitude,longitude:p.longitude,source,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:trailReference});
     if(p.address)body.append(node('p',p.address,'notice'));
     if(publicKind){
      const day=value=>value.split('-').reverse().join('.');
@@ -236,6 +240,17 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
     for(const [label,link] of publicKind?reviewedLinks(p):[['Vefsíða ↗',p.website]]){
      const href=safe(link);if(!href)continue;
      const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a);
+    }
+    if(p.provider==='windy' && p.dayPlayer && p.dayPlayer!==p.source && new URL(p.dayPlayer).pathname.includes('/embed/')){
+     const play=node('button','Spila 24 klst. tímarunu','btn small');play.type='button';
+     play.onclick=()=>{
+      const frame=document.createElement('iframe');frame.title='24 klst. tímaruna · '+p.name;
+      frame.src=p.dayPlayer;frame.style.width='100%';frame.allowFullscreen=true;body.append(frame);play.hidden=true;
+      const close=node('button','Loka spilara','btn small');close.type='button';actions.append(close);
+      const stop=()=>{frame.remove();close.remove();play.hidden=false;details.removeEventListener('toggle',onToggle)};
+      const onToggle=()=>{if(!details.open)stop()};
+      details.addEventListener('toggle',onToggle);close.onclick=()=>{stop();play.focus()};close.focus();
+     };actions.append(play);
     }
     body.append(actions);list.append(card);
     if(usesReviewed&&['webcams','outdoors','practical'].includes(category)&&p.source){
