@@ -1,3 +1,12 @@
+ÁRÉTTUÐ KRAFA KRISTJÁNS — MARGAR ÁREIÐANLEGAR MYNDAVÉLAVEITUR — 15-12-2026
+„Ég vill allar veiturnar og eins margar áreiðanlegar og hægt er.“
+Umfang: varðveita allar áður tilgreindar veitur í samanburði og endurnýta þær sem eru raunhæfar, áreiðanlegar og heimilar innan 0 kr. skilyrðisins. Ekki þrengja myndavélaverkefnið að Windy eða tveimur föstum borgartenglum. Almennt sjálfvirkt flæði skal nýtast á nýjum áfangastöðum. Ótengjanleg veita skal vera skýrt skráð með ástæðu, ekki hverfa úr verkefnalista eða teljast samþætt.
+Viðfangsefni úr Sources: Windy, SkylineWebcams, ZenitMap, opinberar/staðbundnar myndavélasíður (m.a. Adeje, Trieste og Bol), EarthCam og OSM/Overpass-merki. Feratel og opinber YouTube Live-spilun eru rannsóknarframbjóðendur, ekki staðfest samþætting. Meta fleiri áreiðanlegar heimildir eftir sömu reglum, án greiðslukorts/gjaldskyldrar virkjunar eða óheimils skraps.
+Afhending skal sýna fyrir hverja veitu: sjálfvirka staðsetningarleit eða yfirfarna tengla; staðfest staðsetning og heimild; leyfileg/nothæf innfelld spilun eða ytri opnun; kyrrmynd/tímaruna/bein útsending; áreiðanleikastaða og villumeðferð; þekja og kvótamörk. Skráðar vélar og tímabundnir spilaratenglar eru ekki sönnun á virkri útsendingu. Hreinsa tvítekningar milli veitna, halda stjörnum og stöðugum heimildarsíðum, aðgreina tómt svar frá bilun og sækja aðeins við notkun.
+Birtingarstaða: PR #20 enn opið og ósameinað við athugun, head 874ae5c. Nýja krafan fellir ekki Windy-áfangann úr gildi. Hægt er að leggja hann fyrir eiganda sem afmarkaða hlutabirtingu með greinilegum eftirstöðvum; hún er ekki lokun myndavélaverkefnisins. Spurning Kristjáns um hvort birta eigi er EKKI birtingarheimild. Ekki stækka yfirfarið PR #20 með óyfirförnum nýjum veitum.
+Varðveita sérstaklega ólokið: innfellda spilun þar sem leyfileg, upprunatengla fyrri ZenitMap/Skyline-prófa, hreinsun prófferðar/prófnotanda, sjálfstætt útlitsverk PR #19 og aðra sex-flokka sjálfvirkni. Ekki telja fyrri notandapróf ný eða endurtaka þau án breytinga á tengdu flæði.
+Þessi lota uppfærir aðeins verkefnisskrá í PR #21; engin veita virkjuð eða prófuð, engin sameining/birting.
+
 VEFMYNDAVÉLAR — REKJANLEIKI FYRRI NOTANDAPRÓFA — 15-12-2026
 Þessi færsla leiðréttir þá almennu framsetningu að „hinar veiturnar séu óprófaðar“. Notandapróf eru til. Tenging þeirra við núverandi app er hins vegar ólokin; ekki biðja Kristján að endurtaka fyrri óbreytt próf.
 Heimild: Sources, HUG-03/04 heildaryfirlit 14-11-2026, kaflar 3.1–3.4 og varðveisluregla; notandi áréttaði fyrri prófin 15-12-2026.
