@@ -64,6 +64,9 @@ assert.equal(view.source,'https://www.windy.com/webcams/510051');
 const official={...street,webcamId:1358084658,location:{...street.location,country_code:'JP'},
   urls:{detail:'https://www.windy.com/webcams/1358084658'},
   player:{day:'https://webcams.windy.com/webcams/public/embed/player/1358084658/day'}};
+const objectPlayer=await exercise(true,[{...official,player:{day:{available:true,embed:official.player.day},live:{available:false,embed:official.player.day}}}]);
+assert.equal(objectPlayer.items[0].dayPlayer,official.player.day);
+assert.equal(objectPlayer.items[0].livePlayer,null);
 const checked=await exercise(true,[official,{...official,webcamId:'-1'},{...official,webcamId:35,location:{lat:null,lng:null}}]);
 assert.equal(checked.items.length,1);
 assert.equal(checked.items[0].dayPlayer,official.player.day);

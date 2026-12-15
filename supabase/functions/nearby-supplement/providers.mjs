@@ -204,8 +204,7 @@ function localDay(value, zone) {
 }
 function safeSource(value, host, path) {
   try {
-    if (typeof value === "object" && value.available !== true) return null;
-      const url = new URL(typeof value === "object" ? value.embed : value);
+    const url = new URL(value);
     if (
       url.protocol === "https:" && url.hostname === host && !url.username &&
       !url.password &&
@@ -427,6 +426,7 @@ function windyCamera(row) {
     ["Borgaryfirlit", /panorama|skyline|cityscape|city overview/],
   ];
   function player(value) {
+    if (value && typeof value === "object") value = value.available === true ? value.embed : null;
     if (!value) return null;
     try {
       const url = new URL(value);
