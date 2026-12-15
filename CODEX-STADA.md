@@ -1077,3 +1077,35 @@ Grunnur: main 6c6966fa9eb5065849ed953f84a37296548d11cf. Í index.html tengist su
 Prófanir: python tests/cost/browser.py og git diff --check stóðust. Formpróf við 393 px í Chromium prófuðu gistingu og flýtikostnað. Klukkan var 15:30 UTC þann 8. júní 2025, þegar kominn var 9. júní í Tókýó. Bæði formin lögðu til 9. júní. Eftir handval á 6. júní sýndi forskoðunin þann gengisdag og vistunarhnappurinn skráði greiðslu þann dag. Fyrir vistun voru gagnaskrif núll; gjalddagi og eldri gögn héldust. Enduropnun fullgreiddrar færslu skildi dagsetningarreit nýrrar greiðslu auðan. Eingöngu tilbúnar færslur og stýrð gengissvör. Nýja breytingin er óprófuð á raun-iPhone og með lifandi gengissvari.
 
 Valmynd kostnaðarskiptingar gistingar í PR #6: „Allur kostnaður er okkar“ er efst og forvalið í nýrri gistingu. „Skipting ekki ákveðin“ er neðst með gildið undecided. Einangrað vafrapróf við 393 px staðfesti röðina, forvalið og enduropnun eldri tilbúinnar undecided-færslu með sama vali. Hvorug opnun olli skrifum. python tests/cost/browser.py og git diff --check stóðust. Röðin var ekki prófuð á raun-iPhone.
+
+## Uppgötva · afstemming sex flokka og Windy · 12. desember 2026
+
+Sérgrein codex/uppgotva-sjalfvirkni frá a168660. Fyrsti verkpunktur 146ac9b. Niðurstöður og opin atriði eru í UPPGOTVA-AFSTEMMING.md. Breytingar ná til nearby-supplement, nearby-reviewed.js, nearby-discovery.js, nearby-favorites.js og útgáfutilvísana í index.html. Engin uppsetning eða breyting á gagnagrunni.
+
+Prófað með tilbúnum gögnum:
+
+- node tests/nearby/municipal-fixtures.mjs — 7 veitu-/lagadæmi stóðust.
+- python tests/nearby/windy-browser.py — kallar einnig á windy-fixture.mjs; Edge, flís, röðun, heimild, miðlategundir og safn stóðust við 393 px.
+- python tests/nearby/favorites-browser.py — sex flokkar, tveir hermdir notendur, vistað safn og tengdar skjábreiddir stóðust.
+- python -m unittest discover -s tests/nearby -p SKRA — keyrt sér fyrir test_provider_probe.py (14), test_local_open_data.py (2), test_live_discovery.py (10), test_routes_and_device.py (7) og test_swiss_trails.py (1). Alls 34 stóðust.
+- git diff --check — engin frávik.
+
+## Framhald PR #20 · Windy v3 og V37
+
+Verkpunktur 11a3cda. Frumskjöl og opinn R189-samanburður í UPPGOTVA-AFSTEMMING.md. providers.mjs þekkir V37-varasnið, nearby-reviewed.js og nearby-discovery.js birta örugga varasíðu fyrir spilara með fyrirspurnarhluta. Stöðug vistun helst. python tests/nearby/windy-browser.py stóðst (Edge og Chromium 393 px, skráður LIVE-spilari, nafngreind 24 klst. aðgerð, vistun og fjarlæging). Bein keyrsla á queryWindy úr V37 API með hermdu fetch staðfesti samanburðardæmið. node tests/nearby/municipal-fixtures.mjs og git diff --check stóðust. Birting bíður staðfests ókeypis aðgangs, lifandi samþættingarprófs og yfirferðar.
+
+## 13. desember · bæjarmarkaðir og dagsettir viðburðir
+
+Framhald draga #20 frá 161ba71. python tests/nearby/municipal-browser.py stóðst fjögur einangruð flísarpróf við 393 px. node tests/nearby/municipal-fixtures.mjs og git diff --check stóðust. Sama vafrapróf með --live reyndi opinberar rauntengingar; allar fjórar skiluðu network_error, engin raunveitufærsla staðfest í lotunni. Nákvæm greining, fyrri staðfesting Brussel og ný iPhone-staðfesting Kristjáns á Windy-tímarunu eru í UPPGOTVA-AFSTEMMING.md. Aðeins próf og skjöl breytt.
+
+## París · dagadreifing í PR #20
+
+Grunnur 510223cb. Breytt Parísarleit í nearby-supplement/handler.mjs og tests/nearby/municipal-edge.mjs og municipal-browser.py. Í samanburðarprófi 24/0 fyrir fyrri og síðari dag áður, 17/8 eftir. python tests/nearby/municipal-browser.py stóðst öll fimm flísarprófin. git diff --check stóðst. Lifandi próf og skipun fyrir endurkeyrslu í UPPGOTVA-AFSTEMMING.md. Engin birting.
+
+## Útivist og íslenskur fróðleikur · PR #20 frá c9173ce
+
+Brest-ganga og svissnesk hjólaleið, báðar tilbúnar: python tests/nearby/municipal-browser.py --outdoors stóðst í fullum index-inngangi með hermdu korti. --live-outdoors fékk 403 á útleið. python -m unittest discover -s tests/nearby -p test_swiss_trails.py stóðst. Í nearby-culture.js var forgangur yfirfarins íslensks texta leiðréttur og heimildabundnum enskum inngangi bætt í yfirlit þegar við á. Skriptuútgáfa uppfærð í index.html. python tests/nearby/culture-browser.py: PASS 64, einangraður Chromium við 393 px. git diff --check stóðst. Sjá UPPGOTVA-AFSTEMMING.md fyrir takmörk, endurkeyrslu og afturköllun.
+
+## Geymt til seinna · tilvísunarpunktur · PR #20 frá 4801fee
+
+Breytt orðalag í nearby-favorites.js fyrir referenceOnly og útgáfutilvísun v5 í index.html. python tests/nearby/saved-trail-browser.py stóðst fyrir tvö endurspiluð Edge-dæmi Dot á 393 px, auk venjulegs vistaðs staðar. git diff --check stóðst. Umfang og takmörk í UPPGOTVA-AFSTEMMING.md. Afturköllun þessa commits færir hnappatextann og skyndiminnistilvísunina til baka án gagnaaðgerðar.

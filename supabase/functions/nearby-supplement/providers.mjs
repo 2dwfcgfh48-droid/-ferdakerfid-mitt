@@ -69,6 +69,7 @@ function extent(q, radius = q.radius) {
 }
 
 export function sources(q) {
+  if (q.category === "webcams") return ["windy"];
   const close = (country, lat, lon) =>
     q.country === country && metres(q.lat, q.lon, lat, lon) <= q.radius + 20000;
   if (q.category === "outdoors") {
@@ -107,6 +108,10 @@ export const group = (provider) =>
     : provider;
 
 export function endpoint(provider, q) {
+  if (provider === "windy") return link("https://api.windy.com/webcams/api/v3/webcams", {
+    nearby: [q.lat, q.lon, Math.ceil(q.radius / 1000)].join(","),
+    limit: "50", include: "location,categories,images,urls,player", lang: "en",
+  });
   const circle = [q.lon, q.lat, q.radius].join(",");
   if (geo[provider]) {
     return link("https://api.geoapify.com/v2/places", {
@@ -398,8 +403,51 @@ function trail(provider, row, q) {
   };
 }
 
+function windyCamera(row) {
+  const rawId = row.webcamId ?? row.id;
+  if (typeof rawId !== "string" && !Number.isSafeInteger(rawId)) return null;
+  const id = String(rawId);
+  if (!/^[1-9]\d{0,17}$/.test(id) || (row.status != null && row.status !== "active")) return null;
+  // V37 also accepted entries without urls.detail. A stable link tied to the
+  // verified ID never persists a provider redirect or a temporary token.
+  const source = "https://www.windy.com/webcams/" + id;
+  const location = row.location || {};
+  const coordinate = value => typeof value === "number" ||
+      (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+  const tags = (Array.isArray(row.categories) ? row.categories : []).flatMap(c => [c?.id,c?.name]);
+  const name = row.title || row.name || "Windy vefmyndavél";
+  const words = [name, ...tags].join(" ").toLowerCase();
+  const views = [
+    ["Gamli bær", /old town|historic cent(?:re|er)|altstadt/],
+    ["Kennileiti", /landmark|monument|castle|cathedral/],
+    ["Vatn / höfn", /harbou?r|marina|lake|beach|coast|river|sea\b/],
+    ["Náttúra", /mountain|landscape|nature|valley|forest/],
+    ["Borgaryfirlit", /panorama|skyline|cityscape|city overview/],
+  ];
+  function player(value) {
+    if (!value) return null;
+    try {
+      const url = new URL(value);
+      if (url.protocol === "https:" && ["player.windy.com","webcams.windy.com","embed.windy.com"].includes(url.host) &&
+          !url.username && !url.password) {
+        // A qualified player may be signed. Link to the durable camera page
+        // instead of storing the qualified URL in the shared response cache.
+        return url.search || url.hash ? source : url.href;
+      }
+    } catch { /* Optional player data. */ }
+    return null;
+  }
+  return {
+    name, kind: "webcam", country: location.country_code || location.countryCode || "",
+    point: [coordinate(location.longitude ?? location.lon ?? location.lng), coordinate(location.latitude ?? location.lat)], source,
+    view: views.find(([,pattern]) => pattern.test(words))?.[0] || "Önnur sýn",
+    hasStill: [row.images?.current, row.images?.daylight].some(image => [image?.preview, image?.thumbnail, image?.icon].some(value => typeof value === "string" && value.startsWith("https://"))),
+    dayPlayer: player(row.player?.day), livePlayer: row.status === "active" ? player(row.player?.live) : null,
+  };
+}
+
 export async function normalize(provider, payload, q) {
-  const rows = geo[provider] || provider === "brest_trails"
+  const rows = provider === "windy" ? payload?.webcams : geo[provider] || provider === "brest_trails"
     ? payload?.features
     : provider === "helsinki_events"
     ? payload?.data
@@ -415,7 +463,7 @@ export async function normalize(provider, payload, q) {
     if (!row || typeof row !== "object") continue;
     let item;
     try {
-      item = geo[provider]
+      item = provider === "windy" ? windyCamera(row) : geo[provider]
         ? place(provider, row, q)
         : provider === "brussels_markets"
         ? market(row)
@@ -452,7 +500,7 @@ export async function normalize(provider, payload, q) {
     });
   }
   const selected = [...all.values()].sort((a, b) => a.distance - b.distance)
-    .slice(0, 25);
+    .slice(0, provider === "windy" ? 50 : 25);
   const items = await Promise.all(selected.map(async ({ item }) => {
     const bytes = new TextEncoder().encode(
       JSON.stringify([item.kind, item.source, item.dates]),

@@ -48,7 +48,7 @@ function query(body, now) {
   } = body || {};
   if (
     typeof trip_id !== "string" || !uuid.test(trip_id) ||
-    !["events", "outdoors"].includes(category) ||
+    !["events", "outdoors", "webcams"].includes(category) ||
     !["all", ...(category === "events" ? ["event", "market"] : [])].includes(
       subtype,
     ) ||
@@ -96,6 +96,7 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
   const base = env("SUPABASE_URL");
   const anon = env("SUPABASE_ANON_KEY");
   const service = env("SUPABASE_SERVICE_ROLE_KEY");
+  const windyKey = env("NEARBY_WINDY_FREE_CONFIRMED") === "1" ? env("WINDY_API_KEY") : "";
   const geoKey = env("NEARBY_GEOAPIFY_FREE_CONFIRMED") === "1"
     ? env("GEOAPIFY_API_KEY")
     : "";
@@ -136,7 +137,7 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
 
   async function lookup(provider, q) {
     const p_group = group(provider);
-    if (p_group === "geoapify" && !geoKey) {
+    if ((p_group === "geoapify" && !geoKey) || (provider === "windy" && !windyKey)) {
       return { status: "free_key_unconfirmed", items: [] };
     }
     const isEvent = provider.endsWith("_events");
@@ -173,7 +174,7 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
       const response = await fetcher(url, {
         redirect: "error",
         signal: AbortSignal.timeout(3800),
-        headers: { Accept: "application/json" },
+        headers: { Accept: "application/json", ...(provider === "windy" ? {"x-windy-api-key":windyKey} : {}) },
       });
       if (!response.ok) {
         result.status = "http_" + response.status;
@@ -190,8 +191,8 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
         ...args,
         p_status: result.status,
         p_items: result.items,
-        p_fresh: result.status === "empty" ? 600 : isEvent ? 1800 : 10800,
-        p_expire: isEvent ? 7200 : 14400,
+        p_fresh: provider === "windy" ? 300 : result.status === "empty" ? 600 : isEvent ? 1800 : 10800,
+        p_expire: provider === "windy" ? 900 : isEvent ? 7200 : 14400,
         p_retry: retry,
       });
     } catch {
@@ -253,20 +254,38 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
       return json({ error: "unavailable" }, 503);
     }
 
-    const providers = sources(q);
-    const results = await Promise.all(
-      providers.map((provider) => lookup(provider, q)),
-    );
-    const feeds = Object.fromEntries(
-      providers.map((provider, i) => [provider, results[i].status]),
-    );
+    const searches = sources(q).flatMap(provider => {
+      if (provider !== "paris_events") return [{provider, query:q, feed:provider}];
+      const days = 1 + (Date.parse(q.last) - Date.parse(q.first)) / 86400000;
+      const count = Math.min(3, days);
+      return Array.from({length:count}, (_, i) => ({
+        provider,
+        feed: i === 0 ? provider : provider + "_" + (i + 1),
+        query: {...q, first:daysAfter(q.first, Math.floor(i * days / count)),
+          last:daysAfter(q.first, Math.floor((i + 1) * days / count) - 1)},
+      }));
+    });
+    const results = await Promise.all(searches.map(s => lookup(s.provider, s.query)));
+    const feeds = Object.fromEntries(searches.map((s,i) => [s.feed, results[i].status]));
+    const paris = results.filter((_,i) => searches[i].provider === "paris_events");
+    const items = results.flatMap((r,i) => searches[i].provider === "paris_events" ? [] : r.items);
+    // Keep the nearest results within each date window, sharing 25 slots across windows.
+    let picked = 0;
+    for (let rank = 0; rank < 25 && picked < 25; rank++) {
+      for (const window of paris) {
+        if (window.items[rank] && picked < 25) {
+          items.push(window.items[rank]);
+          picked++;
+        }
+      }
+    }
     return json({
       version: 1,
       reviewedOn: q.today,
       feeds,
-      items: results.flatMap((result) => result.items),
-      calendarAvailable: providers.some((provider) =>
-        provider.endsWith("_events") && successful(feeds[provider])
+      items,
+      calendarAvailable: searches.some(({provider, feed}) =>
+        provider.endsWith("_events") && successful(feeds[feed])
       ),
     });
   };

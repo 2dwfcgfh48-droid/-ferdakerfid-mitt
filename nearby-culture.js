@@ -620,16 +620,15 @@ function mount({host,addStar}){
   return examples;
  }
  async function localized(groups,is,foreignSources,signal,reviewed,destination,profile){
-  const local=selectRows(is,groups,new Set());
-  const seen=new Set(local.filter(Boolean).flatMap(row=>textKeys(row.text)));
-  const rows=local.map((row,index)=>{
-   if(row)return row;
-   const note=reviewed.find(item=>item.section===groups[index][0]&&
-    !textKeys(item.text).some(key=>seen.has(key)));
+  const seen=new Set();
+  const notes=groups.map(([section])=>{
+   const note=reviewed.find(item=>item.section===section&&!textKeys(item.text).some(key=>seen.has(key)));
    if(!note)return null;
    for(const key of textKeys(note.text))seen.add(key);
    return {...note,reviewed:true};
   });
+  const local=selectRows(is,groups.map((group,i)=>notes[i]?[]:group),seen);
+  const rows=notes.map((note,i)=>note||local[i]);
   const add=async(index,getRow,supplement=false)=>{
    if(index<0||rows[index]?.reviewed||(!supplement&&rows[index]?.text))return;
    const row=await getRow();
@@ -652,7 +651,7 @@ function mount({host,addStar}){
   const filled=(row,i)=>row?.text||row?.foodExample||profile?.sections[i]?.items.length;
   for(const source of foreignSources.filter(Boolean)){
    const foreign=selectRows(source,groups.map((group,i)=>filled(rows[i],i)?[]:group),new Set());
-   const texts=await translate(foreign.filter(Boolean),signal);
+   const texts=category==='food'?[]:await translate(foreign.filter(Boolean),signal);
    let offset=0;
    for(const [i,row] of foreign.entries()){
     if(!row)continue;
@@ -666,6 +665,11 @@ function mount({host,addStar}){
   const english=foreignSources.find(source=>source?.lang==='en');
   const originals=selectRows(english,groups.map((group,i)=>filled(rows[i],i)?[]:group),seen);
   originals.forEach((row,i)=>{if(row?.text)rows[i]={...row,original:true}});
+  const overview=indexOf('Yfirlit og saga');
+  if(overview>=0&&!rows[overview]?.text){
+   const intro=introduction(english,seen);
+   if(intro)rows[overview]={...intro,original:true};
+  }
   return rows;
  }
  async function fillRegionalBackground(regionId,destination,groups,rows,signal){
@@ -730,11 +734,10 @@ function mount({host,addStar}){
      if(!type||!title||!points.length||points.length!==values(place,'P625').length||
        !points.every(point=>distance(point,center)<=NATURE_CARD_RADIUS&&(!candidate.point||distance(point,candidate.point)<=1000))||
        !await countryMatches(place,country,signal))continue;
-     let description;
-     try{description=introduction(await article(place,'is',signal),new Set())}catch(error){if(signal.aborted)throw error;failed=true}
+     const reviewed=(await reviewedNotes(place.id,'outdoors',country)).find(row=>!row.section);
+     let description=reviewed?{...reviewed,reviewed:true}:null;
      if(!description){
-      const reviewed=(await reviewedNotes(place.id,'outdoors',country)).find(row=>!row.section);
-      if(reviewed)description={...reviewed,reviewed:true};
+      try{description=introduction(await article(place,'is',signal),new Set())}catch(error){if(signal.aborted)throw error;failed=true}
      }
      if(!description){
       const english=introduction(await article(place,'en',signal),new Set());
@@ -832,11 +835,9 @@ function mount({host,addStar}){
      let description=summary?{text:excerpt(summary),source:native,anchor:''}:null;
      let story=history?{...history,text:excerpt(history.text),source:native}:
       dated?{text:excerpt(dated),source:native,anchor:''}:null;
-     if(!story){
-      const notes=await reviewedNotes(place.id,'sights',country);
-      const note=notes.find(row=>!row.section);
-      if(note)story={...note,reviewed:true};
-     }
+     const notes=await reviewedNotes(place.id,'sights',country);
+     const note=notes.find(row=>!row.section);
+     if(note)story={...note,reviewed:true};
      for(const lang of [SOURCE_LANG[country],'en'].filter(Boolean)){
       if((description&&story)||(lang!=='en'&&translationUnavailable))continue;
       let foreign=null;
@@ -1054,7 +1055,7 @@ function mount({host,addStar}){
    const section=node('details',null,'nearby-culture-section'),heading=node('summary',group[0]);section.open=index===0;section.append(heading);
    if(!group[1])mountLandmarks(section,entity,is,en,signal,own);
    else if(row?.text){
-    if(row.reviewed)section.append(factLine(row));
+    if(row.reviewed)section.append(node('p','Fyrirfram yfirfarið','notice'),factLine(row));
     else{
      for(const entry of [row,row.related].filter(Boolean)){
       const content=entry.subject?node('article'):section;
@@ -1103,7 +1104,7 @@ function mount({host,addStar}){
     try{en=await article(e,'en',current.signal)}catch(error){if(current.signal.aborted)throw error;sourceError=error}
    }
    const language=SOURCE_LANG[String(stop.country_code).toUpperCase()];
-   if(language&&!translationUnavailable&&selectRows(is,groups,new Set()).some((row,i)=>!row&&groups[i][1])){
+   if(category!=='food'&&language&&!translationUnavailable&&selectRows(is,groups,new Set()).some((row,i)=>!row&&groups[i][1])){
     try{foreign=await article(e,language,current.signal)}catch(error){if(current.signal.aborted)throw error;sourceError=error}
    }
    const canFindNature=category==='outdoors'&&String(stop.country_code).toUpperCase()!=='RU';
