@@ -30,3 +30,15 @@ Yfirfarnar slóðir og hnit koma úr HUG-03/04 V13 innbyggðri myndavélaprófun
 - [OpenWebcamDB aðgangur og skilmálar](https://openwebcamdb.com/api)
 
 Óbirt afturköllun: loka drögum. Ef þessi áfangi verður síðar birtur má afturkalla framendabreytingar og endursetja Edge úr 874ae5c með JWT. Vistaðar heimildir haldast í safninu.
+
+## Lokayfirferð spilarans og afmarkað iPhone-próf
+
+Dot staðfesti við e1f39e4 framvindu 00:59 → 03:31 og myndbreytingu í innfelldri Rómarvél í Chromium. Fintraffic skilaði fjórum stöðvum innan 5 km í Helsinki og bæði stöðvarheimild og 1280×720 kyrrmynd opnuðust. Þessar tvær prófanir standa. Nýtt einangrað útlitspróf mældi 276,8 × 155,7 við 320 px, 349,8 × 196,8 við 393 px og 980,8 × 551,7 við 1024 px. Opnun, lokun, lyklaborðsfókus, ytri heimild og höfundarmerking stóðust. Raunspilun á iPhone bíður.
+
+Á Mac með þessa PR-grein og Python 3, á sama trausta Wi-Fi og iPhone: keyra úr verkefnismöppunni `python3 tests/nearby/device-server.py --lan --port 8779`. Nota IP-tölu sem þjónninn prentar og opna `http://<IP>:8779/windy/` í Safari. Þjónninn afgreiðir prófskrár; engin innskráning. Stöðva með Ctrl-C.
+
+1. Velja Uppgötva nágrennið → Vefmyndavélar → Róm · Windy-próf → Spila 24 klst. tímarunu.
+2. Fylgjast með tímamerki og myndbreytingu. Snerta spilunarstýringu einu sinni. Athuga hvort Safari haldist á staðarnetsslóðinni; ef nýr flipi opnast, skrá hvaða stýring var snert.
+3. Velja Loka spilara. Staðfesta að sama spjald sé opið og Opna hjá Windy sé áfram í boði.
+
+Endurtakanlegt stærðarpróf með þjóninn á localhost: `python tests/nearby/windy-layout.py http://127.0.0.1:8779/windy/`. Prófið lokar á ytri myndstraum.

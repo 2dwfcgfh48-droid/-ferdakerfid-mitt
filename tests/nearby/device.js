@@ -72,15 +72,24 @@
   window.NearbyDiscovery.mount({
     host:panel,
     button:document.getElementById('open'),
-    context:() => ({owner:'device-fixture', tripId:'device-fixture', stopId:'naples', stops}),
+    context:() => ({owner:'device-fixture', tripId:'device-fixture', stopId:current==='windy'?'rome':'naples', stops}),
     request:async () => ({error:'Hermt svar fyrri staðaleitar.'}),
+    ...(current==='windy' ? {requestSupplement:async()=>{
+      const day=new Date().toISOString().slice(0,10);
+      return jsonResponse({version:1,reviewedOn:day,feeds:{windy:'ok'},items:[{
+        id:'rome-windy-test',provider:'windy',kind:'webcam',country:'IT',name:'Róm · Windy-próf',
+        latitude:41.9028,longitude:12.4964,validUntil:day,
+        source:'https://www.windy.com/webcams/1673269970',
+        dayPlayer:'https://webcams.windy.com/webcams/public/embed/player/1673269970/day'
+      }]});
+    }} : {}),
     showPoints:updateMap,
     clearPoints:() => updateMap([], false),
   });
   // Test that an action appears without navigating off the isolated page.
   panel.addEventListener('click', event => {
     const link = event.target.closest('a');
-    if (!link || link.origin === location.origin) return;
+    if (current === 'windy' || !link || link.origin === location.origin) return;
     event.preventDefault();
     points.value = 'Ytri aðgerð prófuð: ' + link.textContent.trim();
   });

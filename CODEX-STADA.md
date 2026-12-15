@@ -1112,3 +1112,5 @@ Breytt orðalag í nearby-favorites.js fyrir referenceOnly og útgáfutilvísun 
 
 ## 15-12-2026 · Myndavélaveitur
 Birtur grunnur 01e5d16, Edge v7. Ný drög snerta nearby-reviewed, nearby-discovery, myndavélaskrá og Edge-heimildavinnslu. Sjá MYNDAVELAVEITUR.md fyrir rekjanleika og afturköllun. node tests/nearby/camera-sources.mjs og python tests/nearby/windy-browser.py stóðust með einangruðum gögnum (393 px Chromium, opnun/lokun innfellds ramma, Skyline og stjarna). Börnin í iframe voru ekki sótt. Raunveitupróf Fintraffic, ný iPhone-prófun og samþykki bíða.
+
+PR #22 · Windy-ramminn notar fulla tiltæka breidd og 16:9. Stærðir og opnun/lokun staðfestar með tests/nearby/windy-layout.py á /windy/ í einangruðum tækjaprófsþjóni. Raunpróf Dot og eina eftirstandandi Safari-prófið eru skráð í MYNDAVELAVEITUR.md. Önnur veituverk bíða áfram.

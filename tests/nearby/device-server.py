@@ -15,7 +15,7 @@ live = runpy.run_path(str(Path(__file__).with_name('live-discovery.py')))
 translation = live['translation']
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / 'tests/nearby'
-SCENARIOS = {'fresh', 'empty', 'outage', 'stale', 'limited', 'delayed', 'sources'}
+SCENARIOS = {'fresh', 'empty', 'outage', 'stale', 'limited', 'delayed', 'sources', 'windy'}
 ENTRY_PAGE = 'uppgotva-tengiprof.html'
 FILES = {
     '': (FIXTURES / 'device.html', 'text/html; charset=utf-8'),
@@ -117,9 +117,12 @@ class DeviceHandler(BaseHTTPRequestHandler):
                 return
         else:
             scope, name = 'fresh', target.path[1:]
+        if scope == 'windy' and name == 'nearby-cameras.json':
+            self.reply(200, (ROOT / name).read_bytes())
+            return
         if name in FILES:
             path, mime = FILES[name]
-            self.reply(200, path.read_bytes(), mime, csp=SOURCES_CSP if scope == 'sources' else CSP)
+            self.reply(200, path.read_bytes(), mime, csp=SOURCES_CSP if scope == 'sources' else CSP + '; frame-src https://webcams.windy.com' if scope == 'windy' else CSP)
         elif name in {'nearby-reviewed.json', 'nearby-generated.json'}:
             today = dt.datetime.now(dt.timezone.utc).date().isoformat()
             self.reply(200, json.dumps({'version': 1, 'reviewedOn': today, 'items': []}).encode())

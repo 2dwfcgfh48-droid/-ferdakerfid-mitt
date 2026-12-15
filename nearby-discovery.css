@@ -180,3 +180,5 @@
 
 .nearby-local-credit-body{overflow-wrap:anywhere;min-width:0;padding:0 .85rem .7rem;font-size:.9em;color:var(--text)}
 .nearby-local-credit-body a{color:var(--accent)}
+
+.nearby-windy-player{display:block;width:100%;height:auto;aspect-ratio:16 / 9;border:0}

@@ -27,7 +27,7 @@ function windyCredit(){
  return line;
 }
 function reviewedLinks(p){
-    const publicLinks=[['Heimild ↗',p.source],['Opinberir miðar ↗',p.tickets]];
+    const publicLinks=[[p.provider==='windy'?'Opna hjá Windy ↗':'Heimild ↗',p.source],['Opinberir miðar ↗',p.tickets]];
     if(p.provider==='helsinki_events')publicLinks.push(['Linked Events · CC BY 4.0','https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta']);
     if(p.provider==='paris_events')publicLinks.push(['Paris Data · ODbL','https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/']);
     if(p.provider==='openagenda')publicLinks.push([p.publisher+' · Licence Ouverte 2.0','https://www.etalab.gouv.fr/licence-ouverte-open-licence/']);
@@ -245,7 +245,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
      const play=node('button','Spila 24 klst. tímarunu','btn small');play.type='button';
      play.onclick=()=>{
       const frame=document.createElement('iframe');frame.title='24 klst. tímaruna · '+p.name;
-      frame.src=p.dayPlayer;frame.style.width='100%';frame.allowFullscreen=true;body.append(frame);play.hidden=true;
+      frame.src=p.dayPlayer;frame.className='nearby-windy-player';frame.allowFullscreen=true;body.append(frame);play.hidden=true;
       const close=node('button','Loka spilara','btn small');close.type='button';actions.append(close);
       const stop=()=>{frame.remove();close.remove();play.hidden=false;details.removeEventListener('toggle',onToggle)};
       const onToggle=()=>{if(!details.open)stop()};
