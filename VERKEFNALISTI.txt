@@ -1,3 +1,5 @@
+Windy eftir PR #22: Kristján staðfesti spilun í X-glugganum á raun-iPhone. Drög á grunni 218856f sameina aukaaðgerðir undir Fleiri valkostir og laga hlutföll við snúning. Ný snúningspróf eru einangruð Chromium-próf. Eldri veituverk bíða áfram.
+
 GILDANDI VIÐBÓT — 19-12-2026 — WINDY V13-GLUGGI Í PR #22
 Innbyggður gluggi með X er aftur útfærður út frá frumkóða V13 frá 15-11-2026. Fyrri iPhone-staðfesting Kristjáns og gluggalokun varðveitt; ekki krefjast endurtekningar gamalla prófa af venju. Ný einangruð Chromium-próf á glugga, stærðum, hreinsun, stjörnum og Fintraffic-úrvinnslu stóðust. Nýtt raun-iPhone-próf þessa glugga liggur ekki fyrir. Sjá CODEX-STADA.md og MYNDAVELAVEITUR.md. Ekkert sameinað eða birt í þessari lotu; önnur opin verkefni halda stöðu.
 

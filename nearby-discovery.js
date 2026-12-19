@@ -238,12 +238,18 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
     const labels=(Array.isArray(p.cuisines)?p.cuisines:[]).map(c=>cuisineOptions.find(x=>x[0]===c)?.[1]).filter(Boolean);if(labels.length)body.append(node('p',labels.join(' · '),'notice'));
     const actions=node('div',null,'nearby-actions');const map=node('button','Sýna á korti','btn small');map.type='button';map.onclick=()=>showPoints([p],true);actions.append(map);
     if(!trailReference){const nav=node('a','Leiðsögn í Google Maps ↗','btn small');nav.href=directions(p,mode.value,center);nav.target='_blank';nav.rel='noopener noreferrer';actions.append(nav)}
-    for(const [label,link] of publicKind?reviewedLinks(p):[['Vefsíða ↗',p.website]]){
-     const href=safe(link);if(!href)continue;
-     const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a);
+    function resultLinks(){
+     const windy=p.provider==='windy';
+     const links=windy?node('details',null,'nearby-camera-options'):document.createDocumentFragment();
+     if(windy)links.append(node('summary','Fleiri valkostir','btn small'));
+     for(const [label,link] of publicKind?reviewedLinks(p):[['Vefsíða ↗',p.website]]){
+      const href=safe(link);if(!href)continue;
+      const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';links.append(a);
+     }
+     return links;
     }
     if(p.provider==='windy' && p.dayPlayer && p.dayPlayer!==p.source && new URL(p.dayPlayer).pathname.includes('/embed/')){
-     const play=node('button','Spila 24 klst. tímarunu','btn small');play.type='button';
+     const play=node('button','24 klst. tímaruna','btn small');play.type='button';
      play.onclick=()=>{
       closeCamera?.();
       const dialog=node('dialog',null,'nearby-camera-dialog');
@@ -256,8 +262,9 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
       frame.referrerPolicy='strict-origin-when-cross-origin';
       frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');
       frame.src=p.dayPlayer;
-      const source=node('a','Opna hjá Windy ↗','btn small');source.href=safe(p.source);source.rel='noopener noreferrer';
-      dialog.append(header,frame,windyCredit(),source);document.body.append(dialog);
+      const stage=node('div',null,'nearby-camera-stage');stage.append(frame);
+      const footer=node('div',null,'nearby-camera-footer');footer.append(windyCredit(),resultLinks());
+      dialog.append(header,stage,footer);document.body.append(dialog);
       let stopped=false;
       const stop=()=>{
        if(stopped)return;stopped=true;closeCamera=null;
@@ -275,7 +282,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
       dialog.showModal();close.focus();
      };actions.append(play);
     }
-    body.append(actions);list.append(card);
+    actions.append(resultLinks());body.append(actions);list.append(card);
     if(usesReviewed&&['webcams','outdoors','practical'].includes(category)&&p.source){
      window.NearbyCulture?.reviewedNotes?.(null,category,p.country,p)?.then(notes=>{
       if(!actions.isConnected||host.hidden)return;
