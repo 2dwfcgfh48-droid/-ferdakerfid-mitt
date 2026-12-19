@@ -1,5 +1,5 @@
 /* Shared trip collection. Search remains usable when the collection cannot be read. */
-window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, reviewedLinks, windyCredit, navigation}) {
+window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, reviewedLinks, windyCredit, appendCameraActions, navigation}) {
  const outer=node('button','','btn'), inner=node('button','','btn small');
  outer.type=inner.type='button';
  button.after(outer);host.querySelector('.nearby-toolbar').after(inner);
@@ -74,7 +74,8 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
    details.append(summary);card.append(meta);
    if(p.description)details.append(node('p',p.description));
    function link(label,url){const href=safe(url);if(!href)return;const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';details.append(a)}
-   for(const [label,href] of reviewedLinks(p))link(label,href);
+   if(r.category==='webcams' && appendCameraActions)appendCameraActions(p,details);
+   else for(const [label,href] of reviewedLinks(p))link(label,href);
    if(point(p)){
     if(p.referenceOnly)details.append(node('p','Punkturinn er hvorki staðfestur upphafsstaður né leiðarlína.','notice'));
     const map=node('button',p.referenceOnly?'Sýna tilvísunarpunkt á korti':'Sýna á korti','btn small');map.onclick=()=>{dialog.close();showPoints([{...p,id:r.item_key}],true);(document.getElementById('map')||button).scrollIntoView({block:'center'})};details.append(map);

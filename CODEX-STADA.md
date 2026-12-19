@@ -1133,3 +1133,5 @@ Windy-gluggi eftir 218856f. Kristján staðfesti spilun á raun-iPhone. Prófað
 Stækka og Minnka breyta stærð sama opna myndavélaglugga. Spilarinn heldur 16:9, X og Windy-heimild sjást áfram. Minnka færir fyrirsögn og aukavalkosti aftur í fyrri stöðu.
 
 Einangrað Chromium-próf með tests/nearby/windy-layout.py stóðst fyrir stækkun, minnkun, snúning með opinn ramma, X, Escape og endurheimt fókuss. Við 852 × 393 px fór ramminn úr 432 × 243 í 574 × 323 px. Engin Windy-beiðni var send og einn vafraflipi var opinn. Fyrri iPhone-staðfesting á spilun stendur. Stækka á raun-iPhone er óstaðfest.
+
+Á grunni 40be66d: afmörkuð myndavéladrög. Sjá MYNDAVELAVEITUR.md fyrir veitur, skilmála, prófniðurstöður og afturköllun. Fyrri iPhone-staðfesting á Stækka í báðum skjásniðum varðveitt. Engin ný lífveitupróf eða uppsetning.
