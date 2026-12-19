@@ -56,3 +56,28 @@ Ný próf með einangruðum gögnum og Chromium 158:
 Chromium var sótt sem tímabundið prófunartól með @sparticuz/chromium; engin ný keyrsluháð í appinu. Prófin stöðvuðu ytri umferð; þau staðfesta ekki nýja rauntímarunu í iframe eða nýja iPhone-spilun. Fyrri raunveitupróf Dot á Fintraffic og Windy halda afmörkuðu gildi sínu og voru ekki endurtekin. Skjáskot Kristjáns 16. desember sýndi ytri Windy-síðu og er ekki skráð sem staðfesting þessa glugga.
 
 Nýja gluggabreytingin er til yfirferðar í PR #22. Ekki sameinað eða birt. Afturköllun hennar: afturkalla þetta breytingasett í sérstöku PR; Edge v7, gagnagrunnur og vistaðar heimildir þurfa enga breytingu. Fyrri fjölveitumörk, óstaðfestar veitur og hreinsun prófferðar/prófnotanda halda stöðu sinni.
+
+## Næsta veitulota — heimildir undir i (19-12-2026)
+UI-HEIMILDIR-I-01 — ÓLOKIÐ: ÚTFÆRA MEÐ NÆSTU VEITULOTU
+Samþykkt almenna reglan er í GILDANDI-AKVARDANIR.txt og vísað til hennar í AGENTS.md / CODEX-VERKEFNI.md.
+Í sömu lotu og næstu veitur eru teknar inn skal laga heimilda-/leyfisbirtingu Windy í niðurstöðulista og myndavélaglugga, bæði venjulegri og stækkaðri sýn. Nýjar veitur skulu fylgja reglunni frá upphafi. Ekki biðja Kristján um sérstaka framsetningarbeiðni fyrir hverja veitu.
+Yfirfara sambærilegar birtingar, færa leyfilegar bakgrunnsupplýsingar í sameiginlegan i-glugga og varðveita allar skyldumerkingar samkvæmt sannreyndum skilmálum. Skrá nákvæma ástæðu ef merking þarf að haldast sýnileg. Fyrst kanna skilmála; engin ákvörðun tekin hér um að Windy-textinn megi hverfa allur.
+Varðveita „24 klst. tímaruna“, Fleiri valkostir, Stækka/Minnka, X, myndhlutföll, stjörnur og kort. Prófa aðeins breytt upplýsinga-/gluggaflæði og tengda varðveislu; ekki endurtaka óbreytt Windy-tengipróf eða krefjast endurtekningar eldri notandaprófa.
+Staða nú: reglan skráð; enginn keyrslukóði breyttur og ekkert nýtt apppróf keyrt. Útfærsla og birting bíða næstu veitulotu og viðeigandi birtingarsamþykkis.
+## Myndavélar og UI-HEIMILDIR-I-01
+
+Grunnur 40be66d, Pages #341. Kristján staðfesti Stækka á raun-iPhone bæði lóðrétt og lárétt á útgáfu PR #24. Þessi lota innleiðir myndavélahluta heimildareglunnar úr PR #25. Fintraffic-kyrrmynd fær sama X-glugga og Windy, með Stækka/Minnka, bæði í Uppgötva og safni. Myndin opnast við val, óskorin með upprunalegum hlutföllum. Heimild, leyfi og ytri opnun eru aðgengileg. ⓘ opnar lokanlegar upplýsingar með fókus og a.m.k. 44 px snertisvæði.
+
+| Veita | Staða í drögum |
+|---|---|
+| Windy | Sjálfvirk leit og fyrri spilun. ⓘ fyrir skýringu og skilmála í lista, safni og glugga. Veituheiti og báðir tenglar sjást áfram samkvæmt Courtesy-kaflanum í https://api.windy.com/webcams/terms. |
+| Fintraffic | Sjálfvirk finnsk stöðvaleit. Kyrrmynd birtist inni í glugganum; Fintraffic og tengill í CC BY 4.0 fylgja myndinni. Fyrra Helsinki-próf Dot stendur. https://www.digitraffic.fi/en/terms-of-service/ |
+| SkylineWebcams | Yfirfarnir ytri tenglar á Los Cristianos og Fañabé; nú líka svæðistengill á Piazza Unità við Trieste. Engin ályktun um nákvæman myndavélapunkt. Lifandi innfelling aðeins fyrir eiganda; kyrrmynd krefst óbreytts Share → Embed kóða. Slíkur kóði fyrir þessar vélar liggur ekki fyrir. https://www.skylinewebcams.com/en/support/faq.html |
+| ZenitMap og feratel | Yfirfarinn Bardolino-svæðislisti og Porto-sérsíða. Ytri tenglar, fyrri iPhone-staðfesting varðveitt. Opin leit og heimild til ókeypis innfellingar óstaðfest. |
+| LiveCamCroatia | Yfirfarin Bol-hafnarsíða. Skriflegt leyfi til notkunar myndar/straums í ferðaforritinu liggur ekki fyrir. https://www.livecamcroatia.com/en/page/terms-of-use-the-legal-stuff |
+| EarthCam | Yfirfarin Búdapest-síða opnast við leit á svæðinu. Enginn ágiskaður kortapunktur. Innfelling krefst sérstaks leyfis. https://www.earthcam.com/faq.php |
+| Opinberar heimildir / YouTube | Við Kīlauea-leit birtist opinbert USGS-yfirlit og varanlegur V2cam-tengill USGS á YouTube. Tilvísun er miðuð við fjallið. Aðgengi núverandi útsendingar og innfellingarauðkenni óstaðfest. https://www.usgs.gov/volcanoes/kilauea/summit-webcams |
+| OSM | Notandi getur opnað Overpass Turbo með staðbundinni fyrirspurn fyrir að hámarki 50 myndavélahnúta með contact:webcam. Ytri leit, handvirk keyrsla. Engin sjálfvirk álagsaukning á opinbera bakendann eða fullyrðing um spilun. https://wiki.openstreetmap.org/wiki/Key:contact:webcam |
+| OpenWebcamDB | Rannsóknarveita. Lykil þarf, ókeypis aðgangur krefst sýnilegrar merkingar og heimilar mest klukkustundar skyndiminni. Heimild fyrir varanlegu sameiginlegu safni og öruggt kostnaðarþak bíða. https://openwebcamdb.com/api |
+
+Endurprófanlegar skipanir: python tests/nearby/windy-browser.py; python tests/nearby/device-server.py --port 8787 og í annarri skel python tests/nearby/windy-layout.py http://127.0.0.1:8787/windy/. Einangruð Chromium-próf stóðust: upplýsingar, lokun/fókus, Fintraffic-mynd í leit og eftir vistun í safni, stækkun og snúningur, þrír svæðistenglar án vélarpinna, og fyrri Windy-gluggi. Nýju viðmótin bíða raun-iPhone. Aðrar upplýsingabirtingar í sex flokkunum og óstaðfestar veitur eru áfram skráð verk. Enginn lykill, nýr reikningur, framleiðslugrunnur eða birting kom við sögu. Afturköllun fyrir birtingu: loka drögum. Eftir samþykkta birtingu má afturkalla framendabreytinguna án gagnaflutnings.
