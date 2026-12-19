@@ -10,6 +10,7 @@
   const supplementCache = new Map();
   let supplementCooldown = 0;
   let supplementUnavailable = 0;
+  const cameraUrl = new URL('./nearby-cameras.json', document.currentScript.src);
   const authorities = {
     FR: ['www.paris.fr'],
     FI: ['www.hel.fi', 'palvelukartta.hel.fi'],
@@ -109,6 +110,11 @@
       return !url.search && (url.hostname === 'marches.bruxelles.be' ? /^\/marches\/[a-z0-9-]+\/?$/ :
         /^\/markten\/[a-z0-9-]+\/?$/).test(url.pathname) ? source : null;
     }
+    if (row.kind === 'webcam') {
+      if (row.provider === 'digitraffic' && /^https:\/\/tie\.digitraffic\.fi\/api\/weathercam\/v1\/stations\/C[0-9]{5}$/.test(row.source)) return row.source;
+      const domains = {skyline:'www.skylinewebcams.com',feratel:'www.feratel.com',livecamcroatia:'www.livecamcroatia.com'};
+      if (Object.hasOwn(domains,row.provider)) return sourceUrl(row.source,[domains[row.provider]]);
+    }
     if (row.provider === 'windy' && row.kind === 'webcam') {
       return sourceUrl(row.source, ['www.windy.com', 'windy.com']);
     }
@@ -194,6 +200,7 @@
         latitude: row.latitude, longitude: row.longitude, kind: row.kind, country: row.country, source, tickets,
         dates, range, marketDays, lengthKm: Number.isFinite(row.lengthKm) && row.lengthKm > 0 ? row.lengthKm : null,
         distance, provider: generated ? row.provider : null, stale: row.stale === true,
+        still: row.provider === 'digitraffic' && /^https:\/\/weathercam\.digitraffic\.fi\/C[0-9]{7}\.jpg$/.test(row.still) ? row.still : null,
         listsLive: row.listsLive === true,
         ...(row.provider === 'windy' ? {
           view: ['Gamli bær','Kennileiti','Vatn / höfn','Náttúra','Borgaryfirlit'].includes(row.view) ? row.view : 'Önnur sýn',
@@ -291,6 +298,7 @@
     const day = today();
     const hasSnapshots = ['events', 'outdoors'].includes(query.category);
     const jobs = [];
+    if (query.category === 'webcams') jobs.push(load(cameraUrl, signal).then(data => select(data, query, day, true)));
     if (hasSnapshots) jobs.push(load(dataUrl, signal).then(data => select(data, query, day)));
     jobs.push((async () => {
       const live = await queryLive(query, signal);
@@ -301,7 +309,7 @@
       const retryable = statuses.some(status => ['pending', 'network_error', 'invalid_response', 'invalid_items'].includes(status) ||
         /^http_5\d\d$/.test(status));
       const utcDay = new Date().toISOString().slice(0, 10);
-      return {...select(live, query, utcDay, true), unavailable:query.category==='webcams' && live.feeds?.windy==='free_key_unconfirmed', partial, quotaLimited, retryable,
+      return {...select(live, query, utcDay, true), unavailable:query.category==='webcams' && Object.values(live.feeds || {}).every(status => status==='free_key_unconfirmed'), partial, quotaLimited, retryable,
         calendarAvailable: live.calendarAvailable === true};
     })());
     if (hasSnapshots) jobs.push(load(generatedUrl, signal).then(data => select(data, query, day, true)));

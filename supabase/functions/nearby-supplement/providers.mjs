@@ -69,7 +69,7 @@ function extent(q, radius = q.radius) {
 }
 
 export function sources(q) {
-  if (q.category === "webcams") return ["windy"];
+  if (q.category === "webcams") return q.country === "FI" ? ["windy", "digitraffic"] : ["windy"];
   const close = (country, lat, lon) =>
     q.country === country && metres(q.lat, q.lon, lat, lon) <= q.radius + 20000;
   if (q.category === "outdoors") {
@@ -108,6 +108,7 @@ export const group = (provider) =>
     : provider;
 
 export function endpoint(provider, q) {
+  if (provider === "digitraffic") return new URL("https://tie.digitraffic.fi/api/weathercam/v1/stations");
   if (provider === "windy") return link("https://api.windy.com/webcams/api/v3/webcams", {
     nearby: [q.lat, q.lon, Math.ceil(q.radius / 1000)].join(","),
     limit: "50", include: "location,categories,images,urls,player", lang: "en",
@@ -425,6 +426,7 @@ function windyCamera(row) {
     ["Borgaryfirlit", /panorama|skyline|cityscape|city overview/],
   ];
   function player(value) {
+    if (value && typeof value === "object") value = value.available === true ? value.embed : null;
     if (!value) return null;
     try {
       const url = new URL(value);
@@ -447,7 +449,7 @@ function windyCamera(row) {
 }
 
 export async function normalize(provider, payload, q) {
-  const rows = provider === "windy" ? payload?.webcams : geo[provider] || provider === "brest_trails"
+  const rows = provider === "digitraffic" ? payload?.features : provider === "windy" ? payload?.webcams : geo[provider] || provider === "brest_trails"
     ? payload?.features
     : provider === "helsinki_events"
     ? payload?.data
@@ -459,11 +461,20 @@ export async function normalize(provider, payload, q) {
     return { status: "invalid_response", items: [] };
   }
   const all = new Map();
-  for (const row of rows.slice(0, 100)) {
+  for (const row of rows.slice(0, provider === "digitraffic" ? 2000 : 100)) {
     if (!row || typeof row !== "object") continue;
     let item;
     try {
-      item = provider === "windy" ? windyCamera(row) : geo[provider]
+      if (provider === "digitraffic") {
+        const station = row.properties;
+        if (row.geometry?.type !== "Point" || !/^C[0-9]{5}$/.test(station?.id)) continue;
+        const preset = station.presets?.find(p => p.inCollection === true &&
+          /^C[0-9]{7}$/.test(p.id) && p.id.startsWith(station.id));
+        if (!preset) continue;
+        item = {name:station.name, country:"FI", kind:"webcam", point:row.geometry.coordinates.slice(0,2),
+          source:"https://tie.digitraffic.fi/api/weathercam/v1/stations/" + station.id,
+          still:"https://weathercam.digitraffic.fi/" + preset.id + ".jpg"};
+      } else item = provider === "windy" ? windyCamera(row) : geo[provider]
         ? place(provider, row, q)
         : provider === "brussels_markets"
         ? market(row)

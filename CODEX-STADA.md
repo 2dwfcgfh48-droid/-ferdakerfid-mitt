@@ -1109,3 +1109,22 @@ Brest-ganga og svissnesk hjólaleið, báðar tilbúnar: python tests/nearby/mun
 ## Geymt til seinna · tilvísunarpunktur · PR #20 frá 4801fee
 
 Breytt orðalag í nearby-favorites.js fyrir referenceOnly og útgáfutilvísun v5 í index.html. python tests/nearby/saved-trail-browser.py stóðst fyrir tvö endurspiluð Edge-dæmi Dot á 393 px, auk venjulegs vistaðs staðar. git diff --check stóðst. Umfang og takmörk í UPPGOTVA-AFSTEMMING.md. Afturköllun þessa commits færir hnappatextann og skyndiminnistilvísunina til baka án gagnaaðgerðar.
+
+## 15-12-2026 · Myndavélaveitur
+Birtur grunnur 01e5d16, Edge v7. Ný drög snerta nearby-reviewed, nearby-discovery, myndavélaskrá og Edge-heimildavinnslu. Sjá MYNDAVELAVEITUR.md fyrir rekjanleika og afturköllun. node tests/nearby/camera-sources.mjs og python tests/nearby/windy-browser.py stóðust með einangruðum gögnum (393 px Chromium, opnun/lokun innfellds ramma, Skyline og stjarna). Börnin í iframe voru ekki sótt. Raunveitupróf Fintraffic, ný iPhone-prófun og samþykki bíða.
+
+PR #22 · Windy-ramminn notar fulla tiltæka breidd og 16:9. Stærðir og opnun/lokun staðfestar með tests/nearby/windy-layout.py á /windy/ í einangruðum tækjaprófsþjóni. Raunpróf Dot og eina eftirstandandi Safari-prófið eru skráð í MYNDAVELAVEITUR.md. Önnur veituverk bíða áfram.
+
+## 19-12-2026 — endurnýtt V13-gluggaflæði
+Frumheimild lesin beint: HUG-03-04-V13-INNBYGGD-MYNDAVELAPROFUN-2026-11-15.html (útgáfa 2), ásamt V13-PRUFUN (útgáfa 4). Kristján staðfesti 15. nóvember spilun Windy-tímarunu í innbyggðum glugga á iPhone og „X virkar“. Þetta er eldri staðfesting frumgerðar, varðveitt með sínu umfangi; hún er ekki nýtt tækipróf þessa commits.
+
+Núverandi PR hafði inline-ramma, en ekki V13-gluggann. Spilunarhnappur opnar nú native dialog með myndavélarheiti, X, 16:9 ramma, Windy-heimild og ytri varaleið í sama flipa. Ramminn notar V13 sandbox-heimildir: allow-scripts allow-same-origin allow-forms allow-presentation; hvorki allow-popups né allow-top-navigation eru heimiluð. Spilaraslóð kemur áfram úr samþykktu veitusvari; gömul föst Bardolino-slóð er ekki sett í almenna leit. X, Escape, lokun spjalds og endurstilling leitar fjarlægja iframe og stöðva spilara. Lokun skilar fókus á spilunarhnapp. Önnur myndavél, bókunarform, ferðagögn og Edge-kóði eru utan þessarar viðbótar.
+
+Ný próf með einangruðum gögnum og Chromium 158:
+- CHROMIUM_EXECUTABLE=/tmp/chromium python tests/nearby/windy-browser.py: PASS; opnun/lokun, veituslóð, stjörnur og Skyline-varðveisla.
+- CHROMIUM_EXECUTABLE=/tmp/chromium python tests/nearby/windy-layout.py http://127.0.0.1:8781/windy/: PASS við 320/393/1024 px. Rammar mældust 270×151,9 / 343×192,9 / 934×525,4 px. Prófið staðfesti modal-opnun, sandbox, X/Escape, fókus og hreinsun við endurstillingu.
+- node tests/nearby/camera-sources.mjs: PASS fyrir finnska staðsetningarsíu, tvítekningar og tómt/ógilt svar.
+- node --check nearby-discovery.js: PASS.
+Chromium var sótt sem tímabundið prófunartól með @sparticuz/chromium; engin ný keyrsluháð í appinu. Prófin stöðvuðu ytri umferð; þau staðfesta ekki nýja rauntímarunu í iframe eða nýja iPhone-spilun. Fyrri raunveitupróf Dot á Fintraffic og Windy halda afmörkuðu gildi sínu og voru ekki endurtekin. Skjáskot Kristjáns 16. desember sýndi ytri Windy-síðu og er ekki skráð sem staðfesting þessa glugga.
+
+Nýja gluggabreytingin er til yfirferðar í PR #22. Ekki sameinað eða birt. Afturköllun hennar: afturkalla þetta breytingasett í sérstöku PR; Edge v7, gagnagrunnur og vistaðar heimildir þurfa enga breytingu. Fyrri fjölveitumörk, óstaðfestar veitur og hreinsun prófferðar/prófnotanda halda stöðu sinni.
