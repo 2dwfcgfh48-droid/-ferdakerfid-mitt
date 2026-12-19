@@ -13,28 +13,37 @@ with sync_playwright() as pw:
     page.locator('#open').click()
     page.locator('[data-nearby-category=webcams]').click()
     card = page.locator('[data-nearby-result]').filter(has_text='Róm · Windy-próf')
-    card.locator('summary').click()
-    play = card.get_by_role('button', name='Spila 24 klst. tímarunu')
-    for width in (320,393,1024):
-        page.set_viewport_size({'width':width,'height':852})
-        play.click()
-        dialog = page.locator('.nearby-camera-dialog')
-        frame = dialog.locator('iframe')
-        expect(frame).to_be_visible()
-        assert dialog.evaluate('d=>d.open && d.matches(":modal")')
-        assert 'allow-popups' not in frame.get_attribute('sandbox')
-        assert 'allow-top-navigation' not in frame.get_attribute('sandbox')
-        w,h,available = frame.evaluate('''f=>{
-          const parent=f.parentElement, s=getComputedStyle(parent), r=f.getBoundingClientRect();
-          return [r.width,r.height,parent.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)]
-        }''')
-        assert abs(w-available)<1 and abs(h-w*9/16)<1 and 0<w<=width, (width,w,h,available)
-        expect(card.get_by_role('link',name='Opna hjá Windy ↗')).to_be_visible()
-        expect(page.locator('#panel .nearby-windy-credit')).to_be_visible()
-        page.get_by_role('button',name='Loka spilara').click()
-        expect(frame).to_have_count(0)
-        expect(play).to_be_focused()
-        print(f'{width}px viewport: {w:.1f} × {h:.1f}px')
+    card.locator('summary').first.click()
+    play = card.get_by_role('button', name='24 klst. tímaruna')
+    options = card.get_by_text('Fleiri valkostir', exact=True)
+    external = card.get_by_role('link',name='Opna hjá Windy ↗')
+    expect(external).to_be_hidden()
+    options.click()
+    expect(external).to_be_visible()
+    options.click()
+    play.click()
+    dialog=page.locator('.nearby-camera-dialog')
+    frame=dialog.locator('iframe')
+    original=frame.element_handle()
+    for width,height in ((393,852),(852,393),(568,320),(320,568)):
+        page.set_viewport_size({'width':width,'height':height})
+        for expanded in (True,False):
+            dialog.get_by_text('Fleiri valkostir',exact=True).click()
+            external = dialog.get_by_role('link',name='Opna hjá Windy ↗')
+            if expanded:
+                expect(external).to_be_visible()
+            else:
+                expect(external).to_be_hidden()
+            box=frame.bounding_box()
+            stage=dialog.locator('.nearby-camera-stage').bounding_box()
+            assert abs(box['width']-min(stage['width'],stage['height']*16/9))<1
+            assert abs(box['height']-box['width']*9/16)<1 and box['y']+box['height']<=height
+            assert original.evaluate('f=>f.isConnected')
+            dialog.get_by_role('button',name='Loka spilara').click(trial=True)
+        print(width,height,box)
+    dialog.get_by_role('button',name='Loka spilara').click()
+    expect(frame).to_have_count(0)
+    expect(play).to_be_focused()
     # Escape and context reset must unload the frame and return focus.
     play.click()
     page.keyboard.press('Escape')

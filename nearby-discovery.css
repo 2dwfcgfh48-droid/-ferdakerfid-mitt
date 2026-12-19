@@ -188,5 +188,12 @@
 .nearby-camera-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .nearby-camera-header strong{overflow-wrap:anywhere}
 .nearby-camera-header button{flex:none;min-width:44px;min-height:44px;font-size:24px}
-.nearby-camera-dialog .nearby-windy-player{display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:16/9;border:0}
-
+.nearby-camera-dialog[open]{display:flex;flex-direction:column;gap:8px;height:min(calc(min(100vw,960px) * .5625 + 150px),calc(100dvh - 24px));overflow:hidden}
+.nearby-camera-header{flex:none;margin-bottom:0}
+.nearby-camera-header strong{overflow:auto;max-height:3em}
+.nearby-camera-stage{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+.nearby-camera-stage .nearby-windy-player{width:min(100cqw,177.77778cqh);height:auto;aspect-ratio:16/9}
+.nearby-camera-footer{max-height:32%;overflow:auto}
+.nearby-camera-footer p{margin:0 0 4px}
+.nearby-camera-options summary{cursor:pointer}
+.nearby-camera-options[open] a{display:inline-block;margin:4px}
