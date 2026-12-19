@@ -256,7 +256,12 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
       dialog.setAttribute('aria-label','24 klst. tímaruna · '+p.name);
       const header=node('div',null,'nearby-camera-header'),title=node('strong',p.name);
       const close=node('button','×','btn small');close.type='button';close.setAttribute('aria-label','Loka spilara');
-      header.append(title,close);
+      const resize=node('button','Stækka','btn small nearby-camera-resize');resize.type='button';
+      resize.onclick=()=>{
+       const expanded=dialog.classList.toggle('nearby-camera-expanded');
+       resize.textContent=expanded?'Minnka':'Stækka';
+      };
+      header.append(title,resize,close);
       const frame=document.createElement('iframe');frame.title='24 klst. tímaruna · '+p.name;
       frame.className='nearby-windy-player';frame.allow='fullscreen; autoplay';frame.allowFullscreen=true;
       frame.referrerPolicy='strict-origin-when-cross-origin';

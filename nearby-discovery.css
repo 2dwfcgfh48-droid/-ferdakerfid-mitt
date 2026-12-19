@@ -197,3 +197,14 @@
 .nearby-camera-footer p{margin:0 0 4px}
 .nearby-camera-options summary{cursor:pointer}
 .nearby-camera-options[open] a{display:inline-block;margin:4px}
+
+.nearby-camera-header .nearby-camera-resize{margin-inline-start:auto;font-size:1rem}
+.nearby-camera-dialog.nearby-camera-expanded[open]{
+  inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;
+  border:0;border-radius:0;gap:2px;
+  padding:max(2px,env(safe-area-inset-top)) max(2px,env(safe-area-inset-right))
+          max(2px,env(safe-area-inset-bottom)) max(2px,env(safe-area-inset-left));
+}
+.nearby-camera-expanded .nearby-camera-header strong,
+.nearby-camera-expanded .nearby-camera-options{display:none}
+.nearby-camera-expanded .nearby-camera-footer p{margin:0}

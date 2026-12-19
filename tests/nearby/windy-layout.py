@@ -41,6 +41,24 @@ with sync_playwright() as pw:
             assert original.evaluate('f=>f.isConnected')
             dialog.get_by_role('button',name='Loka spilara').click(trial=True)
         print(width,height,box)
+    normal_width=frame.bounding_box()['width']
+    dialog.get_by_role('button',name='Stækka',exact=True).click()
+    for width,height in ((320,568),(852,393),(393,852),(568,320),(320,568)):
+        page.set_viewport_size({'width':width,'height':height})
+        box=frame.bounding_box()
+        stage=dialog.locator('.nearby-camera-stage').bounding_box()
+        assert abs(box['width']-min(stage['width'],stage['height']*16/9))<1
+        assert abs(box['height']-box['width']*9/16)<1
+        assert 0<=box['y'] and box['y']+box['height']<=height
+        assert original.evaluate('f=>f.isConnected') and len(page.context.pages)==1
+        expect(dialog.locator('.nearby-windy-credit')).to_be_in_viewport()
+        dialog.get_by_role('button',name='Loka spilara').click(trial=True)
+        print('Stækka',width,height,box)
+    assert box['width']>normal_width
+    dialog.get_by_role('button',name='Minnka',exact=True).click()
+    assert abs(frame.bounding_box()['width']-normal_width)<1
+    expect(dialog.get_by_text('Fleiri valkostir',exact=True)).to_be_visible()
+    dialog.get_by_role('button',name='Stækka',exact=True).click()
     dialog.get_by_role('button',name='Loka spilara').click()
     expect(frame).to_have_count(0)
     expect(play).to_be_focused()
