@@ -33,7 +33,8 @@ const cameraProviders={
 function cameraInfo(provider){
  const [name,url]=cameraProviders[provider];
  const wrap=document.createElement('span'),button=document.createElement('button');
- button.className='nearby-camera-info';button.type='button';button.textContent='ⓘ';
+ button.className='nearby-camera-info';button.type='button';
+ const icon=document.createElement('span');icon.textContent='ⓘ';icon.setAttribute('aria-hidden','true');button.append(icon);
  button.setAttribute('aria-label','Um heimild · '+name);button.setAttribute('aria-haspopup','dialog');
  button.onclick=()=>{
   const dialog=document.createElement('dialog'), close=document.createElement('button');
@@ -49,12 +50,12 @@ function cameraInfo(provider){
  wrap.append(button);return wrap;
 }
 function windyCredit(){
- const line=document.createElement('div');line.className='nearby-windy-credit';
+ const line=document.createElement('div');line.className='nearby-provider-credit nearby-windy-credit';
  line.append('Webcams provided by ',cameraLink('windy.com','https://www.windy.com/'),' — ',cameraLink('add a webcam','https://www.windy.com/webcams/add'),cameraInfo('windy'));
  return line;
 }
 function fintrafficCredit(source){
- const line=document.createElement('div');
+ const line=document.createElement('div');line.className='nearby-provider-credit';
  line.append(cameraLink('Fintraffic / Digitraffic',safe(source)||'https://www.digitraffic.fi/'),' · ',cameraLink('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'),cameraInfo('digitraffic'));
  return line;
 }
@@ -70,7 +71,7 @@ function reviewedLinks(p){
     if(p.provider==='brest_trails')publicLinks.push(['Brest Métropole · opin landupplýsingagögn','https://www.data.gouv.fr/datasets/les-donnees-geographiques-publiques-de-brest-metropole']);
     if(p.provider==='swiss_trails')publicLinks.push(['SchweizMobil · geo.admin.ch','https://www.geo.admin.ch/']);
     if(p.provider==='digitraffic'){
-     publicLinks.push(['Kyrrmynd hjá Fintraffic ↗',p.still],['Fintraffic / Digitraffic · CC BY 4.0','https://creativecommons.org/licenses/by/4.0/']);
+     publicLinks.push(['Kyrrmynd hjá Fintraffic ↗',p.still]);
     }
     if(p.provider==='feratel')publicLinks.push(['Bardolino hjá ZenitMap ↗','https://zenitmap.com/en/webcams/it/bardolino/']);
     if(p.provider==='windy'){

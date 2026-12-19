@@ -54,6 +54,12 @@ with sync_playwright() as pw:
         expect(dialog.locator('.nearby-windy-credit')).to_be_in_viewport()
         dialog.get_by_role('button',name='Loka spilara').click(trial=True)
         print('Stækka',width,height,box)
+    info=dialog.get_by_role('button',name='Um heimild · Windy')
+    info.click()
+    dialog.get_by_role('dialog',name='Um heimild · Windy').get_by_role('button',name='Loka').click()
+    expect(info).to_be_focused()
+    assert original.evaluate('f=>f.isConnected')
+    expect(page.locator('.nearby-windy-credit:visible')).to_have_count(1)
     assert box['width']>normal_width
     dialog.get_by_role('button',name='Minnka',exact=True).click()
     assert abs(frame.bounding_box()['width']-normal_width)<1
