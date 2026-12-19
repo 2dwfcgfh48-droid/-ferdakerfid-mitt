@@ -56,3 +56,11 @@ Ný próf með einangruðum gögnum og Chromium 158:
 Chromium var sótt sem tímabundið prófunartól með @sparticuz/chromium; engin ný keyrsluháð í appinu. Prófin stöðvuðu ytri umferð; þau staðfesta ekki nýja rauntímarunu í iframe eða nýja iPhone-spilun. Fyrri raunveitupróf Dot á Fintraffic og Windy halda afmörkuðu gildi sínu og voru ekki endurtekin. Skjáskot Kristjáns 16. desember sýndi ytri Windy-síðu og er ekki skráð sem staðfesting þessa glugga.
 
 Nýja gluggabreytingin er til yfirferðar í PR #22. Ekki sameinað eða birt. Afturköllun hennar: afturkalla þetta breytingasett í sérstöku PR; Edge v7, gagnagrunnur og vistaðar heimildir þurfa enga breytingu. Fyrri fjölveitumörk, óstaðfestar veitur og hreinsun prófferðar/prófnotanda halda stöðu sinni.
+
+## Næsta veitulota — heimildir undir i (19-12-2026)
+UI-HEIMILDIR-I-01 — ÓLOKIÐ: ÚTFÆRA MEÐ NÆSTU VEITULOTU
+Samþykkt almenna reglan er í GILDANDI-AKVARDANIR.txt og vísað til hennar í AGENTS.md / CODEX-VERKEFNI.md.
+Í sömu lotu og næstu veitur eru teknar inn skal laga heimilda-/leyfisbirtingu Windy í niðurstöðulista og myndavélaglugga, bæði venjulegri og stækkaðri sýn. Nýjar veitur skulu fylgja reglunni frá upphafi. Ekki biðja Kristján um sérstaka framsetningarbeiðni fyrir hverja veitu.
+Yfirfara sambærilegar birtingar, færa leyfilegar bakgrunnsupplýsingar í sameiginlegan i-glugga og varðveita allar skyldumerkingar samkvæmt sannreyndum skilmálum. Skrá nákvæma ástæðu ef merking þarf að haldast sýnileg. Fyrst kanna skilmála; engin ákvörðun tekin hér um að Windy-textinn megi hverfa allur.
+Varðveita „24 klst. tímaruna“, Fleiri valkostir, Stækka/Minnka, X, myndhlutföll, stjörnur og kort. Prófa aðeins breytt upplýsinga-/gluggaflæði og tengda varðveislu; ekki endurtaka óbreytt Windy-tengipróf eða krefjast endurtekningar eldri notandaprófa.
+Staða nú: reglan skráð; enginn keyrslukóði breyttur og ekkert nýtt apppróf keyrt. Útfærsla og birting bíða næstu veitulotu og viðeigandi birtingarsamþykkis.
