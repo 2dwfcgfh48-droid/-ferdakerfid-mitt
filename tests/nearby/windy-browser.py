@@ -1,3 +1,4 @@
+import os
 """Open the webcam tile with the real Edge fixture response, offline."""
 import json
 import subprocess
@@ -24,7 +25,7 @@ def route(req):
     return req.abort()
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE','/usr/bin/chromium'),args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':393,'height':852})
     page.route('**/*',route)
     page.goto('https://fixture.invalid/fresh/')
@@ -63,9 +64,9 @@ with sync_playwright() as pw:
     page.locator('[data-nearby-category=webcams]').click()
     cards.first.locator('summary').click()
     cards.first.get_by_role('button',name='Spila 24 klst. tímarunu').click()
-    expect(cards.first.locator('iframe')).to_have_attribute('src',embed)
-    cards.first.get_by_role('button',name='Loka spilara').click()
-    expect(cards.first.locator('iframe')).to_have_count(0)
+    expect(page.locator('.nearby-camera-dialog iframe')).to_have_attribute('src',embed)
+    page.get_by_role('button',name='Loka spilara').click()
+    expect(page.locator('.nearby-camera-dialog iframe')).to_have_count(0)
     # Exercise the historical source in a second isolated destination.
     script = script.replace("'Sapporo',43.06,141.35,'JP'", "'Los Cristianos',28.0504,-16.7168,'ES'")
     page.reload()

@@ -182,3 +182,11 @@
 .nearby-local-credit-body a{color:var(--accent)}
 
 .nearby-windy-player{display:block;width:100%;height:auto;aspect-ratio:16 / 9;border:0}
+
+.nearby-camera-dialog{box-sizing:border-box;width:calc(100vw - 24px);max-width:960px;max-height:calc(100dvh - 24px);padding:12px;border:1px solid var(--line,#667);border-radius:14px;background:var(--bg,#fff);color:var(--text,inherit);overflow:auto}
+.nearby-camera-dialog::backdrop{background:rgba(0,0,0,.7)}
+.nearby-camera-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.nearby-camera-header strong{overflow-wrap:anywhere}
+.nearby-camera-header button{flex:none;min-width:44px;min-height:44px;font-size:24px}
+.nearby-camera-dialog .nearby-windy-player{display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:16/9;border:0}
+

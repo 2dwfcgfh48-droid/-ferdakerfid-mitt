@@ -1,3 +1,6 @@
+GILDANDI VIÐBÓT — 19-12-2026 — WINDY V13-GLUGGI Í PR #22
+Innbyggður gluggi með X er aftur útfærður út frá frumkóða V13 frá 15-11-2026. Fyrri iPhone-staðfesting Kristjáns og gluggalokun varðveitt; ekki krefjast endurtekningar gamalla prófa af venju. Ný einangruð Chromium-próf á glugga, stærðum, hreinsun, stjörnum og Fintraffic-úrvinnslu stóðust. Nýtt raun-iPhone-próf þessa glugga liggur ekki fyrir. Sjá CODEX-STADA.md og MYNDAVELAVEITUR.md. Ekkert sameinað eða birt í þessari lotu; önnur opin verkefni halda stöðu.
+
 15-12-2026 — PR #20 birt, main 01e5d161. Edge v7 og 12 nýsóttar Windy-vélar í innskráðri Rómarleit staðfest af Dot. Fjölveitudrög bíða yfirferðar. PR #19 sjálfstætt. Prófferð og prófnotandi bíða auðkenndrar hreinsunar. Sjá MYNDAVELAVEITUR.md.
 
 Fyrri stöðuskrá úr PR #21, varðveitt til samanburðar:
