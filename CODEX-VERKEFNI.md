@@ -26,3 +26,17 @@ Sjálfvirkni, gagnaveitur, gagnagæði, varaleiðir og endurnýtanleg próf fyri
 
 ## Heimildir til uppflettingar
 01-Gildandi-akvardanir.txt (A01–A14 og viðeigandi efnisreglur); 02-02-Verkefnalisti.txt; HUG-03-04-Heildaryfirlit, gagnaveitur og vefmyndavélar; HUG-03-04-Samthykkt-varakerfi; samþykktar hönnunar- og prófunarskrár hvers flokks; nýjasta afhending Vinnsluspjalls 6. Finna raunveruleg skráarheiti í repo. Rannsóknir og tillögur eru ekki sjálfkrafa samþykktar tengingar. Nýrri afhending ræður framkvæmdastöðu, ekki eldri rannsóknarsaga.
+
+## Gildandi viðbót 19-12-2026 — UI-HEIMILDIR-I-01
+UI-HEIMILDIR-I-01 — samþykkt 19-12-2026
+Heimildir, höfundar-/leyfisupplýsingar, skilmálaupplýsingar og skráðar samþykktir sem eru bakgrunnsupplýsingar skulu að jafnaði vera undir litlu „i“ sem opnar upplýsingaglugga, í stað stórra textablokka í aðalsýn. Gildir um allar núverandi og framtíðarveitur og sambærileg spjöld, lista og glugga í öllum sex flokkum; ný veita erfir regluna án sérstakrar beiðni notanda. Endurnýta sameiginlega upplýsingabirtingu þar sem hægt er.
+Upplýsingar og tenglar skulu varðveitt, ekki eytt. Litla táknið þarf að vera auðvelt að snerta á iPhone, með skýru aðgengilegu heiti og nothæfri lokun/fókus. Ekki minnka snertiflöt til samræmis við litla táknið.
+Undantekning: merkingar sem skilmálar viðkomandi veitu krefjast að séu sýnilegar haldast sýnilegar í lágmarksheimilli framsetningu. Athuga og skrá opinbera stoð áður en merking er færð undir i; þessi regla staðfestir EKKI að fela megi Windy-merkinguna. Ekki fela virkar samþykkisbeiðnir, viðvaranir eða aðgerðir sem krefjast ákvörðunar notanda.
+Heimild: bein fyrirmæli Kristjáns 19-12-2026 í þessu samtali. Ný regla um framsetningu, ekki niðurfelling eldri heimilda-/leyfiskrafna.
+
+UI-HEIMILDIR-I-01 — ÓLOKIÐ: ÚTFÆRA MEÐ NÆSTU VEITULOTU
+Samþykkt almenna reglan er í GILDANDI-AKVARDANIR.txt og vísað til hennar í AGENTS.md / CODEX-VERKEFNI.md.
+Í sömu lotu og næstu veitur eru teknar inn skal laga heimilda-/leyfisbirtingu Windy í niðurstöðulista og myndavélaglugga, bæði venjulegri og stækkaðri sýn. Nýjar veitur skulu fylgja reglunni frá upphafi. Ekki biðja Kristján um sérstaka framsetningarbeiðni fyrir hverja veitu.
+Yfirfara sambærilegar birtingar, færa leyfilegar bakgrunnsupplýsingar í sameiginlegan i-glugga og varðveita allar skyldumerkingar samkvæmt sannreyndum skilmálum. Skrá nákvæma ástæðu ef merking þarf að haldast sýnileg. Fyrst kanna skilmála; engin ákvörðun tekin hér um að Windy-textinn megi hverfa allur.
+Varðveita „24 klst. tímaruna“, Fleiri valkostir, Stækka/Minnka, X, myndhlutföll, stjörnur og kort. Prófa aðeins breytt upplýsinga-/gluggaflæði og tengda varðveislu; ekki endurtaka óbreytt Windy-tengipróf eða krefjast endurtekningar eldri notandaprófa.
+Staða nú: reglan skráð; enginn keyrslukóði breyttur og ekkert nýtt apppróf keyrt. Útfærsla og birting bíða næstu veitulotu og viðeigandi birtingarsamþykkis.
