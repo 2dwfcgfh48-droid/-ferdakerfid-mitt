@@ -46,6 +46,14 @@ with sync_playwright() as pw:
     expect(cards.last.get_by_text('LIVE-spilari hjá Windy ↗')).to_be_visible()
     assert not cards.last.get_by_text('24 klst. tímaruna ↗').count()
     expect(page.locator('#panel .nearby-windy-credit')).to_be_visible()
+    windy_info=page.get_by_role('button',name='Um heimild · Windy')
+    assert windy_info.bounding_box()['width']==windy_info.bounding_box()['height']==44
+    icon=windy_info.locator('span').bounding_box()
+    assert icon['width']==icon['height']==22
+    windy_info.click()
+    expect(page.get_by_text('Leit eftir staðsetningu.',exact=False)).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(windy_info).to_be_focused()
     assert page.evaluate('sent.center')==[141.35,43.06]
     cards.first.locator('.nearby-star').click()
     expect(cards.first.locator('.nearby-star')).to_have_attribute('aria-pressed','true')
@@ -56,6 +64,7 @@ with sync_playwright() as pw:
     page.get_by_role('button',name='⭐ Geymt til seinna (1)').last.click()
     expect(page.locator('dialog article > details > summary')).to_have_text('City panorama')
     expect(page.locator('dialog .nearby-windy-credit')).to_be_visible()
+    expect(page.locator('.nearby-windy-credit:visible')).to_have_count(1)
     page.locator('dialog .nearby-star').click()
     expect(page.locator('dialog article')).to_have_count(0)
     # Test the documented unsigned iframe variant without contacting Windy.
@@ -67,8 +76,11 @@ with sync_playwright() as pw:
     cards.first.locator('summary').first.click()
     cards.first.get_by_role('button',name='24 klst. tímaruna').click()
     expect(page.locator('.nearby-camera-dialog iframe')).to_have_attribute('src',embed)
+    expect(page.locator('.nearby-windy-credit:visible')).to_have_count(1)
+    expect(page.locator('.nearby-camera-footer').get_by_role('link',name='add a webcam')).to_be_visible()
     page.get_by_role('button',name='Loka spilara').click()
     expect(page.locator('.nearby-camera-dialog iframe')).to_have_count(0)
+    expect(page.locator('#panel .nearby-windy-credit')).to_be_visible()
     # Exercise the historical source in a second isolated destination.
     script = script.replace("'Sapporo',43.06,141.35,'JP'", "'Los Cristianos',28.0504,-16.7168,'ES'")
     page.reload()
@@ -104,6 +116,7 @@ with sync_playwright() as pw:
     dialog.get_by_role('button',name='Stækka').click()
     page.set_viewport_size({'width':852,'height':393})
     assert img.evaluate("el=>el.naturalWidth===640 && getComputedStyle(el).objectFit==='contain'")
+    expect(page.locator('.nearby-provider-credit:visible')).to_have_count(1)
     expect(dialog.get_by_role('link',name='CC BY 4.0',exact=True)).to_be_visible()
     dialog.get_by_role('button',name='Um heimild · Fintraffic / Digitraffic').click()
     page.keyboard.press('Escape')
