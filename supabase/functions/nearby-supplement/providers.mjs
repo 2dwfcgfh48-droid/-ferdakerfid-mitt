@@ -69,7 +69,12 @@ function extent(q, radius = q.radius) {
 }
 
 export function sources(q) {
-  if (q.category === "webcams") return q.country === "FI" ? ["windy", "digitraffic"] : ["windy"];
+  if (q.category === "webcams") {
+    const providers = ["windy"];
+    if (q.country === "FI") providers.push("digitraffic");
+    if ((!q.country || q.country === "GB") && q.lat >= 51.2 && q.lat <= 51.75 && q.lon >= -0.6 && q.lon <= 0.35) providers.push("tfl");
+    return providers;
+  }
   const close = (country, lat, lon) =>
     q.country === country && metres(q.lat, q.lon, lat, lon) <= q.radius + 20000;
   if (q.category === "outdoors") {
@@ -108,6 +113,7 @@ export const group = (provider) =>
     : provider;
 
 export function endpoint(provider, q) {
+  if (provider === "tfl") return link("https://api.tfl.gov.uk/Place", {type:"JamCam", lat:q.lat, lon:q.lon, radius:q.radius});
   if (provider === "digitraffic") return new URL("https://tie.digitraffic.fi/api/weathercam/v1/stations");
   if (provider === "windy") return link("https://api.windy.com/webcams/api/v3/webcams", {
     nearby: [q.lat, q.lon, Math.ceil(q.radius / 1000)].join(","),
@@ -449,7 +455,7 @@ function windyCamera(row) {
 }
 
 export async function normalize(provider, payload, q) {
-  const rows = provider === "digitraffic" ? payload?.features : provider === "windy" ? payload?.webcams : geo[provider] || provider === "brest_trails"
+  const rows = provider === "tfl" ? payload?.places : provider === "digitraffic" ? payload?.features : provider === "windy" ? payload?.webcams : geo[provider] || provider === "brest_trails"
     ? payload?.features
     : provider === "helsinki_events"
     ? payload?.data
@@ -461,11 +467,21 @@ export async function normalize(provider, payload, q) {
     return { status: "invalid_response", items: [] };
   }
   const all = new Map();
+  let unavailableCameras = 0;
   for (const row of rows.slice(0, provider === "digitraffic" ? 2000 : 100)) {
     if (!row || typeof row !== "object") continue;
     let item;
     try {
-      if (provider === "digitraffic") {
+      if (provider === "tfl") {
+        const id = /^JamCams_([0-9]{5}\.[0-9]{5})$/.exec(row.id);
+        if (!id || row.placeType !== "JamCam" || !Array.isArray(row.additionalProperties)) continue;
+        const property = key => row.additionalProperties.find(p => p.category === "payload" && p.key === key)?.value;
+        if (property("available") === "false") { unavailableCameras++; continue; }
+        const still = property("imageUrl");
+        if (property("available") !== "true" || still !== "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/" + id[1] + ".jpg") continue;
+        item = {name:row.commonName, country:"GB", kind:"webcam", point:[row.lon,row.lat],
+          source:"https://api.tfl.gov.uk/Place/" + row.id, still};
+      } else if (provider === "digitraffic") {
         const station = row.properties;
         if (row.geometry?.type !== "Point" || !/^C[0-9]{5}$/.test(station?.id)) continue;
         const preset = station.presets?.find(p => p.inCollection === true &&
@@ -524,7 +540,7 @@ export async function normalize(provider, payload, q) {
     };
   }));
   return {
-    status: items.length ? "ok" : rows.length ? "invalid_items" : "empty",
+    status: items.length ? "ok" : rows.length && !(provider === "tfl" && unavailableCameras === Math.min(rows.length,100)) ? "invalid_items" : "empty",
     items,
   };
 }

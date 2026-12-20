@@ -111,6 +111,7 @@
         /^\/markten\/[a-z0-9-]+\/?$/).test(url.pathname) ? source : null;
     }
     if (row.kind === 'webcam') {
+      if (row.provider === 'tfl' && row.country === 'GB' && /^https:\/\/api\.tfl\.gov\.uk\/Place\/JamCams_[0-9]{5}\.[0-9]{5}$/.test(row.source)) return row.source;
       if (row.provider === 'digitraffic' && /^https:\/\/tie\.digitraffic\.fi\/api\/weathercam\/v1\/stations\/C[0-9]{5}$/.test(row.source)) return row.source;
       const domains = {skyline:'www.skylinewebcams.com',feratel:'www.feratel.com',livecamcroatia:'www.livecamcroatia.com'};
       if (Object.hasOwn(domains,row.provider)) return sourceUrl(row.source,[domains[row.provider]]);
@@ -200,7 +201,8 @@
         latitude: row.latitude, longitude: row.longitude, kind: row.kind, country: row.country, source, tickets,
         dates, range, marketDays, lengthKm: Number.isFinite(row.lengthKm) && row.lengthKm > 0 ? row.lengthKm : null,
         distance, provider: generated ? row.provider : null, stale: row.stale === true,
-        still: row.provider === 'digitraffic' && /^https:\/\/weathercam\.digitraffic\.fi\/C[0-9]{7}\.jpg$/.test(row.still) ? row.still : null,
+        still: row.provider === 'digitraffic' && /^https:\/\/weathercam\.digitraffic\.fi\/C[0-9]{7}\.jpg$/.test(row.still) ? row.still :
+          row.provider === 'tfl' && row.still === 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/'+source.split('_').pop()+'.jpg' ? row.still : null,
         listsLive: row.listsLive === true,
         ...(row.provider === 'windy' ? {
           view: ['Gamli bær','Kennileiti','Vatn / höfn','Náttúra','Borgaryfirlit'].includes(row.view) ? row.view : 'Önnur sýn',

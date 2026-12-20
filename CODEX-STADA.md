@@ -1,3 +1,15 @@
+## Endanlegt birtingarmat PR #29
+
+**Tilbúið til birtingar að fengnu sérstöku samþykki.** TfL-leitin sýnir nálægar stöðvar á London-svæðinu. „Kyrrmynd hjá TfL ↗“ opnar myndina utan apps úr niðurstöðu eða úr Geymt til seinna. TfL-merkingin er áfram sýnileg einu sinni í virkri sýn. USGS og YouTube hafa eingöngu ytri tengla.
+
+Dot staðfesti áður 329 stöðvar í raunleit, 25 niðurstöður eftir vinnslu og HTTP 200 fyrir 352 × 288 JPEG frá Charing Cross. [Raunsönnun Dot](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/29#issuecomment-7891333994). Nýja Chromium-prófið virkjar ytri tengilinn úr leit og safni með stýrðri staðbundinni svörun í nýjum flipa. Það sannreynir rétta slóð, skyldumerkingu, fjarveru innfellds spilara og að engin mynd sé sótt sjálfkrafa. Engin ný sókn til veitna.
+
+Ólokin sérverk: staðfesta raun-JPEG í appglugga áður en TfL-innfelling verður tekin upp; staðfesta heimila og virka afhendingu USGS-kyrrmyndar/GIF og raunspilun YouTube áður en slíkir hnappar eru virkjaðir. LIVE er óstaðfest. Eldri biðskilyrði um innfellda spilara eiga ekki við þennan ytri tenglapakka. Aðrar veitur halda fyrri stöðu.
+
+Við samþykkta birtingu: Edge fyrst með núverandi JWT og kvótatakmörkum, síðan Pages. Afturköllun: endurútgefa framenda frá 03e9b05 og síðan fyrri útgáfu nearby-supplement. Engin gagnagrunnaðgerð.
+
+Próf lokapakka: python tests/nearby/tfl-browser.py, node tests/nearby/tfl-camera.mjs, node --check nearby-discovery.js og git diff --check stóðust. Engin ný iPhone-athugun. Windy og Fintraffic héldu birtri spilaraleið.
+
 ## Yfirferð draga #18 · 12. desember 2026
 
 Almenn þröng regla fyrir CC BY-SA 3.0 Unported í nearby-photos.js kemur í stað sérreglu við 1e02bb5. Xerse og P199 eru sjálfstæð prófdæmi. Myndaskrá, höfundur og leyfisslóð eru sannreynd fyrir hverja mynd. Sérmerkingar halda fyrri staðsetningu.
@@ -1143,3 +1155,11 @@ Próf: python tests/nearby/windy-browser.py og python tests/nearby/windy-layout.
 ### Ein heimildarmerking í virkri sýn · eftir PR #27
 Grunnur f44d1e6. UI-HEIMILDIR-I-01 skýrð í gildandi ákvörðunum og vinnureglum fyrir allar veitur. Windy og Fintraffic halda sýnilegum skyldumerkingum. feratel-síðan var bæði aðgerð og heimild undir ⓘ; aðgerðin varðveitt. Skyline og LiveCamCroatia hafa sérstaka skilmálasíðu undir ⓘ. Opinberir svæðistenglar og OSM-leit eru aðgerðir. Commons-heimild tengist einu sinni fyrir hverja mynd, með heiti, höfundi, leyfi og skurðmerkingu. Staðbundin merking helst þar sem áskilið er. Matar-/drykkjarmyndir nota kaflaheimildir og forsíðumynd notar upplýsingahnapp yfirlits.
 Prófanir í Chromium með einangruðum gögnum: python tests/nearby/windy-browser.py, python tests/nearby/windy-layout.py http://127.0.0.1:8788/windy/ (device-server.py --port 8788), python tests/nearby/culture-browser.py (64 athuganir), python tests/nearby/favorites-browser.py (sex flokkar, safn og myndmerkingar við 320/393/1024 px). Allt stóðst, ásamt git diff --check. Eldri staðfesting Kristjáns á Windy í Safari stendur; engin ný tækja- eða raunveitukeyrsla. Afturköllun: afturkalla framendabreytingar og útgáfutilvísanir þeirra saman; samþykkt almenna reglan er sjálfstæð.
+
+### Myndavélaveitur · frá birtu PR #28
+Grunnur 03e9b05. Kristján staðfesti að birt breyting virtist virka hjá sér. Nýr áfangi í drögum: providers.mjs og nearby-reviewed.js fyrir sjálfvirka TfL-leit; nearby-discovery.js/.css, nearby-favorites.js og index.html fyrir glugga, heimildir og safn. Sjá stöðu allra veitna, skilyrði fyrir birtingu og afturköllun í MYNDAVELAVEITUR.md.
+
+Keyrt: node tests/nearby/tfl-camera.mjs (Edge-handler með tilbúnu aðgangslagi og völdum opinberum TfL-reitum), node tests/nearby/camera-sources.mjs, python tests/nearby/windy-browser.py, python tests/nearby/windy-layout.py http://127.0.0.1:8789/windy/ með staðbundnum device-server.py, python tests/nearby/favorites-browser.py og git diff --check. Allt stóðst. Prófaðir inngangar: myndavélaflís, kyrrmynd úr leit og safni, USGS-kyrrmynd og tímaruna, skilyrt YouTube-innfelling og höfnun, Stækka/Minnka, snúningur, X og fókus. Útlit prófað í Chromium, sex flokka safn og myndheimildir við 320/393/1024 px. Engin ný prófun á raun-iPhone eða raungagnagrunni. Bein sókn úr skel á nýjar veitur stöðvaðist við HTTP 403 í netmillilið; innfelld raungögn og ytri spilun nýrra veitna bíða staðfestingar. Fyrri staðfestingar varðveittar.
+
+### Lokayfirferð PR #29 eftir raunpróf Dot
+Upprunaleg sönnun og nákvæm mörk eru í lokakafla MYNDAVELAVEITUR.md. Nýtt afmarkað próf: python tests/nearby/tfl-browser.py. Stýrð gögn í Chromium stóðust frá Vefmyndavélaflís og safni: Charing Cross, 393×852 og 852×393, snúningur með opinn glugga, Stækka/Minnka, X og fókus, skyldumerking einu sinni, sýnileg ytri varaleið við 503 í stækkaðri sýn. Kīlauea birti ytri tengla án innfellds glugga eða beiðni í miðla USGS eða YouTube. Prófið með --live-image var keyrt einu sinni og stöðvaðist við ERR_TUNNEL_CONNECTION_FAILED í raun-JPEG beiðninni. Engin ný London API-sókn, Windy-/Fintraffic-keyrsla eða iPhone-prófun. node --check nearby-discovery.js og git diff --check stóðust. Endanlegt umfang og afturköllun í MYNDAVELAVEITUR.md.

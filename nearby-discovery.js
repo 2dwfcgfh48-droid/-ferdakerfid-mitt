@@ -25,6 +25,7 @@ function cameraLink(text,url){
 }
 const cameraProviders={
  windy:['Windy'],
+ tfl:['TfL'],
  digitraffic:['Fintraffic / Digitraffic'],
  skyline:['SkylineWebcams','https://www.skylinewebcams.com/en/terms-of-use.html'],
  feratel:['feratel'],
@@ -52,6 +53,11 @@ function windyCredit(){
  line.append('Webcams provided by ',cameraLink('windy.com','https://www.windy.com/'),' — ',cameraLink('add a webcam','https://www.windy.com/webcams/add'));
  return line;
 }
+function tflCredit(){
+ const line=document.createElement('div');line.className='nearby-provider-credit';
+ line.append(cameraLink('Powered by TfL Open Data','https://tfl.gov.uk/corporate/terms-and-conditions/transport-data-service'),' · Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights [2019].');
+ return line;
+}
 function fintrafficCredit(source){
  const line=document.createElement('div');line.className='nearby-provider-credit';
  line.append(cameraLink('Fintraffic / Digitraffic',safe(source)||'https://www.digitraffic.fi/'),' · ',cameraLink('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'));
@@ -68,6 +74,7 @@ function reviewedLinks(p){
     if(p.provider==='vienna_water')publicLinks.push(['Vínarborg · CC BY 4.0','https://www.data.gv.at/katalog/datasets/2ed52078-7e55-40ea-8036-0d89118a06f4']);
     if(p.provider==='brest_trails')publicLinks.push(['Brest Métropole · opin landupplýsingagögn','https://www.data.gouv.fr/datasets/les-donnees-geographiques-publiques-de-brest-metropole']);
     if(p.provider==='swiss_trails')publicLinks.push(['SchweizMobil · geo.admin.ch','https://www.geo.admin.ch/']);
+    if(p.provider==='tfl')publicLinks.push(['Kyrrmynd hjá TfL ↗',p.still]);
     if(p.provider==='digitraffic'){
      publicLinks.push(['Kyrrmynd hjá Fintraffic ↗',p.still]);
     }
@@ -96,7 +103,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);
  const summary=node('p','', 'nearby-summary');summary.hidden=true;host.append(summary);
- const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,windyCredit,appendCameraActions:(p,details)=>appendActions(p,details,details,true),navigation:p=>directions(p,mode.value)});
+ const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,windyCredit,tflCredit,appendCameraActions:(p,details)=>appendActions(p,details,details,true),navigation:p=>directions(p,mode.value)});
  function addStar(parent,key,id,data){
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});
@@ -135,9 +142,12 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
   ['HU',[19.0402,47.4979],'Búdapest · EarthCam','https://www.earthcam.com/cams/hungary/budapest/'],
   ['IT',[13.7768,45.6495],'Trieste · Piazza Unità','https://www.skylinewebcams.com/en/webcam/italia/friuli-venezia-giulia/trieste/piazza-unita-italia.html'],
   ['US',[-155.287,19.421],'Kīlauea · USGS','https://www.usgs.gov/volcanoes/kilauea/summit-webcams'],
-  ['US',[-155.287,19.421],'Halemaʻumaʻu · YouTube hjá USGS','https://url.usgs.gov/v2cam']
+  ['US',[-155.287,19.421],'V2cam · myndir hjá USGS','https://www.usgs.gov/volcanoes/kilauea/v2cam-kilauea-volcano-hawaii-east-halemaumau-crater'],
+  ['US',[-155.287,19.421],'V1cam · opna hjá YouTube','https://www.youtube.com/watch?v=HggWKlZv9yk'],
+  ['US',[-155.287,19.421],'V2cam · opna hjá YouTube','https://url.usgs.gov/v2cam']
  ];
  const windyAttr=windyCredit();windyAttr.hidden=true;list.before(windyAttr);
+ const tflAttr=tflCredit();tflAttr.hidden=true;list.before(tflAttr);
  const attr=node('p',null,'notice nearby-attribution');for(const [text,url] of [['Powered by Geoapify','https://www.geoapify.com/'],['© OpenStreetMap contributors','https://www.openstreetmap.org/copyright']]){const a=node('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';attr.append(a,document.createTextNode(' '))}attr.hidden=true;host.append(attr);
  function syncMore(){moreTop.hidden=more.hidden;moreTop.disabled=more.disabled;moreTop.textContent=more.textContent}
  function describe(){const stop=select.selectedOptions[0];summary.textContent=(stop?.textContent||'Áfangastaður óvalinn')+' · Radíus: '+radius.value+' km';radiusValue.value=radius.value+' km';radius.setAttribute('aria-valuetext',radius.value+' km')}
@@ -150,7 +160,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  function syncCulture(key=category){const ctx=context(),stop=select.value==='gps'?null:(ctx.stops||[]).find(s=>s.id===select.value);culture?.show(key,stop,JSON.stringify([ctx.owner,ctx.tripId]))}
  function home(message){const previous=category;category=null;subtype='all';cuisines=[];cuisineInputs.forEach(x=>x.checked=false);cuisinePanel.open=false;invalidate();view(null);status.textContent=message||'Veldu flokk til að leita í nágrenninu.';return buttons.find(b=>b.dataset.nearbyCategory===previous)}
  let closeCamera=null;
- function invalidate(){areaSources.replaceChildren();closeCamera?.();photos?.reset();creditList.replaceChildren();credits.open=false;credits.hidden=true;version++;controller?.abort();controller=null;busy=false;nextOffset=null;retry=false;more.hidden=true;more.disabled=false;more.textContent='Sýna fleiri';syncMore();results=[];list.replaceChildren();clearPoints();windyAttr.hidden=true;attr.hidden=true;host.removeAttribute('aria-busy')}
+ function invalidate(){areaSources.replaceChildren();closeCamera?.();photos?.reset();creditList.replaceChildren();credits.open=false;credits.hidden=true;version++;controller?.abort();controller=null;busy=false;nextOffset=null;retry=false;more.hidden=true;more.disabled=false;more.textContent='Sýna fleiri';syncMore();results=[];list.replaceChildren();clearPoints();windyAttr.hidden=true;tflAttr.hidden=true;attr.hidden=true;host.removeAttribute('aria-busy')}
  function refresh(){const ctx=context();lastStopId=ctx.stopId;manualCenter=false;const stops=ctx.stops||[];select.replaceChildren();for(const s of stops){const o=node('option',s.label||s.name);o.value=s.id;o.disabled=!point(s);select.append(o)}
   if(gps){const o=node('option','Núverandi staðsetning');o.value='gps';select.append(o);select.value='gps'}else if(stops.some(s=>s.id===ctx.stopId))select.value=ctx.stopId;else{const first=stops.find(s=>point(s));if(first)select.value=first.id}
   contextKey=JSON.stringify([ctx.owner,ctx.tripId,stops.map(s=>[s.id,s.latitude,s.longitude])]);describe();status.textContent=stops.some(point)||gps?'Veldu flokk til að leita í nágrenninu.':'Veldu staðsetningu áfangastaðar eða notaðu núverandi staðsetningu.';
@@ -241,6 +251,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
    nextOffset=page?.has_more?page.next_offset:null;retry=false;more.hidden=nextOffset===null;
    showPoints(results,false);attr.hidden=!!usesReviewed&&!results.some(p=>p.provider?.startsWith('geoapify_'));
    if(usesReviewed){
+    tflAttr.hidden=!results.some(p=>p.provider==='tfl');
     windyAttr.hidden=!results.some(p=>p.provider==='windy');
     status.textContent=results.length?'Færslur með heimild: '+results.length+'. Listinn er ekki tæmandi.'
       :data.expired?'Yfirferð gagna fyrir þessa leit er útrunnin.':'Engar yfirfarnar færslur fyrir þessa leit.';
@@ -368,7 +379,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
       }
      }).catch(()=>{});
     }
-    if(p.provider!=='windy')photos?.watch({...p,lookup:true,knowledgeCategory:category},overview,card,undefined,actions);return card;
+    if(!['windy','tfl'].includes(p.provider))photos?.watch({...p,lookup:true,knowledgeCategory:category},overview,card,undefined,actions);return card;
  }
  function reset(){culture?.reset();opened=false;gps=null;home();host.hidden=true;button.setAttribute('aria-expanded','false')}
  function open(){favorites?.refresh();opened=true;host.hidden=false;button.setAttribute('aria-expanded','true');refresh();view(null);close.focus({preventScroll:true})}

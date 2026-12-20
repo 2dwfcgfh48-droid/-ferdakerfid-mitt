@@ -1,3 +1,17 @@
+## Endanlegt birtingarmat PR #29
+
+**Tilbúið til birtingar að fengnu sérstöku samþykki.** TfL-leitin sýnir nálægar stöðvar á London-svæðinu. „Kyrrmynd hjá TfL ↗“ opnar myndina utan apps úr niðurstöðu eða úr Geymt til seinna. TfL-merkingin er áfram sýnileg einu sinni í virkri sýn. USGS og YouTube hafa eingöngu ytri tengla.
+
+Dot staðfesti áður 329 stöðvar í raunleit, 25 niðurstöður eftir vinnslu og HTTP 200 fyrir 352 × 288 JPEG frá Charing Cross. [Raunsönnun Dot](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/29#issuecomment-7891333994). Nýja Chromium-prófið virkjar ytri tengilinn úr leit og safni með stýrðri staðbundinni svörun í nýjum flipa. Það sannreynir rétta slóð, skyldumerkingu, fjarveru innfellds spilara og að engin mynd sé sótt sjálfkrafa. Engin ný sókn til veitna.
+
+Ólokin sérverk: staðfesta raun-JPEG í appglugga áður en TfL-innfelling verður tekin upp; staðfesta heimila og virka afhendingu USGS-kyrrmyndar/GIF og raunspilun YouTube áður en slíkir hnappar eru virkjaðir. LIVE er óstaðfest. Eldri biðskilyrði um innfellda spilara eiga ekki við þennan ytri tenglapakka. Aðrar veitur halda fyrri stöðu.
+
+Við samþykkta birtingu: Edge fyrst með núverandi JWT og kvótatakmörkum, síðan Pages. Afturköllun: endurútgefa framenda frá 03e9b05 og síðan fyrri útgáfu nearby-supplement. Engin gagnagrunnaðgerð.
+
+Lokastaða PR #29: TfL-hnitaleit og JPEG staðfest hjá Dot. Opnun raunmyndar í appglugga bíður aðgengilegs nets. USGS og YouTube eingöngu ytri tenglar; innfellingar áfram óloknar. Sjá lokapakka í MYNDAVELAVEITUR.md.
+
+Staða eftir PR #28 (03e9b05): Kristján segir birta útgáfu virðast virka hjá sér. Afmörkuð notandastaðfesting á birtingunni. Ný myndavéladrög ná til TfL-hnitaleitar, USGS V2cam-mynda og skilyrts USGS/YouTube-spilara. Nánari veitumörk, fyrri sönnun, ólokin leyfi og próf eru í MYNDAVELAVEITUR.md og CODEX-STADA.md.
+
 UI-HEIMILDIR-I-01 — skýring til yfirferðar eftir PR #27. Sama heimildaratriði einu sinni í virkri sýn fyrir allar veitur. Skyldumerking er sýnileg; ⓘ við hlið hennar krefst annarra nauðsynlegra upplýsinga. Sjá GILDANDI-AKVARDANIR.txt og próf í CODEX-STADA.md. Eldri staða fylgir.
 
 Ný staða — 40be66d birt með Pages #341; Kristján staðfesti Stækka lóðrétt og lárétt á raun-iPhone. Næstu óbirtu myndavéladrög innleiða heimildareglu #25 fyrir myndavélar. Sjá nýjasta veitusamanburð í MYNDAVELAVEITUR.md. Önnur skráð verk bíða.

@@ -1,3 +1,13 @@
+## Endanlegt birtingarmat PR #29
+
+**Tilbúið til birtingar að fengnu sérstöku samþykki.** TfL-leitin sýnir nálægar stöðvar á London-svæðinu. „Kyrrmynd hjá TfL ↗“ opnar myndina utan apps úr niðurstöðu eða úr Geymt til seinna. TfL-merkingin er áfram sýnileg einu sinni í virkri sýn. USGS og YouTube hafa eingöngu ytri tengla.
+
+Dot staðfesti áður 329 stöðvar í raunleit, 25 niðurstöður eftir vinnslu og HTTP 200 fyrir 352 × 288 JPEG frá Charing Cross. [Raunsönnun Dot](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/29#issuecomment-7891333994). Nýja Chromium-prófið virkjar ytri tengilinn úr leit og safni með stýrðri staðbundinni svörun í nýjum flipa. Það sannreynir rétta slóð, skyldumerkingu, fjarveru innfellds spilara og að engin mynd sé sótt sjálfkrafa. Engin ný sókn til veitna.
+
+Ólokin sérverk: staðfesta raun-JPEG í appglugga áður en TfL-innfelling verður tekin upp; staðfesta heimila og virka afhendingu USGS-kyrrmyndar/GIF og raunspilun YouTube áður en slíkir hnappar eru virkjaðir. LIVE er óstaðfest. Eldri biðskilyrði um innfellda spilara eiga ekki við þennan ytri tenglapakka. Aðrar veitur halda fyrri stöðu.
+
+Við samþykkta birtingu: Edge fyrst með núverandi JWT og kvótatakmörkum, síðan Pages. Afturköllun: endurútgefa framenda frá 03e9b05 og síðan fyrri útgáfu nearby-supplement. Engin gagnagrunnaðgerð.
+
 # Myndavélar í Uppgötva
 
 ## Birtur áfangi
@@ -81,3 +91,31 @@ Grunnur 40be66d, Pages #341. Kristján staðfesti Stækka á raun-iPhone bæði 
 | OpenWebcamDB | Rannsóknarveita. Lykil þarf, ókeypis aðgangur krefst sýnilegrar merkingar og heimilar mest klukkustundar skyndiminni. Heimild fyrir varanlegu sameiginlegu safni og öruggt kostnaðarþak bíða. https://openwebcamdb.com/api |
 
 Endurprófanlegar skipanir: python tests/nearby/windy-browser.py; python tests/nearby/device-server.py --port 8787 og í annarri skel python tests/nearby/windy-layout.py http://127.0.0.1:8787/windy/. Einangruð Chromium-próf stóðust: upplýsingar, lokun/fókus, Fintraffic-mynd í leit og eftir vistun í safni, stækkun og snúningur, þrír svæðistenglar án vélarpinna, og fyrri Windy-gluggi. Nýju viðmótin bíða raun-iPhone. Aðrar upplýsingabirtingar í sex flokkunum og óstaðfestar veitur eru áfram skráð verk. Enginn lykill, nýr reikningur, framleiðslugrunnur eða birting kom við sögu. Afturköllun fyrir birtingu: loka drögum. Eftir samþykkta birtingu má afturkalla framendabreytinguna án gagnaflutnings.
+
+## Framhaldsdrög eftir PR #28 · 20. desember 2026
+
+Kristján sagði að birt PR #28 virtist virka hjá sér. Tæki, skoðaðar veitur og einstakar aðgerðir voru ekki tilgreind í þeirri staðfestingu. Fyrri staðfestingar á Windy, Fintraffic, Los Cristianos og Bardolino halda upphaflegu umfangi sínu.
+
+| Veita | Aðgangur í þessum áfanga | Eftirstöðvar og heimild |
+|---|---|---|
+| TfL JamCam | Sjálfvirk hnitaleit um Edge á London-svæðinu. Tekur við tiltækum stöðvum úr Place-svari, síar fjarlægð og tvítekningar, notar stöðvarauðkenni og fasta kyrrmynd. Kort, safn, ytri síða og mynd í sameiginlegum glugga. Skyldumerking einu sinni í virkri sýn. | Opinbert dæmi við Trafalgar Square var lesið og viðeigandi reitir endurspilaðir með gerviferð. Bein ný beiðni úr skel fór ekki út um vinnunetið. Raunsvar við rúnnaðri Edge-miðju/radíus og myndafhending í appi bíða. [Opin gögn](https://tfl.gov.uk/info-for/open-data-users/our-open-data) · [skilmálar](https://tfl.gov.uk/corporate/terms-and-conditions/transport-data-service). |
+| USGS, opinber staðbundin veita | Yfirfarin svæðistenging við Kīlauea: kyrrmynd V2cam og 24 klst. GIF í sameiginlegum glugga. Engin ágiskuð staðsetning myndavélar. Ef myndin fæst ekki helst ytri opnun. | Heimildasíðurnar tilgreina Public Domain og vísa beint á báðar skrár. Myndabæti voru hermd. Skráð [HVO-leitarviðmót](https://volcanoes.usgs.gov/vsc/api/hvoWebcamsApi/) var óaðgengilegt úr vinnuneti; almennt kort HVO-véla bíður staðfests svars og staðsetninga. [Kyrrmynd](https://www.usgs.gov/media/webcams/v2cam-kilauea-volcano-hawaii-east-halemaumau-crater) · [tímaruna](https://www.usgs.gov/media/images/last-24-hours-v2cam). |
+| YouTube | Yfirfarinn V1cam-videotengill frá [USGS](https://www.usgs.gov/volcanoes/kilauea/summit-webcams). Við notandaval þarf gilt YouTube-oEmbed svar áður en opinberi innfelldi spilarinn hleðst. Ytri opnun er alltaf tiltæk. V2cam-varanlegi tengillinn opnast áfram utan apps. | Staðfest LIVE-staða, almenn staðsetningarleit og raunspilun V1cam bíða; vísað er til vélar en engri virkri útsendingu lofað. Eldri myndskeið geta horfið eða innfelling verið bönnuð. Hermipróf tók til leyfðs svars og höfnunar. [Spilaraviðmót](https://developers.google.com/youtube/player_parameters). |
+| SkylineWebcams | Yfirfarnir ytri tenglar á Los Cristianos, Fañabé og Trieste. | [FAQ](https://www.skylinewebcams.com/en/support/faq.html) heimilar kyrrmynd með þeirra Share → Embed-kóða og ytri lifandi spilara fyrir eiganda. Enginn útgefinn kóðabútur fyrir þessar vélar fékkst í aðgengilegri síðu eða eldri afhendingu. |
+| ZenitMap | [Bardolino-listi](https://zenitmap.com/en/webcams/it/bardolino/) sem ytri opnun. | Safnar m.a. feratel og Windy. Engin staðfest sjálfstæð heimild til að dreifa myndunum eða gjaldfrjálst opinbert hnitaviðmót til endurnotkunar. |
+| feratel | [Bardolino–Porto](https://www.feratel.com/en/webcams/italy/veneto/bardolino-porto) utan apps. | Gjaldfrjáls MediaPlayer krefst aðildar sem online partner og innfellingarkóða. Hvorugt liggur fyrir. [Skilyrði feratel](https://www.feratel.com/en/faq). |
+| LiveCamCroatia | Yfirfarin Bol–Luka hafnarsíða. | Heimild til að endurbirta í appinu liggur ekki fyrir. Engin staðfest opin sjálfvirk leit fyrir þriðja aðila. [Skilmálar](https://www.livecamcroatia.com/en/page/terms-of-use-the-legal-stuff). |
+| EarthCam | Ytri Búdapest-síða við leit á svæðinu. | Veitan vísar appinnfellingu í leyfissamning. [FAQ](https://www.earthcam.com/faq.php). |
+| OpenWebcamDB | Rannsókn. Hnitakassi í API staðfestur; engin virk veitusókn. | Free krefst lykils og sýnilegs tengils, mest 5 beiðnir á mínútu og 25 á dag, skyndiminni í allt að klukkustund. Varanleg vistun veitumetadata og fjölveitunotkun þurfa skýringu m.t.t. skilmála um endurdreifingu og samkeppnissöfn. Enginn reikningur stofnaður. [API og reglur](https://openwebcamdb.com/api/docs) · [mörk](https://openwebcamdb.com/api). |
+| OSM/Overpass | Ytri staðbundin fyrirspurn sem notandi keyrir í Overpass Turbo. | Opinberir þjónar eru sameiginleg auðlind og rekstraraðili tilgreinir almennan appbakenda sem óæskilega notkun. Skráður tengill veitir heldur ekki myndréttindi. Sjálfvirk þjónusta bíður viðeigandi 0 kr. gagnaleiðar. [Notkunarleiðbeiningar](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html). |
+
+Fyrir birtingarákvörðun: í netumhverfi sem nær til veitu, prófa nákvæma opinbera beiðni án lykils: `curl --fail --max-time 12 'https://api.tfl.gov.uk/Place?type=JamCam&lat=51.51&lon=-0.13&radius=6000'`. Staðfesta gilt places-svar, tiltæka stöð og JPEG frá sömu stöð. Prófa USGS-mynd og GIF og YouTube-oEmbed í óbirtri einangraðri sýn; engar raunferðir þarf. Engin upptaka, myndbandsgeymsla eða ný áskrift. Ný Edge-útgáfa þarf sérstakt birtingarsamþykki og núverandi JWT, skyndiminni og beiðnamörk. Afturköllun: endurheimta framendapakka #28 og fyrra Edge-fall; halda skráðum ferðagögnum og vistuðum heimildartenglum.
+
+### Lokapakki PR #29 — kemur í stað fyrra birtingarmats við fd65ae5
+Virk ný samþætting er TfL JamCam: hnitaleit á London-svæðinu, kyrrmynd, kort og safn. USGS V2cam og YouTube V1cam/V2cam hafa eingöngu merkta ytri tengla. Sjálfvirkar miðlabeiðnir, oEmbed og innfelldir spilarahnappar fyrir þessar veitur hafa verið fjarlægðir. Aðrar óloknar veitur halda stöðu í töflunni að ofan.
+
+[Raunpróf Dot](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/29#issuecomment-7891333994) á fyrri útgáfu sama TfL-bakenda: HTTP 200, 329 stöðvar, 25 niðurstöður. Charing Cross Rd/Cranbourne St (00001.07550) skilaði afkóðanlegri JPEG, 352 × 288, HTTP 200. Þessi leit var ekki endurtekin. Dot fékk 403 fyrir báða USGS-miðla. YouTube-oEmbed svaraði 200 en spilun og LIVE-staða voru óstaðfest.
+
+Í einangruðum Chromium-vafra var ein raunmyndabeiðni leyfð eftir val á TfL-spjaldi þessarar stöðvar; hún stöðvaðist með net::ERR_TUNNEL_CONNECTION_FAILED. Engin ný veitusókn var reynd. Birting raun-JPEG í sjálfum appglugganum bíður enn. Nákvæmt afmarkað próf fyrir aðgengilegt net er `python tests/nearby/tfl-browser.py --live-image`; það notar tilbúna ferð og hleður enga London-stöðvaskrá. Án rofans notar sama próf aðeins stýrð svör.
+
+Birtingarmat: lokapakkinn tilbúinn í yfirferð. Bíða með birtingu þar til eina raunmyndin afkóðast í appglugganum á aðgengilegu neti. USGS/YouTube-spilun er ekki birtingarskilyrði þessa ytri tenglaflæðis. Ef sérstakt samþykki fæst þarf fyrst að uppfæra nearby-supplement með núverandi JWT og kvótatakmörkum, síðan Pages. Afturköllun eftir hugsanlega birtingu: endurútgefa framenda #28, síðan fyrri Edge-pakka frá sama grunni 03e9b05. Engin gagnagrunnsbreyting eða hreinsun vistaðra færslna.
