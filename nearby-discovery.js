@@ -272,57 +272,9 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
   }catch(e){if(own===version&&(timedOut||e?.name!=='AbortError')){status.textContent=e?.userMessage||(timedOut?'Svarfrestur rann út. Prófaðu aftur síðar.':'Ekki tókst að sækja staði. Prófaðu aftur síðar.');retry=true;more.hidden=false}}
   finally{clearTimeout(timer);if(own===version){busy=false;controller=null;host.removeAttribute('aria-busy');more.disabled=false;more.textContent=retry?'Reyna aftur':'Sýna fleiri';syncMore()}}
  }
- function openCamera({play,details,name,mediaLabel,still,player,tfl,footerItems}){
-  closeCamera?.();
-  const dialog=node('dialog',null,'nearby-camera-dialog');
-  dialog.setAttribute('aria-label',mediaLabel+' · '+name);
-  const header=node('div',null,'nearby-camera-header'),title=node('strong',name);
-  const close=node('button','×','btn small');close.type='button';close.setAttribute('aria-label','Loka spilara');
-  const resize=node('button','Stækka','btn small nearby-camera-resize');resize.type='button';
-  resize.onclick=()=>{
-   const expanded=dialog.classList.toggle('nearby-camera-expanded');
-   resize.textContent=expanded?'Minnka':'Stækka';
-  };
-  header.append(title,resize,close);
-  const frame=document.createElement(still?'img':'iframe');
-  if(still){
-   frame.className='nearby-camera-still';frame.alt=name;
-   frame.onerror=()=>{
-    if(!tfl){frame.replaceWith(node('p','Kyrrmyndin er ótiltæk. Opnaðu heimildina hjá Fintraffic.'));return}
-    const message=node('p','Myndin er ótiltæk. ');
-    const link=Array.from(dialog.querySelectorAll('a')).find(a=>a.href===still) || cameraLink('',still);
-    link.textContent='Opna kyrrmynd hjá veitu ↗';message.append(link);frame.replaceWith(message);
-   };
-   frame.src=still;
-  }else{
-   frame.title=mediaLabel+' · '+name;
-   frame.className='nearby-windy-player';frame.allow='fullscreen; autoplay';frame.allowFullscreen=true;
-   frame.referrerPolicy='strict-origin-when-cross-origin';
-   frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');
-   frame.src=player;
-  }
-  const stage=node('div',null,'nearby-camera-stage');stage.append(frame);
-  const footer=node('div',null,'nearby-camera-footer');footer.append(...footerItems);
-  dialog.append(header,stage,footer);document.body.append(dialog);
-  let stopped=false;
-  const stop=()=>{
-   if(stopped)return;stopped=true;closeCamera=null;
-   if(!still)frame.src='about:blank';frame.remove();dialog.close();dialog.remove();
-   details?.removeEventListener('toggle',onToggle);
-   if(play.isConnected)play.focus({preventScroll:true});
-  };
-  const onToggle=()=>{if(!details.open)stop()};
-  closeCamera=stop;details?.addEventListener('toggle',onToggle);
-  close.onclick=stop;dialog.addEventListener('cancel',event=>{event.preventDefault();stop()});
-  dialog.addEventListener('close',stop);
-  dialog.addEventListener('click',event=>{if(event.target===dialog){
-   const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)stop();
-  }});
-  dialog.showModal();close.focus();
- }
  function appendActions(p,details,actions,publicKind){
     function resultLinks(){
-     const hasOptions=p.provider==='windy' || (['digitraffic','tfl'].includes(p.provider) && !!safe(p.still));
+     const hasOptions=p.provider==='windy' || (p.provider==='digitraffic' && !!safe(p.still));
      const links=hasOptions?node('details',null,'nearby-camera-options'):document.createDocumentFragment();
      if(hasOptions)links.append(node('summary','Fleiri valkostir','btn small'));
      for(const [label,link] of publicKind?reviewedLinks(p):[['Vefsíða ↗',p.website]]){
@@ -334,13 +286,52 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
     }
     if(p.kind==='webcam' && cameraProviders[p.provider]?.[1]) actions.append(cameraInfo(p.provider));
     if(p.provider==='digitraffic')actions.append(fintrafficCredit(p.source));
-    const tflId=p.provider==='tfl' && /^https:\/\/api\.tfl\.gov\.uk\/Place\/JamCams_([0-9]{5}\.[0-9]{5})$/.exec(p.source);
-    const still=tflId && p.still==='https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/'+tflId[1]+'.jpg' ? p.still : p.provider==='digitraffic' && /^https:\/\/weathercam\.digitraffic\.fi\/C[0-9]{7}\.jpg$/.test(p.still) && p.still;
+    const still=p.provider==='digitraffic' && /^https:\/\/weathercam\.digitraffic\.fi\/C[0-9]{7}\.jpg$/.test(p.still) && p.still;
     if(still || p.provider==='windy' && p.dayPlayer && /^https:\/\/(?:player|webcams|embed)\.windy\.com\/(?:[^?#]*\/)?embed\//.test(p.dayPlayer)){
      const mediaLabel=still?'Skoða kyrrmynd':'24 klst. tímaruna';
      const play=node('button',mediaLabel,'btn small');play.type='button';
      play.onclick=()=>{
-      openCamera({play,details,name:p.name,mediaLabel,still,player:p.dayPlayer,tfl:p.provider==='tfl',footerItems:[p.provider==='tfl'?tflCredit():still?fintrafficCredit(p.source):windyCredit(),resultLinks()]});
+      closeCamera?.();
+      const dialog=node('dialog',null,'nearby-camera-dialog');
+      dialog.setAttribute('aria-label',mediaLabel+' · '+p.name);
+      const header=node('div',null,'nearby-camera-header'),title=node('strong',p.name);
+      const close=node('button','×','btn small');close.type='button';close.setAttribute('aria-label','Loka spilara');
+      const resize=node('button','Stækka','btn small nearby-camera-resize');resize.type='button';
+      resize.onclick=()=>{
+       const expanded=dialog.classList.toggle('nearby-camera-expanded');
+       resize.textContent=expanded?'Minnka':'Stækka';
+      };
+      header.append(title,resize,close);
+      const frame=document.createElement(still?'img':'iframe');
+      if(still){
+       frame.className='nearby-camera-still';frame.alt=p.name+' · Fintraffic';
+       frame.onerror=()=>{const message=node('p','Kyrrmyndin er ótiltæk. Opnaðu heimildina hjá Fintraffic.');frame.replaceWith(message)};
+       frame.src=still;
+      }else{
+       frame.title='24 klst. tímaruna · '+p.name;
+       frame.className='nearby-windy-player';frame.allow='fullscreen; autoplay';frame.allowFullscreen=true;
+       frame.referrerPolicy='strict-origin-when-cross-origin';
+       frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');
+       frame.src=p.dayPlayer;
+      }
+      const stage=node('div',null,'nearby-camera-stage');stage.append(frame);
+      const footer=node('div',null,'nearby-camera-footer');footer.append(still?fintrafficCredit(p.source):windyCredit(),resultLinks());
+      dialog.append(header,stage,footer);document.body.append(dialog);
+      let stopped=false;
+      const stop=()=>{
+       if(stopped)return;stopped=true;closeCamera=null;
+       if(!still)frame.src='about:blank';frame.remove();dialog.close();dialog.remove();
+       details.removeEventListener('toggle',onToggle);
+       if(play.isConnected)play.focus({preventScroll:true});
+      };
+      const onToggle=()=>{if(!details.open)stop()};
+      closeCamera=stop;details.addEventListener('toggle',onToggle);
+      close.onclick=stop;dialog.addEventListener('cancel',event=>{event.preventDefault();stop()});
+      dialog.addEventListener('close',stop);
+      dialog.addEventListener('click',event=>{if(event.target===dialog){
+       const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)stop();
+      }});
+      dialog.showModal();close.focus();
      };actions.append(play);
     }
     actions.append(resultLinks());
@@ -388,7 +379,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
       }
      }).catch(()=>{});
     }
-    if(p.provider!=='windy')photos?.watch({...p,lookup:true,knowledgeCategory:category},overview,card,undefined,actions);return card;
+    if(!['windy','tfl'].includes(p.provider))photos?.watch({...p,lookup:true,knowledgeCategory:category},overview,card,undefined,actions);return card;
  }
  function reset(){culture?.reset();opened=false;gps=null;home();host.hidden=true;button.setAttribute('aria-expanded','false')}
  function open(){favorites?.refresh();opened=true;host.hidden=false;button.setAttribute('aria-expanded','true');refresh();view(null);close.focus({preventScroll:true})}

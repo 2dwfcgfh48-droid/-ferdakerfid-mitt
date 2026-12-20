@@ -1,3 +1,15 @@
+## Endanlegt birtingarmat PR #29
+
+**Tilbúið til birtingar að fengnu sérstöku samþykki.** TfL-leitin sýnir nálægar stöðvar á London-svæðinu. „Kyrrmynd hjá TfL ↗“ opnar myndina utan apps úr niðurstöðu eða úr Geymt til seinna. TfL-merkingin er áfram sýnileg einu sinni í virkri sýn. USGS og YouTube hafa eingöngu ytri tengla.
+
+Dot staðfesti áður 329 stöðvar í raunleit, 25 niðurstöður eftir vinnslu og HTTP 200 fyrir 352 × 288 JPEG frá Charing Cross. [Raunsönnun Dot](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/29#issuecomment-7891333994). Nýja Chromium-prófið virkjar ytri tengilinn úr leit og safni með stýrðri staðbundinni svörun í nýjum flipa. Það sannreynir rétta slóð, skyldumerkingu, fjarveru innfellds spilara og að engin mynd sé sótt sjálfkrafa. Engin ný sókn til veitna.
+
+Ólokin sérverk: staðfesta raun-JPEG í appglugga áður en TfL-innfelling verður tekin upp; staðfesta heimila og virka afhendingu USGS-kyrrmyndar/GIF og raunspilun YouTube áður en slíkir hnappar eru virkjaðir. LIVE er óstaðfest. Eldri biðskilyrði um innfellda spilara eiga ekki við þennan ytri tenglapakka. Aðrar veitur halda fyrri stöðu.
+
+Við samþykkta birtingu: Edge fyrst með núverandi JWT og kvótatakmörkum, síðan Pages. Afturköllun: endurútgefa framenda frá 03e9b05 og síðan fyrri útgáfu nearby-supplement. Engin gagnagrunnaðgerð.
+
+Próf lokapakka: python tests/nearby/tfl-browser.py, node tests/nearby/tfl-camera.mjs, node --check nearby-discovery.js og git diff --check stóðust. Engin ný iPhone-athugun. Windy og Fintraffic héldu birtri spilaraleið.
+
 ## Yfirferð draga #18 · 12. desember 2026
 
 Almenn þröng regla fyrir CC BY-SA 3.0 Unported í nearby-photos.js kemur í stað sérreglu við 1e02bb5. Xerse og P199 eru sjálfstæð prófdæmi. Myndaskrá, höfundur og leyfisslóð eru sannreynd fyrir hverja mynd. Sérmerkingar halda fyrri staðsetningu.
