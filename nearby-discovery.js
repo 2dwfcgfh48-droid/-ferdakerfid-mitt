@@ -24,10 +24,10 @@ function cameraLink(text,url){
  const a=document.createElement('a');a.textContent=text;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
 }
 const cameraProviders={
- windy:['Windy','https://api.windy.com/webcams/terms'],
- digitraffic:['Fintraffic / Digitraffic','https://www.digitraffic.fi/en/terms-of-service/'],
+ windy:['Windy'],
+ digitraffic:['Fintraffic / Digitraffic'],
  skyline:['SkylineWebcams','https://www.skylinewebcams.com/en/terms-of-use.html'],
- feratel:['feratel','https://www.feratel.com/en/webcams/italy/veneto/bardolino-porto'],
+ feratel:['feratel'],
  livecamcroatia:['LiveCamCroatia','https://www.livecamcroatia.com/en/page/terms-of-use-the-legal-stuff']
 };
 function cameraInfo(provider){
@@ -40,10 +40,8 @@ function cameraInfo(provider){
   const dialog=document.createElement('dialog'), close=document.createElement('button');
   dialog.setAttribute('aria-label','Um heimild · '+name);close.type='button';close.textContent='Loka';
   const note=document.createElement('p');
-  note.textContent=provider==='windy'?'Leit eftir staðsetningu. Tímarunan sýnir myndir frá síðustu 24 klukkustundum.':
-   provider==='digitraffic'?'Stöðvar úr opinni skrá Fintraffic. Myndin er sótt hjá stöðinni þegar hún er opnuð.':
-   'Yfirfarin myndavélasíða fyrir þetta svæði.';
-  dialog.append(note,cameraLink(name+' · heimild',url),close);wrap.append(dialog);
+  note.textContent='Yfirfarin myndavélasíða fyrir þetta svæði.';
+  dialog.append(note,cameraLink('Notkunarskilmálar',url),close);wrap.append(dialog);
   dialog.onclose=()=>{dialog.remove();if(button.isConnected)button.focus()};
   close.onclick=()=>dialog.close();dialog.showModal();close.focus();
  };
@@ -51,12 +49,12 @@ function cameraInfo(provider){
 }
 function windyCredit(){
  const line=document.createElement('div');line.className='nearby-provider-credit nearby-windy-credit';
- line.append('Webcams provided by ',cameraLink('windy.com','https://www.windy.com/'),' — ',cameraLink('add a webcam','https://www.windy.com/webcams/add'),cameraInfo('windy'));
+ line.append('Webcams provided by ',cameraLink('windy.com','https://www.windy.com/'),' — ',cameraLink('add a webcam','https://www.windy.com/webcams/add'));
  return line;
 }
 function fintrafficCredit(source){
  const line=document.createElement('div');line.className='nearby-provider-credit';
- line.append(cameraLink('Fintraffic / Digitraffic',safe(source)||'https://www.digitraffic.fi/'),' · ',cameraLink('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'),cameraInfo('digitraffic'));
+ line.append(cameraLink('Fintraffic / Digitraffic',safe(source)||'https://www.digitraffic.fi/'),' · ',cameraLink('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'));
  return line;
 }
 function reviewedLinks(p){
@@ -265,16 +263,17 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  }
  function appendActions(p,details,actions,publicKind){
     function resultLinks(){
-     const hasOptions=['windy','digitraffic'].includes(p.provider);
+     const hasOptions=p.provider==='windy' || (p.provider==='digitraffic' && !!safe(p.still));
      const links=hasOptions?node('details',null,'nearby-camera-options'):document.createDocumentFragment();
      if(hasOptions)links.append(node('summary','Fleiri valkostir','btn small'));
      for(const [label,link] of publicKind?reviewedLinks(p):[['Vefsíða ↗',p.website]]){
+      if(p.provider==='digitraffic' && link===p.source)continue;
       const href=safe(link);if(!href)continue;
       const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';links.append(a);
      }
      return links;
     }
-    if(p.kind==='webcam' && cameraProviders[p.provider] && !['windy','digitraffic'].includes(p.provider)) actions.append(cameraInfo(p.provider));
+    if(p.kind==='webcam' && cameraProviders[p.provider]?.[1]) actions.append(cameraInfo(p.provider));
     if(p.provider==='digitraffic')actions.append(fintrafficCredit(p.source));
     const still=p.provider==='digitraffic' && /^https:\/\/weathercam\.digitraffic\.fi\/C[0-9]{7}\.jpg$/.test(p.still) && p.still;
     if(still || p.provider==='windy' && p.dayPlayer && /^https:\/\/(?:player|webcams|embed)\.windy\.com\/(?:[^?#]*\/)?embed\//.test(p.dayPlayer)){

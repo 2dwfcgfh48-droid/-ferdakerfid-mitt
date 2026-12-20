@@ -46,14 +46,7 @@ with sync_playwright() as pw:
     expect(cards.last.get_by_text('LIVE-spilari hjá Windy ↗')).to_be_visible()
     assert not cards.last.get_by_text('24 klst. tímaruna ↗').count()
     expect(page.locator('#panel .nearby-windy-credit')).to_be_visible()
-    windy_info=page.get_by_role('button',name='Um heimild · Windy')
-    assert windy_info.bounding_box()['width']==windy_info.bounding_box()['height']==44
-    icon=windy_info.locator('span').bounding_box()
-    assert icon['width']==icon['height']==22
-    windy_info.click()
-    expect(page.get_by_text('Leit eftir staðsetningu.',exact=False)).to_be_visible()
-    page.keyboard.press('Escape')
-    expect(windy_info).to_be_focused()
+    expect(page.get_by_role('button',name='Um heimild · Windy')).to_have_count(0)
     assert page.evaluate('sent.center')==[141.35,43.06]
     cards.first.locator('.nearby-star').click()
     expect(cards.first.locator('.nearby-star')).to_have_attribute('aria-pressed','true')
@@ -94,6 +87,9 @@ with sync_playwright() as pw:
     osm=page.get_by_role('link',name='Leita að skráðum vélum í OSM ↗')
     assert 'overpass-turbo.eu/?Q=' in osm.get_attribute('href')
     info=historic.get_by_role('button',name='Um heimild · SkylineWebcams')
+    assert info.bounding_box()['width']==info.bounding_box()['height']==44
+    icon=info.locator('span').bounding_box()
+    assert icon['width']==icon['height']==22
     info.click()
     page.get_by_role('dialog',name='Um heimild · SkylineWebcams').get_by_role('button',name='Loka').click()
     expect(info).to_be_focused()
@@ -118,8 +114,7 @@ with sync_playwright() as pw:
     assert img.evaluate("el=>el.naturalWidth===640 && getComputedStyle(el).objectFit==='contain'")
     expect(page.locator('.nearby-provider-credit:visible')).to_have_count(1)
     expect(dialog.get_by_role('link',name='CC BY 4.0',exact=True)).to_be_visible()
-    dialog.get_by_role('button',name='Um heimild · Fintraffic / Digitraffic').click()
-    page.keyboard.press('Escape')
+    expect(dialog.get_by_role('button',name='Um heimild · Fintraffic / Digitraffic')).to_have_count(0)
     expect(img).to_be_visible()
     dialog.get_by_role('button',name='Minnka').click()
     dialog.get_by_role('button',name='Loka spilara').click()

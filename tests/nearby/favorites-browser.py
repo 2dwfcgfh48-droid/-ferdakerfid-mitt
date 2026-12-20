@@ -189,6 +189,8 @@ with sync_playwright() as pw:
         b.click();expect(b).to_have_css('color','rgb(255, 220, 66)')
         b.click();expect(b).to_have_attribute('aria-pressed','false');b.click()
     item=culture.locator('.nearby-food-item').first
+    expect(culture.locator('.nearby-food-sources')).to_have_count(0)
+    expect(culture.get_by_label('Um fróðleikinn',exact=True)).to_be_visible()
     toggle=item.locator(':scope > .nearby-star')
     for theme in ('light','cockpit'):
         first.evaluate('t=>testTheme(t)',theme)
@@ -341,7 +343,7 @@ with sync_playwright() as pw:
     expect(sources.locator('li strong',has_text=title)).to_have_count(2)
     for entry,file in zip(sources.locator('li').all(),('Fixture.png','Other.png')):
         expect(entry.locator('img')).to_have_attribute('src',thumb.replace('Fixture.png',file))
-        expect(entry.get_by_role('link',name='Heimild',exact=True)).to_have_attribute('href',source.replace('Fixture.png',file))
+        expect(entry.locator('a[href="'+source.replace('Fixture.png',file)+'"]')).to_have_count(1)
     if os.environ.get('NEARBY_CARD_SCREENSHOT'):
         bar.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('myndheimildir-listi.png'))
     back(layout)

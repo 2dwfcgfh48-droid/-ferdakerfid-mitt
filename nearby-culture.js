@@ -220,10 +220,10 @@ function sourceUrl(value){try{const u=new URL(value);return u.protocol==='https:
  }
  const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
  const link=(text,url)=>{const e=node('a',text);e.href=url;e.target='_blank';e.rel='noopener noreferrer';return e};
-function photoList(){
+function photoList(label='Myndheimildir'){
  const list=node('details',null,'nearby-photo-sources nearby-list-credits'),summary=node('summary');
- summary.setAttribute('aria-label','Myndheimildir');summary.title='Myndheimildir';summary.append(node('span','ⓘ'));
- list.hidden=true;list.append(summary,node('strong','Myndheimildir'),node('ul'));return list;
+ summary.setAttribute('aria-label',label);summary.title=label;summary.append(node('span','ⓘ'));
+ list.hidden=true;list.append(summary,node('strong',label),node('ul'));return list;
 }
 function foodCredit(list,item,image){
  const entry=node('li');entry.append(node('strong',item.title),document.createTextNode(' · '),link(image.title||image.alt||item.title,image.source),document.createTextNode(' · '+image.author+' · '),link(image.license,image.licenseUrl));
@@ -1016,10 +1016,10 @@ function mount({host,addStar}){
   return block;
  }
  function renderFood(profile){
-  body.replaceChildren();body.classList.add('nearby-food-body');const credits=new Map(),own=epoch;
+  body.replaceChildren();body.classList.add('nearby-food-body');const own=epoch;
   function picture(raw,hero=false){
-   const image=foodImage(raw);if(!image)return null;credits.set(image.src,image);
-   const frame=link('',image.source);frame.className='nearby-photo-frame nearby-food-picture';frame.setAttribute('aria-label','Mynd: '+(image.alt||profile.name)+' · '+image.author+' · '+image.license);
+   const image=foodImage(raw);if(!image)return null;
+   const frame=link('',image.source);frame.className='nearby-photo-frame nearby-food-picture';frame.setAttribute('aria-label','Opna mynd: '+(image.alt||profile.name));
    const img=node('img');img.className='nearby-place-photo';img.alt=image.alt||'';img.width=hero?960:104;img.height=hero?540:78;img.decoding='async';img.loading=hero?'eager':'lazy';img.referrerPolicy='no-referrer';
    img.addEventListener('error',()=>{if(own!==epoch||!frame.isConnected)return;frame.remove();if(hero)body.classList.add('nearby-food-no-hero')},{once:true});frame.append(img);img.src=image.local;return frame;
   }
@@ -1033,10 +1033,11 @@ function mount({host,addStar}){
    for(const item of group.items){const frame=picture(item.image);list.append(renderFoodItem(item,profile,frame));if(frame)foodCredit(notices,item,foodImage(item.image))}
    section.append(list);body.append(section);
   }
-  const sources=node('details',null,'nearby-culture-section nearby-food-sources');sources.append(node('summary','Heimildir og myndaleyfi'));
+  const sources=photoList('Um fróðleikinn');sources.hidden=false;
   sources.append(node('p',profile.heading),node('p',profile.intro));
   sources.append(node('p','Íslenskar samantektir byggðar á tengdum heimildum. Heiti réttar eða drykkjar opnar heimildina. Myndir sýna viðkomandi mat eða drykk; þær staðfesta ekki framboð veitingastaða.','notice'));
-  const list=node('ul');for(const image of credits.values()){const li=node('li');li.append(link(typeof image.title==='string'?image.title.replace(/^File:/,''):(image.alt||'Mynd'),image.source),document.createTextNode(' · '+image.author+' · '),link(image.license,image.licenseUrl));if(image.credit&&image.credit!=='Own work')li.append(document.createTextNode(' · '+image.credit));list.append(li)}sources.append(list);body.append(sources);
+  if(cover)foodCredit(sources,{title:profile.name},foodImage(profile.hero));
+  hero.after(sources);
  }
  function render(entity,matchedTitle,is,en,rows,signal,own,food){
   const config=CONFIG[category];body.replaceChildren();const hero=node('div',null,'nearby-culture-hero'),picture=node('div');hero.append(picture);body.append(hero);

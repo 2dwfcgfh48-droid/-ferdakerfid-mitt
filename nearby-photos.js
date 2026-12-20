@@ -272,9 +272,9 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    const link=(label,url)=>{const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a};
    const label=place.overview?'Yfirlitsmynd af '+place.name+' · ':place.kind==='event'||place.kind==='webcam'?'Heimildarmynd · ':'';
    attribution.append(document.createTextNode(label+(photo.author?'Mynd: '+photo.author:'Myndahöfundar')),
-    document.createTextNode(' · '),link(photo.license,photo.licenseUrl),document.createTextNode(' · '),link('Heimild',photo.source));
+    document.createTextNode(' · '),link(photo.license,photo.licenseUrl),document.createTextNode(' · '),link(shared?photo.title:'Heimild',photo.source));
    credit.append(attribution);
-   const notes=document.createElement('p');notes.append(link(photo.title,photo.source),document.createTextNode(fill?' · Smámynd, skorin að ramma.':' · Smámynd.'));
+   const notes=document.createElement('p');notes.textContent=(shared?'':photo.title+' · ')+(fill?'Smámynd, skorin að ramma.':'Smámynd.');
    credit.append(notes);
    for(const detail of photo.details){const p=document.createElement('p');p.textContent=detail;credit.append(p)}
    const extras=photo.links.filter(([url])=>url!==photo.source&&url!==photo.licenseUrl);
