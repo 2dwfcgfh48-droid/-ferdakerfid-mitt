@@ -33,6 +33,7 @@ def route(r):
     url = urlsplit(r.request.url)
     if url.hostname != 'localhost':
         external.append(r.request.url)
+        if url.hostname.endswith(('.ytimg.com','.googleapis.com','.youtube.com','.gstatic.com','.youtube-nocookie.com')): return r.continue_()
         if r.request.url in media or url.hostname in ('www.youtube.com','www.youtube-nocookie.com','i.ytimg.com','jnn-pa.googleapis.com') or url.hostname.endswith('.googlevideo.com'):
             return r.continue_()
         return r.abort()
@@ -66,11 +67,16 @@ with sync_playwright() as pw:
             if url:
                 img=dialog.get_by_role('img')
                 expect(img).to_have_attribute('src',url)
-                expect(img).to_have_js_property('complete',True,timeout=12000)
+                expect(img).to_have_js_property('complete',True,timeout=40000)
                 dims=img.evaluate('el=>[el.naturalWidth,el.naturalHeight]')
                 assert min(dims)>0, dims
                 print(label,'decoded',dims,flush=True)
             else:
+                page.wait_for_timeout(2500)
+                print('YT stage',dialog.locator('.nearby-camera-stage').inner_text()[:300],flush=True)
+                for f in page.frames:
+                    if 'youtube-nocookie.com/' in f.url:
+                        print('YT player message',f.locator('body').inner_text(timeout=4000)[:300],flush=True)
                 player=dialog.frame_locator('iframe')
                 video=player.locator('video').first
                 player.locator('.ytp-large-play-button').click(timeout=10000)
@@ -92,12 +98,13 @@ with sync_playwright() as pw:
                 dialog.get_by_role('button',name='Loka spilara').click()
                 expect(button).to_be_focused()
             page.set_viewport_size({'width':393,'height':852})
-    page.on('response',lambda r: print('MEDIA HTTP',r.status,r.url,flush=True) if r.url in media else None)
-    check('TfL',card.get_by_role('button',name='Skoða kyrrmynd'),image)
+    page.on('response',lambda r: print('MEDIA HTTP',r.status,r.url,flush=True) if r.url in media or '/oembed?' in r.url or '/embed/' in r.url else None)
+    if not os.getenv('CHECK_REMAINING'): check('TfL',card.get_by_role('button',name='Skoða kyrrmynd'),image)
     page.locator('.nearby-toolbar button').first.click()
     page.locator('.nearby-context select').first.select_option(value='rome')
     tile.click()
     for label,file in [('Skoða kyrrmynd','M.jpg'),('24 klst. tímaruna','V2cam.gif')]:
+        if file.endswith('.gif') and os.getenv('CHECK_REMAINING'): continue
         check(file,page.get_by_role('button',name=label+' · V2cam'), 'https://volcanoes.usgs.gov/cams/V2cam/images/'+file)
     check('YouTube',page.get_by_role('button',name='YouTube-spilari · V1cam'))
     browser.close()

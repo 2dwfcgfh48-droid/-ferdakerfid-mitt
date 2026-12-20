@@ -25,14 +25,18 @@ jobs:
               response=page.goto('https://www.skylinewebcams.com/en/webcam/espana/canarias/santa-cruz-de-tenerife/playa-los-cristianos.html',wait_until='domcontentloaded',timeout=15000)
               print('Public camera page:',response.status)
               if response.ok:
-                  for title in ('Share','Embed'):
-                      control=page.get_by_text(title,exact=True).or_(page.get_by_role('button',name=title,exact=True)).or_(page.locator('[title="'+title+'"]')).filter(visible=True)
-                      print(title,'visible controls:',control.count())
-                      if not control.count(): break
-                      control.first.click()
-                  else:
-                      for field in page.locator('textarea:visible,input:visible,pre:visible,code:visible').all():
-                          value=field.evaluate("e=>e.value||e.textContent").strip()
-                          if len(value)<4000 and re.match(r'^<(iframe|a|div)\b',value):
-                              print('Provider Embed snippet:',value)
+                  page.wait_for_timeout(1500)
+                  share=page.locator('[title="Share"]:visible').first
+                  if not share.count(): share=page.get_by_text('Share',exact=True).filter(visible=True).first
+                  share.click()
+                  page.wait_for_timeout(2000)
+                  print('Sharing menu',page.locator('a:visible,button:visible,[role=button]:visible').evaluate_all("els=>els.map(e=>[e.innerText,e.title,e.getAttribute('aria-label')].filter(Boolean).join(' ')).filter(t=>/embed|share|copy|website|incorpora/i.test(t)).slice(-25)"))
+                  embeds=page.get_by_text(re.compile('^embed(?: code)?$',re.I)).or_(page.locator('[title*="embed" i],[aria-label*="embed" i]')).filter(visible=True)
+                  if embeds.count():
+                      embeds.first.click()
+                      page.wait_for_timeout(700)
+                  for field in page.locator('textarea:visible,input:visible,pre:visible,code:visible').all():
+                      value=field.evaluate("e=>e.value||e.textContent").strip()
+                      if len(value)<4000 and value.startswith(('<iframe','<a ','<div')):
+                          print('Provider Embed snippet:',value)
               browser.close()
