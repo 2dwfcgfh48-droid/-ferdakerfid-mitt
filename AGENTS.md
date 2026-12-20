@@ -10,4 +10,4 @@
 - Skrá frávik frá samþykktum með reglu, heimild, kóðastað og sönnun; greina staðfest frávik, grun og útfærslu sem fannst ekki. Óskyld frávik eru skráð en ekki lagfærð án samþykkis.
 - Uppfæra stutta stöðuskrá með kóðanum: commit, breyttar skrár, prófskipanir, niðurstöður, takmarkanir og næsta skref. Varðveita fyrri notandastaðfestingar með útgáfu, tæki, dagsetningu og umfangi. Segja frá óaðgengilegum heimildum; ekki giska.
 
-- Fylgja UI-HEIMILDIR-I-01 í GILDANDI-AKVARDANIR.txt: bakgrunnsupplýsingar um heimildir, leyfi og skráðar samþykktir undir litlu i í öllum núverandi/nýjum veitum. Skyldumerkingar og virkar samþykkisbeiðnir haldast sýnilegar. Windy-lagfæring skal fylgja næstu veitulotu; sjá VERKEFNALISTI.txt.
+- Fylgja UI-HEIMILDIR-I-01 í GILDANDI-AKVARDANIR.txt: bakgrunnsupplýsingar um heimildir, leyfi og skráðar samþykktir undir litlu i í öllum núverandi/nýjum veitum. Skyldumerkingar og virkar samþykkisbeiðnir haldast sýnilegar. Birta hvert heimildaratriði einu sinni í virkri sýn. Sleppa ⓘ við skyldumerkingu nema það geymi aðrar nauðsynlegar upplýsingar.
