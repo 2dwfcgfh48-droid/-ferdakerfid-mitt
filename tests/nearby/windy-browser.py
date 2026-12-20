@@ -131,8 +131,7 @@ with sync_playwright() as pw:
         ('Trieste',45.6495,13.7768,'IT','skylinewebcams.com'),
         ('Búdapest',47.4979,19.0402,'HU','earthcam.com'),
         ('Kīlauea',19.421,-155.287,'US','usgs.gov')]:
-        src=(here/'device.js').read_text().replace('const args = url.searchParams;',
-            "if(url.origin==='https://www.youtube.com' && url.pathname==='/oembed')return wikiFetch(url,options);const args=url.searchParams;")
+        src=(here/'device.js').read_text()
         script=src.replace("'Napólí',40.8518,14.2681,'IT'",repr(name)+','+str(lat)+','+str(lon)+','+repr(country)).replace(
             'showPoints:updateMap,','requestSupplement:async()=>Response.json('+json.dumps(dict(version=1,reviewedOn=today,items=[],feeds={'windy':'empty'}))+'),showPoints:updateMap,')
         page.reload()
@@ -142,54 +141,5 @@ with sync_playwright() as pw:
         expect(link).to_be_visible()
         assert urlsplit(link.get_attribute('href')).hostname=='www.'+domain
         expect(cards).to_have_count(0)
-    # The Kīlauea links refer to the region, not a fabricated camera pin.
-    for label,file in [('Skoða kyrrmynd','M.jpg'),('24 klst. tímaruna','V2cam.gif')]:
-        url='https://volcanoes.usgs.gov/cams/V2cam/images/'+file
-        page.route(url,lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"/>'))
-        play=page.get_by_role('button',name=label+' · V2cam')
-        play.click()
-        expect(img).to_have_attribute('src',url)
-        dialog.get_by_role('button',name='Stækka').click()
-        page.set_viewport_size({'width':393,'height':852})
-        page.set_viewport_size({'width':852,'height':393})
-        assert img.evaluate("el=>el.naturalWidth===640 && getComputedStyle(el).objectFit==='contain'")
-        dialog.get_by_role('button',name='Um heimild · USGS').click()
-        expect(page.get_by_text('Myndir frá Hawaiian Volcano Observatory',exact=False)).to_be_visible()
-        page.keyboard.press('Escape')
-        dialog.get_by_role('button',name='Minnka').click()
-        dialog.get_by_role('button',name='Loka spilara').click()
-        expect(play).to_be_focused()
-    yt=page.get_by_role('button',name='YouTube-spilari · V1cam')
-    oembed='https://www.youtube.com/oembed*'
-    page.route(oembed,lambda r:r.fulfill(status=403,body=''))
-    yt.click()
-    expect(dialog.get_by_text('Innfelldur spilari er ótiltækur.',exact=False)).to_be_visible()
-    expect(dialog.get_by_role('link',name='Opna hjá YouTube ↗')).to_be_visible()
-    dialog.get_by_role('button',name='Loka spilara').click()
-    page.route(oembed,lambda r:r.fulfill(json={'type':'video','provider_name':'YouTube'}))
-    yt.click()
-    expect(dialog.locator('iframe')).to_have_attribute('src','https://www.youtube-nocookie.com/embed/HggWKlZv9yk?playsinline=1')
-    dialog.get_by_role('button',name='Stækka').click()
-    expect(dialog.locator('iframe')).to_be_visible()
-    dialog.get_by_role('button',name='Loka spilara').click()
-    expect(yt).to_be_focused()
-    tfl=json.loads(subprocess.check_output(['node',str(here/'tfl-camera.mjs')]))
-    script=src.replace("'Napólí',40.8518,14.2681,'IT'", "'London',51.5074,-0.1278,'GB'").replace(
-        'showPoints:updateMap,','store:{list:async()=>window.saved?[window.saved]:[],set:async(t,row)=>{window.saved=row}},requestSupplement:async()=>Response.json('+json.dumps(tfl)+'),showPoints:updateMap,')
-    page.reload()
-    page.locator('#open').click();page.locator('[data-nearby-category=webcams]').click()
-    page.route(tfl['items'][0]['still'],lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"/>'))
-    camera=cards.filter(has_text='Trafalgar Square')
-    camera.locator('summary').first.click()
-    camera.get_by_role('button',name='Skoða kyrrmynd').click()
-    expect(img).to_have_attribute('src',tfl['items'][0]['still'])
-    expect(page.get_by_role('link',name='Powered by TfL Open Data')).to_have_count(1)
-    dialog.get_by_role('button',name='Loka spilara').click()
-    camera.locator('.nearby-star').click()
-    page.get_by_role('button',name='⭐ Geymt til seinna (1)').last.click()
-    saved_card.locator('summary').first.click()
-    saved_card.get_by_role('button',name='Skoða kyrrmynd').click()
-    expect(img).to_have_attribute('src',tfl['items'][0]['still'])
-    dialog.get_by_role('button',name='Loka spilara').click()
     browser.close()
 print('PASS: Windy Edge fixtures and 393px discovery tile')

@@ -26,7 +26,6 @@ function cameraLink(text,url){
 const cameraProviders={
  windy:['Windy'],
  tfl:['TfL'],
- usgs:['USGS','https://www.usgs.gov/volcanoes/kilauea/v2cam-kilauea-volcano-hawaii-east-halemaumau-crater'],
  digitraffic:['Fintraffic / Digitraffic'],
  skyline:['SkylineWebcams','https://www.skylinewebcams.com/en/terms-of-use.html'],
  feratel:['feratel'],
@@ -42,8 +41,8 @@ function cameraInfo(provider){
   const dialog=document.createElement('dialog'), close=document.createElement('button');
   dialog.setAttribute('aria-label','Um heimild · '+name);close.type='button';close.textContent='Loka';
   const note=document.createElement('p');
-  note.textContent=provider==='usgs'?'Myndir frá Hawaiian Volcano Observatory (USGS). Public Domain.':'Yfirfarin myndavélasíða fyrir þetta svæði.';
-  dialog.append(note);if(provider!=='usgs')dialog.append(cameraLink('Notkunarskilmálar',url));dialog.append(close);wrap.append(dialog);
+  note.textContent='Yfirfarin myndavélasíða fyrir þetta svæði.';
+  dialog.append(note,cameraLink('Notkunarskilmálar',url),close);wrap.append(dialog);
   dialog.onclose=()=>{dialog.remove();if(button.isConnected)button.focus()};
   close.onclick=()=>dialog.close();dialog.showModal();close.focus();
  };
@@ -143,7 +142,9 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
   ['HU',[19.0402,47.4979],'Búdapest · EarthCam','https://www.earthcam.com/cams/hungary/budapest/'],
   ['IT',[13.7768,45.6495],'Trieste · Piazza Unità','https://www.skylinewebcams.com/en/webcam/italia/friuli-venezia-giulia/trieste/piazza-unita-italia.html'],
   ['US',[-155.287,19.421],'Kīlauea · USGS','https://www.usgs.gov/volcanoes/kilauea/summit-webcams'],
-  ['US',[-155.287,19.421],'Halemaʻumaʻu · YouTube hjá USGS','https://url.usgs.gov/v2cam','kilauea']
+  ['US',[-155.287,19.421],'V2cam · myndir hjá USGS','https://www.usgs.gov/volcanoes/kilauea/v2cam-kilauea-volcano-hawaii-east-halemaumau-crater'],
+  ['US',[-155.287,19.421],'V1cam · opna hjá YouTube','https://www.youtube.com/watch?v=HggWKlZv9yk'],
+  ['US',[-155.287,19.421],'V2cam · opna hjá YouTube','https://url.usgs.gov/v2cam']
  ];
  const windyAttr=windyCredit();windyAttr.hidden=true;list.before(windyAttr);
  const tflAttr=tflCredit();tflAttr.hidden=true;list.before(tflAttr);
@@ -197,23 +198,9 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
    const osmQuery='[out:json][timeout:10];node(around:'+radiusMetres+','+lat.toFixed(2)+','+lon.toFixed(2)+')["surveillance:type"="camera"]["contact:webcam"];out 50;';
    const osm=new URL('https://overpass-turbo.eu/');osm.searchParams.set('Q',osmQuery);
    areaSources.append(cameraLink('Leita að skráðum vélum í OSM ↗',osm.href));
-   for(const [country,area,label,url,media] of cameraAreas){
+   for(const [country,area,label,url] of cameraAreas){
     if(publicQuery.country===country && publicQuery.distanceTo(area)<=expected.radiusKm*1000){
      areaSources.append(cameraLink('Myndavélar á svæðinu · '+label+' ↗',url));
-     if(media==='kilauea'){
-      const video='HggWKlZv9yk';
-      const youtube=node('button','YouTube-spilari · V1cam','btn small');youtube.type='button';
-      youtube.onclick=()=>openCamera({play:youtube,name:'Halemaʻumaʻu · V1cam',mediaLabel:'YouTube-spilari',youtube:video,
-       footerItems:[cameraLink('Opna hjá YouTube ↗','https://www.youtube.com/watch?v='+video)]});
-      areaSources.append(youtube);
-      const name='Halemaʻumaʻu · V2cam';
-      for(const [mediaLabel,file] of [['Skoða kyrrmynd','M.jpg'],['24 klst. tímaruna','V2cam.gif']]){
-       const play=node('button',mediaLabel+' · V2cam','btn small');play.type='button';
-       play.onclick=()=>openCamera({play,name,mediaLabel,still:'https://volcanoes.usgs.gov/cams/V2cam/images/'+file,
-        footerItems:[cameraInfo('usgs'),cameraLink('Opna hjá USGS ↗',cameraProviders.usgs[1])]});
-       areaSources.append(play);
-      }
-     }
     }
    }
   }
@@ -285,7 +272,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
   }catch(e){if(own===version&&(timedOut||e?.name!=='AbortError')){status.textContent=e?.userMessage||(timedOut?'Svarfrestur rann út. Prófaðu aftur síðar.':'Ekki tókst að sækja staði. Prófaðu aftur síðar.');retry=true;more.hidden=false}}
   finally{clearTimeout(timer);if(own===version){busy=false;controller=null;host.removeAttribute('aria-busy');more.disabled=false;more.textContent=retry?'Reyna aftur':'Sýna fleiri';syncMore()}}
  }
- function openCamera({play,details,name,mediaLabel,still,player,youtube,footerItems}){
+ function openCamera({play,details,name,mediaLabel,still,player,tfl,footerItems}){
   closeCamera?.();
   const dialog=node('dialog',null,'nearby-camera-dialog');
   dialog.setAttribute('aria-label',mediaLabel+' · '+name);
@@ -300,32 +287,21 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
   const frame=document.createElement(still?'img':'iframe');
   if(still){
    frame.className='nearby-camera-still';frame.alt=name;
-   frame.onerror=()=>{const message=node('p','Myndin er ótiltæk. Opnaðu ytri tengilinn.');frame.replaceWith(message)};
+   frame.onerror=()=>{
+    if(!tfl){frame.replaceWith(node('p','Kyrrmyndin er ótiltæk. Opnaðu heimildina hjá Fintraffic.'));return}
+    const message=node('p','Myndin er ótiltæk. ');
+    const link=Array.from(dialog.querySelectorAll('a')).find(a=>a.href===still) || cameraLink('',still);
+    link.textContent='Opna kyrrmynd hjá veitu ↗';message.append(link);frame.replaceWith(message);
+   };
    frame.src=still;
   }else{
    frame.title=mediaLabel+' · '+name;
    frame.className='nearby-windy-player';frame.allow='fullscreen; autoplay';frame.allowFullscreen=true;
    frame.referrerPolicy='strict-origin-when-cross-origin';
    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');
-   if(!youtube)frame.src=player;
+   frame.src=player;
   }
   const stage=node('div',null,'nearby-camera-stage');stage.append(frame);
-  if(youtube){
-   frame.className='nearby-youtube-player';frame.hidden=true;
-   const status=node('p','Athuga aðgengi YouTube-spilara…','notice');stage.append(status);
-   const request=new URL('https://www.youtube.com/oembed');
-   request.search=new URLSearchParams({url:'https://www.youtube.com/watch?v='+youtube,format:'json'});
-   fetch(request,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(5000)})
-    .then(async response=>{
-     if(!response.ok)throw new Error();
-     const metadata=await response.json();
-     if(metadata.type!=='video'||metadata.provider_name!=='YouTube')throw new Error();
-     if(!frame.isConnected)return;
-     frame.src='https://www.youtube-nocookie.com/embed/'+youtube+'?playsinline=1';
-     frame.hidden=false;status.textContent='Stækkaðu gluggann eða opnaðu hjá YouTube.';
-     status.classList.add('nearby-youtube-size-note');
-    }).catch(()=>{status.textContent='Innfelldur spilari er ótiltækur. Opnaðu hjá YouTube.'});
-  }
   const footer=node('div',null,'nearby-camera-footer');footer.append(...footerItems);
   dialog.append(header,stage,footer);document.body.append(dialog);
   let stopped=false;
@@ -364,7 +340,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
      const mediaLabel=still?'Skoða kyrrmynd':'24 klst. tímaruna';
      const play=node('button',mediaLabel,'btn small');play.type='button';
      play.onclick=()=>{
-      openCamera({play,details,name:p.name,mediaLabel,still,player:p.dayPlayer,footerItems:[p.provider==='tfl'?tflCredit():still?fintrafficCredit(p.source):windyCredit(),resultLinks()]});
+      openCamera({play,details,name:p.name,mediaLabel,still,player:p.dayPlayer,tfl:p.provider==='tfl',footerItems:[p.provider==='tfl'?tflCredit():still?fintrafficCredit(p.source):windyCredit(),resultLinks()]});
      };actions.append(play);
     }
     actions.append(resultLinks());
