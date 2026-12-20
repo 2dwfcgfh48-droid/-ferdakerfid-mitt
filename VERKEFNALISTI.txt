@@ -1,3 +1,5 @@
+Staða eftir PR #28 (03e9b05): Kristján segir birta útgáfu virðast virka hjá sér. Afmörkuð notandastaðfesting á birtingunni. Ný myndavéladrög ná til TfL-hnitaleitar, USGS V2cam-mynda og skilyrts USGS/YouTube-spilara. Nánari veitumörk, fyrri sönnun, ólokin leyfi og próf eru í MYNDAVELAVEITUR.md og CODEX-STADA.md.
+
 UI-HEIMILDIR-I-01 — skýring til yfirferðar eftir PR #27. Sama heimildaratriði einu sinni í virkri sýn fyrir allar veitur. Skyldumerking er sýnileg; ⓘ við hlið hennar krefst annarra nauðsynlegra upplýsinga. Sjá GILDANDI-AKVARDANIR.txt og próf í CODEX-STADA.md. Eldri staða fylgir.
 
 Ný staða — 40be66d birt með Pages #341; Kristján staðfesti Stækka lóðrétt og lárétt á raun-iPhone. Næstu óbirtu myndavéladrög innleiða heimildareglu #25 fyrir myndavélar. Sjá nýjasta veitusamanburð í MYNDAVELAVEITUR.md. Önnur skráð verk bíða.
