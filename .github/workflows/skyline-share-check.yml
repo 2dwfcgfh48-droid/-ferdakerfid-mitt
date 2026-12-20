@@ -1,0 +1,38 @@
+name: Check supplied Skyline sharing option
+on:
+  push:
+    branches: [codex/verified-camera-embeds]
+    paths: [.github/workflows/skyline-share-check.yml]
+permissions: {}
+jobs:
+  inspect:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: python -m pip install playwright==1.55.0
+      - name: Read the public Share and Embed controls for Los Cristianos
+        shell: python
+        run: |
+          import re
+          import shutil
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+              page=browser.new_page(locale='en-US')
+              page.set_default_timeout(5000)
+              page.route('**/*', lambda r: r.abort() if r.request.resource_type in ('media','image','font') else r.continue_())
+              response=page.goto('https://www.skylinewebcams.com/en/webcam/espana/canarias/santa-cruz-de-tenerife/playa-los-cristianos.html',wait_until='domcontentloaded',timeout=15000)
+              print('Public camera page:',response.status)
+              if response.ok:
+                  for title in ('Share','Embed'):
+                      control=page.get_by_text(title,exact=True).or_(page.get_by_role('button',name=title,exact=True)).or_(page.locator('[title="'+title+'"]')).filter(visible=True)
+                      print(title,'visible controls:',control.count())
+                      if not control.count(): break
+                      control.first.click()
+                  else:
+                      for field in page.locator('textarea:visible,input:visible,pre:visible,code:visible').all():
+                          value=field.evaluate("e=>e.value||e.textContent").strip()
+                          if len(value)<4000 and re.match(r'^<(iframe|a|div)\b',value):
+                              print('Provider Embed snippet:',value)
+              browser.close()
