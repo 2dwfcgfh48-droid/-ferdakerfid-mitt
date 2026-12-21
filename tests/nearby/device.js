@@ -83,6 +83,7 @@
         dayPlayer:'https://webcams.windy.com/webcams/public/embed/player/1673269970/day'
       }]});
     }} : {}),
+    showArea:center=>{document.getElementById('points').textContent='Svæði: '+center.join(',')},
     showPoints:updateMap,
     clearPoints:() => updateMap([], false),
   });

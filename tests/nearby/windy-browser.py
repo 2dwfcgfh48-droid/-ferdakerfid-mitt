@@ -3,7 +3,7 @@ import os
 import json
 import subprocess
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright, expect
 
 here = Path(__file__).resolve().parent
@@ -137,25 +137,36 @@ with sync_playwright() as pw:
         page.reload()
         page.locator('#open').click()
         page.locator('[data-nearby-category=webcams]').click()
-        area=page.locator('.nearby-area-camera').filter(has_text=name)
+        area=page.locator('#panel .nearby-area-camera').filter(has_text=name)
         expect(area.get_by_role('link')).to_have_count(0)
+        area.locator('summary').first.click()
+        area.get_by_role('button',name='Sýna svæði á korti').click()
+        expect(page.locator('#points')).to_have_text(f'Svæði: {lon},{lat}')
+        nav=area.get_by_role('link',name='Leiðsögn að',exact=False)
+        target={'Trieste':'Piazza Unità d’Italia, Trieste, Italy','Búdapest':'Budapest, Hungary',
+                'Kīlauea':'Hawaiʻi Volcanoes National Park, Island of Hawaiʻi, USA'}[name]
+        assert parse_qs(urlsplit(nav.get_attribute('href')).query)['destination']==[target]
+        controls=area.locator('.nearby-actions > *').all_text_contents()
         area.get_by_text('Fleiri valkostir').click()
-        link=area.get_by_role('link').first
+        link=area.locator('.nearby-camera-options a').first
         expect(page.get_by_text('Myndavélar eru í boði undir svæðistengingum.')).to_be_visible()
         expect(link).to_be_visible()
         assert urlsplit(link.get_attribute('href')).hostname=='www.'+domain
         expect(cards).to_have_count(0)
-        star=page.locator('article').filter(has=area).locator('.nearby-star')
+        star=area.locator('.nearby-star')
         expect(star).to_have_text('☆')
         star.click()
         expect(star).to_have_text('★')
         page.get_by_role('button',name='⭐ Geymt til seinna (1)').last.click()
         saved=page.locator('.nearby-saved')
         saved.locator('article summary').first.click()
+        assert saved.locator('.nearby-actions > *').all_text_contents()==controls
         saved.get_by_text('Fleiri valkostir',exact=True).click()
-        expect(saved.get_by_role('link').first).to_have_attribute('href',link.get_attribute('href'))
+        expect(saved.locator('.nearby-camera-options a').first).to_have_attribute('href',link.get_attribute('href'))
+        expect(saved.get_by_role('link',name='Leiðsögn að',exact=False)).to_have_attribute('href',nav.get_attribute('href'))
         expect(saved.get_by_role('button',name='Sýna á korti')).to_have_count(0)
-        saved.get_by_role('button',name='Loka',exact=True).click()
+        saved.get_by_role('button',name='Sýna svæði á korti').click()
+        expect(saved).to_be_hidden()
         star.click()
         expect(star).to_have_text('☆')
         expect(page.get_by_role('button',name='⭐ Geymt til seinna (0)')).to_have_count(2)

@@ -94,7 +94,7 @@ function directions(p,travelMode,center){
  if(center)url.searchParams.set('origin',center[1]+','+center[0]);
  url.searchParams.set('travelmode',travelMode);return url.href;
 }
-function mount({host,button,context,store,request,requestSupplement,showPoints,clearPoints}){
+function mount({host,button,context,store,request,requestSupplement,showPoints,showArea,clearPoints}){
  let version=0,controller=null,gps=null,category=null,subtype='all',cuisines=[],opened=false,contextKey='',results=[],lastStopId=null,manualCenter=false,filterCategory=null,nextOffset=null,busy=false,retry=false;
  const photos=window.NearbyPhotos?.mount({host,addCredit});
  const reviewed=window.NearbyReviewed;
@@ -104,7 +104,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);
  const summary=node('p','', 'nearby-summary');summary.hidden=true;host.append(summary);
- const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,windyCredit,tflCredit,appendCameraActions:appendSavedCameraActions,navigation:p=>directions(p,mode.value)});
+ const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,windyCredit,tflCredit,savedAreaCard,appendCameraActions:(p,d)=>appendActions(p,d,d,true),navigation:p=>directions(p,mode.value)});
  function addStar(parent,key,id,data){
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});
@@ -140,11 +140,11 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  const more=node('button','Sýna fleiri','btn small nearby-more');more.type='button';more.hidden=true;host.append(more);
  const areaSources=node('div',null,'nearby-results');list.before(areaSources);
  const cameraAreas=[
-  {id:'budapest-earthcam',country:'HU',center:[19.0402,47.4979],title:'Búdapest · EarthCam',links:[
+  {id:'budapest-earthcam',routeLabel:'Búdapest',destination:'Budapest, Hungary',country:'HU',center:[19.0402,47.4979],title:'Búdapest · EarthCam',links:[
    ['Opna hjá EarthCam','https://www.earthcam.com/cams/hungary/budapest/']]},
-  {id:'trieste-piazza-unita',country:'IT',center:[13.7768,45.6495],title:'Trieste · Piazza Unità',provider:'skyline',links:[
+  {id:'trieste-piazza-unita',routeLabel:'Piazza Unità d’Italia',destination:'Piazza Unità d’Italia, Trieste, Italy',country:'IT',center:[13.7768,45.6495],title:'Trieste · Piazza Unità',provider:'skyline',links:[
    ['Opna hjá SkylineWebcams','https://www.skylinewebcams.com/en/webcam/italia/friuli-venezia-giulia/trieste/piazza-unita-italia.html']]},
-  {id:'kilauea-v2cam',country:'US',center:[-155.287,19.421],title:'Kīlauea · V2cam',provider:'usgs',
+  {id:'kilauea-v2cam',routeLabel:'Hawaiʻi Volcanoes National Park',destination:'Hawaiʻi Volcanoes National Park, Island of Hawaiʻi, USA',country:'US',center:[-155.287,19.421],title:'Kīlauea · V2cam',provider:'usgs',
    timelapse:'https://volcanoes.usgs.gov/cams/V2cam/images/V2cam.gif',links:[
    ['Myndavélar við Kīlauea','https://www.usgs.gov/volcanoes/kilauea/summit-webcams'],
    ['V2cam · myndir hjá USGS',cameraProviders.usgs[1]],
@@ -163,29 +163,43 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
   const query='[out:json][timeout:10];node(around:'+radiusKm*1000+','+lat.toFixed(2)+','+lon.toFixed(2)+')["surveillance:type"="camera"]["contact:webcam"];out 50;';
   const url=new URL('https://overpass-turbo.eu/');url.searchParams.set('Q',query);return url.href;
  }
- function appendSavedCameraActions(p,details){
+ function savedAreaCard(p){
   const area=cameraAreas.find(entry=>entry.id===p.cameraAreaId);
-  if(!area)return appendActions(p,details,details,true);
-  details.append(areaCameraActions(area,osmCameraSearch(area.center,5),details));
+  return area && areaCameraCard(area,osmCameraSearch(area.center,5),p);
  }
  function areaCameraActions(area,osmUrl,details){
   const actions=node('div',null,'nearby-actions');
+  const map=node('button','Sýna svæði á korti','btn small');map.type='button';
+  map.onclick=()=>{details.closest('.nearby-saved')?.close();showArea(area.center)};
+  const url=new URL('https://www.google.com/maps/dir/');
+  url.search=new URLSearchParams({api:'1',destination:area.destination,travelmode:mode.value});
+  const nav=cameraLink('Leiðsögn að '+area.routeLabel+' ↗',url.href);nav.className='btn small';
+  actions.append(map,nav);
+  if(area.provider)actions.append(cameraInfo(area.provider));
   if(area.timelapse){
-   const label='24 klst. tímaruna',play=node('button',label,'btn small primary');play.type='button';
+   const label='24 klst. tímaruna',play=node('button',label,'btn small');play.type='button';
    play.onclick=()=>openCamera({play,details,name:area.title,mediaLabel:label,still:area.timelapse,
     imageError:'Myndin er ótiltæk. Veldu Fleiri valkostir til að opna heimildina.',
     footerItems:[cameraInfo(area.provider),areaOptions(area.links)]});
    actions.append(play);
   }
   actions.append(areaOptions([...area.links,['Leita að skráðum vélum í OSM',osmUrl]]));
-  if(area.provider)actions.append(cameraInfo(area.provider));
   return actions;
  }
- function areaCameraCard(area,osmUrl){
-  const card=node('article',null,'nearby-result'),body=node('div',null,'nearby-area-camera');
-  body.append(node('strong',area.title),node('div','Myndavélar á svæðinu','notice'),areaCameraActions(area,osmUrl));
-  card.append(body);
-  addStar(card,'webcams','area:'+area.id,{name:area.title,description:'Myndavélar á svæðinu',kind:'webcam',cameraAreaId:area.id,source:area.links[0][1]});
+ function resultShell(name){
+  const card=node('article',null,'nearby-result'),details=node('details');
+  const overview=node('summary',null,'nearby-result-overview'),copy=node('span',null,'nearby-result-copy');
+  const body=node('div',null,'nearby-result-details');
+  copy.append(node('strong',name));overview.append(copy);details.append(overview,body);card.append(details);
+  return {card,details,overview,copy,body};
+ }
+ function areaCameraCard(area,osmUrl,saved){
+  const {card,details,copy,body}=resultShell(area.title);
+  card.classList.add('nearby-area-camera');
+  copy.append(node('span','Myndavélar á svæðinu','notice'));
+  if(saved?.destination)body.append(node('p',saved.destination,'notice'));
+  body.append(areaCameraActions(area,osmUrl,details));
+  if(!saved)addStar(card,'webcams','area:'+area.id,{name:area.title,description:'Myndavélar á svæðinu',kind:'webcam',cameraAreaId:area.id,source:area.links[0][1]});
   return card;
  }
  const windyAttr=windyCredit();windyAttr.hidden=true;list.before(windyAttr);
@@ -389,11 +403,11 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
     }
     actions.append(resultLinks());
  }
- function addResult(p,center,usesReviewed){const card=node('article',null,'nearby-result');card.dataset.nearbyResult=p.id;const details=node('details'),overview=node('summary',null,'nearby-result-overview'),body=node('div',null,'nearby-result-details');const copy=node('span',null,'nearby-result-copy');copy.append(node('strong',p.name));overview.append(copy);
+ function addResult(p,center,usesReviewed){
+    const {card,details,overview,copy,body}=resultShell(p.name);card.dataset.nearbyResult=p.id;
     const publicKind=usesReviewed?(listingDetails[p.detailKind]||reviewedKinds[p.kind]):null;
     const trailReference=usesReviewed&&['wiki_trails','swiss_trails','brest_trails'].includes(p.provider);
     const km=Number.isFinite(p.distance_m)?(p.distance_m<1000?p.distance_m+' m':(p.distance_m/1000).toLocaleString('is-IS',{maximumFractionDigits:1})+' km'):'';const meta=[km?km+' frá leitarmiðju':'',publicKind||kind(p),p.view].filter(Boolean).join(' · ');if(meta)copy.append(node('span',meta,'notice'));
-    details.append(overview,body);card.append(details);
     const source=safe(p.source)||safe(p.website);
     const days=Array.isArray(p.dates)&&p.dates.length?[...p.dates].sort():p.range;
     const eventKey=category==='events'&&source&&Array.isArray(days)&&days.length?
@@ -436,7 +450,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  }
  function reset(){culture?.reset();opened=false;gps=null;home();host.hidden=true;button.setAttribute('aria-expanded','false')}
  function open(){favorites?.refresh();opened=true;host.hidden=false;button.setAttribute('aria-expanded','true');refresh();view(null);close.focus({preventScroll:true})}
- button.onclick=()=>opened?reset():open();close.onclick=()=>{reset();button.focus({preventScroll:true})};select.onchange=()=>{manualCenter=true;change()};radius.onchange=change;mode.onchange=()=>{for(const a of list.querySelectorAll('a')){if(a.href.startsWith('https://www.google.com/maps/dir/')){const url=new URL(a.href);url.searchParams.set('travelmode',mode.value);a.href=url.href}}};
+ button.onclick=()=>opened?reset():open();close.onclick=()=>{reset();button.focus({preventScroll:true})};select.onchange=()=>{manualCenter=true;change()};radius.onchange=change;mode.onchange=()=>{for(const a of host.querySelectorAll('.nearby-actions a')){if(a.href.startsWith('https://www.google.com/maps/dir/')){const url=new URL(a.href);url.searchParams.set('travelmode',mode.value);a.href=url.href}}};
  back.onclick=()=>{home()?.focus({preventScroll:true})};radius.oninput=describe;
  startDay.onchange=endDay.onchange=change;
  more.onclick=moreTop.onclick=()=>search(category,nextOffset!==null);

@@ -27,8 +27,6 @@
 .nearby-result-overview strong,.nearby-result-overview .notice{display:block}
 .nearby-result-overview .notice{margin-top:.25rem}
 .nearby-result-overview:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.nearby-area-camera{padding:.85rem}
-.nearby-star-card>.nearby-area-camera>strong{display:block;padding-right:44px}
 .nearby-result-details{padding:0 .85rem .85rem}
 .nearby-filters{display:flex;gap:.4rem;overflow-x:auto;max-width:100%;padding:.25rem .15rem .5rem;margin:.5rem 0}
 .nearby-filters>.btn{flex:0 0 auto;min-height:44px;font:inherit;white-space:nowrap}
@@ -153,7 +151,7 @@
 
 .nearby-saved{background:var(--bg,#12232e);color:var(--text,inherit);width:min(34rem,92vw);max-height:80dvh;overflow:auto;border-radius:12px;overflow-wrap:anywhere}
 .nearby-saved::backdrop{background:#0009}
-.nearby-saved article{padding:.6rem 0;border-bottom:1px solid var(--line)}
+.nearby-saved article:not(.nearby-area-camera){padding:.6rem 0;border-bottom:1px solid var(--line)}
 .nearby-saved img{max-width:100%}
 .nearby-star{font-size:1.4rem;min-width:44px;min-height:44px}
 
