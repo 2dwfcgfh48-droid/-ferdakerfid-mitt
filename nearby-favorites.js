@@ -84,7 +84,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
     if(!p.referenceOnly)link('Leiðsögn í Google Maps ↗',navigation(p));
    }
    card.prepend(details);star(card,r.category,r.item_key,p,true);list.append(card);
-   if(!['windy','tfl'].includes(p.provider)&&!window.NearbyCulture?.savedFoodPicture?.(p,card,foodCredits))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card);
+   if(!p.cameraAreaId&&!['windy','tfl'].includes(p.provider)&&!window.NearbyCulture?.savedFoodPicture?.(p,card,foodCredits))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card);
   }
   if(ready&&!list.children.length&&!error)message.textContent='Engin geymd atriði í þessu vali.';
  }
