@@ -203,18 +203,12 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
     if(publicQuery.country===country && publicQuery.distanceTo(area)<=expected.radiusKm*1000){
      areaSources.append(cameraLink('Myndavélar á svæðinu · '+label+' ↗',url));
      if(media==='kilauea'){
-      const video='HggWKlZv9yk';
-      const youtube=node('button','YouTube-spilari · V1cam','btn small');youtube.type='button';
-      youtube.onclick=()=>openCamera({play:youtube,name:'Halemaʻumaʻu · V1cam',mediaLabel:'YouTube-spilari',youtube:video,
-       footerItems:[cameraLink('Opna hjá YouTube ↗','https://www.youtube.com/watch?v='+video)]});
-      areaSources.append(youtube);
-      const name='Halemaʻumaʻu · V2cam';
-      for(const [mediaLabel,file] of [['Skoða kyrrmynd','M.jpg'],['24 klst. tímaruna','V2cam.gif']]){
-       const play=node('button',mediaLabel+' · V2cam','btn small');play.type='button';
-       play.onclick=()=>openCamera({play,name,mediaLabel,still:'https://volcanoes.usgs.gov/cams/V2cam/images/'+file,
-        footerItems:[cameraInfo('usgs'),cameraLink('Opna hjá USGS ↗',cameraProviders.usgs[1])]});
-       areaSources.append(play);
-      }
+      const mediaLabel='24 klst. tímaruna';
+      const play=node('button',mediaLabel+' · V2cam','btn small');play.type='button';
+      play.onclick=()=>openCamera({play,name:'Halemaʻumaʻu · V2cam',mediaLabel,
+       still:'https://volcanoes.usgs.gov/cams/V2cam/images/V2cam.gif',
+       footerItems:[cameraInfo('usgs'),cameraLink('Opna hjá USGS ↗',url)]});
+      areaSources.append(play);
      }
     }
    }
@@ -287,7 +281,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
   }catch(e){if(own===version&&(timedOut||e?.name!=='AbortError')){status.textContent=e?.userMessage||(timedOut?'Svarfrestur rann út. Prófaðu aftur síðar.':'Ekki tókst að sækja staði. Prófaðu aftur síðar.');retry=true;more.hidden=false}}
   finally{clearTimeout(timer);if(own===version){busy=false;controller=null;host.removeAttribute('aria-busy');more.disabled=false;more.textContent=retry?'Reyna aftur':'Sýna fleiri';syncMore()}}
  }
- function openCamera({play,details,name,mediaLabel,still,player,youtube,footerItems}){
+ function openCamera({play,details,name,mediaLabel,still,player,footerItems,imageAlt=name,imageError='Myndin er ótiltæk. Opnaðu ytri tengilinn.'}){
   closeCamera?.();
   const dialog=node('dialog',null,'nearby-camera-dialog');
   dialog.setAttribute('aria-label',mediaLabel+' · '+name);
@@ -301,33 +295,17 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
   header.append(title,resize,close);
   const frame=document.createElement(still?'img':'iframe');
   if(still){
-   frame.className='nearby-camera-still';frame.alt=name;
-   frame.onerror=()=>{const message=node('p','Myndin er ótiltæk. Opnaðu ytri tengilinn.');frame.replaceWith(message)};
+   frame.className='nearby-camera-still';frame.alt=imageAlt;
+   frame.onerror=()=>{const message=node('p',imageError);frame.replaceWith(message)};
    frame.src=still;
   }else{
    frame.title=mediaLabel+' · '+name;
    frame.className='nearby-windy-player';frame.allow='fullscreen; autoplay';frame.allowFullscreen=true;
    frame.referrerPolicy='strict-origin-when-cross-origin';
    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');
-   if(!youtube)frame.src=player;
+   frame.src=player;
   }
   const stage=node('div',null,'nearby-camera-stage');stage.append(frame);
-  if(youtube){
-   frame.className='nearby-youtube-player';frame.hidden=true;
-   const status=node('p','Athuga aðgengi YouTube-spilara…','notice');stage.append(status);
-   const request=new URL('https://www.youtube.com/oembed');
-   request.search=new URLSearchParams({url:'https://www.youtube.com/watch?v='+youtube,format:'json'});
-   fetch(request,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(5000)})
-    .then(async response=>{
-     if(!response.ok)throw new Error();
-     const metadata=await response.json();
-     if(metadata.type!=='video'||metadata.provider_name!=='YouTube')throw new Error();
-     if(!frame.isConnected)return;
-     frame.src='https://www.youtube-nocookie.com/embed/'+youtube+'?playsinline=1';
-     frame.hidden=false;status.textContent='Stækkaðu gluggann eða opnaðu hjá YouTube.';
-     status.classList.add('nearby-youtube-size-note');
-    }).catch(()=>{status.textContent='Innfelldur spilari er ótiltækur. Opnaðu hjá YouTube.'});
-  }
   const footer=node('div',null,'nearby-camera-footer');footer.append(...footerItems);
   dialog.append(header,stage,footer);document.body.append(dialog);
   let stopped=false;
@@ -348,7 +326,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  }
  function appendActions(p,details,actions,publicKind){
     function resultLinks(){
-     const hasOptions=p.provider==='windy' || (['digitraffic','tfl'].includes(p.provider) && !!safe(p.still));
+     const hasOptions=p.provider==='windy' || (p.provider==='digitraffic' && !!safe(p.still));
      const links=hasOptions?node('details',null,'nearby-camera-options'):document.createDocumentFragment();
      if(hasOptions)links.append(node('summary','Fleiri valkostir','btn small'));
      for(const [label,link] of publicKind?reviewedLinks(p):[['Vefsíða ↗',p.website]]){
@@ -361,12 +339,18 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
     if(p.kind==='webcam' && cameraProviders[p.provider]?.[1]) actions.append(cameraInfo(p.provider));
     if(p.provider==='digitraffic')actions.append(fintrafficCredit(p.source));
     const tflId=p.provider==='tfl' && /^https:\/\/api\.tfl\.gov\.uk\/Place\/JamCams_([0-9]{5}\.[0-9]{5})$/.exec(p.source);
-    const still=tflId && p.still==='https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/'+tflId[1]+'.jpg' ? p.still : p.provider==='digitraffic' && /^https:\/\/weathercam\.digitraffic\.fi\/C[0-9]{7}\.jpg$/.test(p.still) && p.still;
+    let still;
+    if(tflId && p.still==='https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/'+tflId[1]+'.jpg')still=p.still;
+    if(p.provider==='digitraffic' && /^https:\/\/weathercam\.digitraffic\.fi\/C[0-9]{7}\.jpg$/.test(p.still))still=p.still;
     if(still || p.provider==='windy' && p.dayPlayer && /^https:\/\/(?:player|webcams|embed)\.windy\.com\/(?:[^?#]*\/)?embed\//.test(p.dayPlayer)){
      const mediaLabel=still?'Skoða kyrrmynd':'24 klst. tímaruna';
      const play=node('button',mediaLabel,'btn small');play.type='button';
      play.onclick=()=>{
-      openCamera({play,details,name:p.name,mediaLabel,still,player:p.dayPlayer,footerItems:[p.provider==='tfl'?tflCredit():still?fintrafficCredit(p.source):windyCredit(),resultLinks()]});
+      const fintraffic=p.provider==='digitraffic';
+      const credit=fintraffic?fintrafficCredit(p.source):p.provider==='tfl'?tflCredit():windyCredit();
+      openCamera({play,details,name:p.name,mediaLabel,still,player:p.dayPlayer,footerItems:[credit,resultLinks()],
+       imageAlt:fintraffic?p.name+' · Fintraffic':p.name,
+       imageError:fintraffic?'Kyrrmyndin er ótiltæk. Opnaðu heimildina hjá Fintraffic.':undefined});
      };actions.append(play);
     }
     actions.append(resultLinks());

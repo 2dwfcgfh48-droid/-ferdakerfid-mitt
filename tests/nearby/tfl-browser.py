@@ -1,4 +1,4 @@
-"""Test external-only camera actions; all requests are intercepted locally."""
+"""Test camera dialogs, attribution and external links; all requests are intercepted locally."""
 import json
 import os
 from datetime import date
@@ -25,6 +25,8 @@ script = (here/'device.js').read_text().replace("'Napólí',40.8518,14.2681,'IT'
 # still intercepts the popup before any network access.
 script = script.replace('event.preventDefault();', 'if(link.href==='+json.dumps(image)+')return;event.preventDefault();')
 external = []
+gif = 'https://volcanoes.usgs.gov/cams/V2cam/images/V2cam.gif'
+fail_image = False
 
 
 def route(r):
@@ -33,6 +35,8 @@ def route(r):
         external.append(r.request.url)
         if r.request.url == image and r.request.is_navigation_request():
             return r.fulfill(content_type='text/html',body='Local stand-in for external navigation')
+        if r.request.url in (image, gif) and not fail_image:
+            return r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="352" height="288"/>')
         return r.abort()
     filename = url.path.split('/')[-1]
     if not filename:
@@ -56,7 +60,20 @@ with sync_playwright() as pw:
     card = page.locator('[data-nearby-result]').filter(has_text=name)
     card.locator('summary').first.click()
     def check_external(scope):
-        expect(scope.get_by_role('button',name='Skoða kyrrmynd')).to_have_count(0)
+        button=scope.get_by_role('button',name='Skoða kyrrmynd')
+        button.click()
+        dialog=page.locator('.nearby-camera-dialog')
+        img=dialog.get_by_role('img')
+        expect(img).to_have_attribute('src',image)
+        expect(img).to_have_js_property('naturalWidth',352)
+        expect(page.get_by_role('link',name='Powered by TfL Open Data')).to_have_count(1)
+        dialog.get_by_role('button',name='Stækka').click()
+        page.set_viewport_size({'width':852,'height':393})
+        expect(img).to_have_css('object-fit','contain')
+        expect(dialog.get_by_role('link',name='Kyrrmynd hjá TfL ↗')).to_be_visible()
+        dialog.get_by_role('button',name='Minnka').click()
+        dialog.get_by_role('button',name='Loka spilara').click()
+        expect(button).to_be_focused()
         expect(page.locator('.nearby-camera-dialog,iframe')).to_have_count(0)
         expect(page.get_by_role('link',name='Powered by TfL Open Data')).to_have_count(1)
         link=scope.get_by_role('link',name='Kyrrmynd hjá TfL ↗')
@@ -75,7 +92,7 @@ with sync_playwright() as pw:
     saved.locator('article summary').first.click()
     page.set_viewport_size({'width':852,'height':393})
     check_external(saved)
-    assert external.count(image)==2
+    assert image in external
     saved.get_by_role('button',name='Loka',exact=True).click()
     page.locator('.nearby-toolbar button').first.click()
     page.locator('.nearby-context select').first.select_option(value='rome')
@@ -84,4 +101,22 @@ with sync_playwright() as pw:
         expect(page.get_by_role('link',name='Myndavélar á svæðinu · '+title+' ↗')).to_be_visible()
     expect(page.locator('iframe,.nearby-camera-dialog')).to_have_count(0)
     assert not any('usgs.gov' in u or 'youtu' in u for u in external)
+    play=page.get_by_role('button',name='24 klst. tímaruna · V2cam')
+    fail_image=True
+    play.click()
+    dialog=page.locator('.nearby-camera-dialog')
+    expect(dialog.get_by_text('Myndin er ótiltæk.',exact=False)).to_be_visible()
+    expect(dialog.get_by_role('link',name='Opna hjá USGS ↗')).to_have_attribute('href','https://www.usgs.gov/volcanoes/kilauea/v2cam-kilauea-volcano-hawaii-east-halemaumau-crater')
+    page.keyboard.press('Escape')
+    expect(play).to_be_focused()
+    expect(page.locator('iframe,.nearby-camera-dialog')).to_have_count(0)
+    fail_image=False
+    play.click()
+    dialog=page.locator('.nearby-camera-dialog')
+    expect(dialog.get_by_role('img')).to_have_attribute('src',gif)
+    expect(dialog.get_by_role('img')).to_have_js_property('naturalWidth',352)
+    dialog.get_by_role('button',name='Um heimild · USGS').click()
+    expect(page.get_by_text('Myndir frá Hawaiian Volcano Observatory (USGS). Public Domain.')).to_be_visible()
+    page.get_by_role('dialog',name='Um heimild · USGS').get_by_role('button',name='Loka').click()
+    dialog.get_by_role('button',name='Loka spilara').click()
     browser.close()

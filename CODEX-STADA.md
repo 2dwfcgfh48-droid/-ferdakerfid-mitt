@@ -1,3 +1,9 @@
+## Drög eftir PR #29 · TfL og USGS
+
+Grunnur 184c29f, grein codex/verified-camera-embeds. Raunmiðlapróf d0852eb og 638cac7 eru sundurliðuð efst í MYNDAVELAVEITUR.md. Lokakóðinn virkjar aðeins TfL-stöðvarmynd og USGS V2cam GIF. nearby-discovery.js notar sama glugga, index.html vísar á nýja skráarútgáfu. VERKEFNALISTI.txt varðveitir óloknar tengingar.
+
+Einangrað lokapróf: `python tests/nearby/tfl-browser.py` með Chromium við 393 × 852 og 852 × 393. Prófið opnaði TfL úr leit og söfnuðu atriði, prófaði ytri opnun, eina virka skyldumerkingu, stækkun, minnkun, lokun og fókus. USGS: aðgerð eftir notandaval, upplýsingar undir ⓘ, ytri varaleið við miðlavillu og Escape. YouTube-tenglar sýnilegir án hleðslu spilara. `node tests/nearby/tfl-camera.mjs`, `node --check nearby-discovery.js` og `git diff --check origin/main` stóðust. Stöðvarlisti TfL, Windy og Fintraffic voru ekki endursótt. Engin ný raun-iPhone-staðfesting. Næsta skref er yfirferð framenda; afturköllun og veitumörk eru í MYNDAVELAVEITUR.md.
+
 ## Endanlegt birtingarmat PR #29
 
 **Tilbúið til birtingar að fengnu sérstöku samþykki.** TfL-leitin sýnir nálægar stöðvar á London-svæðinu. „Kyrrmynd hjá TfL ↗“ opnar myndina utan apps úr niðurstöðu eða úr Geymt til seinna. TfL-merkingin er áfram sýnileg einu sinni í virkri sýn. USGS og YouTube hafa eingöngu ytri tengla.

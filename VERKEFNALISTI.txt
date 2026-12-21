@@ -1,3 +1,5 @@
+Óbirt eftir PR #29: TfL JPEG og USGS V2cam 24 klst. GIF komin í sameiginlegan glugga til yfirferðar. Eftir standa raun-iPhone, USGS M.jpg, YouTube-spilun, Skyline-tengd forskoðun og leyfis-/aðgangsmál annarra veitna. Sjá efstu töflu MYNDAVELAVEITUR.md.
+
 ## Endanlegt birtingarmat PR #29
 
 **Tilbúið til birtingar að fengnu sérstöku samþykki.** TfL-leitin sýnir nálægar stöðvar á London-svæðinu. „Kyrrmynd hjá TfL ↗“ opnar myndina utan apps úr niðurstöðu eða úr Geymt til seinna. TfL-merkingin er áfram sýnileg einu sinni í virkri sýn. USGS og YouTube hafa eingöngu ytri tengla.
