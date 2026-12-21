@@ -1,3 +1,19 @@
+### Fellispjöld og kort fyrir svæðismyndavélar
+
+Uppgötva og Geymt til seinna nota sama svæðisspjald. Það notar sömu HTML-uppbyggingu, fellihnapp, aðskilda stjörnu, hnappastíla og röð aðgerða og hefðbundnar myndavélarniðurstöður. Kīlauea heldur 24 klst. tímarunu og ytri valkostum. Á eldri vistuðum svæðisfærslum dugar fyrirliggjandi auðkenni; gögn eru ekki endurskrifuð.
+
+| Spjald | Það sem heimildin staðfestir | Leiðsagnarmark |
+|---|---|---|
+| Kīlauea · V2cam | USGS tengir vélina við eldfjallið og gíginn. Engin staðfest, aðgengileg vélastaðsetning í gagnasafninu. | Þjóðgarðurinn Hawaiʻi Volcanoes National Park á Hawaiʻi-eyju, valinn eftir heiti. [USGS](https://www.usgs.gov/volcanoes/kilauea) · [NPS](https://www.nps.gov/havo/) |
+| Trieste · Piazza Unità | Skyline-síðan tilgreinir útsýnið og ferðamálastofa héraðsins staðfestir nafn torgsins. Punktur vélarinnar og nákvæmur aðkomustaður liggja ekki fyrir. | Piazza Unità d’Italia, Trieste. [Heimild um torgið](https://www.turismofvg.it/en/trieste?LangSetCMS=en) |
+| Búdapest · EarthCam | Yfirfarin síða nefnir borgina. Fyrir þessa færslu vantar staðfestan vélastað og sértækara leiðsagnarmark. | Budapest, Hungary. [EarthCam](https://www.earthcam.com/cams/hungary/budapest/) |
+
+„Sýna svæði á korti“ færir innbyggða kortið yfir svæðið án myndavélapinna. „Leiðsögn að …“ sendir birt staðarheiti ásamt landi til Google Maps. Svæðismiðjan er hvorki vistuð sem vélastaður né send sem leiðarendi. Leiðarval og aðgengi á staðnum eru óstaðfest. Fyrir hefðbundnar vélar með hnit eru núverandi korta- og leiðsöguaðgerðir varðveittar. Kīlauea er eina svæðisfærslan með staðfesta innfellda tímarunu.
+
+Einangruð Chromium-próf: `python tests/nearby/windy-browser.py`, `python tests/nearby/tfl-browser.py`, `python tests/nearby/favorites-browser.py`. Athugað var meðal annars fellispjald, röð aðgerða í báðum sýnum, svæðismiðju og nafngreindan áfangastað, vistun, endurhleðslu, stjörnu, lokun safns við kortaval og aðgerðir tímarunu með stýrðum miðli. Leiðsagnarslóðir voru prófaðar án þess að stofna eða fylgja raunleið. Ný sýn bíður raun-iPhone. Fyrri miðlastaðfestingar gilda áfram.
+
+Grunnur: 5ce0519 eftir PR #32. Eftir hugsanlega samþykkta birtingu má afturkalla framendann með sérstöku PR án breytinga á Edge, gagnagrunni eða vistuðum færslum.
+
 ## Stjörnur á svæðismyndavélum eftir PR #31
 
 Svæðisspjöld Kīlauea, Trieste og Búdapest nota nú sama stjörnuhnapp, ferðasafn og teljara og aðrar Uppgötva-niðurstöður. Hvert svæði hefur fast auðkenni með area: forskeyti. Ný svæðisspjöld fá sömu virkni með færslu í sama svæðislista. Vistað er heiti, áfangastaður, heimild og auðkenni. Engin myndavélahnit eða miðlaslóð eru vistuð.

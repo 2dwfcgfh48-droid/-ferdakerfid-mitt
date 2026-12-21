@@ -1,5 +1,5 @@
 /* Shared trip collection. Search remains usable when the collection cannot be read. */
-window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, reviewedLinks, windyCredit, tflCredit, appendCameraActions, navigation}) {
+window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, reviewedLinks, windyCredit, tflCredit, appendCameraActions, savedAreaCard, navigation}) {
  const outer=node('button','','btn'), inner=node('button','','btn small');
  outer.type=inner.type='button';
  button.after(outer);host.querySelector('.nearby-toolbar').after(inner);
@@ -71,7 +71,12 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
    if(filter.value&&filter.value!==r.category)continue;
    if(r.snapshot.provider==='tfl')tflNotice.hidden=false;
    if(r.snapshot.provider==='windy')webcamCredit.hidden=false;
-   const p=r.snapshot,card=node('article'),details=node('details'),summary=node('summary',p.name);
+   const p=r.snapshot;
+   if(r.category==='webcams' && p.cameraAreaId){
+    const area=savedAreaCard?.(p);
+    if(area){star(area,r.category,r.item_key,p,true);list.append(area);continue}
+   }
+   const card=node('article'),details=node('details'),summary=node('summary',p.name);
    const meta=node('p',[p.destination,categories.find(c=>c[0]===r.category)?.[2]].filter(Boolean).join(' · '),'notice');
    details.append(summary);card.append(meta);
    if(p.description)details.append(node('p',p.description));

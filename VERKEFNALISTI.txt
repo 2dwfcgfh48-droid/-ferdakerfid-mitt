@@ -1,3 +1,5 @@
+Eftir PR #32: samræmd fellispjöld svæðismyndavéla, svæðiskort og nafngreind leiðsagnarmörk í leit og safni til yfirferðar. Staðfest hnit myndavéla og nákvæmir aðkomustaðir vantar fyrir svæðisfærslurnar þrjár. Sjá CODEX-STADA.md.
+
 Geymt til seinna: stjörnu vantaði á svæðisspjöld eftir PR #31. Lagfæring og enduropnun svæðisaðgerða úr sameiginlegu safni bíða yfirferðar. Prófsvið og afturköllun í CODEX-STADA.md.
 
 USGS: Kristján staðfesti gluggann á raun-iPhone í báðum skjásniðum í birtri útgáfu eftir PR #30. Svæðisspjöld og skýrari leitarstaða í PR #31 bíða yfirferðar.
