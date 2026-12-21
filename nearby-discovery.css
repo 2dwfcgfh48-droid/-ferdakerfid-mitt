@@ -151,7 +151,7 @@
 
 .nearby-saved{background:var(--bg,#12232e);color:var(--text,inherit);width:min(34rem,92vw);max-height:80dvh;overflow:auto;border-radius:12px;overflow-wrap:anywhere}
 .nearby-saved::backdrop{background:#0009}
-.nearby-saved article:not(.nearby-area-camera){padding:.6rem 0;border-bottom:1px solid var(--line)}
+.nearby-saved article:not(.nearby-webcam-card){padding:.6rem 0;border-bottom:1px solid var(--line)}
 .nearby-saved img{max-width:100%}
 .nearby-star{font-size:1.4rem;min-width:44px;min-height:44px}
 
@@ -240,3 +240,8 @@ body:has(.nearby-camera-dialog[open]) .nearby-provider-credit:not(.nearby-camera
 .nearby-camera-info+dialog{max-width:90vw}
 .nearby-camera-info+dialog button{margin-inline-start:.75rem;min-height:44px}
 .nearby-windy-credit{font-size:.85rem;line-height:1.25}
+
+.nearby-camera-linked-image{display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0}
+.nearby-webcam-card .nearby-actions{align-items:flex-start}
+.nearby-webcam-card .nearby-actions .btn,.nearby-camera-footer .btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;margin:0}
+.nearby-webcam-card .nearby-camera-options[open] a{margin:.25rem}

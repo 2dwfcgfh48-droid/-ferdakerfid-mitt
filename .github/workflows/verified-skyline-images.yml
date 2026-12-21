@@ -1,0 +1,18 @@
+name: Verify three public Skyline images in the isolated app
+on:
+  push:
+    branches: [codex/webcam-provider-completion]
+    paths: [.github/workflows/verified-skyline-images.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright==1.55.0
+      - run: python tests/nearby/skyline-preview.py --public-images

@@ -23,6 +23,12 @@ function distanceMeters(center,target){
 function cameraLink(text,url){
  const a=document.createElement('a');a.textContent=text;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
 }
+// Image embeds supplied by Share → Embed on these specific camera pages.
+const skylinePreviews=new Map([
+ ['https://www.skylinewebcams.com/en/webcam/espana/canarias/santa-cruz-de-tenerife/playa-los-cristianos.html',['340','【LIVE】 Webcam Tenerife - Playa de Los Cristianos | SkylineWebcams']],
+ ['https://www.skylinewebcams.com/en/webcam/espana/canarias/santa-cruz-de-tenerife/playa-de-fanabe.html',['383','【LIVE】 Webcam Tenerife - Playa de Fañabé | SkylineWebcams']],
+ ['https://www.skylinewebcams.com/en/webcam/italia/friuli-venezia-giulia/trieste/piazza-unita-italia.html',['422',"【LIVE】 Webcam Trieste - Piazza Unità d'Italia | SkylineWebcams"]]
+]);
 const cameraProviders={
  windy:['Windy'],
  tfl:['TfL'],
@@ -104,7 +110,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);
  const summary=node('p','', 'nearby-summary');summary.hidden=true;host.append(summary);
- const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,windyCredit,tflCredit,savedAreaCard,appendCameraActions:(p,d)=>appendActions(p,d,d,true),navigation:p=>directions(p,mode.value)});
+ const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,windyCredit,tflCredit,savedAreaCard,resultShell,appendCameraActions:(p,d,actions)=>appendActions(p,d,actions,true),navigation:p=>directions(p,mode.value)});
  function addStar(parent,key,id,data){
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});
@@ -167,6 +173,15 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   const area=cameraAreas.find(entry=>entry.id===p.cameraAreaId);
   return area && areaCameraCard(area,osmCameraSearch(area.center,5),p);
  }
+ function addSkylinePreview(actions,details,name,source){
+  const preview=skylinePreviews.get(source);
+  if(!preview)return;
+  const label='Skoða forskoðunarmynd',play=node('button',label,'btn small');play.type='button';
+  play.onclick=()=>openCamera({play,details,name,mediaLabel:label,
+   still:'https://embed.skylinewebcams.com/img/'+preview[0]+'.jpg',imageAlt:preview[1],imageLink:source,
+   footerItems:[cameraInfo('skyline'),cameraLink('Opna hjá SkylineWebcams ↗',source)]});
+  actions.append(play);
+ }
  function areaCameraActions(area,osmUrl,details){
   const actions=node('div',null,'nearby-actions');
   const map=node('button','Sýna svæði á korti','btn small');map.type='button';
@@ -176,6 +191,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   const nav=cameraLink('Leiðsögn að '+area.routeLabel+' ↗',url.href);nav.className='btn small';
   actions.append(map,nav);
   if(area.provider)actions.append(cameraInfo(area.provider));
+  if(area.provider==='skyline')addSkylinePreview(actions,details,area.title,area.links[0][1]);
   if(area.timelapse){
    const label='24 klst. tímaruna',play=node('button',label,'btn small');play.type='button';
    play.onclick=()=>openCamera({play,details,name:area.title,mediaLabel:label,still:area.timelapse,
@@ -195,7 +211,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  }
  function areaCameraCard(area,osmUrl,saved){
   const {card,details,copy,body}=resultShell(area.title);
-  card.classList.add('nearby-area-camera');
+  card.classList.add('nearby-area-camera','nearby-webcam-card');
   copy.append(node('span','Myndavélar á svæðinu','notice'));
   if(saved?.destination)body.append(node('p',saved.destination,'notice'));
   body.append(areaCameraActions(area,osmUrl,details));
@@ -328,7 +344,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   }catch(e){if(own===version&&(timedOut||e?.name!=='AbortError')){status.textContent=e?.userMessage||(timedOut?'Svarfrestur rann út. Prófaðu aftur síðar.':'Ekki tókst að sækja staði. Prófaðu aftur síðar.');retry=true;more.hidden=false}}
   finally{clearTimeout(timer);if(own===version){busy=false;controller=null;host.removeAttribute('aria-busy');more.disabled=false;more.textContent=retry?'Reyna aftur':'Sýna fleiri';syncMore()}}
  }
- function openCamera({play,details,name,mediaLabel,still,player,footerItems,imageAlt=name,imageError='Myndin er ótiltæk. Opnaðu ytri tengilinn.'}){
+ function openCamera({play,details,name,mediaLabel,still,player,footerItems,imageAlt=name,imageLink,imageError='Myndin er ótiltæk. Opnaðu ytri tengilinn.'}){
   closeCamera?.();
   const dialog=node('dialog',null,'nearby-camera-dialog');
   if(still)dialog.classList.add('nearby-image-dialog');
@@ -344,7 +360,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   const frame=document.createElement(still?'img':'iframe');
   if(still){
    frame.className='nearby-camera-still';frame.alt=imageAlt;
-   frame.onerror=()=>{const message=node('p',imageError);frame.replaceWith(message)};
+   frame.onerror=()=>{const message=node('p',imageError);(imageLink?frame.parentElement:frame)?.replaceWith(message)};
    frame.src=still;
   }else{
    frame.title=mediaLabel+' · '+name;
@@ -353,7 +369,10 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');
    frame.src=player;
   }
-  const stage=node('div',null,'nearby-camera-stage');stage.append(frame);
+  const stage=node('div',null,'nearby-camera-stage');
+  if(imageLink){
+   const link=cameraLink('',imageLink);link.className='nearby-camera-linked-image';link.append(frame);stage.append(link);
+  }else stage.append(frame);
   const footer=node('div',null,'nearby-camera-footer');footer.append(...footerItems);
   dialog.append(header,stage,footer);document.body.append(dialog);
   let stopped=false;
@@ -385,6 +404,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
      return links;
     }
     if(p.kind==='webcam' && cameraProviders[p.provider]?.[1]) actions.append(cameraInfo(p.provider));
+    if(p.provider==='skyline')addSkylinePreview(actions,details,p.name,p.source);
     if(p.provider==='digitraffic')actions.append(fintrafficCredit(p.source));
     const tflId=p.provider==='tfl' && /^https:\/\/api\.tfl\.gov\.uk\/Place\/JamCams_([0-9]{5}\.[0-9]{5})$/.exec(p.source);
     let still;
@@ -432,6 +452,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
     const labels=(Array.isArray(p.cuisines)?p.cuisines:[]).map(c=>cuisineOptions.find(x=>x[0]===c)?.[1]).filter(Boolean);if(labels.length)body.append(node('p',labels.join(' · '),'notice'));
     const actions=node('div',null,'nearby-actions');const map=node('button','Sýna á korti','btn small');map.type='button';map.onclick=()=>showPoints([p],true);actions.append(map);
     if(!trailReference){const nav=node('a','Leiðsögn í Google Maps ↗','btn small');nav.href=directions(p,mode.value,center);nav.target='_blank';nav.rel='noopener noreferrer';actions.append(nav)}
+    if(category==='webcams')card.classList.add('nearby-webcam-card');
     appendActions(p,details,actions,publicKind);body.append(actions);list.append(card);
     if(usesReviewed&&['webcams','outdoors','practical'].includes(category)&&p.source){
      window.NearbyCulture?.reviewedNotes?.(null,category,p.country,p)?.then(notes=>{
