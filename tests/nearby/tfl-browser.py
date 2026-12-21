@@ -21,7 +21,15 @@ data = dict(version=1, reviewedOn=today, feeds={'tfl':'ok'}, items=[row])
 script = (here/'device.js').read_text().replace("'Napólí',40.8518,14.2681,'IT'", "'London',51.51,-0.13,'GB'").replace(
     "'Róm',41.9028,12.4964,'IT'", "'Kīlauea Overlook',19.423602,-155.284341,'US'").replace(
     "'Garda',45.577,10.707,'IT'", "'Kīlauea, Kauaʻi',22.21,-159.41,'US'").replace(
-    'showPoints:updateMap,', 'store:{list:async()=>window.saved?[window.saved]:[],set:async(t,row)=>{window.saved=row}},'
+    'showPoints:updateMap,', '''store:{
+        list:async()=>JSON.parse(sessionStorage.getItem("rows")||"[]"),
+        set:async(t,row,remove)=>{
+            const rows=JSON.parse(sessionStorage.getItem("rows")||"[]");
+            await new Promise(resolve=>setTimeout(resolve,30));
+            const index=rows.findIndex(r=>r.category===row.category && r.item_key===row.item_key);
+            if(remove)rows.splice(index,1);else rows.push(row);
+            sessionStorage.setItem("rows",JSON.stringify(rows));
+        }},'''
     'requestSupplement:async()=>Response.json('+json.dumps(data)+'),showPoints:updateMap,')
 # Let this one fixture click exercise the native external link. Context routing
 # still intercepts the popup before any network access.
@@ -155,4 +163,39 @@ with sync_playwright() as pw:
     expect(page.get_by_text('Myndir frá Hawaiian Volcano Observatory (USGS). Public Domain.')).to_be_visible()
     page.get_by_role('dialog',name='Um heimild · USGS').get_by_role('button',name='Loka').click()
     dialog.get_by_role('button',name='Loka spilara').click()
+    previous=page.evaluate('JSON.parse(sessionStorage.rows)')
+    star=area.locator('.nearby-star')
+    expect(star).to_have_text('☆')
+    star.evaluate('el=>{el.click();el.click()}')
+    expect(star).to_have_text('★')
+    expect(star).to_have_css('color','rgb(255, 220, 66)')
+    expect(page.get_by_role('button',name='⭐ Geymt til seinna (2)')).to_have_count(2)
+    page.wait_for_function('JSON.parse(sessionStorage.rows).length===2')
+    row=page.evaluate('JSON.parse(sessionStorage.rows)[1]')
+    assert row['item_key']=='area:kilauea-v2cam'
+    assert not {'latitude','longitude','still','timelapse'} & row['snapshot'].keys()
+    page.reload()
+    page.locator('#open').click()
+    page.locator('.nearby-context select').first.select_option(value='rome')
+    tile.click()
+    expect(star).to_have_attribute('aria-pressed','true')
+    page.get_by_role('button',name='⭐ Geymt til seinna (2)').first.click()
+    saved_area=saved.locator('article').filter(has_text='Kīlauea · V2cam')
+    saved_area.locator('summary').first.click()
+    expect(saved_area.get_by_text('Sýna á korti')).to_have_count(0)
+    expect(saved_area.get_by_text('Leiðsögn',exact=False)).to_have_count(0)
+    saved_area.get_by_text('Fleiri valkostir',exact=True).click()
+    expect(saved_area.get_by_role('link',name='V2cam · myndir hjá USGS ↗')).to_be_visible()
+    saved_area.get_by_role('button',name='Um heimild · USGS').click()
+    page.get_by_role('dialog',name='Um heimild · USGS').get_by_role('button',name='Loka').click()
+    saved_area.get_by_role('button',name='24 klst. tímaruna').click()
+    expect(dialog.get_by_role('img')).to_have_attribute('src',gif)
+    dialog.get_by_role('button',name='Loka spilara').click()
+    saved_area.locator('.nearby-star').click()
+    expect(saved_area).to_have_count(0)
+    saved.get_by_role('button',name='Loka',exact=True).click()
+    expect(star).to_have_text('☆')
+    expect(page.get_by_role('button',name='⭐ Geymt til seinna (1)')).to_have_count(2)
+    page.wait_for_function('JSON.parse(sessionStorage.rows).length===1')
+    assert page.evaluate('JSON.parse(sessionStorage.rows)')==previous
     browser.close()

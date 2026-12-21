@@ -104,7 +104,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);
  const summary=node('p','', 'nearby-summary');summary.hidden=true;host.append(summary);
- const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,windyCredit,tflCredit,appendCameraActions:(p,details)=>appendActions(p,details,details,true),navigation:p=>directions(p,mode.value)});
+ const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,windyCredit,tflCredit,appendCameraActions:appendSavedCameraActions,navigation:p=>directions(p,mode.value)});
  function addStar(parent,key,id,data){
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});
@@ -140,11 +140,11 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  const more=node('button','Sýna fleiri','btn small nearby-more');more.type='button';more.hidden=true;host.append(more);
  const areaSources=node('div',null,'nearby-results');list.before(areaSources);
  const cameraAreas=[
-  {country:'HU',center:[19.0402,47.4979],title:'Búdapest · EarthCam',links:[
+  {id:'budapest-earthcam',country:'HU',center:[19.0402,47.4979],title:'Búdapest · EarthCam',links:[
    ['Opna hjá EarthCam','https://www.earthcam.com/cams/hungary/budapest/']]},
-  {country:'IT',center:[13.7768,45.6495],title:'Trieste · Piazza Unità',provider:'skyline',links:[
+  {id:'trieste-piazza-unita',country:'IT',center:[13.7768,45.6495],title:'Trieste · Piazza Unità',provider:'skyline',links:[
    ['Opna hjá SkylineWebcams','https://www.skylinewebcams.com/en/webcam/italia/friuli-venezia-giulia/trieste/piazza-unita-italia.html']]},
-  {country:'US',center:[-155.287,19.421],title:'Kīlauea · V2cam',provider:'usgs',
+  {id:'kilauea-v2cam',country:'US',center:[-155.287,19.421],title:'Kīlauea · V2cam',provider:'usgs',
    timelapse:'https://volcanoes.usgs.gov/cams/V2cam/images/V2cam.gif',links:[
    ['Myndavélar við Kīlauea','https://www.usgs.gov/volcanoes/kilauea/summit-webcams'],
    ['V2cam · myndir hjá USGS',cameraProviders.usgs[1]],
@@ -159,20 +159,34 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
   }
   return options;
  }
- function areaCameraCard(area,osmUrl){
-  const card=node('article',null,'nearby-result'),body=node('div',null,'nearby-area-camera');
+ function osmCameraSearch([lon,lat],radiusKm){
+  const query='[out:json][timeout:10];node(around:'+radiusKm*1000+','+lat.toFixed(2)+','+lon.toFixed(2)+')["surveillance:type"="camera"]["contact:webcam"];out 50;';
+  const url=new URL('https://overpass-turbo.eu/');url.searchParams.set('Q',query);return url.href;
+ }
+ function appendSavedCameraActions(p,details){
+  const area=cameraAreas.find(entry=>entry.id===p.cameraAreaId);
+  if(!area)return appendActions(p,details,details,true);
+  details.append(areaCameraActions(area,osmCameraSearch(area.center,5),details));
+ }
+ function areaCameraActions(area,osmUrl,details){
   const actions=node('div',null,'nearby-actions');
-  body.append(node('strong',area.title),node('div','Myndavélar á svæðinu','notice'),actions);
   if(area.timelapse){
    const label='24 klst. tímaruna',play=node('button',label,'btn small primary');play.type='button';
-   play.onclick=()=>openCamera({play,name:area.title,mediaLabel:label,still:area.timelapse,
+   play.onclick=()=>openCamera({play,details,name:area.title,mediaLabel:label,still:area.timelapse,
     imageError:'Myndin er ótiltæk. Veldu Fleiri valkostir til að opna heimildina.',
     footerItems:[cameraInfo(area.provider),areaOptions(area.links)]});
    actions.append(play);
   }
   actions.append(areaOptions([...area.links,['Leita að skráðum vélum í OSM',osmUrl]]));
   if(area.provider)actions.append(cameraInfo(area.provider));
-  card.append(body);return card;
+  return actions;
+ }
+ function areaCameraCard(area,osmUrl){
+  const card=node('article',null,'nearby-result'),body=node('div',null,'nearby-area-camera');
+  body.append(node('strong',area.title),node('div','Myndavélar á svæðinu','notice'),areaCameraActions(area,osmUrl));
+  card.append(body);
+  addStar(card,'webcams','area:'+area.id,{name:area.title,description:'Myndavélar á svæðinu',kind:'webcam',cameraAreaId:area.id,source:area.links[0][1]});
+  return card;
  }
  const windyAttr=windyCredit();windyAttr.hidden=true;list.before(windyAttr);
  const tflAttr=tflCredit();tflAttr.hidden=true;list.before(tflAttr);
@@ -222,17 +236,14 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
   areaSources.replaceChildren();
   let hasAreaCamera=false;
   if(key==='webcams'){
-   const [lon,lat]=center;
-   const radiusMetres=expected.radiusKm*1000;
-   const osmQuery='[out:json][timeout:10];node(around:'+radiusMetres+','+lat.toFixed(2)+','+lon.toFixed(2)+')["surveillance:type"="camera"]["contact:webcam"];out 50;';
-   const osm=new URL('https://overpass-turbo.eu/');osm.searchParams.set('Q',osmQuery);
+   const osmUrl=osmCameraSearch(center,expected.radiusKm);
    for(const area of cameraAreas){
-    if(publicQuery.country===area.country && publicQuery.distanceTo(area.center)<=radiusMetres){
-     areaSources.append(areaCameraCard(area,osm.href));
+    if(publicQuery.country===area.country && publicQuery.distanceTo(area.center)<=expected.radiusKm*1000){
+     areaSources.append(areaCameraCard(area,osmUrl));
      hasAreaCamera=true;
     }
    }
-   if(!hasAreaCamera)areaSources.append(cameraLink('Leita að skráðum vélum í OSM ↗',osm.href));
+   if(!hasAreaCamera)areaSources.append(cameraLink('Leita að skráðum vélum í OSM ↗',osmUrl));
   }
   if(requestSupplement&&['events','outdoors','webcams'].includes(key)){
    publicQuery.supplementOwner=ctx.owner;

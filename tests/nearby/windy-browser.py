@@ -133,7 +133,7 @@ with sync_playwright() as pw:
         ('Kīlauea',19.421,-155.287,'US','usgs.gov')]:
         src=(here/'device.js').read_text()
         script=src.replace("'Napólí',40.8518,14.2681,'IT'",repr(name)+','+str(lat)+','+str(lon)+','+repr(country)).replace(
-            'showPoints:updateMap,','requestSupplement:async()=>Response.json('+json.dumps(dict(version=1,reviewedOn=today,items=[],feeds={'windy':'empty'}))+'),showPoints:updateMap,')
+            'showPoints:updateMap,','store:{list:async()=>window.saved?[window.saved]:[],set:async(t,r,remove)=>{window.saved=remove?null:r}},requestSupplement:async()=>Response.json('+json.dumps(dict(version=1,reviewedOn=today,items=[],feeds={'windy':'empty'}))+'),showPoints:updateMap,')
         page.reload()
         page.locator('#open').click()
         page.locator('[data-nearby-category=webcams]').click()
@@ -145,5 +145,19 @@ with sync_playwright() as pw:
         expect(link).to_be_visible()
         assert urlsplit(link.get_attribute('href')).hostname=='www.'+domain
         expect(cards).to_have_count(0)
+        star=page.locator('article').filter(has=area).locator('.nearby-star')
+        expect(star).to_have_text('☆')
+        star.click()
+        expect(star).to_have_text('★')
+        page.get_by_role('button',name='⭐ Geymt til seinna (1)').last.click()
+        saved=page.locator('.nearby-saved')
+        saved.locator('article summary').first.click()
+        saved.get_by_text('Fleiri valkostir',exact=True).click()
+        expect(saved.get_by_role('link').first).to_have_attribute('href',link.get_attribute('href'))
+        expect(saved.get_by_role('button',name='Sýna á korti')).to_have_count(0)
+        saved.get_by_role('button',name='Loka',exact=True).click()
+        star.click()
+        expect(star).to_have_text('☆')
+        expect(page.get_by_role('button',name='⭐ Geymt til seinna (0)')).to_have_count(2)
     browser.close()
 print('PASS: Windy Edge fixtures and 393px discovery tile')

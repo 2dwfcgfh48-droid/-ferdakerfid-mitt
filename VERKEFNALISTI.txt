@@ -1,3 +1,5 @@
+Geymt til seinna: stjörnu vantaði á svæðisspjöld eftir PR #31. Lagfæring og enduropnun svæðisaðgerða úr sameiginlegu safni bíða yfirferðar. Prófsvið og afturköllun í CODEX-STADA.md.
+
 USGS: Kristján staðfesti gluggann á raun-iPhone í báðum skjásniðum í birtri útgáfu eftir PR #30. Svæðisspjöld og skýrari leitarstaða í PR #31 bíða yfirferðar.
 
 Eftir PR #30: TfL-raunmynd staðfest á iPhone í venjulegum og stækkuðum glugga. Uppsetning myndar, heimildar og stýringa í báðum skjásniðum í drögum; Safari-staðfesting nýja útlitsins og USGS-tímarunu bíður. Prófunarstaður og mælingar í CODEX-STADA.md.

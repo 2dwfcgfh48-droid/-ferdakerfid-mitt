@@ -1,3 +1,13 @@
+## Stjörnur á svæðismyndavélum eftir PR #31
+
+Svæðisspjöld Kīlauea, Trieste og Búdapest nota nú sama stjörnuhnapp, ferðasafn og teljara og aðrar Uppgötva-niðurstöður. Hvert svæði hefur fast auðkenni með area: forskeyti. Ný svæðisspjöld fá sömu virkni með færslu í sama svæðislista. Vistað er heiti, áfangastaður, heimild og auðkenni. Engin myndavélahnit eða miðlaslóð eru vistuð.
+
+Safnið sækir aðgerðir úr sama yfirfarna svæðislista og leit. Kīlauea heldur tímarunu, Fleiri valkostum, ⓘ og X. Handvirk OSM-leit úr safni miðast við 5 km frá svæðismiðju. Eldri vistaðar myndavélar halda fyrri opnunarleið. Gagnagrunnur og Edge þurfa enga breytingu.
+
+Einangruð Chromium-próf: tests/nearby/tfl-browser.py prófar hraðan tvísmell, eina vistaða færslu, báða teljara, gula fyllingu, endurhleðslu, aðgerðir úr safni, fjarlægingu og óbreytta eldri TfL-færslu. tests/nearby/windy-browser.py prófar öll þrjú svæðisspjöldin, ytri tengla í safni, enga kortaaðgerð og fjarlægingu úr leit. Prófin notuðu tilbúnar ferðir og stýrða miðla. Fyrri iPhone-staðfestingar gilda áfram fyrir birt miðlaflæði. Nýja stjarnan bíður raun-iPhone.
+
+Afturköllun eftir hugsanlega birtingu: afturkalla framendann í sérstöku PR. Halda vistuðum röðum og heimildarslóðum. Eldri framendi getur sýnt heimild og fjarlægt færslu. Hann opnar ekki nýju svæðisaðgerðirnar úr safni.
+
 ### Svæðistengingar og staðfesting úr birtu útgáfunni
 
 Kristján staðfesti USGS-gluggann á raun-iPhone í lóðréttu og láréttu skjásniði eftir Pages #346 (687fb68). Fyrri TfL-staðfesting stendur einnig. Nýja spjaldið og óbirt útlit #31 hafa verið prófuð í Chromium.
