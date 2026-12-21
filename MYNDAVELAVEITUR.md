@@ -1,3 +1,18 @@
+## Innfellingar eftir PR #29 · til yfirferðar
+
+TfL: „Skoða kyrrmynd“ opnar JPEG fyrir sama stöðvarauðkenni og heimildin, líka úr Geymt til seinna. „Kyrrmynd hjá TfL ↗“ og skyldumerking haldast aðgengileg. USGS: „24 klst. tímaruna · V2cam“ opnar GIF úr yfirfarinni Kīlauea-svæðisfærslu við val. Upplýsingar um Hawaiian Volcano Observatory og Public Domain eru undir ⓘ. [TfL-skilmálar](https://tfl.gov.uk/corporate/terms-and-conditions/transport-data-service) · [USGS-heimild tímarununnar](https://www.usgs.gov/media/images/last-24-hours-v2cam).
+
+| Veita | Staðfest og næsti ólokni verkpunktur |
+|---|---|
+| TfL / USGS | Chromium á GitHub-hýstum Linux opnaði Charing Cross 00001.07550 (352 × 288) og V2cam.gif (1920 × 1080) í appglugga með gerviferð. HTTP 200, Stækka/Minnka, snúningur, myndhlutföll, X og fókus staðfest. Þessir tveir hlutar stóðust þótt heildarkeyrslan merkti aðra miðla óstaðfesta. [Keyrsla](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/50691531999). Nýju myndirnar bíða raun-iPhone. |
+| USGS-kyrrmynd / YouTube | V2cam M.jpg náði ekki að hlaðast á 40 sekúndum. YouTube V1cam skilaði 200 fyrir oEmbed og ramma, en prófið gat ekki ræst spilun. Áfram ytri opnun hjá veitu. Hvorki framvinda né LIVE staðfest. [Eftirpróf](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/50691671755). |
+| SkylineWebcams | Share → Embed fyrir Los Cristianos gaf opinberan kóða fyrir tengda forskoðunarmynd (embed.skylinewebcams.com/img/340.jpg). Næst þarf að staðfesta myndina með áskildum tengli í appglugga. Kóðinn býður hvorki myndbandsspilara né almenna leit. [Skráð deilingarsvar](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/50691671734). |
+| feratel / ZenitMap | feratel býður [gjaldfrjálsa samstarfsleið](https://www.feratel.com/feratel-online-partner); aðild og úthlutaðan kóða vantar. Fyrir ZenitMap vantar heimild frumveitu og leyfilegt leitarviðmót. Bardolino-tenglar haldast. |
+| LiveCamCroatia / EarthCam | Heimild til endurbirtingar Bol-myndar eða innfellingar EarthCam Network liggur ekki fyrir. Fyrri ytri tenglar haldast. |
+| OSM / OpenWebcamDB | OSM hefur áfram handvirka ytri leit. Fyrir sjálfvirka leit vantar heimilaðan endapunkt eða yfirfarinn útdrátt. Fyrir OpenWebcamDB vantar lykil, staðfest 0 kr. kostnaðarþak og heimild fyrir varanlegu safni. |
+
+Afturköllun eftir hugsanlega samþykkta birtingu: afturkalla framendabreytinguna í sérstöku PR. Framendi frá 184c29f er síðasta birta viðmið þessarar lotu. Edge v9, geymdar færslur og gagnagrunnur þurfa enga breytingu.
+
 ## Endanlegt birtingarmat PR #29
 
 **Tilbúið til birtingar að fengnu sérstöku samþykki.** TfL-leitin sýnir nálægar stöðvar á London-svæðinu. „Kyrrmynd hjá TfL ↗“ opnar myndina utan apps úr niðurstöðu eða úr Geymt til seinna. TfL-merkingin er áfram sýnileg einu sinni í virkri sýn. USGS og YouTube hafa eingöngu ytri tengla.
