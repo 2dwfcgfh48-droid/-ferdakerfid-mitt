@@ -284,6 +284,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  function openCamera({play,details,name,mediaLabel,still,player,footerItems,imageAlt=name,imageError='Myndin er ótiltæk. Opnaðu ytri tengilinn.'}){
   closeCamera?.();
   const dialog=node('dialog',null,'nearby-camera-dialog');
+  if(still)dialog.classList.add('nearby-image-dialog');
   dialog.setAttribute('aria-label',mediaLabel+' · '+name);
   const header=node('div',null,'nearby-camera-header'),title=node('strong',name);
   const close=node('button','×','btn small');close.type='button';close.setAttribute('aria-label','Loka spilara');

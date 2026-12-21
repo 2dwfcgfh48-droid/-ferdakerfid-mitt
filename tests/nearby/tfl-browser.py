@@ -1,6 +1,7 @@
 """Test camera dialogs, attribution and external links; all requests are intercepted locally."""
 import json
 import os
+import re
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -18,7 +19,8 @@ row = dict(name=name, country='GB', id='demo-tfl', kind='webcam', provider='tfl'
            source='https://api.tfl.gov.uk/Place/JamCams_' + station)
 data = dict(version=1, reviewedOn=today, feeds={'tfl':'ok'}, items=[row])
 script = (here/'device.js').read_text().replace("'Napólí',40.8518,14.2681,'IT'", "'London',51.51,-0.13,'GB'").replace(
-    "'Róm',41.9028,12.4964,'IT'", "'Kīlauea',19.421,-155.287,'US'").replace(
+    "'Róm',41.9028,12.4964,'IT'", "'Kīlauea Overlook',19.423602,-155.284341,'US'").replace(
+    "'Garda',45.577,10.707,'IT'", "'Kīlauea, Kauaʻi',22.21,-159.41,'US'").replace(
     'showPoints:updateMap,', 'store:{list:async()=>window.saved?[window.saved]:[],set:async(t,row)=>{window.saved=row}},'
     'requestSupplement:async()=>Response.json('+json.dumps(data)+'),showPoints:updateMap,')
 # Let this one fixture click exercise the native external link. Context routing
@@ -36,12 +38,15 @@ def route(r):
         if r.request.url == image and r.request.is_navigation_request():
             return r.fulfill(content_type='text/html',body='Local stand-in for external navigation')
         if r.request.url in (image, gif) and not fail_image:
-            return r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="352" height="288"/>')
+            w,h=(352,288) if r.request.url==image else (1920,1080)
+            return r.fulfill(content_type='image/svg+xml',body=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}"/>')
         return r.abort()
     filename = url.path.split('/')[-1]
     if not filename:
         html = (here/'device.html').read_text().replace('<script src="./device.js">','<script src="./nearby-favorites.js"></script><script src="./device.js">')
-        return r.fulfill(content_type='text/html', body=html)
+        app_head=(root/'index.html').read_text().split('</head>',1)[0]
+        styles=''.join(re.findall(r'<style>.*?</style>',app_head,re.S))
+        return r.fulfill(content_type='text/html', body=html.replace('<link rel=',styles+'<link rel=',1))
     if filename == 'device.js':
         return r.fulfill(content_type='application/javascript', body=script)
     if (root/filename).is_file() and filename.endswith(('.css','.js','.json')):
@@ -67,10 +72,28 @@ with sync_playwright() as pw:
         expect(img).to_have_attribute('src',image)
         expect(img).to_have_js_property('naturalWidth',352)
         expect(page.get_by_role('link',name='Powered by TfL Open Data')).to_have_count(1)
-        dialog.get_by_role('button',name='Stækka').click()
-        page.set_viewport_size({'width':852,'height':393})
-        expect(img).to_have_css('object-fit','contain')
-        expect(dialog.get_by_role('link',name='Kyrrmynd hjá TfL ↗')).to_be_visible()
+        original=img.element_handle()
+        for expanded in (False,True):
+            if expanded:
+                dialog.get_by_role('button',name='Stækka').click()
+            for width,height in ((393,852),(852,393),(568,320),(320,568)):
+                page.set_viewport_size({'width':width,'height':height})
+                expect(img).to_have_css('object-fit','contain')
+                box=img.bounding_box()
+                factor=min(box['width']/352,box['height']/288)
+                print(width,height,expanded,'TfL',round(352*factor),round(288*factor))
+                if width>height:
+                    assert 288*factor>=height-(12 if expanded else 44)
+                else:
+                    assert 352*factor>=width-(10 if expanded else 54)
+                assert original.evaluate('el=>el.isConnected')
+                footer=dialog.locator('.nearby-camera-footer')
+                assert footer.evaluate('el=>el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1')
+                for control in dialog.locator('button,a').all():
+                    control.click(trial=True)
+                    rect=control.bounding_box()
+                    assert 0<=rect['y'] and rect['y']+rect['height']<=height+1
+                assert page.get_by_role('link',name='Powered by TfL Open Data').count()==1
         dialog.get_by_role('button',name='Minnka').click()
         dialog.get_by_role('button',name='Loka spilara').click()
         expect(button).to_be_focused()
@@ -95,6 +118,10 @@ with sync_playwright() as pw:
     assert image in external
     saved.get_by_role('button',name='Loka',exact=True).click()
     page.locator('.nearby-toolbar button').first.click()
+    page.locator('.nearby-context select').first.select_option(value='garda')
+    tile.click()
+    expect(page.get_by_role('button',name='24 klst. tímaruna · V2cam')).to_have_count(0)
+    page.locator('.nearby-toolbar button').first.click()
     page.locator('.nearby-context select').first.select_option(value='rome')
     tile.click()
     for title in ['V1cam · opna hjá YouTube','V2cam · opna hjá YouTube','V2cam · myndir hjá USGS']:
@@ -114,7 +141,10 @@ with sync_playwright() as pw:
     play.click()
     dialog=page.locator('.nearby-camera-dialog')
     expect(dialog.get_by_role('img')).to_have_attribute('src',gif)
-    expect(dialog.get_by_role('img')).to_have_js_property('naturalWidth',352)
+    expect(dialog.get_by_role('img')).to_have_js_property('naturalWidth',1920)
+    dialog.get_by_role('button',name='Stækka').click()
+    page.set_viewport_size({'width':852,'height':393})
+    dialog.get_by_role('button',name='Minnka').click()
     dialog.get_by_role('button',name='Um heimild · USGS').click()
     expect(page.get_by_text('Myndir frá Hawaiian Volcano Observatory (USGS). Public Domain.')).to_be_visible()
     page.get_by_role('dialog',name='Um heimild · USGS').get_by_role('button',name='Loka').click()
