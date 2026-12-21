@@ -137,7 +137,11 @@ with sync_playwright() as pw:
         page.reload()
         page.locator('#open').click()
         page.locator('[data-nearby-category=webcams]').click()
-        link=page.get_by_role('link',name='Myndavélar á svæðinu · '+name,exact=False)
+        area=page.locator('.nearby-area-camera').filter(has_text=name)
+        expect(area.get_by_role('link')).to_have_count(0)
+        area.get_by_text('Fleiri valkostir').click()
+        link=area.get_by_role('link').first
+        expect(page.get_by_text('Myndavélar eru í boði undir svæðistengingum.')).to_be_visible()
         expect(link).to_be_visible()
         assert urlsplit(link.get_attribute('href')).hostname=='www.'+domain
         expect(cards).to_have_count(0)

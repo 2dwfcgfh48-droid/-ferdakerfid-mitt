@@ -1,3 +1,11 @@
+### Svæðistengingar og staðfesting úr birtu útgáfunni
+
+Kristján staðfesti USGS-gluggann á raun-iPhone í lóðréttu og láréttu skjásniði eftir Pages #346 (687fb68). Fyrri TfL-staðfesting stendur einnig. Nýja spjaldið og óbirt útlit #31 hafa verið prófuð í Chromium.
+
+Í Uppgötva → Vefmyndavélar birtast yfirfarnar svæðistengingar Kīlauea, Trieste og Búdapest í spjöldum. Á Kīlauea-spjaldinu opnar „24 klst. tímaruna“ V2cam-gluggann. „Fleiri valkostir“ geymir ytri aðgerðir. USGS-upplýsingar eru undir litla ⓘ. Svæðismiðja er eingöngu notuð til að velja spjald innan radíuss. Hún verður hvorki vélarfærsla né kortapunktur. Ef sjálfvirk leit skilar engu en svæðisspjald er tiltækt vísar staðan á svæðistengingarnar. Venjuleg tóm leit, kvóti og bilanir halda eigin stöðu.
+
+Prófað með tilbúnum ferðum og stýrðum svörum í Chromium: aðalaðgerð og falda/opna tengla, USGS-heimild, myndvillu, X og fókus, þrjú svæðisspjöld og aðgreiningu frá vélum með staðfest hnit. Skipanir: `python tests/nearby/tfl-browser.py`, `python tests/nearby/windy-browser.py`, `node --check nearby-discovery.js` og `git diff --check`. Engin ný miðlasókn eða London-leit. Eftir stendur að meta nýju spjöldin á tæki eftir hugsanlega samþykkta birtingu.
+
 ## Myndavélagluggi á síma eftir PR #30
 
 Kristján staðfesti á raun-iPhone eftir Pages #346 að TfL-raunmynd opnast í appglugganum og í stækkaðri sýn. Sú staðfesting á við 687fb68. Nýju uppsetninguna þarf enn að meta í Safari á tæki.
