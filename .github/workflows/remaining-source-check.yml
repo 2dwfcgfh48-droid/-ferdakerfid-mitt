@@ -1,0 +1,61 @@
+name: Inspect remaining public source evidence
+on:
+  push:
+    branches: [codex/webcam-provider-completion]
+    paths: [.github/workflows/remaining-source-check.yml]
+permissions: {}
+jobs:
+  inspect:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - run: python -m pip install osmium playwright==1.55.0
+      - name: Review a bounded Geofabrik extract offline for public webcam links
+        shell: python
+        run: |
+          import os,osmium,urllib.request
+          url='https://download.geofabrik.de/europe/liechtenstein-latest.osm.pbf'
+          try:
+              with urllib.request.urlopen(url,timeout=20) as r: data=r.read(8000001)
+              assert len(data)<=8000000
+              open('sample.pbf','wb').write(data)
+              rows=0
+              for n in osmium.FileProcessor('sample.pbf'):
+                  link=n.tags.get('contact:webcam') or n.tags.get('webcam')
+                  if link and link.startswith('https://'):
+                      print('OSM candidate:',n.type_str(),n.id,n.tags.get('name'),link)
+                      rows+=1
+              print('Public HTTPS link candidates:',rows)
+          except Exception as e: print('Extract unverified:',e)
+      - name: Resolve official V2 link and observe progression only for a distinct video
+        shell: python
+        run: |
+          import shutil,re,urllib.request
+          from urllib.parse import urlsplit,parse_qs
+          from playwright.sync_api import sync_playwright
+          try:
+              with urllib.request.urlopen(urllib.request.Request('https://url.usgs.gov/v2cam',method='HEAD'),timeout=15) as r: url=r.geturl()
+              u=urlsplit(url); video=parse_qs(u.query).get('v',[''])[0]
+              if u.hostname=='youtu.be': video=u.path.strip('/')
+              elif u.hostname not in ('www.youtube.com','youtube.com'): video=''
+              elif not video and u.path.startswith('/live/'): video=u.path.split('/')[2]
+              if not re.fullmatch(r'[\w-]{11}',video) or video=='HggWKlZv9yk':
+                  print('No distinct verified video ID:',url);raise SystemExit()
+              print('Official V2 destination:',video)
+              with sync_playwright() as pw:
+                  page=pw.chromium.launch(executable_path=shutil.which('google-chrome')).new_page()
+                  page.route('https://localhost/test',lambda r:r.fulfill(content_type='text/html',body="""
+                  <meta name="referrer" content="strict-origin-when-cross-origin"><div id="video"></div>
+                  <button disabled onclick="p.mute();p.playVideo()">Play</button><script>
+                  let p;window.states=[];window.err=null;
+                  function onYouTubeIframeAPIReady(){p=new YT.Player('video',{videoId:'VIDEO_ID',playerVars:{origin:location.origin,playsinline:1},
+                  events:{onReady:()=>document.querySelector('button').disabled=false,onStateChange:e=>states.push(e.data),onError:e=>window.err=e.data}})}
+                  </script><script src="https://www.youtube.com/iframe_api"></script>""".replace('VIDEO_ID',video)))
+                  page.goto('https://localhost/test',wait_until='domcontentloaded',timeout=20000)
+                  page.get_by_role('button',name='Play').click(timeout=15000)
+                  page.wait_for_timeout(8000)
+                  print('V2 state, error, time:',page.evaluate('[states,err,p.getCurrentTime()]'))
+                  page.wait_for_timeout(2000)
+                  print('V2 subsequent time:',page.evaluate('p.getCurrentTime()'))
+          except Exception as e: print('Unverified:',str(e).splitlines()[0])
