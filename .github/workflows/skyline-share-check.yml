@@ -1,0 +1,45 @@
+name: Check supplied Skyline sharing option
+on:
+  push:
+    branches: [codex/webcam-provider-completion]
+    paths: [.github/workflows/skyline-share-check.yml]
+permissions: {}
+jobs:
+  inspect:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: python -m pip install playwright==1.55.0
+      - name: Read the public Share and Embed controls for Fañabé and Trieste
+        shell: python
+        run: |
+          import re
+          import shutil
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+              page=browser.new_page(locale='en-US')
+              page.set_default_timeout(5000)
+              page.route('**/*', lambda r: r.abort() if r.request.resource_type in ('media','image','font') else r.continue_())
+              for url in ['https://www.skylinewebcams.com/en/webcam/espana/canarias/santa-cruz-de-tenerife/playa-de-fanabe.html','https://www.skylinewebcams.com/en/webcam/italia/friuli-venezia-giulia/trieste/piazza-unita-italia.html']:
+                  try:
+                      response=page.goto(url,wait_until='domcontentloaded',timeout=15000)
+                      print('Public camera page:',response.status)
+                      if response.ok:
+                          page.wait_for_timeout(1500)
+                          share=page.locator('[title="Share"]:visible').first
+                          if not share.count(): share=page.get_by_text('Share',exact=True).filter(visible=True).first
+                          share.click()
+                          page.wait_for_timeout(2000)
+                          print('Sharing menu',page.locator('a:visible,button:visible,[role=button]:visible').evaluate_all("els=>els.map(e=>[e.innerText,e.title,e.getAttribute('aria-label')].filter(Boolean).join(' ')).filter(t=>/embed|share|copy|website|incorpora/i.test(t)).slice(-25)"))
+                          embeds=page.get_by_text(re.compile('^embed(?: code)?$',re.I)).or_(page.locator('[title*="embed" i],[aria-label*="embed" i]')).filter(visible=True)
+                          if embeds.count():
+                              embeds.first.click()
+                              page.wait_for_timeout(700)
+                          for field in page.locator('textarea:visible,input:visible,pre:visible,code:visible').all():
+                              value=field.evaluate("e=>e.value||e.textContent").strip()
+                              if len(value)<4000 and value.startswith(('<iframe','<a ','<div')):
+                                  print('Provider Embed snippet:',value)
+                  except Exception as exc: print(url,str(exc).splitlines()[0])
+              browser.close()
