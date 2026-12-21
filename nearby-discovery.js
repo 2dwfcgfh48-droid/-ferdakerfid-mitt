@@ -138,15 +138,42 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  function addCredit(entry){creditList.append(entry);credits.hidden=false}
  const list=node('div',null,'nearby-results');host.append(list);
  const more=node('button','Sýna fleiri','btn small nearby-more');more.type='button';more.hidden=true;host.append(more);
- const areaSources=node('div',null,'nearby-actions');list.before(areaSources);
+ const areaSources=node('div',null,'nearby-results');list.before(areaSources);
  const cameraAreas=[
-  ['HU',[19.0402,47.4979],'Búdapest · EarthCam','https://www.earthcam.com/cams/hungary/budapest/'],
-  ['IT',[13.7768,45.6495],'Trieste · Piazza Unità','https://www.skylinewebcams.com/en/webcam/italia/friuli-venezia-giulia/trieste/piazza-unita-italia.html'],
-  ['US',[-155.287,19.421],'Kīlauea · USGS','https://www.usgs.gov/volcanoes/kilauea/summit-webcams'],
-  ['US',[-155.287,19.421],'V2cam · myndir hjá USGS','https://www.usgs.gov/volcanoes/kilauea/v2cam-kilauea-volcano-hawaii-east-halemaumau-crater','kilauea'],
-  ['US',[-155.287,19.421],'V1cam · opna hjá YouTube','https://www.youtube.com/watch?v=HggWKlZv9yk'],
-  ['US',[-155.287,19.421],'V2cam · opna hjá YouTube','https://url.usgs.gov/v2cam']
+  {country:'HU',center:[19.0402,47.4979],title:'Búdapest · EarthCam',links:[
+   ['Opna hjá EarthCam','https://www.earthcam.com/cams/hungary/budapest/']]},
+  {country:'IT',center:[13.7768,45.6495],title:'Trieste · Piazza Unità',provider:'skyline',links:[
+   ['Opna hjá SkylineWebcams','https://www.skylinewebcams.com/en/webcam/italia/friuli-venezia-giulia/trieste/piazza-unita-italia.html']]},
+  {country:'US',center:[-155.287,19.421],title:'Kīlauea · V2cam',provider:'usgs',
+   timelapse:'https://volcanoes.usgs.gov/cams/V2cam/images/V2cam.gif',links:[
+   ['Myndavélar við Kīlauea','https://www.usgs.gov/volcanoes/kilauea/summit-webcams'],
+   ['V2cam · myndir hjá USGS',cameraProviders.usgs[1]],
+   ['V1cam · opna hjá YouTube','https://www.youtube.com/watch?v=HggWKlZv9yk'],
+   ['V2cam · opna hjá YouTube','https://url.usgs.gov/v2cam']]}
  ];
+ function areaOptions(links){
+  const options=node('details',null,'nearby-camera-options');
+  options.append(node('summary','Fleiri valkostir','btn small'));
+  for(const [label,url] of links){
+   const link=cameraLink(label+' ↗',url);link.className='btn small';options.append(link);
+  }
+  return options;
+ }
+ function areaCameraCard(area,osmUrl){
+  const card=node('article',null,'nearby-result'),body=node('div',null,'nearby-area-camera');
+  const actions=node('div',null,'nearby-actions');
+  body.append(node('strong',area.title),node('div','Myndavélar á svæðinu','notice'),actions);
+  if(area.timelapse){
+   const label='24 klst. tímaruna',play=node('button',label,'btn small primary');play.type='button';
+   play.onclick=()=>openCamera({play,name:area.title,mediaLabel:label,still:area.timelapse,
+    imageError:'Myndin er ótiltæk. Veldu Fleiri valkostir til að opna heimildina.',
+    footerItems:[cameraInfo(area.provider),areaOptions(area.links)]});
+   actions.append(play);
+  }
+  actions.append(areaOptions([...area.links,['Leita að skráðum vélum í OSM',osmUrl]]));
+  if(area.provider)actions.append(cameraInfo(area.provider));
+  card.append(body);return card;
+ }
  const windyAttr=windyCredit();windyAttr.hidden=true;list.before(windyAttr);
  const tflAttr=tflCredit();tflAttr.hidden=true;list.before(tflAttr);
  const attr=node('p',null,'notice nearby-attribution');for(const [text,url] of [['Powered by Geoapify','https://www.geoapify.com/'],['© OpenStreetMap contributors','https://www.openstreetmap.org/copyright']]){const a=node('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';attr.append(a,document.createTextNode(' '))}attr.hidden=true;host.append(attr);
@@ -193,25 +220,19 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
        start:startDay.value,end:endDay.value,country:String(stop.country_code||'').toUpperCase(),
        center:select.value==='gps'?null:center,distanceTo:target=>distanceMeters(center,target)};
   areaSources.replaceChildren();
+  let hasAreaCamera=false;
   if(key==='webcams'){
    const [lon,lat]=center;
    const radiusMetres=expected.radiusKm*1000;
    const osmQuery='[out:json][timeout:10];node(around:'+radiusMetres+','+lat.toFixed(2)+','+lon.toFixed(2)+')["surveillance:type"="camera"]["contact:webcam"];out 50;';
    const osm=new URL('https://overpass-turbo.eu/');osm.searchParams.set('Q',osmQuery);
-   areaSources.append(cameraLink('Leita að skráðum vélum í OSM ↗',osm.href));
-   for(const [country,area,label,url,media] of cameraAreas){
-    if(publicQuery.country===country && publicQuery.distanceTo(area)<=expected.radiusKm*1000){
-     areaSources.append(cameraLink('Myndavélar á svæðinu · '+label+' ↗',url));
-     if(media==='kilauea'){
-      const mediaLabel='24 klst. tímaruna';
-      const play=node('button',mediaLabel+' · V2cam','btn small');play.type='button';
-      play.onclick=()=>openCamera({play,name:'Halemaʻumaʻu · V2cam',mediaLabel,
-       still:'https://volcanoes.usgs.gov/cams/V2cam/images/V2cam.gif',
-       footerItems:[cameraInfo('usgs'),cameraLink('Opna hjá USGS ↗',url)]});
-      areaSources.append(play);
-     }
+   for(const area of cameraAreas){
+    if(publicQuery.country===area.country && publicQuery.distanceTo(area.center)<=radiusMetres){
+     areaSources.append(areaCameraCard(area,osm.href));
+     hasAreaCamera=true;
     }
    }
+   if(!hasAreaCamera)areaSources.append(cameraLink('Leita að skráðum vélum í OSM ↗',osm.href));
   }
   if(requestSupplement&&['events','outdoors','webcams'].includes(key)){
    publicQuery.supplementOwner=ctx.owner;
@@ -240,7 +261,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
    }
    if(own!==version||!opened)return;
    if(timedOut)throw Error('timeout');
-   if(data?.unavailable){status.textContent='Gögn fyrir þennan flokk eru ekki enn tengd í þessari áfangaútgáfu.';return}
+   if(data?.unavailable){status.textContent=hasAreaCamera?'Sjálfvirk leit er ótiltæk. Svæðistengingar eru í boði.':'Gögn fyrir þennan flokk eru ekki enn tengd í þessari áfangaútgáfu.';return}
    if(typeof data?.error==='string'&&data.error)throw {userMessage:data.error};
    if(!usesReviewed&&(expected.subtype!=='all'||expected.cuisines.length)&&(data.filter?.subtype!==expected.subtype||JSON.stringify(data.filter?.cuisines)!==JSON.stringify(expected.cuisines)))throw {userMessage:'Þessi sía er ekki enn tengd við staðaleitina. Prófaðu Allt eða aftur síðar.'};
    if(!Array.isArray(data?.results))throw Error('shape');
@@ -263,8 +284,9 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
     tflAttr.hidden=!results.some(p=>p.provider==='tfl');
     windyAttr.hidden=!results.some(p=>p.provider==='windy');
     status.textContent=results.length?'Færslur með heimild: '+results.length+'. Listinn er ekki tæmandi.'
+      :hasAreaCamera?'Myndavélar eru í boði undir svæðistengingum.'
       :data.expired?'Yfirferð gagna fyrir þessa leit er útrunnin.':'Engar yfirfarnar færslur fyrir þessa leit.';
-    if(results.length&&data.expired)status.textContent+=' Eldri færslum var sleppt.';
+    if((results.length||hasAreaCamera)&&data.expired)status.textContent+=' Eldri færslum var sleppt.';
     if(data.partial)status.textContent+=' Hluti gagna er óaðgengilegur.';
     if(data.quotaLimited)status.textContent+=' Veita hefur tímabundið takmarkað leit vegna kvóta.';
     if(key==='events'&&subtype!=='market'&&!data.calendarAvailable)status.textContent+=' Dagsett dagskrá er ekki tiltæk fyrir þessa leit.';
@@ -284,6 +306,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,c
  function openCamera({play,details,name,mediaLabel,still,player,footerItems,imageAlt=name,imageError='Myndin er ótiltæk. Opnaðu ytri tengilinn.'}){
   closeCamera?.();
   const dialog=node('dialog',null,'nearby-camera-dialog');
+  if(still)dialog.classList.add('nearby-image-dialog');
   dialog.setAttribute('aria-label',mediaLabel+' · '+name);
   const header=node('div',null,'nearby-camera-header'),title=node('strong',name);
   const close=node('button','×','btn small');close.type='button';close.setAttribute('aria-label','Loka spilara');
