@@ -146,6 +146,9 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  const more=node('button','Sýna fleiri','btn small nearby-more');more.type='button';more.hidden=true;host.append(more);
  const areaSources=node('div',null,'nearby-results');list.before(areaSources);
  const cameraAreas=[
+  {id:'pfaelzerhuette',routeLabel:'Pfälzerhütte',destination:'Pfälzerhütte, Liechtenstein',country:'LI',center:[9.602583,47.072833],title:'Pfälzerhütte · Foto-Webcam',osmNode:'9569387984',photoFrame:'https://www.foto-webcam.eu/webcam/pfaelzerhuette/?frame=1',links:[
+   ['Opna hjá Foto-Webcam','https://www.foto-webcam.eu/webcam/pfaelzerhuette/'],
+   ['Upplýsingar um skálann','https://www.alpenverein.li/huetten/pfaelzerhuette-2108m']]},
   {id:'budapest-earthcam',routeLabel:'Búdapest',destination:'Budapest, Hungary',country:'HU',center:[19.0402,47.4979],title:'Búdapest · EarthCam',links:[
    ['Opna hjá EarthCam','https://www.earthcam.com/cams/hungary/budapest/']]},
   {id:'trieste-piazza-unita',routeLabel:'Piazza Unità d’Italia',destination:'Piazza Unità d’Italia, Trieste, Italy',country:'IT',center:[13.7768,45.6495],title:'Trieste · Piazza Unità',provider:'skyline',links:[
@@ -179,7 +182,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   const label='Skoða forskoðunarmynd',play=node('button',label,'btn small');play.type='button';
   play.onclick=()=>openCamera({play,details,name,mediaLabel:label,
    still:'https://embed.skylinewebcams.com/img/'+preview[0]+'.jpg',imageAlt:preview[1],imageLink:source,
-   footerItems:[cameraInfo('skyline'),cameraLink('Opna hjá SkylineWebcams ↗',source)]});
+   footerItems:[cameraInfo('skyline')]});
   actions.append(play);
  }
  function areaCameraActions(area,osmUrl,details){
@@ -192,6 +195,12 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   actions.append(map,nav);
   if(area.provider)actions.append(cameraInfo(area.provider));
   if(area.provider==='skyline')addSkylinePreview(actions,details,area.title,area.links[0][1]);
+  if(area.photoFrame){
+   const label='Skoða mynd úr vél',play=node('button',label,'btn small');play.type='button';
+   play.onclick=()=>openCamera({play,details,name:area.title,mediaLabel:label,player:area.photoFrame,photoFrame:true,
+    footerItems:[cameraLink('Opna hjá Foto-Webcam ↗',area.links[0][1])]});
+   actions.append(play);
+  }
   if(area.timelapse){
    const label='24 klst. tímaruna',play=node('button',label,'btn small');play.type='button';
    play.onclick=()=>openCamera({play,details,name:area.title,mediaLabel:label,still:area.timelapse,
@@ -215,6 +224,11 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   copy.append(node('span','Myndavélar á svæðinu','notice'));
   if(saved?.destination)body.append(node('p',saved.destination,'notice'));
   body.append(areaCameraActions(area,osmUrl,details));
+  if(area.osmNode){
+   const credit=node('p',null,'notice');
+   credit.append(cameraLink('Staðarskráning','https://www.openstreetmap.org/node/'+area.osmNode),' · ',cameraLink('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'));
+   body.append(credit);
+  }
   if(!saved)addStar(card,'webcams','area:'+area.id,{name:area.title,description:'Myndavélar á svæðinu',kind:'webcam',cameraAreaId:area.id,source:area.links[0][1]});
   return card;
  }
@@ -344,10 +358,10 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   }catch(e){if(own===version&&(timedOut||e?.name!=='AbortError')){status.textContent=e?.userMessage||(timedOut?'Svarfrestur rann út. Prófaðu aftur síðar.':'Ekki tókst að sækja staði. Prófaðu aftur síðar.');retry=true;more.hidden=false}}
   finally{clearTimeout(timer);if(own===version){busy=false;controller=null;host.removeAttribute('aria-busy');more.disabled=false;more.textContent=retry?'Reyna aftur':'Sýna fleiri';syncMore()}}
  }
- function openCamera({play,details,name,mediaLabel,still,player,footerItems,imageAlt=name,imageLink,imageError='Myndin er ótiltæk. Opnaðu ytri tengilinn.'}){
+ function openCamera({play,details,name,mediaLabel,still,player,footerItems,photoFrame=false,imageAlt=name,imageLink,imageError='Myndin er ótiltæk. Opnaðu ytri tengilinn.'}){
   closeCamera?.();
   const dialog=node('dialog',null,'nearby-camera-dialog');
-  if(still)dialog.classList.add('nearby-image-dialog');
+  if(still||photoFrame)dialog.classList.add('nearby-image-dialog');
   dialog.setAttribute('aria-label',mediaLabel+' · '+name);
   const header=node('div',null,'nearby-camera-header'),title=node('strong',name);
   const close=node('button','×','btn small');close.type='button';close.setAttribute('aria-label','Loka spilara');
@@ -360,11 +374,15 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   const frame=document.createElement(still?'img':'iframe');
   if(still){
    frame.className='nearby-camera-still';frame.alt=imageAlt;
-   frame.onerror=()=>{const message=node('p',imageError);(imageLink?frame.parentElement:frame)?.replaceWith(message)};
+   frame.onerror=()=>{
+    const message=node('p',imageError);
+    if(imageLink)message.append(' ',cameraLink('Opna hjá SkylineWebcams ↗',imageLink));
+    (imageLink?frame.parentElement:frame)?.replaceWith(message);
+   };
    frame.src=still;
   }else{
    frame.title=mediaLabel+' · '+name;
-   frame.className='nearby-windy-player';frame.allow='fullscreen; autoplay';frame.allowFullscreen=true;
+   frame.className=photoFrame?'nearby-hut-player':'nearby-windy-player';frame.allow='fullscreen; autoplay';frame.allowFullscreen=true;
    frame.referrerPolicy='strict-origin-when-cross-origin';
    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');
    frame.src=player;

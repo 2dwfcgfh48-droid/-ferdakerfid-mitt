@@ -243,5 +243,15 @@ body:has(.nearby-camera-dialog[open]) .nearby-provider-credit:not(.nearby-camera
 
 .nearby-camera-linked-image{display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0}
 .nearby-webcam-card .nearby-actions{align-items:flex-start}
-.nearby-webcam-card .nearby-actions .btn,.nearby-camera-footer .btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;margin:0}
+.nearby-webcam-card .nearby-actions .btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;margin:0}
 .nearby-webcam-card .nearby-camera-options[open] a{margin:.25rem}
+
+/* The published Foto-Webcam frame includes its own controls below the 16:9 image. */
+.nearby-camera-stage .nearby-hut-player{
+ --controls:145px;
+ width:min(100cqw,max(1px,calc((100cqh - var(--controls)) * 16 / 9)));
+ height:min(100cqh,calc(56.25cqw + var(--controls)));border:0;
+}
+@container (min-width:800px) and (min-height:545px){
+ .nearby-camera-stage .nearby-hut-player{--controls:95px}
+}
