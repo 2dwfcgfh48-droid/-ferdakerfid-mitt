@@ -315,7 +315,10 @@ function reviewedLinks(p,events=false){
   if(p.kind!=='market'&&!brusselsMarket(p)&&safe(p.source)&&safe(p.source)!==safe(p.tickets)){
    const label=p.provider==='toulouse_events'?'Leit í viðburðaskrá Toulouse':
     'Upplýsingar um viðburð';
-   links.unshift([label+' ↗',p.source]);
+   const url=new URL(p.source);
+   const language=({'www.paris.fr':'frönsku','www.toulouse-tourisme.com':'frönsku'})[url.hostname];
+   const lang=({fr:'frönsku',en:'ensku',fi:'finnsku',is:'íslensku'})[url.pathname.split('/')[1]]||language;
+   links.unshift([label+' ↗'+(lang?' · Á '+lang:''),p.source]);
   }
   return links;
  }
