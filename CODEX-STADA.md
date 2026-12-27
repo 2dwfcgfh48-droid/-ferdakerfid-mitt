@@ -1,3 +1,14 @@
+### Tegund undir markaðsheiti og vafrapróf PR #44
+
+Kóði `c69dbd10fad541a6c9a4aba0ba1d463883fdac2a`. nearby-discovery.js setur íslenska tegund fremst í upplýsingalínuna í leit og safni. Yfirfarnar færslur, matvælaflokkur Brussel og staðfestar Wikidata-tegundir í nearby-photos.js (Q2080521 og Q385870) hafa forgang. nearby-culture.js les einnig beina skilgreiningu í staðfestri grein við opnun. Óþekkt tegund helst „Markaður“. Nafnið eitt dugar ekki. index.html uppfærir útgáfulykla. Fyrsta vafrapróf fann að node var utan gildissviðs marketSections. Lagfært í aac3da1 og endurprófað.
+
+[Chromium á GitHub Actions](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52161557835) stóðst á kóðanum hér að ofan. Tímabundin keyrsla fjarlægð að prófun lokinni. Einangruð ferð og safn í minni.
+
+- tests/nearby/reviewed.html gaf PASS 47, þar á meðal „Bændamarkaður“ úr hermdri grein. python tests/nearby/municipal-browser.py stóðst í öllum fimm tilvikum með korti, leiðsögn, ⓘ og vistun.
+- python tests/nearby/brussels-records.py með JSON úr borgarskrá stóðst fyrir skráð gögn, tvíræðni og kvótavillu. Með --live --evere-only stóðust lifandi borgargögn um þrjá markaði, tegundir, heimilisföng, tímar og slóðir í báðum sýnum. Prófaðar breiddir 393 og 852 px, 125% letur og lárétt yfirflæði. Evere opnað úr leit og safni og staðarheiti lesið á síðunni.
+- Lifandi Wikidata Q19409991 skilaði „Markaðshöll“ fyrir Torvehallerne í leit og eftir vistun og enduropnun. Engin staðfest sérsíða eða vörulýsing í þeirri uppflettingu.
+- Fyrri --live keyrsla 52161071705 fékk „Sorry, you have been blocked“ hjá Belgianmarkt fyrir Sablon. --evere-only sleppir smellum til þess léns. Slóðir og vefefni voru yfirfarin sérstaklega en eftir stendur lifandi vafrapróf Belgianmarkt úr báðum sýnum þar sem aðgangur er opinn. Óstaðfest fyrir birtingu. Engin ný iPhone-staðfesting eða birting.
+
 ### Markaðsspjöld í leit og safni
 
 Kóðabreyting `9e3438ff8d138d4269504677f780ea8d4d99df03` byggir á PR #43 (`9c78dc9`). Óbirt. Beiðni notanda um sameinaða dagskrá, lýsingu og sérstaka upplýsingasíðu gildir ásamt UI-HEIMILDIR-I-01. Áður endurtók nearby-discovery.js heiti og vikudaga þegar borgarfærsla opnaðist. Nú er ein dagskrárlína með heimilisfangi í opnum kafla. nearby-favorites.js notar sömu birtingu. ⓘ, kort, leiðsögn, stjörnur og dagasíun halda fyrri virkni í kóða. Engin breyting á vistuðum gögnum. index.html uppfærir skyndiminnislykla fjögurra skráa.
@@ -8,7 +19,7 @@ Sjálfvirk leið í nearby-photos.js og nearby-culture.js notar eldri samsvörun
 
 Prófað í V8 með new Function á fjórum JS skrám og innfelldri prófskrift reviewed.html. Einangraður DOM-hermir keyrði eventSections fyrir leitar- og safngögn á tíu mörkuðum, rauntexta úr ensku Borough Market greininni með hermdu greinarsvari og óþekktum markaði. Athugað að tengill og heiti birtist einu sinni, að þrjár Brussel-færslur haldi réttum vikudegi og stað, og að tvítekið svar og veituviðvörun sýni varatexta. Þetta prófaði hvorki vistun í vafra né lifandi Wikidata-keðju.
 
-Ókeyrt vegna ræsingarbilunar skýjatölvu (502). Keyra þarf tests/nearby/reviewed.html, python3 tests/nearby/brussels-records.py með opinberri JSON-skrá sem viðfangi og tests/nearby/municipal-browser.py í Chromium. Staðfesta opnun síðna úr báðum sýnum, vistun, kort og símaútlit. Fyrri iPhone-staðfesting á 25 mörkuðum í Brussel á b964ee1 stendur óbreytt. Engin ný notandastaðfesting. Afturköllun með því að bakfæra PR í heild.
+Upphafleg staða fyrir keyrsluna sem lýst er ofar vegna ræsingarbilunar skýjatölvu (502). Keyra þarf tests/nearby/reviewed.html, python3 tests/nearby/brussels-records.py með opinberri JSON-skrá sem viðfangi og tests/nearby/municipal-browser.py í Chromium. Staðfesta opnun síðna úr báðum sýnum, vistun, kort og símaútlit. Fyrri iPhone-staðfesting á 25 mörkuðum í Brussel á b964ee1 stendur óbreytt. Engin ný notandastaðfesting. Afturköllun með því að bakfæra PR í heild.
 
 ### Fellispjöld og kort fyrir svæðismyndavélar
 
