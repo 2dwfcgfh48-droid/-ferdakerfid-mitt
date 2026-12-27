@@ -3227,3 +3227,5 @@ Staðfesting Kristjáns á lifandi Brussel-leit 4.12. í b964ee1 stendur. Ný s�
 Opið eftir yfirferð og sérstaka birtingarheimild: kanna nýtt flæði á raun-iPhone og mynd/grein við nýjan áfangastað þar sem veita skilar viðeigandi efni. Engin loforð um tæmandi dagskrá, heimsþekju eða sjálfvirka miðaleit.
 
 PR #40 · yfirferð 0ea0a1e. Lokið við sameiningu vikudaga innan sömu árstíðar og leiðréttingu myndhæðar og textabreiddar í leit og safni. Afmörkuð próf stóðust. Eftir samþykkt og sérstaka heimild til birtingar bíður raun-iPhone-staðfesting á nýju spjöldunum. Fyrri staðfesting Brussel stendur.
+
+UI-HEIMILDIR-I-01 · Viðburðir og markaðir · dd174ec til yfirferðar. Sameinaðar gagna- og leyfisheimildir í leit og safni. Staðfest nafnsía opinberrar markaðsskrár kemur í stað óáreiðanlegra Brussel-slóða í birtingu. Sjá CODEX-STADA.md fyrir próf, skilmála og mörk staðfestingar. Eftir samþykkt og sérstaka birtingarheimild bíður sannprófun nafnsíu í Safari á iPhone, þ.m.t. úr eldri vistun. Fyrri staðfestingar og önnur ólokin verk haldast.
