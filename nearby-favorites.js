@@ -86,7 +86,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
    if(p.description)(camera?camera.body:details).append(node('p',p.description));
    function link(label,url){const href=safe(url);if(!href)return;const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}
    if(!camera)for(const [label,href] of reviewedLinks(p))link(label,href);
-   if(point(p)){
+   if(point(p)&&!(camera&&p.cameraAreaId)){
     if(p.referenceOnly)actions.append(node('p','Punkturinn er hvorki staðfestur upphafsstaður né leiðarlína.','notice'));
     const map=node('button',p.referenceOnly?'Sýna tilvísunarpunkt á korti':'Sýna á korti','btn small');map.onclick=()=>{dialog.close();showPoints([{...p,id:r.item_key}],true);(document.getElementById('map')||button).scrollIntoView({block:'center'})};actions.append(map);
     if(!p.referenceOnly)link('Leiðsögn í Google Maps ↗',navigation(p));
