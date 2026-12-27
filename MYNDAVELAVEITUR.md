@@ -153,3 +153,10 @@ Kristján staðfesti að nýju spjöldin virkuðu á iPhone eftir #33 og sá enn
 Afturköllun eftir hugsanlega birtingu: endurútgefa framendann frá b67f243. Engin Edge-, geymslusniðs- eða gagnagrunnsbreyting fylgir. Vistaðar færslur halda upprunaslóð og heiti.
 
 **Foto-Webcam.eu, Pfälzerhütte.** Innfelldur myndaskoðari frá veitunni opnast að beiðni með eigin myndmerkingum og stýringum. Úr leit og safni má velja ytri opnun. Raunvafri á GitHub afkóðaði mynd úr slóð skálans, að minnsta kosti 320 mynddíla breiða, í sandkassaramma. Stýringar appsins og stærðarregla voru síðan prófaðar með stýrðu svari á báðum skjásniðum. Engin fullyrðing um beina útsendingu. [Heimilaður rammi og stærðarregla](https://www.foto-webcam.eu/webcam/iframe/?wc=pfaelzerhuette) · [raunpróf](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52026187408).
+
+
+## Skyline eftir #34
+
+Kristján staðfesti á iPhone að Skyline-forskoðun, Stækka/Minnka og X virka. Snerting á spilunarpílunni opnar síðu veitunnar. Nákvæm prófdagsetning, útgáfunúmer og vél voru ekki tilgreind. Staðfestingin á við fyrri birtingu, fyrir textabreytinguna. Ekki endurtaka þessi próf.
+
+**Takmörkun.** Samkvæmt [SkylineWebcams, Can I put a webcam on my website?](https://www.skylinewebcams.com/en/support/faq.html) má nota tengda mynd úr Share → Embed sem uppfærist á tveggja mínútna fresti. Aðeins eigandi vélar má birta lifandi myndband á annarri vefsíðu. Engin slík heimild liggur fyrir hér. Spilun fer því fram hjá Skyline. Myndin heldur skyldutengli sínum og textatengillinn „Forskoðun — opna lifandi mynd hjá Skyline ↗“ opnar sömu vél.
