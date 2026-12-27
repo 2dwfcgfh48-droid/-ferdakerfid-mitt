@@ -995,7 +995,9 @@ function mount({host,addStar}){
   heading.append(source);copy.append(heading,node('p',item.text));row.append(copy);
   const more=node('div',null,'nearby-food-more');
   for(const [key,label,message] of [['history','Saga og uppruni','Saga og uppruni hafa ekki enn verið staðfest.'],['availability','Hvar fæst þetta?','Ekki liggja enn fyrir staðfestir sölustaðir fyrir þetta atriði.']]){
-   const detail=node('details',null,'nearby-food-detail');detail.dataset.foodDetail=key;const summary=node('summary',label);summary.setAttribute('aria-label',label+' — '+item.title);detail.append(summary);
+   const detail=node('details',null,'nearby-food-detail');detail.dataset.foodDetail=key;const summary=node('summary',label);
+   if(row.classList.contains('nearby-naples-food'))summary.replaceChildren(node('span',label));
+   summary.setAttribute('aria-label',label+' — '+item.title);detail.append(summary);
    const filled=key==='history'?renderHistory(detail,item.history):renderAvailability(detail,item.availability,profile);
    if(!filled)detail.append(node('p',message,'notice'));
    more.append(detail);
@@ -1017,6 +1019,25 @@ function mount({host,addStar}){
   cardPhotos?.watchSubject(example.subject,example.heading,block);
   return block;
  }
+ // Measure only the permanent content. Opening a section must not resize its siblings.
+ let naplesSizes;
+ function alignNaplesCards(){
+  const cards=Array.from(body.querySelectorAll('.nearby-naples-food'),card=>({
+   card,parts:card.querySelectorAll('.nearby-food-copy,.nearby-food-detail>summary')
+  }));
+  if(!cards.length||!window.ResizeObserver)return;
+  naplesSizes=new ResizeObserver(()=>{
+   let height=0;
+   for(const {card,parts} of cards){
+    if(!card.getClientRects().length)continue;
+    const style=getComputedStyle(card);
+    const content=Array.from(parts,part=>part.getBoundingClientRect().height).reduce((a,b)=>a+b,0);
+    height=Math.max(height,content+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+parseFloat(style.borderTopWidth));
+   }
+   for(const {card} of cards)card.style.minHeight=Math.ceil(height)+'px';
+  });
+  for(const {parts} of cards)for(const part of parts)naplesSizes.observe(part);
+ }
  function renderFood(profile){
   body.replaceChildren();body.classList.add('nearby-food-body');const own=epoch;
   function picture(raw,hero=false){
@@ -1035,6 +1056,7 @@ function mount({host,addStar}){
    for(const item of group.items){const frame=picture(item.image);list.append(renderFoodItem(item,profile,frame));if(frame)foodCredit(notices,item,foodImage(item.image))}
    section.append(list);body.append(section);
   }
+  if(profile.qid==='Q2634')alignNaplesCards();
   const sources=photoList('Um fróðleikinn');sources.hidden=false;
   sources.append(node('p',profile.heading),node('p',profile.intro));
   sources.append(node('p','Íslenskar samantektir byggðar á tengdum heimildum. Heiti réttar eða drykkjar opnar heimildina. Myndir sýna viðkomandi mat eða drykk; þær staðfesta ekki framboð veitingastaða.','notice'));
@@ -1125,7 +1147,7 @@ function mount({host,addStar}){
   }catch(e){if(own===epoch&&outer.open)body.replaceChildren(node('p',[...cooldowns.values()].some(until=>until>Date.now())?'Heimildaveitan takmarkar sókn tímabundið. Prófaðu aftur síðar.':'Ekki tókst að sækja fróðleik. Lokaðu kaflanum og opnaðu aftur til að reyna á ný.','notice'))}
   finally{if(own===epoch)body.removeAttribute('aria-busy')}
  }
- function clear(){epoch++;controller?.abort();controller=null;photos?.reset();cardPhotos?.reset();loaded=false;body.replaceChildren();body.classList.remove('nearby-food-body','nearby-food-no-hero');body.removeAttribute('aria-busy')}
+ function clear(){naplesSizes?.disconnect();naplesSizes=null;epoch++;controller?.abort();controller=null;photos?.reset();cardPhotos?.reset();loaded=false;body.replaceChildren();body.classList.remove('nearby-food-body','nearby-food-no-hero');body.removeAttribute('aria-busy')}
  outer.addEventListener('toggle',()=>{if(outer.open)load();else clear()});
  return {show(key,s,scope){const next=JSON.stringify([key,s?.id,s?.name,s?.latitude,s?.longitude,s?.country_code,scope]);if(next===stamp)return;stamp=next;clear();outer.open=false;category=CONFIG[key]?key:null;stop=s;outer.hidden=!category;title.replaceChildren();if(category){const [icon,...words]=CONFIG[key].title.split(' ');title.append(node('span',icon+' ','nearby-culture-icon'),node('span',words.join(' '),'nearby-culture-label'))}},reset(){stamp='';clear();outer.open=false;outer.hidden=true;category=null;stop=null}};
 }
