@@ -153,3 +153,43 @@ Kristján staðfesti að nýju spjöldin virkuðu á iPhone eftir #33 og sá enn
 Afturköllun eftir hugsanlega birtingu: endurútgefa framendann frá b67f243. Engin Edge-, geymslusniðs- eða gagnagrunnsbreyting fylgir. Vistaðar færslur halda upprunaslóð og heiti.
 
 **Foto-Webcam.eu, Pfälzerhütte.** Innfelldur myndaskoðari frá veitunni opnast að beiðni með eigin myndmerkingum og stýringum. Úr leit og safni má velja ytri opnun. Raunvafri á GitHub afkóðaði mynd úr slóð skálans, að minnsta kosti 320 mynddíla breiða, í sandkassaramma. Stýringar appsins og stærðarregla voru síðan prófaðar með stýrðu svari á báðum skjásniðum. Engin fullyrðing um beina útsendingu. [Heimilaður rammi og stærðarregla](https://www.foto-webcam.eu/webcam/iframe/?wc=pfaelzerhuette) · [raunpróf](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52026187408).
+
+
+## Skyline eftir #34
+
+Kristján staðfesti á iPhone að Skyline-forskoðun, Stækka/Minnka og X virka. Snerting á spilunarpílunni opnar síðu veitunnar. Nákvæm prófdagsetning, útgáfunúmer og vél voru ekki tilgreind. Staðfestingin á við fyrri birtingu, fyrir textabreytinguna. Ekki endurtaka þessi próf.
+
+**Takmörkun.** Samkvæmt [SkylineWebcams, Can I put a webcam on my website?](https://www.skylinewebcams.com/en/support/faq.html) má nota tengda mynd úr Share → Embed sem uppfærist á tveggja mínútna fresti. Aðeins eigandi vélar má birta lifandi myndband á annarri vefsíðu. Engin slík heimild liggur fyrir hér. Spilun fer því fram hjá Skyline. Myndin heldur skyldutengli sínum og textatengillinn „Forskoðun — opna lifandi mynd hjá Skyline ↗“ opnar sömu vél.
+
+
+## Lokalota vefmyndavéla · PR #35
+
+Þessi niðurstaða tekur við af eldri verkáætlunum hér að ofan. Eldri staðfestingar, prófslóðir og dagsetningar halda gildi sínu innan skráðs umfangs. Engar nýjar beiðnir til veitna. Enginn viðbótarrekstrarkostnaður.
+
+| Veita | Birting og mörk |
+|---|---|
+| SkylineWebcams | **Lokið innan heimilla marka.** Los Cristianos, Fañabé og Trieste sýna tengda forskoðun. „Forskoðun — opna lifandi mynd hjá Skyline ↗“ og myndin opna sömu síðu. Lifandi innfelling er bundin við eiganda vélar. |
+| Windy | Innfelld 24 klst. tímaruna þegar virk leit gefur viðurkennda innfellingarslóð án tímabundinna breyta. Í safni þarf samsvörun við sömu heimild úr virkri leit. Annars opnast Windy utan apps. LIVE er ytri valkostur þegar skráður. Engar spilaraslóðir vistaðar. Skyldumerking og báðir tenglar haldast sýnileg. |
+| Fintraffic / Digitraffic | Innfelld kyrrmynd fyrir gilt myndhorn, ytri heimild og CC BY 4.0. |
+| TfL JamCam | Innfelld kyrrmynd ef stöðvarauðkenni og slóð passa. Ytri opnun og skyldumerking TfL. |
+| USGS / HVO | Innfelld 24 klst. V2cam-tímaruna við Kīlauea. Stök mynd opnast á síðu USGS vegna tímamarka M.jpg. Almenn HVO-leit bíður nothæfs svars og staðfestra hnita. |
+| YouTube | Aðeins ytri V1cam- og V2cam-tenglar í Fleiri valkostir. Skráð villa 150 og 403. Engin staðfest spilun eða loforð um beina útsendingu. |
+| Foto-Webcam.eu | Innfelldur myndaskoðari Pfälzerhütte með eigin merkingum og ytri opnun. |
+| OSM / Overpass | Ytri leit að skráðum vélum. Staðarskráning og höfundamerking fylgja Pfälzerhütte. Almenn innbyggð leit bíður gagnaleiðar með viðeigandi afkastagetu og réttindum. |
+| ZenitMap | Bardolino opnast utan apps. Almenna leit og innfellingu vantar gagnaleyfi og rétt frá eiganda. |
+| feratel | Bardolino–Porto opnast utan apps. Innfelling bíður samþykkis fyrir lénið. |
+| LiveCamCroatia | Bol–Luka opnast utan apps. Innfelling bíður skriflegs leyfis. Zlatni Rat er áfram óstaðfest. |
+| EarthCam | Búdapest opnast utan apps. Innfelling bíður leyfis fyrir app og lén. |
+| OpenWebcamDB | Óvirkt. Skilmálar fyrir fjölveituapp, vistun í sameiginlegu safni og myndréttindi þurfa að liggja fyrir áður en lykill kemur til greina. |
+
+### Það sem eigandi appsins getur útvegað fyrir fleiri tengingar
+
+Ekkert þarf fyrir þennan pakka. Fyrir viðbætur gilda 0 kr. kjör án sjálfvirkrar gjaldtöku.
+
+- **feratel** — Online-Partner samþykki fyrir lénið og útgefinn kóði.
+- **LiveCamCroatia og EarthCam** — skrifleg heimild fyrir app og lén og samþykkt slóð eða kóði frá hvorri veitu.
+- **ZenitMap og víðari OSM-leit** — heimiluð gagnaleið fyrir álag appsins og réttindi fyrir valdar myndir.
+- **OpenWebcamDB** — skrifleg staðfesting á ofangreindum réttindum, síðan Free-lykill í öruggri lykilgeymslu. Ekki setja lykil í GitHub.
+- **YouTube** — opinbert, stöðugt myndbandsauðkenni sem heimilar innfellingu. Staðfesta þarf spilun áður en opnað er fyrir hana.
+
+Engin reikningsstofnun, áskrift eða samskipti við veitur fylgja. USGS-svör og raunspilun eru tæknileg staðfestingaratriði.

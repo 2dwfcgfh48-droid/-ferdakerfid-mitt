@@ -85,11 +85,11 @@ function reviewedLinks(p){
     if(p.provider==='digitraffic'){
      publicLinks.push(['Kyrrmynd hjá Fintraffic ↗',p.still]);
     }
-    if(p.provider==='feratel')publicLinks.push(['Bardolino hjá ZenitMap ↗','https://zenitmap.com/en/webcams/it/bardolino/']);
+    if(p.provider==='feratel' && p.source==='https://www.feratel.com/en/webcams/italy/veneto/bardolino-porto')publicLinks.push(['Bardolino hjá ZenitMap ↗','https://zenitmap.com/en/webcams/it/bardolino/']);
     if(p.provider==='windy'){
      if(p.hasStill)publicLinks.push(['Kyrrmynd hjá Windy ↗',p.source]);
-     if(p.dayPlayer)publicLinks.push([p.dayPlayer===p.source?'24 klst. tímaruna á síðu Windy ↗':'24 klst. tímaruna ↗',p.dayPlayer]);
-     if(p.livePlayer)publicLinks.push([p.livePlayer===p.source?'Skráður LIVE-spilari á síðu Windy ↗':'LIVE-spilari hjá Windy ↗',p.livePlayer]);
+     if(p.dayPlayer&&!/[?#]/.test(p.dayPlayer))publicLinks.push([p.dayPlayer===p.source?'24 klst. tímaruna á síðu Windy ↗':'24 klst. tímaruna ↗',p.dayPlayer]);
+     if(p.livePlayer&&!/[?#]/.test(p.livePlayer))publicLinks.push([p.livePlayer===p.source?'Skráður LIVE-spilari á síðu Windy ↗':'LIVE-spilari hjá Windy ↗',p.livePlayer]);
     }
     if(p.provider==='opentripmap')publicLinks.push(['OpenTripMap','https://opentripmap.com/']);
  return publicLinks;
@@ -110,7 +110,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);
  const summary=node('p','', 'nearby-summary');summary.hidden=true;host.append(summary);
- const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,windyCredit,tflCredit,savedAreaCard,resultShell,appendCameraActions:(p,d,actions)=>appendActions(p,d,actions,true),navigation:p=>directions(p,mode.value)});
+ const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,windyCredit,tflCredit,savedAreaCard,resultShell,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
  function addStar(parent,key,id,data){
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});
@@ -172,6 +172,19 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   const query='[out:json][timeout:10];node(around:'+radiusKm*1000+','+lat.toFixed(2)+','+lon.toFixed(2)+')["surveillance:type"="camera"]["contact:webcam"];out 50;';
   const url=new URL('https://overpass-turbo.eu/');url.searchParams.set('Q',query);return url.href;
  }
+ // Player URLs belong to the current search, never to the shared trip snapshot.
+ function savedCameraActions(p,details,actions){
+  if(p.provider==='windy'){
+   const match=category==='webcams'&&p.source&&results.find(row=>row.provider==='windy'&&row.source===p.source);
+   if(!match){
+    const source=safe(p.source);
+    if(source){const link=cameraLink('Opna hjá Windy ↗',source);link.className='btn small';actions.append(link)}
+    return;
+   }
+   p=match;
+  }
+  appendActions(p,details,actions,true);
+ }
  function savedAreaCard(p){
   const area=cameraAreas.find(entry=>entry.id===p.cameraAreaId);
   return area && areaCameraCard(area,osmCameraSearch(area.center,5),p);
@@ -179,10 +192,11 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  function addSkylinePreview(actions,details,name,source){
   const preview=skylinePreviews.get(source);
   if(!preview)return;
+  const caption='Forskoðun — opna lifandi mynd hjá Skyline ↗';
   const label='Skoða forskoðunarmynd',play=node('button',label,'btn small');play.type='button';
-  play.onclick=()=>openCamera({play,details,name,mediaLabel:label,
+  play.onclick=()=>openCamera({play,details,name,mediaLabel:caption,
    still:'https://embed.skylinewebcams.com/img/'+preview[0]+'.jpg',imageAlt:preview[1],imageLink:source,
-   footerItems:[cameraInfo('skyline')]});
+   footerItems:[cameraLink(caption,source),cameraInfo('skyline')]});
   actions.append(play);
  }
  function areaCameraActions(area,osmUrl,details){
@@ -287,7 +301,10 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
      hasAreaCamera=true;
     }
    }
-   if(!hasAreaCamera)areaSources.append(cameraLink('Leita að skráðum vélum í OSM ↗',osmUrl));
+   if(!hasAreaCamera){
+    const link=cameraLink('Leita að skráðum vélum í OSM ↗',osmUrl);
+    link.className='btn small nearby-camera-search';areaSources.append(link);
+   }
   }
   if(requestSupplement&&['events','outdoors','webcams'].includes(key)){
    publicQuery.supplementOwner=ctx.owner;
@@ -364,7 +381,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   if(still||photoFrame)dialog.classList.add('nearby-image-dialog');
   dialog.setAttribute('aria-label',mediaLabel+' · '+name);
   const header=node('div',null,'nearby-camera-header'),title=node('strong',name);
-  const close=node('button','×','btn small');close.type='button';close.setAttribute('aria-label','Loka spilara');
+  const close=node('button','×','btn small');close.type='button';close.setAttribute('aria-label',imageLink?'Loka forskoðun':'Loka spilara');
   const resize=node('button','Stækka','btn small nearby-camera-resize');resize.type='button';
   resize.onclick=()=>{
    const expanded=dialog.classList.toggle('nearby-camera-expanded');
@@ -376,7 +393,6 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
    frame.className='nearby-camera-still';frame.alt=imageAlt;
    frame.onerror=()=>{
     const message=node('p',imageError);
-    if(imageLink)message.append(' ',cameraLink('Opna hjá SkylineWebcams ↗',imageLink));
     (imageLink?frame.parentElement:frame)?.replaceWith(message);
    };
    frame.src=still;
@@ -389,9 +405,10 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   }
   const stage=node('div',null,'nearby-camera-stage');
   if(imageLink){
-   const link=cameraLink('',imageLink);link.className='nearby-camera-linked-image';link.append(frame);stage.append(link);
+   const link=cameraLink('',imageLink);link.className='nearby-camera-linked-image';link.setAttribute('aria-label',mediaLabel+' · '+name);link.append(frame);stage.append(link);
   }else stage.append(frame);
   const footer=node('div',null,'nearby-camera-footer');footer.append(...footerItems);
+  for(const link of footer.querySelectorAll(':scope > a'))link.classList.add('btn','small');
   dialog.append(header,stage,footer);document.body.append(dialog);
   let stopped=false;
   const stop=()=>{
@@ -428,7 +445,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
     let still;
     if(tflId && p.still==='https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/'+tflId[1]+'.jpg')still=p.still;
     if(p.provider==='digitraffic' && /^https:\/\/weathercam\.digitraffic\.fi\/C[0-9]{7}\.jpg$/.test(p.still))still=p.still;
-    if(still || p.provider==='windy' && p.dayPlayer && /^https:\/\/(?:player|webcams|embed)\.windy\.com\/(?:[^?#]*\/)?embed\//.test(p.dayPlayer)){
+    if(still || p.provider==='windy' && p.dayPlayer && !/[?#]/.test(p.dayPlayer) && /^https:\/\/(?:player|webcams|embed)\.windy\.com\/(?:[^?#]*\/)?embed\//.test(p.dayPlayer)){
      const mediaLabel=still?'Skoða kyrrmynd':'24 klst. tímaruna';
      const play=node('button',mediaLabel,'btn small');play.type='button';
      play.onclick=()=>{

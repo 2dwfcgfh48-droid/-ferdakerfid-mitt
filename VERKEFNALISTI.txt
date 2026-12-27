@@ -3187,3 +3187,29 @@ Uppgötva · sex flokkar: gul vistuð stjarna efst til hægri, mynd við vinstri
 12.12.2026 — Uppgötva, áfangi í drögum: afstemming sex flokka og Windy-hnitaleit með stýrðu svari. Sjá UPPGOTVA-AFSTEMMING.md fyrir rekjanleika, óaðgengilegar frumheimildir, raunveitumörk og næsta verkpunkt. Lifandi ný Windy-tenging og birting bíða.
 
 Vefmyndavélar eftir #33 — til yfirferðar. Samræmd spjöld og hnappastærð í leit og safni; þrjár Skyline-forskoðanir og ein yfirfarin OSM-svæðistenging við myndaskoðara Pfälzerhütte. Ólokið: almenn gjaldfrjáls leit um fleiri OSM-svæði, YouTube-spilun, USGS-stök kyrrmynd og leyfi/aðgangur að ZenitMap, feratel, LiveCamCroatia, EarthCam og OpenWebcamDB. Ytri tenglar áfram tiltækir þar sem yfirfarnir. Nákvæm sönnun, skilmálar og næsta skilyrði hverrar veitu í lokakafla MYNDAVELAVEITUR.md. Kristján staðfesti spjöld #33 á iPhone en sá mun á hnappastærð.
+
+
+Skyline eftir #34 — Kristján staðfesti á iPhone að Skyline-forskoðun, Stækka/Minnka og X virka. Snerting á spilunarpílunni opnar síðu veitunnar. Nákvæm prófdagsetning, útgáfunúmer og vél voru ekki tilgreind. Staðfestingin á við fyrri birtingu, fyrir textabreytinguna. Ekki endurtaka þessi próf. Ytri spilun er skráð takmörkun samkvæmt skilmálum Skyline. Sjá MYNDAVELAVEITUR.md.
+
+
+Vefmyndavélar · PR #35 · lokalota til yfirferðar, óbirt. Skyline lokið með skyldutengdri forskoðun og ytri spilun. YouTube og stök USGS-mynd afgreidd með ytri opnun. Eldri ólokin atriði um veitur hér að ofan víkja fyrir lokatöflu og einum aðgangslista í MYNDAVELAVEITUR.md. Breytt flæði og afmörkuð próf skráð í CODEX-STADA.md. Fyrri staðfestingar standa. Nýjar breytingar óstaðfestar á raun-iPhone. 0 kr. viðbót. Bíður yfirferðar og samþykkis.
+
+
+VEFMYNDAVÉLAR — EFTIRSTÖÐVAR EFTIR LOKALOTU PR #35 — 27-12-2026
+Heimild: bein beiðni Kristjáns um skráningu eftirstöðva, skjáskot af lokalotu og afstemming við PR #35 / 482ece2b292549fae7ec3bfab69fe8816697b98c. Þessi yfirlitsfærsla gerir eftirstöðvar að sjálfstæðum verkpunktum; hún tvítekur ekki framkvæmdaverk eða breytir fyrri staðfestingum. Ítarlegar heimildir og takmarkanir: MYNDAVELAVEITUR.md, „Lokalota vefmyndavéla · PR #35“.
+
+VM-LOK-01 — BÍÐUR YFIRFERÐAR/SAMÞYKKIS: PR #35 er opið, ósameinað og óbirt við þessa athugun. Keyrslubreytingar afmarkaðar við index.html (útgáfuvísa), nearby-discovery.js, nearby-discovery.css og nearby-favorites.js. Engin Edge-, gagnagrunns- eða raunferðabreyting. Þessi skráning heimilar hvorki sameiningu né birtingu.
+VM-LOK-02 — ÓSTAÐFEST Á RAUN-iPHONE: breytt flæði PR #35 (samræmdar aðgerðir/hnappamál, safn og ný Skyline-skýring). Staðfesta aðeins breytt atriði þegar aðgengileg; ekki endurtaka óbreytt miðlaflæði. Fyrri staðfesting Kristjáns á Skyline-forskoðun, Stækka/Minnka og X stendur, þar með talið ytri opnun við snertingu á spilunarpílu. Pfälzerhütte/Foto-Webcam: raun-iPhone-staðfesting innfellda myndaskoðarans liggur ekki fyrir í skráðum heimildum; staðfest raunvafrapróf varðveitt.
+
+VM-VEITA-01 — USGS/HVO, TÆKNILEG EFTIRSTÖÐ: almenn staðsetningarleit bíður nothæfs gagnasvars og staðfestra hnita. Innfelld stök kyrrmynd bíður leysts myndafhendingar-/tímamarkavanda. Virk V2cam-tímaruna og ytri kyrrmynd haldast. Ekki kalla þetta heimsvíða sjálfvirka HVO-leit.
+VM-VEITA-02 — YouTube, HINDRAÐ/ÓSTAÐFEST: finna opinbert stöðugt myndbandsauðkenni með heimilli innfellingu og staðfesta raunspilun áður en hún er virkjuð. Skráð villa 150 og 403 eru ekki tilefni til sömu endurtekna prófa á óbreyttum slóðum/neti. Ytri V1cam/V2cam-tenglar haldast; engin LIVE-staðfesting.
+VM-VEITA-03 — feratel, BÍÐUR AÐGANGS/HEIMILDAR: Online-Partner samþykki fyrir lén appsins og útgefinn innfellingarkóði innan 0 kr. kjara. Bardolino–Porto ytri tengill helst.
+VM-VEITA-04 — LiveCamCroatia, BÍÐUR LEYFIS: skrifleg heimild fyrir app/lén og samþykkt innfellingarslóð. Bol–Luka ytri tengill helst. Zlatni Rat er áfram sérstaklega óstaðfest, ekki merkt virkt.
+VM-VEITA-05 — EarthCam, BÍÐUR LEYFIS: skrifleg app-/lénheimild, staðfest 0 kr. kjör og samþykkt slóð/kóði fyrir innfellingu eða heimila gagnaleit. Búdapest ytri tengill helst.
+VM-VEITA-06 — ZenitMap, BÍÐUR GAGNA-/MYNDRÉTTINDA: heimiluð gagnaleið og réttur frá viðkomandi frumveitu/myndavélaeiganda fyrir almenna leit og innfellingu. Bardolino ytri tengill helst.
+VM-VEITA-07 — VÍÐARI OSM/Overpass-LEIT, BÍÐUR GAGNALEIÐAR: gagnaleið með réttindum og afkastagetu fyrir appálag innan 0 kr.; staðfesta staði og miðlaréttindi fyrir hverja myndheimild. Ytri leit og yfirfarin Pfälzerhütte-tenging haldast. Skráning vélar í OSM sannar ekki spilun eða endurbirtingarrétt.
+VM-VEITA-08 — OpenWebcamDB, ÓVIRKT / BÍÐUR SKÝRINGAR: fyrst staðfest leyfi fyrir fjölveituappi, varanlegri vistun í sameiginlegu safni og myndréttindum; síðan ókeypis API-lykill í öruggri lykilgeymslu og yfirferð kvóta/kostnaðarþaks fyrir virkjun. Ekki setja lykil í GitHub.
+
+AFGREITT INNAN NÚVERANDI MARKA, EKKI OPIÐ ENDURSMÍÐAVERK: Skyline tengd forskoðun og ytri lifandi spilun. Skilmálatakmörkun um lifandi innfellingu er skráð, ekki flokkuð sem óleyst appbilun. Windy almenn leit/tímaruna, Fintraffic og TfL-kyrrmyndir og staðfest USGS-tímaruna halda fyrra umfangi staðfestinga. Í PR #35 þarf vistuð Windy-vél samsvörun úr virkri leit til innfelldrar tímarunu; annars ytri opnun. Ekki vista spilaraslóðir eða merkja þetta sem óháða varanlega tímarunugeymslu.
+
+FRAMHALDSREGLA: Enduropna hindraðan veituverkpunkt þegar tilskilin ný heimild, aðgangur, stöðugt auðkenni eða nothæf gagnaleið liggur fyrir. Ekkert af ofangreindu er fullgert með þessari skráningu. Engin reikningsstofnun, áskrift, samskipti við veitur eða ný prófun fylgja. Ekki breyta forgangi annarra sex-flokka verka eða hefja samhliða útfærslu. Enginn viðbótarrekstrarkostnaður.
