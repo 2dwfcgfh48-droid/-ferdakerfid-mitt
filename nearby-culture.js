@@ -1171,15 +1171,40 @@ function mount({host,addStar,eventSections}){
  }
  function clear(){naplesSizes?.disconnect();naplesSizes=null;epoch++;controller?.abort();controller=null;photos?.reset();cardPhotos?.reset();loaded=false;body.replaceChildren();body.classList.remove('nearby-food-body','nearby-food-no-hero');body.removeAttribute('aria-busy')}
  outer.addEventListener('toggle',()=>{if(outer.open)load();else clear()});
- function eventBackground(entity,details){
+ function eventBackground(entity,details,market){
   let loaded=false;
   const loadText=async()=>{
-   if(loaded||!details.open||!details.isConnected)return;
+   if(loaded||(!details.open&&!market?.more.open)||!details.isConnected)return;
    loaded=true;
    const request=new AbortController();
+   let linked=false;
    for(const lang of ['is','en']){
     try{
-     const row=introduction(await article(entity,lang,request.signal),new Set());
+     const source=await article(entity,lang,request.signal);
+     if(market){
+      if(!source||!details.isConnected||!source.intro.length)continue;
+      market.classify(source);
+      // The entity, coordinates and market type were checked in NearbyPhotos.
+      // Keep the source wording, licence and revision. Omit a leading name and copula.
+      const names=[market.name,source.title].map(name=>clean(name).toLowerCase());
+      const lines=source.intro.flatMap(sentences).map(line=>{
+       const prefix=names.find(name=>line.toLowerCase().startsWith(name+' '));
+       if(!prefix)return line;
+       const rest=line.slice(prefix.length);
+       return /^ (?:is |er )/i.test(rest)?rest.replace(/^ (?:is (?:an? |the )?|er )/i,''):line;
+      });
+      const relevant=line=>/\b(?:sells?|selling|offers?|produce|fruit|vegetables|seafood|meat|flowers|antiques|handicrafts|crafts|flea market|farmers[’\x27]? market|clothes|cheese|food|fish)\b|seld|selur|selja|grænmeti|ávext|handverk|matvæl|fisk|blóm/i.test(line);
+      if(!linked){market.showPage(source.url);linked=true}
+      const candidates=lines.filter(line=>line.length<=290&&relevant(line)&&
+       !names.some(name=>line.toLowerCase().includes(name)));
+      const text=candidates.find(line=>/\b(?:sell|sells|selling|offers)\b|selja|selur|seld/i.test(line))||candidates[0];
+      if(!text)continue;
+      const block=node('div',null,'nearby-event-background');
+      block.append(...prose({text,source,anchor:'',original:lang==='en'}));
+      market.description.replaceWith(block);
+      return;
+     }
+     const row=introduction(source,new Set());
      if(!details.isConnected)return;
      if(!row)continue;
      const block=node('div',null,'nearby-event-background');
@@ -1190,6 +1215,7 @@ function mount({host,addStar,eventSections}){
    }
   };
   details.addEventListener('toggle',loadText);
+  market?.more.addEventListener('toggle',loadText);
   loadText();
  }
  return {eventBackground,show(key,s,scope){const next=JSON.stringify([key,s?.id,s?.name,s?.latitude,s?.longitude,s?.country_code,scope]);if(next===stamp)return;stamp=next;clear();outer.open=false;category=CONFIG[key]?key:null;stop=s;outer.hidden=!category;title.replaceChildren();if(category){const [icon,...words]=CONFIG[key].title.split(' ');title.append(node('span',icon+' ','nearby-culture-icon'),node('span',words.join(' '),'nearby-culture-label'))}},reset(){stamp='';clear();outer.open=false;outer.hidden=true;category=null;stop=null}};
