@@ -57,7 +57,7 @@ const handler=createHandler({env:k=>env[k],now:()=>body.start ? Date.parse(body.
       .slice(0,Number(url.searchParams.get('limit')))});
   }
   assert.equal(mode,'fixture');
-  if(url.hostname==='opendata.brussels.be')return Response.json({results:[{name_fr:'Marché témoin',openingdays_fr:'mardi et jeudi',type_infrastructure_fr:'Marché alimentaire',coordonnees_geographiques:{lat:50.85,lon:4.35}}]});
+  if(url.hostname==='opendata.brussels.be')return Response.json({results:[{name_fr:'Marché témoin',internet_link_fr:'https://marches.bruxelles.be/marches/marche-temoin',openingdays_fr:'mardi et jeudi',type_infrastructure_fr:'Marché alimentaire',coordonnees_geographiques:{lat:50.85,lon:4.35}}]});
   const event={title:'Concert témoin',url:'https://www.paris.fr/evenements/concert-temoin',lat_lon:{lat:48.86,lon:2.35},date_start:body.start+'T15:00:00Z',date_end:body.start+'T16:00:00Z'};
   return Response.json({results:[event,{...event,url:'https://www.paris.fr/evenements/ailleurs',lat_lon:{lat:50.85,lon:4.35}},{...event,url:'https://www.paris.fr/evenements/hors-periode',date_start:'2026-12-21T12:00:00Z',date_end:'2026-12-21T14:00:00Z'}]});
 }});

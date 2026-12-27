@@ -1,5 +1,5 @@
 /* Shared trip collection. Search remains usable when the collection cannot be read. */
-window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, reviewedLinks, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
+window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, reviewedLinks, eventSources, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
  const outer=node('button','','btn'), inner=node('button','','btn small');
  outer.type=inner.type='button';
  button.after(outer);host.querySelector('.nearby-toolbar').after(inner);
@@ -13,6 +13,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
  const webcamCredit=windyCredit();webcamCredit.hidden=true;list.before(webcamCredit);
  const tflNotice=tflCredit();tflNotice.hidden=true;list.before(tflNotice);
  const foodCredits=window.NearbyCulture?.photoList?.();if(foodCredits)list.before(foodCredits);
+ const eventCredits=foodCredits&&eventSources?.(foodCredits,true);
  const photos=window.NearbyPhotos?.mount({host:dialog,addCredit:foodCredits?entry=>{foodCredits.querySelector('ul').append(entry);foodCredits.hidden=false}:undefined});
  let rows=new Map(), scope='', version=0, ready=false, loadId=0, error='';
  const pending=new Set(), stars=new WeakMap();
@@ -66,7 +67,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
   for(const b of [outer,inner])b.textContent='⭐ Geymt til seinna ('+(ready?rows.size:'…')+')';
   for(const b of host.querySelectorAll('.nearby-star')){const r=stars.get(b);if(r)paintStar(b,r)}
   if(!dialog.open)return;
-  webcamCredit.hidden=true;tflNotice.hidden=true;photos?.reset();list.replaceChildren();if(foodCredits){foodCredits.querySelector('ul').replaceChildren();foodCredits.hidden=true;foodCredits.open=false}message.textContent=error||(!ready?'Sæki safnið…':'');
+  webcamCredit.hidden=true;tflNotice.hidden=true;photos?.reset();list.replaceChildren();eventCredits?.reset();if(foodCredits){foodCredits.querySelector('ul').replaceChildren();foodCredits.hidden=true;foodCredits.open=false}message.textContent=error||(!ready?'Sæki safnið…':'');
   for(const r of rows.values()){
    if(filter.value&&filter.value!==r.category)continue;
    if(r.snapshot.provider==='tfl')tflNotice.hidden=false;
@@ -91,7 +92,8 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
    }
    if(p.description)(camera?camera.body:details).append(node('p',p.description));
    function link(label,url){const href=safe(url);if(!href)return;const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}
-   if(!camera)for(const [label,href] of reviewedLinks(p))link(label,href);
+   if(events)eventCredits?.add(p);
+   if(!camera)for(const [label,href] of reviewedLinks(p,!!events&&!!eventCredits))link(label,href);
    if(point(p)&&!(camera&&p.cameraAreaId)){
     if(p.referenceOnly)actions.append(node('p','Punkturinn er hvorki staðfestur upphafsstaður né leiðarlína.','notice'));
     const map=node('button',p.referenceOnly?'Sýna tilvísunarpunkt á korti':'Sýna á korti','btn small');map.onclick=()=>{dialog.close();showPoints([{...p,id:r.item_key}],true);(document.getElementById('map')||button).scrollIntoView({block:'center'})};actions.append(map);

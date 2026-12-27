@@ -337,3 +337,10 @@ article.nearby-event-card.nearby-result:has(>.nearby-photo-frame){
 .nearby-event-card>details>p,.nearby-event-card .nearby-result-details>p{color:var(--text)}
 .nearby-event-card .nearby-actions>p{flex-basis:100%}
 .nearby-event-card .nearby-actions>*{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+
+.nearby-event-sources,.nearby-event-notice{overflow-wrap:anywhere;min-width:0}
+.nearby-event-sources p,.nearby-event-notice p{margin:.4rem 0}
+.nearby-event-sources a,.nearby-event-notice a{color:var(--accent)}
+.nearby-event-sources:not(:empty)~:is(h4,strong):has(+ul:empty),
+.nearby-event-sources:not(:empty)~ul:empty{display:none}
+.nearby-result-bar>.nearby-event-notice:not([hidden]){flex:0 0 100%}

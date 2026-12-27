@@ -70,14 +70,88 @@ function fintrafficCredit(source){
  line.append(cameraLink('Fintraffic / Digitraffic',safe(source)||'https://www.digitraffic.fi/'),' · ',cameraLink('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'));
  return line;
 }
-function reviewedLinks(p){
+// Keep the provider URL as the stored identity, including on older saved cards.
+// Brussels publishes unreachable and sometimes mismatched market URLs. Link to
+// the named municipal data lookup instead, never to a guessed business site.
+const brusselsData='https://opendata.brussels.be/explore/assets/marches-alimentaires-region-bruxelloise/view/';
+const ccBy='https://creativecommons.org/licenses/by/4.0/';
+const openLicence='https://www.data.gouv.fr/pages/legal/licences/etalab-2-0';
+const parisData='https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/';
+function eventSources(panel,saved=false){
+ const toggle=panel.querySelector('summary'),title=toggle.nextElementSibling;
+ const data=document.createElement('div'),notice=document.createElement('div');
+ data.className='nearby-event-sources';
+ notice.className='notice nearby-event-notice';
+ notice.hidden=true;
+ panel.before(notice);
+ title.before(data);
+ const seen=new Set(),licences=new Map();
+ function label(value){toggle.title=value;toggle.setAttribute('aria-label',value)}
+ function reset(){
+  seen.clear();licences.clear();notice.replaceChildren();notice.hidden=true;data.replaceChildren();
+  label('Myndheimildir');
+ }
+ function line(target,key,...parts){
+  if(seen.has(key))return;
+  seen.add(key);
+  const row=document.createElement('p');
+  row.append(...parts);target.append(row);
+  if(target===notice)notice.hidden=false;
+  else{
+   label('Heimildir og leyfi');panel.hidden=false;
+   if(!data.querySelector('strong')){
+    const heading=document.createElement('strong');heading.textContent='Heimildir og leyfi';data.prepend(heading);
+   }
+  }
+ }
+ function licensed(key,publisher,url){
+  if(seen.has(key))return;
+  seen.add(key);
+  if(!licences.has(url)){
+   const providers=document.createElement('span');
+   const licence=url===ccBy?'CC BY 4.0':'Licence Ouverte 2.0';
+   line(data,url,providers,' · ',cameraLink(licence,url),' · Síað úrtak.');
+   licences.set(url,providers);
+  }
+  const providers=licences.get(url);
+  if(providers.childNodes.length)providers.append(' / ');
+  providers.append(publisher);
+ }
+ function add(p){
+  if(p.subject)return;
+  let href=safe(p.source),description='Færsla';
+  const host=href&&new URL(href).hostname;
+  const provider=p.provider;
+  if(provider==='brussels_markets'||['marches.bruxelles.be','markten.brussel.be'].includes(host)||
+     (host==='opendata.brussels.be'&&href.includes('/marches-alimentaires-region-bruxelloise/'))){
+   licensed('brussels',cameraLink('Brussels Open Data · Ville de Bruxelles/Stad Brussel',brusselsData),ccBy);
+   const lookup=new URL(brusselsData);
+   lookup.searchParams.set('refine','name_fr:'+p.name);
+   href=lookup.href;description='Leit í markaðsskrá Brussel';
+  }else if(provider==='paris_events'){
+   line(notice,'paris','Gögn frá ',cameraLink('Paris Data',parisData),' · ',cameraLink('ODbL','https://opendatacommons.org/licenses/odbl/1-0/'));
+  }else if(provider==='helsinki_events'){
+   licensed('helsinki',cameraLink('Helsinki · Linked Events','https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta'),ccBy);
+  }else if(provider==='toulouse_events'||provider==='openagenda'){
+   const publisher=provider==='toulouse_events'?'Toulouse Team · Toulouse Métropole':p.publisher||'OpenAgenda';
+   const dataset=provider==='toulouse_events'?'https://data.toulouse-metropole.fr/explore/dataset/agenda-des-manifestations-culturelles-so-toulouse/':null;
+   licensed(provider+':'+publisher,dataset?cameraLink(publisher,dataset):publisher,openLicence);
+  }else if(saved&&provider==='geoapify_markets'){
+   line(notice,'geoapify',cameraLink('Powered by Geoapify','https://www.geoapify.com/'),' · ',cameraLink('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'));
+  }
+  if(href&&href!==safe(p.tickets))line(data,href,cameraLink(description+' · '+p.name+' ↗',href));
+ }
+ panel.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&panel.open&&data.childElementCount){
+   e.preventDefault();e.stopPropagation();panel.open=false;toggle.focus();
+  }
+ });
+ return {add,reset};
+}
+function reviewedLinks(p,events=false){
+ if(events&&!p.subject)return [['Opinberir miðar ↗',p.tickets]];
     const cameraName=cameraProviders[p.provider]?.[0];
     const publicLinks=[[cameraName?'Opna hjá '+cameraName+' ↗':'Heimild ↗',p.source],['Opinberir miðar ↗',p.tickets]];
-    if(p.provider==='helsinki_events')publicLinks.push(['Linked Events · CC BY 4.0','https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta']);
-    if(p.provider==='paris_events')publicLinks.push(['Paris Data · ODbL','https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/']);
-    if(p.provider==='openagenda')publicLinks.push([p.publisher+' · Licence Ouverte 2.0','https://www.etalab.gouv.fr/licence-ouverte-open-licence/']);
-    if(p.provider==='toulouse_events')publicLinks.push(['Toulouse Métropole · Licence Ouverte 2.0','https://data.toulouse-metropole.fr/explore/dataset/agenda-des-manifestations-culturelles-so-toulouse/']);
-    if(p.provider==='brussels_markets')publicLinks.push(['Brussels Open Data · CC BY 4.0','https://opendata.brussels.be/explore/dataset/marches-alimentaires-region-bruxelloise/']);
     if(p.provider==='vienna_water')publicLinks.push(['Vínarborg · CC BY 4.0','https://www.data.gv.at/katalog/datasets/2ed52078-7e55-40ea-8036-0d89118a06f4']);
     if(p.provider==='brest_trails')publicLinks.push(['Brest Métropole · opin landupplýsingagögn','https://www.data.gouv.fr/datasets/les-donnees-geographiques-publiques-de-brest-metropole']);
     if(p.provider==='swiss_trails')publicLinks.push(['SchweizMobil · geo.admin.ch','https://www.geo.admin.ch/']);
@@ -110,7 +184,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);
  const summary=node('p','', 'nearby-summary');summary.hidden=true;host.append(summary);
- const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
+ const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,eventSources,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
  function addStar(parent,key,id,data){
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});
@@ -141,6 +215,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  toggleCredits.setAttribute('aria-label','Myndheimildir');toggleCredits.title='Myndheimildir';
  const creditList=node('ul');credits.append(toggleCredits,node('h4','Myndheimildir'),creditList);
  credits.hidden=true;resultBar.append(credits);
+ const eventCredits=eventSources(credits);
  function addCredit(entry){creditList.append(entry);credits.hidden=false}
  const list=node('div',null,'nearby-results');host.append(list);
  const more=node('button','Sýna fleiri','btn small nearby-more');more.type='button';more.hidden=true;host.append(more);
@@ -270,7 +345,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  function syncCulture(key=category){const ctx=context(),stop=select.value==='gps'?null:(ctx.stops||[]).find(s=>s.id===select.value);culture?.show(key,stop,JSON.stringify([ctx.owner,ctx.tripId]))}
  function home(message){const previous=category;category=null;subtype='all';cuisines=[];cuisineInputs.forEach(x=>x.checked=false);cuisinePanel.open=false;invalidate();view(null);status.textContent=message||'Veldu flokk til að leita í nágrenninu.';return buttons.find(b=>b.dataset.nearbyCategory===previous)}
  let closeCamera=null;
- function invalidate(){areaSources.replaceChildren();closeCamera?.();photos?.reset();creditList.replaceChildren();credits.open=false;credits.hidden=true;version++;controller?.abort();controller=null;busy=false;nextOffset=null;retry=false;more.hidden=true;more.disabled=false;more.textContent='Sýna fleiri';syncMore();results=[];list.replaceChildren();clearPoints();windyAttr.hidden=true;tflAttr.hidden=true;attr.hidden=true;host.removeAttribute('aria-busy')}
+ function invalidate(){areaSources.replaceChildren();closeCamera?.();photos?.reset();creditList.replaceChildren();eventCredits.reset();credits.open=false;credits.hidden=true;version++;controller?.abort();controller=null;busy=false;nextOffset=null;retry=false;more.hidden=true;more.disabled=false;more.textContent='Sýna fleiri';syncMore();results=[];list.replaceChildren();clearPoints();windyAttr.hidden=true;tflAttr.hidden=true;attr.hidden=true;host.removeAttribute('aria-busy')}
  function refresh(){const ctx=context();lastStopId=ctx.stopId;manualCenter=false;const stops=ctx.stops||[];select.replaceChildren();for(const s of stops){const o=node('option',s.label||s.name);o.value=s.id;o.disabled=!point(s);select.append(o)}
   if(gps){const o=node('option','Núverandi staðsetning');o.value='gps';select.append(o);select.value='gps'}else if(stops.some(s=>s.id===ctx.stopId))select.value=ctx.stopId;else{const first=stops.find(s=>point(s));if(first)select.value=first.id}
   contextKey=JSON.stringify([ctx.owner,ctx.tripId,stops.map(s=>[s.id,s.latitude,s.longitude])]);describe();status.textContent=stops.some(point)||gps?'Veldu flokk til að leita í nágrenninu.':'Veldu staðsetningu áfangastaðar eða notaðu núverandi staðsetningu.';
@@ -443,12 +518,12 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   }});
   dialog.showModal();close.focus();
  }
- function appendActions(p,details,actions,publicKind){
+ function appendActions(p,details,actions,publicKind,events=false){
     function resultLinks(){
      const hasOptions=p.provider==='windy' || (p.provider==='digitraffic' && !!safe(p.still));
      const links=hasOptions?node('details',null,'nearby-camera-options'):document.createDocumentFragment();
      if(hasOptions)links.append(node('summary','Fleiri valkostir','btn small'));
-     for(const [label,link] of publicKind?reviewedLinks(p):[['Vefsíða ↗',p.website]]){
+     for(const [label,link] of publicKind?reviewedLinks(p,events):[['Vefsíða ↗',p.website]]){
       if(p.provider==='digitraffic' && link===p.source)continue;
       const href=safe(link);if(!href)continue;
       const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';links.append(a);
@@ -503,8 +578,9 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
     const actions=node('div',null,'nearby-actions');const map=node('button','Sýna á korti','btn small');map.type='button';map.onclick=()=>showPoints([p],true);actions.append(map);
     if(!trailReference){const nav=node('a','Leiðsögn í Google Maps ↗','btn small');nav.href=directions(p,mode.value,center);nav.target='_blank';nav.rel='noopener noreferrer';actions.append(nav)}
     if(category==='webcams')card.classList.add('nearby-webcam-card');
-    appendActions(p,details,actions,publicKind);body.append(actions);
+    appendActions(p,details,actions,publicKind,category==='events');body.append(actions);
     if(category==='events'){
+     eventCredits.add(p);
      if(p.address)actions.prepend(node('p',p.address,'notice'));
      eventSections(card,details,overview,actions,p);
     }
