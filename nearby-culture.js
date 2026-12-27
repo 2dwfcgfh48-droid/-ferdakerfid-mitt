@@ -1027,14 +1027,22 @@ function mount({host,addStar}){
   }));
   if(!cards.length||!window.ResizeObserver)return;
   naplesSizes=new ResizeObserver(()=>{
-   let height=0;
-   for(const {card,parts} of cards){
-    if(!card.getClientRects().length)continue;
+   const visible=cards.filter(({card})=>card.getClientRects().length);
+   const sizes=visible.map(({card,parts})=>{
     const style=getComputedStyle(card);
-    const content=Array.from(parts,part=>part.getBoundingClientRect().height).reduce((a,b)=>a+b,0);
-    height=Math.max(height,content+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+parseFloat(style.borderTopWidth));
+    const [copy,history,places]=Array.from(parts,part=>part.getBoundingClientRect().height);
+    const top=parseFloat(style.paddingTop)+copy+history;
+    return {card,top,places,border:parseFloat(style.borderTopWidth),
+            height:top+places+parseFloat(style.paddingBottom)};
+   });
+   const height=Math.ceil(Math.max(0,...sizes.map(s=>s.height+s.border)));
+   for(const {card,top,places,border} of sizes){
+    // Only the first expanded section needs to clear the fixed photo column.
+    card.style.minHeight=height+'px';
+    card.style.setProperty('--naples-height',(height-border)+'px');
+    card.style.setProperty('--after-history',(height-border-top)+'px');
+    card.style.setProperty('--after-places',(height-border-top-places)+'px');
    }
-   for(const {card} of cards)card.style.minHeight=Math.ceil(height)+'px';
   });
   for(const {parts} of cards)for(const part of parts)naplesSizes.observe(part);
  }
