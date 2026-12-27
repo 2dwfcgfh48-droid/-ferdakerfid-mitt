@@ -987,7 +987,9 @@ function mount({host,addStar}){
   if(!shown)return false;detail.append(reviewLine(data.reviewed),node('p','Skráning á netseðli tryggir ekki framboð á komudegi. Staðfestið við staðinn.','notice'));return true;
  }
  function renderFoodItem(item,profile,photo){
-  const row=node('article',null,'nearby-food-item');if(photo)row.append(photo);
+  const row=node('article',null,'nearby-food-item');
+  if(profile.qid==='Q2634')row.classList.add('nearby-naples-food');
+  if(photo)row.append(photo);
   const copy=node('div',null,'nearby-food-copy'),heading=node('h5'),source=link(item.title,sourceUrl(item.source.url));
   source.title='Heimild: '+item.source.label;source.setAttribute('aria-label',item.title+' — heimild: '+item.source.label);
   heading.append(source);copy.append(heading,node('p',item.text));row.append(copy);

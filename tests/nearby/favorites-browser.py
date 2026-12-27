@@ -212,12 +212,15 @@ with sync_playwright() as pw:
     for width in (320,393,1024):
         culture.set_viewport_size({'width':width,'height':852})
         photo=item.locator('img').bounding_box();box=item.bounding_box()
-        assert abs(photo['x']-box['x'])<2 and abs(photo['height']-box['height'])<=2
+        assert abs(photo['x']-box['x'])<2 and abs(photo['height']-photo['width']*0.75)<1
         expect(item.locator(':scope > .nearby-star')).to_have_css('color','rgb(255, 220, 66)')
         notices=culture.locator('.nearby-food-section').first.locator('.nearby-list-credits')
         notices.locator('summary').click();expect(notices.locator('li').first).to_be_visible();notices.locator('summary').click()
         for detail in item.locator('.nearby-food-detail').all():
-            detail.locator('summary').click();assert detail.evaluate('e=>e.open');detail.locator('summary').click()
+            detail.locator('summary').click();assert detail.evaluate('e=>e.open')
+            assert item.locator('img').bounding_box()['height']==photo['height']
+            assert abs(detail.bounding_box()['width']-box['width'])<2
+            detail.locator('summary').click()
         if width==393 and os.environ.get('NEARBY_CARD_SCREENSHOT'):
             item.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('napoli-rettur.png'))
     culture.locator('#open + button').click()
