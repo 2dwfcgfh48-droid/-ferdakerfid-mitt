@@ -64,8 +64,20 @@ with sync_playwright() as pw:
         script="const saved=new Map();"+script.replace("host:panel,", """host:panel,
           store:{list:async()=>[...saved.values()],set:async(t,row,remove)=>{
             if(remove)saved.delete(row.item_key);else saved.set(row.item_key,row)}}, """)
+        catalog_calls=[]
+        script=script.replace("if (url.origin !== location.origin)", "if(url.hostname==='opendata.brussels.be')return wikiFetch(target,options); if (url.origin !== location.origin)")
         def route(req):
             u=urlsplit(req.request.url)
+            if u.hostname=='opendata.brussels.be':
+                assert u.path=='/api/explore/v2.1/catalog/datasets/marches-alimentaires-region-bruxelloise/records'
+                assert u.query=='limit=100' and 'referer' not in req.request.headers
+                catalog_calls.append(u)
+                market=dict(type_infrastructure_fr='Marché alimentaire',name_fr='Marché témoin',
+                    coordonnees_geographiques={'lat':50.85,'lon':4.35},openingdays_fr='Mardi et jeudi',
+                    street_source_fr='Rue Test',number_box_source='4',openinghours_fr='08:00:00 - 13:00:00')
+                rows=[dict(market,street_source_fr='Mauvaise rue',coordonnees_geographiques={'lat':50.86,'lon':4.35}),
+                      market,dict(market,name_fr='Autre marché',street_source_fr='Autre rue')]
+                return req.fulfill(json={'total_count':len(rows),'results':rows},headers={'Access-Control-Allow-Origin':'*'})
             if u.hostname!='fixture.invalid':
                 return req.abort()
             name=u.path.split('/')[-1]
@@ -166,9 +178,11 @@ with sync_playwright() as pw:
                     toggle.press('Escape')
                     expect(toggle).to_be_focused()
                     expect(panel.locator('.nearby-event-sources')).to_be_hidden()
-                    link=card.locator('.nearby-event-more').get_by_text('Leit í markaðsskrá Brussel ↗',exact=True)
-                    expect(link).to_be_visible()
-                    expect(link).to_have_attribute('href','https://opendata.brussels.be/explore/assets/marches-alimentaires-region-bruxelloise/view/?refine=name_fr%3AMarch%C3%A9+t%C3%A9moin')
+                    expect(card.locator('a[href*="brussels.be"]')).to_have_count(0)
+                    expect(panel.locator('a[href*="opendata.brussels.be"]')).to_have_count(1)
+                    record=card.locator('.nearby-market-record')
+                    expect(record).to_be_visible()
+                    expect(record).to_have_text('Marché témoin · Rue Test 4 · Venjulega þriðjudaga, fimmtudaga kl. 08:00–13:00.')
                     expect(card).to_contain_text('þriðjudaga, fimmtudaga')
                 else:
                     expect(root.get_by_text('ODbL',exact=True)).to_be_visible()
@@ -210,9 +224,12 @@ with sync_playwright() as pw:
                 expect(dialog.get_by_text('Helsinki · Linked Events')).to_be_visible()
                 expect(dialog.locator('a[href*="markten.brussel.be"]')).to_have_count(0)
                 expect(dialog.locator('.nearby-event-sources a[href*="refine="]')).to_have_count(0)
-                lookups=dialog.locator('.nearby-event-card .nearby-event-more a[href*="refine="]')
-                expect(lookups).to_have_count(2)
-                assert len(set(lookups.evaluate_all('links=>links.map(a=>a.href)')))==2
+                expect(dialog.locator('.nearby-event-card a[href*="brussels.be"]')).to_have_count(0)
+                legacy=dialog.locator('.nearby-event-card').filter(has_text='brussels_markets')
+                legacy.locator('.nearby-event-more summary').click()
+                expect(legacy.locator('.nearby-market-record')).to_contain_text('Ekki tókst að staðfesta')
+                expect(legacy.get_by_text('Sýna á korti')).to_be_visible()
+                assert len(catalog_calls)==1
                 dialog.locator('select').select_option('food')
                 expect(dialog.locator('.nearby-event-sources a')).to_have_count(0)
                 expect(dialog.get_by_text('Powered by Geoapify')).to_have_count(0)

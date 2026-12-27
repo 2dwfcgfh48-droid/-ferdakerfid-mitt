@@ -71,8 +71,7 @@ function fintrafficCredit(source){
  return line;
 }
 // Keep the provider URL as the stored identity, including on older saved cards.
-// Brussels publishes unreachable and sometimes mismatched market URLs. Link to
-// the named municipal data lookup instead, never to a guessed business site.
+// The public web viewer may ignore filters. Only the shared notice links to it.
 const brusselsData='https://opendata.brussels.be/explore/assets/marches-alimentaires-region-bruxelloise/view/';
 const ccBy='https://creativecommons.org/licenses/by/4.0/';
 const openLicence='https://www.data.gouv.fr/pages/legal/licences/etalab-2-0';
@@ -82,6 +81,50 @@ function brusselsMarket(p){
  const host=href&&new URL(href).hostname;
  return p.provider==='brussels_markets'||['marches.bruxelles.be','markten.brussel.be'].includes(host)||
      (host==='opendata.brussels.be'&&href.includes('/marches-alimentaires-region-bruxelloise/'));
+}
+// Same public catalogue as nearby-supplement. Never send a user's selection,
+// saved data, coordinates or trip to the publisher.
+const brusselsRecords='https://opendata.brussels.be/api/explore/v2.1/catalog/datasets/marches-alimentaires-region-bruxelloise/records?limit=100';
+let marketRequest,marketExpiry=0;
+function marketCatalogue(){
+ if(marketRequest&&Date.now()<marketExpiry)return marketRequest;
+ marketExpiry=Date.now()+60000;
+ marketRequest=(async()=>{
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),8000);
+  try{
+   const response=await fetch(brusselsRecords,{credentials:'omit',referrerPolicy:'no-referrer',
+    redirect:'error',signal:abort.signal});
+   if(!response.ok)throw Error('market catalogue unavailable');
+   const data=await response.json();
+   if(!Array.isArray(data.results)||data.results.length!==data.total_count||data.total_count>100)
+    throw Error('incomplete market catalogue');
+   marketExpiry=Date.now()+600000;
+   return data.results;
+  }finally{clearTimeout(timer)}
+ })();
+ return marketRequest;
+}
+function selectedMarket(rows,p){
+ const name=value=>typeof value==='string'?value.normalize('NFC').trim():'';
+ if(!point(p)||!name(p.name))return null;
+ const matches=rows.filter(row=>{
+  const coordinates=row?.coordonnees_geographiques;
+  return row?.type_infrastructure_fr==='Marché alimentaire'&&
+   name(row.name_fr||row.name_nl)===name(p.name)&&
+   coordinates?.lon===p.longitude&&coordinates?.lat===p.latitude;
+ });
+ return matches.length===1?matches[0]:null;
+}
+function marketText(row){
+ const street=[row.street_source_fr,row.number_box_source].filter(Boolean).join(' ');
+ const city=[row.postalcode_source,row.city_source_fr].filter(Boolean).join(' ');
+ const address=[street,city].filter(Boolean).join(', ');
+ const french=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+ const days=String(row.openingdays_fr||'').trim().toLowerCase().split(/\s*[,;/]\s*|\s+et\s+/)
+  .map(day=>marketWeekdays[french.indexOf(day)]);
+ const hours=/^((?:[01]\d|2[0-3]):[0-5]\d):00 - ((?:[01]\d|2[0-3]):[0-5]\d):00$/.exec(row.openinghours_fr);
+ const schedule=days.every(Boolean)?'Venjulega '+days.join(', ')+(hours?' kl. '+hours[1]+'–'+hours[2]:'')+'.':'';
+ return [row.name_fr||row.name_nl,address,schedule].filter(Boolean).join(' · ');
 }
 function eventSources(panel,saved=false){
  const toggle=panel.querySelector('summary'),title=toggle.nextElementSibling;
@@ -150,11 +193,7 @@ function eventSources(panel,saved=false){
 function reviewedLinks(p,events=false){
  if(events&&!p.subject){
   const links=[['Opinberir miðar ↗',p.tickets]];
-  if(brusselsMarket(p)){
-   const lookup=new URL(brusselsData);
-   lookup.searchParams.set('refine','name_fr:'+p.name);
-   links.unshift(['Leit í markaðsskrá Brussel ↗',lookup.href]);
-  }else if(safe(p.source)&&safe(p.source)!==safe(p.tickets)){
+  if(!brusselsMarket(p)&&safe(p.source)&&safe(p.source)!==safe(p.tickets)){
    const label=p.provider==='toulouse_events'?'Leit í viðburðaskrá Toulouse':
     p.provider==='geoapify_markets'?'Markaður á OpenStreetMap':
     p.kind==='market'?'Upplýsingar um markað':'Upplýsingar um viðburð';
@@ -321,6 +360,21 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   const more=node('details',null,'nearby-event-more');
   more.append(node('summary',cultureOnly?'Heimild':'Staður og tenglar'),actions);
   details.after(more);
+  if(!cultureOnly&&brusselsMarket(p)){
+   const record=node('p',null,'nearby-market-record');
+   record.setAttribute('aria-live','polite');
+   actions.prepend(record);
+   more.addEventListener('toggle',async()=>{
+    if(!more.open)return;
+    record.textContent='Sæki færslu úr markaðsskrá Brussel…';
+    try{
+     const row=selectedMarket(await marketCatalogue(),p);
+     record.textContent=row?marketText(row):'Ekki tókst að staðfesta eina færslu fyrir þennan markað.';
+    }catch{
+     record.textContent='Markaðsskrá Brussel er ekki tiltæk núna.';
+    }
+   });
+  }
  }
  function resultShell(name){
   const card=node('article',null,'nearby-result'),details=node('details');
