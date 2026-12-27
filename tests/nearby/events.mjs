@@ -25,4 +25,14 @@ assert.equal(match.tickets,event.tickets);
 for(const changes of [{start:'2027-03-29',end:'2027-04-04'},{start:'2027-04-04',end:'2027-04-11'},{country:'BE'},{distanceTo:()=>1001}]){
   assert.deepEqual((await search({...query,subtype:'market',...changes})).results,[]);
 }
-console.log('PASS event dates, official link, expiry, market overlap, duplicates, country and radius');
+// Two rows describing the same recurring market must not hide the second weekday.
+rows.push({...market,id:'second-day',marketDays:[1]});
+const monday={...query,subtype:'market',start:'2027-03-29'};
+assert.deepEqual((await search(monday)).results.map(r=>r.marketDays),[[1,7]]);
+assert.deepEqual((await search({...monday,start:'2027-03-30',end:'2027-03-30'})).results,[]);
+// A different seasonal window on the same official page has its own days.
+rows.push({...market,id:'summer',start:'2027-06-01',end:'2027-06-30',marketDays:[2]});
+const june={...monday,start:'2027-06-01',end:'2027-06-01'};
+assert.deepEqual((await search(june)).results.map(r=>r.marketDays),[[2]]);
+assert.deepEqual((await search({...june,start:'2027-06-07',end:'2027-06-07'})).results,[]);
+console.log('PASS event dates, tickets, expiry, duplicate weekdays, multiple seasons, country and radius');

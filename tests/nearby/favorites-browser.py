@@ -294,6 +294,7 @@ with sync_playwright() as pw:
     expect(plain.locator('img')).to_have_count(0)
     for width in (320,393,1024):
         layout.set_viewport_size({'width':width,'height':852})
+        layout.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
         for c in (card,plain):
             box=c.bounding_box()
             star=c.locator('.nearby-star')
@@ -333,7 +334,7 @@ with sync_playwright() as pw:
             if not expanded:credit.click()
             box,pic=card.bounding_box(),image.bounding_box()
             assert abs(pic['x']-box['x'])<=1 and abs(pic['y']-box['y'])<=1
-            assert abs(pic['height']-card.locator('.nearby-result-overview').bounding_box()['height'])<=2 and pic['width']>=80
+            assert abs(pic['y']+pic['height']-card.locator('.nearby-event-more summary').evaluate('e=>e.getBoundingClientRect().bottom'))<=2 and pic['width']>=80
             assert image.evaluate("e=>getComputedStyle(e).objectFit")=='contain'
         if width==393 and os.environ.get('NEARBY_CARD_SCREENSHOT'):
             layout.locator('.nearby-results').screenshot(path=os.environ['NEARBY_CARD_SCREENSHOT'])
@@ -346,12 +347,21 @@ with sync_playwright() as pw:
             for scale in (100,150):
                 layout.evaluate("s=>document.documentElement.style.fontSize=s+'%'",scale)
                 layout.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
-                item.evaluate("""c=>{
+                item.evaluate("""async c=>{
                   const [a,b]=c.querySelectorAll(':scope > details');
                   const img=c.querySelector('img'), box=e=>e.getBoundingClientRect();
                   const height=box(img).height;
+                  const text=a.querySelector('p:not(.nearby-result-overview p)');
+                  const initial=text.textContent;
+                  text.textContent+=' Langur próftexti.'.repeat(40);
+                  const full=e=>Math.abs(box(e).width-c.clientWidth)<2&&Math.abs(box(e).left-box(c).left)<=2;
+                  if(!img.naturalWidth||Math.abs(box(img).width-Math.min(.37*c.clientWidth,200))>2||
+                     Math.abs(box(img).bottom-box(b.querySelector('summary')).bottom)>2)throw Error('closed photo bounds');
                   for(const [one,two] of [[true,false],[true,true],[false,true],[false,false]]){
                     a.open=one;b.open=two;
+                    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                    if(one&&(!full(text)||box(text).top<box(img).bottom-1)||two&&!full(b.children[1]))
+                      throw Error('full width '+JSON.stringify([box(text),box(c),box(img),box(b.children[1])]));
                     const pic=box(img),next=box(b.querySelector('summary'));
                     if(getComputedStyle(img).objectFit!=='contain'||Math.abs(pic.height-height)>1||
                        c.scrollWidth>c.clientWidth+1||one&&(
@@ -359,6 +369,7 @@ with sync_playwright() as pw:
                          Math.abs(next.left-box(c).left)>20)||!one&&next.left<pic.right||
                        two&&box(b.children[1]).top<pic.bottom-1)throw Error('event layout '+JSON.stringify([pic,next,box(c),c.scrollWidth]));
                   }
+                  text.textContent=initial;
                 }""")
         layout.evaluate("document.documentElement.style.fontSize=''")
         layout.set_viewport_size({'width':393,'height':852})
@@ -528,8 +539,9 @@ with sync_playwright() as pw:
         expect(info).to_be_visible()
         for width in (320,393,1024):
             layout.set_viewport_size({'width':width,'height':852})
+            if cat=='events':layout.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
             box=hall.bounding_box();pic=hall.locator('img').bounding_box()
-            assert abs(pic['x']-box['x'])<=2 and abs(pic['height']-(hall.locator('.nearby-result-overview').bounding_box() if cat=='events' else box)['height'])<=2
+            assert abs(pic['x']-box['x'])<=2 and abs(pic['height']-(hall.locator('.nearby-event-more summary').evaluate('e=>e.getBoundingClientRect().bottom')-pic['y'] if cat=='events' else box['height']))<=2
         if star.get_attribute('aria-pressed')=='true':star.click()
         star.click();expect(star).to_have_css('color','rgb(255, 220, 66)')
         star.click();expect(star).to_have_text('☆')

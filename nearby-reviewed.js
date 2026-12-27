@@ -300,6 +300,9 @@
       return first.source === second.source && first.name === second.name &&
         first.latitude === second.latitude && first.longitude === second.longitude;
     }
+    // A publisher can reuse a market page for several seasons.
+    if (first.kind === 'market' && first.range && second.range &&
+        (first.range[0] !== second.range[0] || first.range[1] !== second.range[1])) return false;
     if (first.source === second.source) return true;
     if (first.kind === 'market' && Boolean(first.range) !== Boolean(second.range)) {
       return first.name === second.name && first.latitude === second.latitude && first.longitude === second.longitude;
@@ -342,6 +345,13 @@
       for (const row of catalog.results) {
         const duplicate = results.findIndex(existing => sameListing(existing, row));
         if (duplicate === -1) results.push(row);
+        else if (row.kind === 'market' && row.source === results[duplicate].source &&
+          row.stale === results[duplicate].stale && Boolean(row.range) === Boolean(results[duplicate].range) &&
+          row.marketDays.length && results[duplicate].marketDays.length) {
+          const existing = results[duplicate];
+          existing.marketDays = [...new Set([...existing.marketDays, ...row.marketDays])].sort();
+          existing.outsideSchedule &&= row.outsideSchedule;
+        }
         else if (row.dates && results[duplicate].stale === row.stale) {
           const existing = results[duplicate];
           existing.dates = [...new Set([...existing.dates, ...row.dates])].sort();

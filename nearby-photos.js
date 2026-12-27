@@ -134,8 +134,24 @@ let localCreditId=0;
 function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
  const cache=new Map(),cooldowns=new Map();let queue=[],running=false,epoch=0,active=null,lastCall=0,notice=null,depictionSearches=0,identitySearches=0;
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);const job=jobs.get(e.target);if(job){jobs.delete(e.target);queue.push(job)}}pump()},{rootMargin:'120px'}):null;
+ // Measure only the two closed headers. Expanded text must never resize a photo.
  const eventSizes=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{
-  for(const {target} of entries)target.closest('.nearby-event-card')?.style.setProperty('--event-height',target.offsetHeight+'px');
+  const groups=new Set(entries.map(({target})=>target.closest('.nearby-event-card')?.parentElement));
+  for(const group of groups){
+   if(!group?.isConnected)continue;
+   const sizes=[];
+   for(const card of group.querySelectorAll(':scope > .nearby-event-card:has(> .nearby-photo-frame)')){
+    const first=card.querySelector('.nearby-result-overview').getBoundingClientRect().height;
+    const second=card.querySelector('.nearby-event-more>summary').getBoundingClientRect().height;
+    if(first&&second)sizes.push({card,first,second});
+   }
+   const height=Math.ceil(Math.max(0,...sizes.map(s=>s.first+s.second)));
+   for(const {card,first,second} of sizes){
+    card.style.setProperty('--event-height',height+'px');
+    card.style.setProperty('--event-first-gap',(height-first)+'px');
+    card.style.setProperty('--event-last-gap',(height-first-second)+'px');
+   }
+  }
  }):null;
  let jobs=new WeakMap();
  function problem(){if(notice||host.hidden)return;notice=document.createElement('p');notice.className='notice nearby-photo-status';notice.textContent='Ekki tókst að sækja staðarmyndir. Staðalistinn er áfram aðgengilegur.';const anchor=host.querySelector('.nearby-results');if(anchor)anchor.after(notice);else host.append(notice)}
@@ -269,7 +285,9 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    const fill=result||!!owner;
    if(fill){const target=owner||card;target.classList.add('nearby-media-card');target.prepend(frame)}
    else{overview.prepend(frame);overview.classList.add('nearby-result-with-photo')}
-   if(card.classList.contains('nearby-event-card'))eventSizes?.observe(card.querySelector('.nearby-result-overview'));
+   if(card.classList.contains('nearby-event-card')){
+    for(const heading of card.querySelectorAll(':scope > details > summary'))eventSizes?.observe(heading);
+   }
    const shared=fill&&addCredit&&(sightPhoto
     ? photo.unportedCredit||((photo.license==='CC BY-SA 4.0'||photo.license==='CC BY 4.0')&&photo.listCredit)
     : photo.license==='CC BY-SA 4.0'&&photo.details.length===0);
