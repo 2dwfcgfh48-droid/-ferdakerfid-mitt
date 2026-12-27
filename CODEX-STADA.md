@@ -1228,3 +1228,12 @@ Grunnur b67f243. Útfærslan byggir á 807d2f8 með viðbót fyrir Pfälzerhütt
 Keyrt: python tests/nearby/skyline-preview.py, node --check nearby-discovery.js, node --check nearby-favorites.js og git diff --check. Stýrð gögn á 393×852 og 852×393: sömu sýnilegu hnappamál í leit og safni, a.m.k. 44 px hæð, vistun og fjarlæging, upprunatengill, X, fókus, stækkun/minnkun, snúningur og varaleið. Fyrir skálann voru svæðismerking, nafngreind leiðsögn og heimild yfirfarin í báðum sýnum. Raunmyndapróf á GitHub eru skráð í lokakafla MYNDAVELAVEITUR.md. Nýju miðlarnir hafa ekki verið prófaðir á raun-iPhone. Fyrri notandastaðfestingar haldast. Næst: yfirferð PR og ákvörðun um framendann. Afturköllun: endurútgefa framenda b67f243, halda safngögnum.
 
 Viðbótarpróf á 97d0f46: python tests/nearby/favorites-browser.py stóðst fyrir alla sex flokka, báða teljara, tvo tilbúna notendur, enduropnun og fjarlægingu. Leit, sjálfstæðar stýringar og heimildarmerkingar stóðust við 320, 393 og 1024 px.
+
+
+### Skyline eftir #34 · grunnur d5ad847
+
+Kristján staðfesti á iPhone að Skyline-forskoðun, Stækka/Minnka og X virka. Snerting á spilunarpílunni opnar síðu veitunnar. Nákvæm prófdagsetning, útgáfunúmer og vél voru ekki tilgreind. Staðfestingin á við fyrri birtingu, fyrir textabreytinguna. Ekki endurtaka þessi próf.
+
+nearby-discovery.js (cba61b9) sýnir ytri tengil í leit og safni. tests/nearby/skyline-preview.py (ef0dfb0) uppfært, index.html (02d3628) endurnýjar skyndiminnislykil. Skráning í MYNDAVELAVEITUR.md, VERKEFNALISTI.txt og CODEX-STADA.md.
+
+node --check nearby-discovery.js stóðst. python check.py (staðbundið afmarkað Playwright-próf á gluggaföllum með hermimynd í Chromium) staðfesti texta, samsvörun slóða og breidd fyrir þrjár vélar við 393×852 og 852×393, 6 af 6. Hvorki heildarpróf né ný tæki- eða streymispróf keyrð. Sérstök afhending Vinnsluspjalls 6 var ekki tiltæk. Ytri spilun helst samkvæmt FAQ. Næst er yfirferð greinar fyrir sameiningu.
