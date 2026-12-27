@@ -115,7 +115,93 @@ function selectedMarket(rows,p){
  });
  return matches.length===1?matches[0]:null;
 }
-function marketText(row){
+// Reviewed landing pages. Never identify a market by its (often shared) name alone.
+const marketPages=[
+ {name:'Marché Gourmet',lat:50.84126727427724,lon:4.354730595988883,
+  url:'https://belgianmarkt.be/fr/bruxelles/marche-gourmet-sablon',
+  text:'Sælkeramarkaður með smökkun. Þar fást ávextir, grænmeti, mjólkurvörur, brauð og sjávarfang.'},
+ {name:'Marché du vendredi',lat:50.8640789612817,lon:4.295192082025738,
+  url:'https://belgianmarkt.be/fr/berchem-sainte-agathe/marche-vendredi-berchem-sainte-agathe',
+  text:'Matvælamarkaður. Nánari lýsing á vöruúrvali fannst ekki.',
+  warning:'Tími samkvæmt borgarskrá. Heimildum ber ekki saman um lokunartíma.'},
+ {name:'Marché du vendredi',lat:50.86446263187711,lon:4.41720061086118,
+  url:'https://evere.brussels/fr/que-faire/marches/marche-du-vendredi',
+  text:'Matvælamarkaður með grænmeti, lífrænum vörum og handunnum matvælum.'},
+ {name:'Marché Bastille',lat:48.855255,lon:2.37008,
+  url:'https://www.paris.fr/lieux/marche-bastille-5477',
+  text:'Matvælamarkaður með ostum, kjöti, fiski, ávöxtum og grænmeti.',
+  // Vöruúrval samkvæmt https://parisjetaime.com/shopping/marche-bastille-p2267
+  hours:'Venjulega fimmtudaga kl. 07:00–13:30 og sunnudaga kl. 07:00–14:30 samkvæmt Parísarborg. Sjá frávik á síðu markaðarins.',
+  days:'4,7'},
+ {name:'Tuomaan Markkinat',lat:60.16954,lon:24.95246,
+  url:'https://tuomaanmarkkinat.fi/en/info-3/',
+  text:'Jólamarkaður utandyra með veitingum og handunnum gjöfum frá handverksfólki.',
+  hours:'Sunnudaga til fimmtudaga kl. 11:00–19:00 og föstudaga og laugardaga kl. 11:00–20:00.',
+  season:'2026-11-27,2026-12-22'},
+ {name:'Marché du parvis (Jeudi)',lat:50.83052727792685,lon:4.3453046237276,
+  url:'https://belgianmarkt.be/fr/saint-gilles/marche-parvis-saint-gilles',
+  text:'Matar- og blómamarkaður með ferskvöru á virkum dögum.'},
+ {name:'Marché Peter Benoit',lat:50.89605149807514,lon:4.387625816868962,
+  url:'https://belgianmarkt.be/fr/neder-over-heembeek/marche-peter-benoit',
+  text:'Lítill hverfismarkaður með brauði, ávöxtum, grænmeti, býlisvörum og vefnaðarvöru.'},
+ {name:'Marché Werrie',lat:50.86822616074028,lon:4.334985686171507,
+  url:'https://belgianmarkt.be/fr/jette/marche-werrie-jette',
+  text:'Hverfismarkaður með matvæli. Nánari lýsing á vöruúrvali fannst ekki.'},
+ {name:"Marché chaussée d'Anvers",lat:50.864076,lon:4.357409,
+  url:'https://belgianmarkt.be/fr/bruxelles/marche-chaussee-anvers',
+  text:'Stór götumarkaður með ávöxtum, grænmeti, fiski, fatnaði og heimilisvörum.'},
+ {name:'Marché chasseurs ardennais',lat:50.849146988212084,lon:4.390514499674936,
+  url:'https://belgianmarkt.be/fr/schaerbeek/marche-chasseurs-ardennais',
+  text:'Matvælamarkaður þar sem fólk hittist gjarnan í fordrykk. Nánari lýsing á vöruúrvali fannst ekki.'}
+];
+function marketSummary(p){
+ const page=marketPages.find(m=>m.name===p.name&&m.lat===p.latitude&&m.lon===p.longitude);
+
+ const useHours=page?.hours&&((page.days&&page.days===p.marketDays?.join())||
+  (page.season&&page.season===p.range?.join()));
+ const weekdays=[...new Set(p.marketDays||[])].map(d=>marketWeekdays[d-1]);
+ const regular=useHours?page.hours:weekdays.length?
+  'Venjuleg markaðsdagskrá: '+weekdays.join(', ')+'. Sjá frávik hjá markaðinum.':'';
+ return {page,regular,summary:[regular,p.address].filter(Boolean).join(' · ')};
+}
+function marketSections(details,more,actions,p,culture){
+ const {page,regular,summary}=marketSummary(p);
+ const municipal=brusselsMarket(p);
+ const fallback=summary||p.description||'Opnunartími óstaðfestur.';
+ const record=node('p',fallback,'nearby-market-record');
+ const description=node('p',page?.text||'Staðfest lýsing fannst ekki.','nearby-market-description');
+ const status=node('p','Staðfest upplýsingasíða fannst ekki.','notice');
+ record.setAttribute('aria-live','polite');
+ details.append(description,record);
+ actions.prepend(status);
+ function showPage(url){
+  const link=cameraLink('Nánar um markaðinn ↗',url);
+  link.className='btn small';
+  status.replaceWith(link);
+ }
+ if(page)showPage(page.url);
+ else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,showPage,description});
+ let requested=false;
+ async function update(){
+  if(more.open&&!details.open)actions.prepend(record);
+  else details.append(record);
+  if(requested||!municipal||!(more.open||details.open))return;
+  requested=true;
+  const message=text=>{record.textContent=[fallback,text].filter(Boolean).join(' · ')};
+  message('Sæki færslu úr markaðsskrá Brussel…');
+  try{
+   const row=selectedMarket(await marketCatalogue(),p);
+   if(!row){message('Ekki tókst að staðfesta eina færslu fyrir þennan markað.');return}
+   record.textContent=marketText(row,p,regular,page?.warning);
+   if(!page&&description.isConnected)
+    description.textContent='Matvælamarkaður. Nánari lýsing á vöruúrvali fannst ekki.';
+  }catch{message('Markaðsskrá Brussel er ekki tiltæk núna.')}
+ }
+ details.addEventListener('toggle',update);
+ more.addEventListener('toggle',update);
+ update();
+}
+function marketText(row,p,regular,warning){
  const street=[row.street_source_fr,row.number_box_source].filter(Boolean).join(' ');
  const city=[row.postalcode_source,row.city_source_fr].filter(Boolean).join(' ');
  const address=[street,city].filter(Boolean).join(', ');
@@ -123,8 +209,8 @@ function marketText(row){
  const days=String(row.openingdays_fr||'').trim().toLowerCase().split(/\s*[,;/]\s*|\s+et\s+/)
   .map(day=>marketWeekdays[french.indexOf(day)]);
  const hours=/^((?:[01]\d|2[0-3]):[0-5]\d):00 - ((?:[01]\d|2[0-3]):[0-5]\d):00$/.exec(row.openinghours_fr);
- const schedule=days.every(Boolean)?'Venjulega '+days.join(', ')+(hours?' kl. '+hours[1]+'–'+hours[2]:'')+'.':'';
- return [row.name_fr||row.name_nl,address,schedule].filter(Boolean).join(' · ');
+ const schedule=days.every(Boolean)?'Venjulega '+[...new Set(days)].join(', ')+(hours?' kl. '+hours[1]+'–'+hours[2]:'')+'.':'';
+ return [schedule||regular,address||p.address,hours&&warning].filter(Boolean).join(' · ');
 }
 function eventSources(panel,saved=false){
  const toggle=panel.querySelector('summary'),title=toggle.nextElementSibling;
@@ -193,10 +279,9 @@ function eventSources(panel,saved=false){
 function reviewedLinks(p,events=false){
  if(events&&!p.subject){
   const links=[['Opinberir miðar ↗',p.tickets]];
-  if(!brusselsMarket(p)&&safe(p.source)&&safe(p.source)!==safe(p.tickets)){
+  if(p.kind!=='market'&&!brusselsMarket(p)&&safe(p.source)&&safe(p.source)!==safe(p.tickets)){
    const label=p.provider==='toulouse_events'?'Leit í viðburðaskrá Toulouse':
-    p.provider==='geoapify_markets'?'Markaður á OpenStreetMap':
-    p.kind==='market'?'Upplýsingar um markað':'Upplýsingar um viðburð';
+    'Upplýsingar um viðburð';
    links.unshift([label+' ↗',p.source]);
   }
   return links;
@@ -354,27 +439,13 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  function eventSections(card,details,overview,actions,p){
   card.classList.add('nearby-event-card');
   const cultureOnly=p.subject===true;
-  if(!cultureOnly)actions.eventBackground=entity=>culture?.eventBackground?.(entity,details);
-  const title=cultureOnly?'Menningarfróðleikur':p.kind==='market'?'Markaðsdagar':'Dagsetningar';
+  if(!cultureOnly&&p.kind!=='market')actions.eventBackground=entity=>culture?.eventBackground?.(entity,details);
+  const title=cultureOnly?'Menningarfróðleikur':p.kind==='market'?'Um markaðinn':'Dagsetningar';
   overview.append(node('span',title,'nearby-event-heading'));
   const more=node('details',null,'nearby-event-more');
   more.append(node('summary',cultureOnly?'Heimild':'Staður og tenglar'),actions);
   details.after(more);
-  if(!cultureOnly&&brusselsMarket(p)){
-   const record=node('p',null,'nearby-market-record');
-   record.setAttribute('aria-live','polite');
-   actions.prepend(record);
-   more.addEventListener('toggle',async()=>{
-    if(!more.open)return;
-    record.textContent='Sæki færslu úr markaðsskrá Brussel…';
-    try{
-     const row=selectedMarket(await marketCatalogue(),p);
-     record.textContent=row?marketText(row):'Ekki tókst að staðfesta eina færslu fyrir þennan markað.';
-    }catch{
-     record.textContent='Markaðsskrá Brussel er ekki tiltæk núna.';
-    }
-   });
-  }
+  if(!cultureOnly&&p.kind==='market')marketSections(details,more,actions,p,culture);
  }
  function resultShell(name){
   const card=node('article',null,'nearby-result'),details=node('details');
@@ -625,16 +696,14 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
     const days=Array.isArray(p.dates)&&p.dates.length?[...p.dates].sort():p.range;
     const eventKey=category==='events'&&source&&Array.isArray(days)&&days.length?
      JSON.stringify([source,p.name,days]):p.id;
-    const schedule=p.marketDays?.length?'Venjuleg markaðsdagskrá: '+p.marketDays.map(day=>marketWeekdays[day-1]).join(', ')+'. Sjá frávik hjá markaðinum.':
-     p.kind==='market'&&!p.range?'Sjá opnunardaga hjá markaðinum.':'';
-    addStar(card,category,eventKey,{name:p.name,description:[p.address,days?.join(p.dates?', ':' – '),schedule,category==='events'&&p.stale?'Eldri skráning.':''].filter(Boolean).join(' · '),
+    const schedule=p.kind==='market'?marketSummary(p).summary:'';
+    addStar(card,category,eventKey,{name:p.name,description:[p.kind==='market'?'':p.address,days?.join(p.dates?', ':' – '),schedule,category==='events'&&p.stale?'Eldri skráning.':''].filter(Boolean).join(' · '),
      latitude:p.latitude,longitude:p.longitude,source,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:trailReference});
     if(p.address&&category!=='events')body.append(node('p',p.address,'notice'));
     if(publicKind){
      const day=value=>value.split('-').reverse().join('.');
      if(p.dates)body.append(node('p',p.dates.map(day).join(', '),'notice'));
      if(p.range)body.append(node('p',p.range.map(day).join(' – '),'notice'));
-     if(schedule)body.append(node('p',schedule,'notice'));
      if(p.kind==='walking'&&p.lengthKm)body.append(node('p','Leiðarlengd: '+p.lengthKm.toLocaleString('is-IS')+' km.','notice'));
      if(p.stale)body.append(node('p','Eldri skráning. Ekki tókst að uppfæra hana.','notice'));
      if(p.kind==='webcam'&&p.listsLive)body.append(node('p','Veitan skráir lifandi spilara.','notice'));
@@ -647,7 +716,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
     appendActions(p,details,actions,publicKind,category==='events');body.append(actions);
     if(category==='events'){
      eventCredits.add(p);
-     if(p.address)actions.prepend(node('p',p.address,'notice'));
+     if(p.address&&p.kind!=='market')actions.prepend(node('p',p.address,'notice'));
      eventSections(card,details,overview,actions,p);
     }
     list.append(card);

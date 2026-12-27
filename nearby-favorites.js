@@ -90,7 +90,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
     if(p.original)details.append(node('strong','Á ensku'));
     if(p.license)link('Wikipedia · CC BY-SA',p.license);
    }
-   if(p.description)(camera?camera.body:details).append(node('p',p.description));
+   if(p.description&&!(events&&p.kind==='market'&&!p.subject))(camera?camera.body:details).append(node('p',p.description));
    function link(label,url){const href=safe(url);if(!href)return;const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}
    if(events)eventCredits?.add(p);
    if(!camera)for(const [label,href] of reviewedLinks(p,!!events))link(label,href);

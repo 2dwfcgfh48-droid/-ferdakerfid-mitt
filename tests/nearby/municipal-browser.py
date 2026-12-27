@@ -182,7 +182,9 @@ with sync_playwright() as pw:
                     expect(panel.locator('a[href*="opendata.brussels.be"]')).to_have_count(1)
                     record=card.locator('.nearby-market-record')
                     expect(record).to_be_visible()
-                    expect(record).to_have_text('Marché témoin · Rue Test 4 · Venjulega þriðjudaga, fimmtudaga kl. 08:00–13:00.')
+                    expect(record).to_have_text('Venjulega þriðjudaga, fimmtudaga kl. 08:00–13:00. · Rue Test 4')
+                    expect(card.locator('.nearby-market-description')).to_contain_text('vöruúrvali fannst ekki')
+                    expect(card.get_by_text('Staðfest upplýsingasíða fannst ekki.')).to_be_visible()
                     expect(card).to_contain_text('þriðjudaga, fimmtudaga')
                 else:
                     expect(root.get_by_text('ODbL',exact=True)).to_be_visible()

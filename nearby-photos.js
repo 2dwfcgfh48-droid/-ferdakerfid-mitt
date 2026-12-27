@@ -341,7 +341,7 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
      link.target='_blank';link.rel='noopener noreferrer';target.append(link);return link;
     };
     if(reference.entity)referenceTarget.eventBackground?.(reference.entity);
-    if(reference.article)add(reference.article,referenceTarget).className='btn small';
+    if(reference.article&&place.kind!=='market')add(reference.article,referenceTarget).className='btn small';
     for(const fact of reference.facts){
      const line=document.createElement('p');line.className='notice';add(fact,line);
      referenceTarget.before(line);
