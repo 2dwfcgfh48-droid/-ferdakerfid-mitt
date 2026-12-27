@@ -1,3 +1,13 @@
+### Viðburðir og markaðir, kóði 2847f98 á grunni 856cfcc
+
+Notandastaðfest á iPhone eftir PR #44 samkvæmt skilaboðum notanda. Tegundarmerkingar sjást og Marché chaussée d’Anvers opnast á réttri síðu. Nákvæmt útgáfunúmer tækis og dagsetning prófs ekki tilgreind. Þetta staðfestir ekki önnur Belgianmarkt-spjöld eða nýju breytingarnar.
+
+nearby-culture.js og nearby-photos.js nota staðfest auðkenni, heiti, stað og tegund. Íslensk tegundarlýsing fyrir markaðshöll eða flóamarkað, annars Wikidata-lýsing á íslensku eða merkt og afritanleg á ensku þegar tiltæk. Leitað einnig í vöruköflum Wikipedia. Söguleg setning um París í fyrstu keyrslu var útilokuð með þrengri síu. Engin sjálfvirk þýðing eða ályktun um dagskrá. Við margar P18-myndir eru allt að þrjár skoðaðar með kröfu um nákvæmt P180 og fyrri leyfispróf. nearby-discovery.js merkir tungumál og bætir við þremur sérsíðum. index.html uppfærir skyndiminnislykla. Óbreytt útlit og ferðagögn.
+
+[Chromium með lifandi Wikimedia](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52188098765) á eaee929 með einangruðu safni og föstum markaðsinntökum úr nearby-generated.json. Engin staðfesting á lifandi leit að dagskrá. Torvehallerne, Vanha Kauppahalli, Hakaniemen kauppahalli og Marché couvert des Enfants Rouges. Í hvorri sýn voru 4/4 með sjálfvirka tegundarlýsingu, 0/4 með sjálfvirka vörulýsingu og 4/4 með hlaðna mynd og tilvísun. Úrtak valið með Wikidata-auðkennum. Ekki mæling á aukningu frá fyrri útgáfu. Bein uppfletting úr staðbundnu Python fékk HTTP 403. Fyrsta prófunaruppsetning notaði ranga leitarmiðju, lagfært fyrir mælingu.
+
+Eftir mælingu voru vörulýsingar fyrir þrjá norrænu markaðina yfirfarnar á VisitCopenhagen og MyHelsinki. Þekja vörulýsinga með þeim er 3/4. python tests/nearby/coverage.py --pages staðfesti þessar þrjár færslur án nets í báðum sýnum. --live notar nú yfirförnu gögnin. Án viðfanga stóðust fjögur hermitilvik viðburða í báðum sýnum með miðum og dagsetningu, þar á meðal rangur samnefndur staður, vöntun og HTTP 429. Í Chromium stóðust reviewed.html 47 athuganir og photo-credit.html 20 með myndabresti, leyfum, rangri mynd og annarri mynd í röð. Engin ný staðfesting á iPhone.
+
 ### PR #44 tilbúið til samþykktar
 
 Yfirferð á `858f0a4` staðfestir að allar tíu skráðu upplýsingaslóðirnar passa við fyrri efnisyfirferð. Sjö vísa á Belgianmarkt. Leit í nearby-discovery.js og safn í nearby-favorites.js nota sama eventSections og marketSections. Heiti og hnit velja færslu og cameraLink setur page.url óbreytta í href. Fyrri Chromium-próf staðfestu href fyrir Sablon, Berchem-Sainte-Agathe og Evere í báðum sýnum. Engin endurkeyrsla eða ný beiðni til Belgianmarkt. Prófaður forritskóði er óbreyttur frá c69dbd1.

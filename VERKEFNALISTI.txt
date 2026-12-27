@@ -1,3 +1,5 @@
+Viðburðir og markaðir 2847f98 til yfirferðar. Notandi staðfesti tegundarmerkingar og rétta síðu Marché chaussée d’Anvers á iPhone eftir PR #44. Eftir stendur að finna staðfest vöruúrval Marché couvert des Enfants Rouges, bæta sjálfvirka vörulýsingu umfram tegund (0/4 sjálfvirkt, 3/4 með yfirförnum gögnum), mæla lifandi dagsetta viðburði og úrtak án Wikidata-auðkenna, sannreyna fleiri tvíræðar myndir á raunveitu og staðfesta nýtt efni á síma. Eldri óvissa um aðra Belgianmarkt-tengla, vöruúrval og lokunartíma helst. Sjá CODEX-STADA.md.
+
 PR #44, c69dbd1. Íslensk markaðstegund í leit og safni prófuð í Chromium, einnig með lifandi gögnum frá Brussel og Wikidata. Evere staðfest úr báðum sýnum. Tilbúið til samþykktar. Tíu slóðir og efni yfirfarin. Belgianmarkt hindraði beina opnun í prófvafra. Staðfesta síðar á iPhone úr leit og safni. Vöruúrval óstaðfest á þremur yfirförnum mörkuðum. Sjá CODEX-STADA.md.
 
 Eftir PR #32: samræmd fellispjöld svæðismyndavéla, svæðiskort og nafngreind leiðsagnarmörk í leit og safni til yfirferðar. Staðfest hnit myndavéla og nákvæmir aðkomustaðir vantar fyrir svæðisfærslurnar þrjár. Sjá CODEX-STADA.md.
