@@ -11,3 +11,5 @@
 - Uppfæra stutta stöðuskrá með kóðanum: commit, breyttar skrár, prófskipanir, niðurstöður, takmarkanir og næsta skref. Varðveita fyrri notandastaðfestingar með útgáfu, tæki, dagsetningu og umfangi. Segja frá óaðgengilegum heimildum; ekki giska.
 
 - Fylgja UI-HEIMILDIR-I-01 í GILDANDI-AKVARDANIR.txt: bakgrunnsupplýsingar um heimildir, leyfi og skráðar samþykktir undir litlu i í öllum núverandi/nýjum veitum. Skyldumerkingar og virkar samþykkisbeiðnir haldast sýnilegar. Birta hvert heimildaratriði einu sinni í virkri sýn. Sleppa ⓘ við skyldumerkingu nema það geymi aðrar nauðsynlegar upplýsingar.
+
+- Fylgja UI-SPJALD-FYRIRMYND-01 í GILDANDI-AKVARDANIR.txt fyrir sambærileg Uppgötva-spjöld: samþykkt Napólí-útlit PR #38 er föst fyrirmynd. Mynd vinstra megin heldur náttúrulegum hlutföllum og stærð; þéttir bláir kaflatitlar hægra megin, opinn texti í fullri breidd undir mynd. Heimfærsla annarra birtinga er skráð í UI-SPJALD-SAMRAEMING-01, ekki talin þegar framkvæmd.
