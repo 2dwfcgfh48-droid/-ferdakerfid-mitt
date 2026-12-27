@@ -179,10 +179,11 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  function addSkylinePreview(actions,details,name,source){
   const preview=skylinePreviews.get(source);
   if(!preview)return;
+  const caption='Forskoðun — opna lifandi mynd hjá Skyline ↗';
   const label='Skoða forskoðunarmynd',play=node('button',label,'btn small');play.type='button';
-  play.onclick=()=>openCamera({play,details,name,mediaLabel:label,
+  play.onclick=()=>openCamera({play,details,name,mediaLabel:caption,
    still:'https://embed.skylinewebcams.com/img/'+preview[0]+'.jpg',imageAlt:preview[1],imageLink:source,
-   footerItems:[cameraInfo('skyline')]});
+   footerItems:[cameraLink(caption,source),cameraInfo('skyline')]});
   actions.append(play);
  }
  function areaCameraActions(area,osmUrl,details){
@@ -364,7 +365,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   if(still||photoFrame)dialog.classList.add('nearby-image-dialog');
   dialog.setAttribute('aria-label',mediaLabel+' · '+name);
   const header=node('div',null,'nearby-camera-header'),title=node('strong',name);
-  const close=node('button','×','btn small');close.type='button';close.setAttribute('aria-label','Loka spilara');
+  const close=node('button','×','btn small');close.type='button';close.setAttribute('aria-label',imageLink?'Loka forskoðun':'Loka spilara');
   const resize=node('button','Stækka','btn small nearby-camera-resize');resize.type='button';
   resize.onclick=()=>{
    const expanded=dialog.classList.toggle('nearby-camera-expanded');
@@ -376,7 +377,6 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
    frame.className='nearby-camera-still';frame.alt=imageAlt;
    frame.onerror=()=>{
     const message=node('p',imageError);
-    if(imageLink)message.append(' ',cameraLink('Opna hjá SkylineWebcams ↗',imageLink));
     (imageLink?frame.parentElement:frame)?.replaceWith(message);
    };
    frame.src=still;
@@ -389,7 +389,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   }
   const stage=node('div',null,'nearby-camera-stage');
   if(imageLink){
-   const link=cameraLink('',imageLink);link.className='nearby-camera-linked-image';link.append(frame);stage.append(link);
+   const link=cameraLink('',imageLink);link.className='nearby-camera-linked-image';link.setAttribute('aria-label',mediaLabel+' · '+name);link.append(frame);stage.append(link);
   }else stage.append(frame);
   const footer=node('div',null,'nearby-camera-footer');footer.append(...footerItems);
   dialog.append(header,stage,footer);document.body.append(dialog);
