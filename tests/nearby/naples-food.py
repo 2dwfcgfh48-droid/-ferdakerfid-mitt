@@ -38,6 +38,7 @@ def measure(card, count):
       const open=[story,places].filter(d=>d.open);
       const near=(a,b)=>Math.abs(a-b)<1;
       if(open.length!==count || !img.naturalWidth || getComputedStyle(img).objectFit!=='contain' ||
+         Math.abs(image.top-rect.top)>1 || (!count&&!near(image.bottom,rect.bottom)) ||
          !near(image.left,rect.left) || image.right>copy.left || !near(copy.left,first.left) ||
          !near(last.left,story.open?rect.left:copy.left) || last.top<box(story).bottom-1 ||
          Math.abs(star.right-rect.right)>2 || star.top-rect.top>3 || star.width<44 ||
@@ -93,6 +94,7 @@ with sync_playwright() as pw:
         summary.click()
     for width,height in [(320,568),(852,393),(393,852)]:
         page.set_viewport_size(dict(width=width,height=height))
+        page.evaluate("()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())))")
         before = measure(item,2)
         item.locator('.nearby-food-detail p').first.evaluate("p=>p.textContent+=' Langur texti '.repeat(80)+'x'.repeat(150)")
         assert measure(item,2)==before
