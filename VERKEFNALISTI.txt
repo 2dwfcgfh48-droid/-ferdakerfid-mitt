@@ -3187,3 +3187,6 @@ Uppgötva · sex flokkar: gul vistuð stjarna efst til hægri, mynd við vinstri
 12.12.2026 — Uppgötva, áfangi í drögum: afstemming sex flokka og Windy-hnitaleit með stýrðu svari. Sjá UPPGOTVA-AFSTEMMING.md fyrir rekjanleika, óaðgengilegar frumheimildir, raunveitumörk og næsta verkpunkt. Lifandi ný Windy-tenging og birting bíða.
 
 Vefmyndavélar eftir #33 — til yfirferðar. Samræmd spjöld og hnappastærð í leit og safni; þrjár Skyline-forskoðanir og ein yfirfarin OSM-svæðistenging við myndaskoðara Pfälzerhütte. Ólokið: almenn gjaldfrjáls leit um fleiri OSM-svæði, YouTube-spilun, USGS-stök kyrrmynd og leyfi/aðgangur að ZenitMap, feratel, LiveCamCroatia, EarthCam og OpenWebcamDB. Ytri tenglar áfram tiltækir þar sem yfirfarnir. Nákvæm sönnun, skilmálar og næsta skilyrði hverrar veitu í lokakafla MYNDAVELAVEITUR.md. Kristján staðfesti spjöld #33 á iPhone en sá mun á hnappastærð.
+
+
+Skyline eftir #34 — Kristján staðfesti á iPhone að Skyline-forskoðun, Stækka/Minnka og X virka. Snerting á spilunarpílunni opnar síðu veitunnar. Nákvæm prófdagsetning, útgáfunúmer og vél voru ekki tilgreind. Staðfestingin á við fyrri birtingu, fyrir textabreytinguna. Ekki endurtaka þessi próf. Ytri spilun er skráð takmörkun samkvæmt skilmálum Skyline. Sjá MYNDAVELAVEITUR.md.
