@@ -426,7 +426,7 @@ function mount({host,addStar,eventSections}){
  }
  function prose(row){
   const text=node('p',row.text);text.lang=row.original?'en':'is';
-  const credit=sourceCredit(row.source,row.anchor,row.translated,row.sources);
+  const credit=row.entityCredit||sourceCredit(row.source,row.anchor,row.translated,row.sources);
   const scope=row.regionalName?[node('p','Svæðisfróðleikur · '+row.regionalName,'notice')]:[];
   if(!row.original)return [...scope,text,credit];
   const block=node('div',null,'nearby-culture-original');
@@ -1189,12 +1189,13 @@ function mount({host,addStar,eventSections}){
    const value=entity.descriptions?.[lang]?.value?.trim();
    if(!fallback&&(!value||value.length>245||value.length<12||
       (market&&value.toLowerCase().includes(market.name.toLowerCase()))))continue;
-   const text=node('span',fallback||value);
-   text.lang=fallback?'is':lang;
-   const credit=link('Wikidata ↗','https://www.wikidata.org/wiki/'+entity.id);
-   short.replaceChildren();
-   if(text.lang==='en')short.append(node('strong','Á ensku '));
-   short.append(text,' · ',credit);
+   const entityCredit=link('Wikidata ↗','https://www.wikidata.org/wiki/'+entity.id);
+   const content=node('div',null,'nearby-event-background');
+   content.append(...prose({text:fallback||value,original:!fallback&&lang==='en',entityCredit}));
+   if(market){
+    short.replaceWith(content);
+    market.description=content;
+   }else short.replaceChildren(content);
    if(!market)details.append(short);
    break;
   }

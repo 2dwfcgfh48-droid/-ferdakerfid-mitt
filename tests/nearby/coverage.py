@@ -8,34 +8,36 @@ data=json.loads((root/'nearby-generated.json').read_text())
 records={r['name']:r for batch in data['batches'].values() for r in batch if r['kind']=='market' and r.get('wikidata')}
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
-    page=browser.new_page(viewport=dict(width=393,height=852))
-    page.route('https://fixture.invalid/',lambda r:r.fulfill(content_type='text/html',body='<button id="open">Open</button><section id="panel"></section>'))
-    page.on('response',lambda r:print('HTTP',r.status,r.url[:75]) if r.status>=400 else None)
-    page.on('pageerror',lambda e:print('ERROR',e))
-    page.goto('https://fixture.invalid/')
-    page.add_style_tag(path=root/'nearby-discovery.css')
-    for s in ['culture','photos','favorites','discovery']:
-        page.add_script_tag(path=root/f'nearby-{s}.js')
     rows=[records[n] for n in ['Torvehallerne','Vanha Kauppahalli','Marché couvert des Enfants Rouges','Hakaniemen kauppahalli']]
-    page.evaluate("""rows=>{
-      window.NearbyReviewed={isDay:Boolean,today:()=>'2026-12-10',search:async()=>({results:rows})};
-      const saved=new Map(),stop={id:'be',name:'Brussel',latitude:50.85,longitude:4.356,country_code:'BE'};
-      NearbyDiscovery.mount({button:document.querySelector('#open'),host:document.querySelector('#panel'),
-        context:()=>({owner:'test',tripId:'test',stopId:'be',stops:[stop]}),showPoints(){},clearPoints(){},
-        store:{list:async()=>[...saved.values()],set:async(t,r)=>saved.set(r.item_key,r)}});
-    }""",rows)
-    page.locator('#open').click()
-    page.locator('[data-nearby-category=events]').click()
-    for view in ['#panel','.nearby-saved']:
-        cards=page.locator(view+' .nearby-event-card')
-        cards.first.wait_for()
-        assert cards.count()==len(rows)
-        for card in cards.all():
-            card.locator('.nearby-result-overview').click()
-        page.wait_for_timeout(26000)
-        for card in cards.all():
-            photo=card.locator('img.nearby-place-photo').count()
-            if photo: assert card.locator('.nearby-photo-credit').count()
-            print('RESULT',view,photo,card.inner_text().replace('\n',' ')[:220],flush=True)
-            if view=='#panel':card.locator('.nearby-star').click()
-        if view=='#panel':page.locator('#open + button').click()
+    for row in rows:
+        page=browser.new_page(viewport=dict(width=393,height=852))
+        page.route('https://fixture.invalid/',lambda r:r.fulfill(content_type='text/html',body='<button id="open">Open</button><section id="panel"></section>'))
+        page.on('response',lambda r:print('HTTP',r.status,r.url[:75]) if r.status>=400 else None)
+        page.on('pageerror',lambda e:print('ERROR',e))
+        page.goto('https://fixture.invalid/')
+        page.add_style_tag(path=root/'nearby-discovery.css')
+        for s in ['culture','photos','favorites','discovery']:
+            page.add_script_tag(path=root/f'nearby-{s}.js')
+        page.evaluate("""rows=>{
+          window.NearbyReviewed={isDay:Boolean,today:()=>'2026-12-10',search:async()=>({results:rows})};
+          const saved=new Map(),stop={...rows[0],id:'sample',country_code:rows[0].country};
+          NearbyDiscovery.mount({button:document.querySelector('#open'),host:document.querySelector('#panel'),
+            context:()=>({owner:'test',tripId:'test',stopId:'sample',stops:[stop]}),showPoints(){},clearPoints(){},
+            store:{list:async()=>[...saved.values()],set:async(t,r)=>saved.set(r.item_key,r)}});
+        }""",[row])
+        page.locator('#open').click()
+        page.locator('[data-nearby-category=events]').click()
+        for view in ['#panel','.nearby-saved']:
+            cards=page.locator(view+' .nearby-event-card')
+            cards.first.wait_for()
+            assert cards.count()==1
+            for card in cards.all():
+                card.locator('.nearby-result-overview').click()
+            page.wait_for_timeout(10000)
+            for card in cards.all():
+                photo=card.locator('img.nearby-place-photo').count()
+                if photo: assert card.locator('.nearby-photo-credit').count()
+                print('RESULT',view,photo,card.inner_text().replace('\n',' ')[:220],flush=True)
+                if view=='#panel':card.locator('.nearby-star').click()
+            if view=='#panel':page.locator('#open + button').click()
+        page.close()

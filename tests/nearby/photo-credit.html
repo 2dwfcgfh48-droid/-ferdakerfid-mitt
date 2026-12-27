@@ -149,6 +149,12 @@
   recipe.scrollIntoView();
   for(let i=0;i<100&&!recipe.querySelector('img');i++)await new Promise(r=>setTimeout(r,25));
   check(recipe.querySelector('.nearby-photo-credit')?.textContent.includes(name),'A verified recipe subject uses a photo depicting the recipe itself');
+  const several={...marketSubject,claims:{...marketSubject.claims,P18:[...claim('Other.png'),...claim('Fixture.png')]}};
+  const listing={...market,wikidata:marketSubject.id,knowledgeCategory:'events'};
+  depiction=marketSubject.id;
+  check((await photoCard(listing,true,several)).querySelector('img'),'Confirmed second image');
+  depiction=city.id;
+  check(!(await photoCard(listing,false,several)).querySelector('img'),'Multiple claims require the exact depiction');
   const before=host.querySelectorAll('.nearby-photo-status').length;
   window.Image=function(){
    const image=document.createElement('img');
