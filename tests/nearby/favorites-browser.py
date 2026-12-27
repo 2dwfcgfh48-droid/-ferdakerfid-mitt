@@ -243,6 +243,7 @@ with sync_playwright() as pw:
     def claim(v):
         return [{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':v}}}]
     entity={'id':'Q40','type':'item','labels':{'is':{'value':title}},'claims':{
+        'P31':claim({'id':'Q1656682'}),
         'P625':claim({'latitude':60,'longitude':10,'globe':'http://www.wikidata.org/entity/Q2'}),
         'P18':claim('Fixture.png')}}
     layout.route('https://www.wikidata.org/wiki/Special:EntityData/Q40.json',
@@ -280,7 +281,7 @@ with sync_playwright() as pw:
     layout.route('https://commons.wikimedia.org/w/api.php*',commons)
     layout.route(thumb,lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#287c89"/><path d="M15 75 65 20 100 60 125 40 160 75" fill="#b8e2d3"/><text x="80" y="85" text-anchor="middle" font-size="12" fill="white">Tilbúin mynd</text></svg>'))
     layout.route(thumb.replace('Fixture.png','Other.png'),lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40"><rect width="60" height="40" fill="navy"/></svg>'))
-    layout.evaluate("t=>{let n=0;NearbyReviewed.search=async()=>({page:{offset:n?20:0,has_more:!n,next_offset:n?null:20,capped:false},results:n++?[{id:'later',name:t,kind:'event',latitude:60,longitude:10,wikidata:'Q41'},{id:'layout',name:t,latitude:60,longitude:10}]:[{id:'layout',name:t,kind:'event',latitude:60,longitude:10,wikidata:'Q40'},{id:'plain',name:t+' II',kind:'event',latitude:60,longitude:10}]})}",title)
+    layout.evaluate("t=>{let n=0;NearbyReviewed.search=async()=>({page:{offset:n?20:0,has_more:!n,next_offset:n?null:20,capped:false},results:n++?[{id:'later',name:t,kind:'event',latitude:60,longitude:10,wikidata:'Q41'},{id:'layout',name:t,latitude:60,longitude:10}]:[{id:'layout',name:t,kind:'event',dates:['2026-12-05'],latitude:60,longitude:10,wikidata:'Q40'},{id:'plain',name:t+' II',kind:'event',latitude:60,longitude:10}]})}",title)
     later={**entity,'id':'Q41','labels':{'is':{'value':title}}}
     later['claims']={**entity['claims'],'P18':claim('Other.png')}
     layout.route('https://www.wikidata.org/wiki/Special:EntityData/Q41.json',lambda r:r.fulfill(json={'entities':{'Q41':later}}))
@@ -327,16 +328,50 @@ with sync_playwright() as pw:
         expect(sources.get_by_text('Mynd: Prufuhöfundur',exact=False)).to_be_visible()
         expect(sources.locator('a[href="'+license+'"]')).to_be_visible()
         expect(sources.locator('a[href="'+source+'"]').first).to_be_visible()
-        expect(sources.get_by_text('skorin að ramma',exact=False)).to_be_visible()
+        expect(sources.get_by_text('skorin að ramma',exact=False)).to_have_count(0)
         for expanded in (True,False):
             if not expanded:credit.click()
             box,pic=card.bounding_box(),image.bounding_box()
             assert abs(pic['x']-box['x'])<=1 and abs(pic['y']-box['y'])<=1
-            assert abs(pic['height']-box['height'])<=2 and pic['width']>=80
-            assert image.evaluate("e=>getComputedStyle(e).objectFit")=='cover'
+            assert abs(pic['height']-card.locator('.nearby-result-overview').bounding_box()['height'])<=2 and pic['width']>=80
+            assert image.evaluate("e=>getComputedStyle(e).objectFit")=='contain'
         if width==393 and os.environ.get('NEARBY_CARD_SCREENSHOT'):
             layout.locator('.nearby-results').screenshot(path=os.environ['NEARBY_CARD_SCREENSHOT'])
     layout.set_viewport_size({'width':393,'height':852})
+    # Keep the same image geometry when either section expands, including saved cards.
+    def event_layout(item):
+        expect(item.locator('img')).to_be_visible()
+        for w,h in [(320,568),(393,852),(852,393)]:
+            layout.set_viewport_size({'width':w,'height':h})
+            for scale in (100,150):
+                layout.evaluate("s=>document.documentElement.style.fontSize=s+'%'",scale)
+                layout.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+                item.evaluate("""c=>{
+                  const [a,b]=c.querySelectorAll(':scope > details');
+                  const img=c.querySelector('img'), box=e=>e.getBoundingClientRect();
+                  const height=box(img).height;
+                  for(const [one,two] of [[true,false],[true,true],[false,true],[false,false]]){
+                    a.open=one;b.open=two;
+                    const pic=box(img),next=box(b.querySelector('summary'));
+                    if(getComputedStyle(img).objectFit!=='contain'||Math.abs(pic.height-height)>1||
+                       c.scrollWidth>c.clientWidth+1||one&&(
+                         box(a.children[1]).top<pic.bottom-1||next.top<box(a).bottom-1||
+                         Math.abs(next.left-box(c).left)>20)||!one&&next.left<pic.right||
+                       two&&box(b.children[1]).top<pic.bottom-1)throw Error('event layout '+JSON.stringify([pic,next,box(c),c.scrollWidth]));
+                  }
+                }""")
+        layout.evaluate("document.documentElement.style.fontSize=''")
+        layout.set_viewport_size({'width':393,'height':852})
+    event_layout(card)
+    card.locator('.nearby-star').click()
+    outer(layout).click()
+    saved=collection(layout).locator('article').filter(has_text=title).first
+    event_layout(saved)
+    saved.locator('.nearby-event-more summary').click()
+    expect(saved.locator('a[href*="google.com/maps/dir"]')).to_be_visible()
+    saved.get_by_text('Sýna á korti').click()
+    assert layout.evaluate('focusedPoint')==[10,60]
+    card.locator('.nearby-star').click()
     expect(sources.locator('li')).to_have_count(1)
     if os.environ.get('NEARBY_CARD_SCREENSHOT'):
         bar.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('myndheimildir-stika.png'))
@@ -494,7 +529,7 @@ with sync_playwright() as pw:
         for width in (320,393,1024):
             layout.set_viewport_size({'width':width,'height':852})
             box=hall.bounding_box();pic=hall.locator('img').bounding_box()
-            assert abs(pic['x']-box['x'])<=2 and abs(pic['height']-box['height'])<=2
+            assert abs(pic['x']-box['x'])<=2 and abs(pic['height']-(hall.locator('.nearby-result-overview').bounding_box() if cat=='events' else box)['height'])<=2
         if star.get_attribute('aria-pressed')=='true':star.click()
         star.click();expect(star).to_have_css('color','rgb(255, 220, 66)')
         star.click();expect(star).to_have_text('☆')

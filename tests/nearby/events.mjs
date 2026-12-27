@@ -1,0 +1,28 @@
+// Synthetic public catalogues. The live adapter is disabled (no centre).
+import assert from 'node:assert/strict';
+globalThis.window = {};
+globalThis.document = {currentScript:{src:'https://fixture.invalid/nearby-reviewed.js'},querySelector:()=>null};
+await import('../../nearby-reviewed.js');
+const {search,today}=window.NearbyReviewed;
+const day=today();
+const market={kind:'market',country:'FR',id:'market',name:'Marché Test',latitude:48.85,
+  longitude:2.35,source:'https://www.paris.fr/lieux/test',validUntil:day,
+  marketDays:[7],start:'2027-03-28',end:'2027-04-03'};
+const event={...market,id:'match',kind:'event',name:'Fótboltaleikur',source:'https://www.paris.fr/evenements/match',
+  dates:['2027-03-27','2027-03-28','2027-03-28'],tickets:'https://www.billetterie-parismusees.paris.fr/test'};
+const rows=[market,event,{...market,id:'expired',name:'Old',source:'https://www.paris.fr/old',validUntil:'2000-01-01'}];
+const generated=[{...event,id:'duplicate',provider:'paris_events',dates:['2027-03-28','2027-03-29'],tickets:null},
+  {...market,id:'other',provider:'geoapify_markets',source:'https://www.openstreetmap.org/node/42',start:null,end:null}];
+globalThis.fetch=async url=>Response.json({version:1,reviewedOn:day,items:url.pathname.includes('generated')?generated:rows});
+const query={category:'events',subtype:'all',country:'FR',radiusKm:1,distanceTo:()=>100,
+  start:'2027-03-28',end:'2027-03-29'};
+const {results,expired}=await search(query);
+assert.ok(expired);
+assert.equal(results.length,2);
+const match=results.find(r=>r.kind==='event');
+assert.deepEqual(match.dates,['2027-03-28','2027-03-29']);
+assert.equal(match.tickets,event.tickets);
+for(const changes of [{start:'2027-03-29',end:'2027-04-04'},{start:'2027-04-04',end:'2027-04-11'},{country:'BE'},{distanceTo:()=>1001}]){
+  assert.deepEqual((await search({...query,subtype:'market',...changes})).results,[]);
+}
+console.log('PASS event dates, official link, expiry, market overlap, duplicates, country and radius');
