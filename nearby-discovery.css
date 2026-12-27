@@ -181,11 +181,12 @@
  display:block;position:relative;box-sizing:border-box;padding:.25rem 0;overflow-wrap:anywhere;
 }
 .nearby-naples-food:has(>.nearby-food-picture){
- --thumb:min(38%,200px);--indent:calc(var(--thumb) + .5rem);
+ --thumb:min(37%,200px);--indent:calc(var(--thumb) + .5rem);
 }
 .nearby-food-item.nearby-naples-food>.nearby-food-picture{
  position:absolute;inset:0 auto auto 0;width:var(--thumb);max-width:none;
  height:var(--naples-height,78px);background:var(--panel2);
+ background:color-mix(in srgb,var(--line) 55%,var(--panel2));
  border-radius:0;
 }
 .nearby-naples-food>.nearby-food-picture img.nearby-place-photo{
