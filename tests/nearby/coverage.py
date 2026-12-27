@@ -1,6 +1,7 @@
 """Opt-in public Wikimedia sample. Stored coordinates are test inputs, not current listings."""
 import json, sys
 live="--live" in sys.argv
+reviewed="--pages" in sys.argv
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -10,7 +11,8 @@ records={r['name']:r for batch in data['batches'].values() for r in batch if r['
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
     rows=[records[n] for n in ['Torvehallerne','Vanha Kauppahalli','Marché couvert des Enfants Rouges','Hakaniemen kauppahalli']]
-    if not live:
+    if reviewed:rows.pop(2)
+    if not live and not reviewed:
         rows=[dict(id=case,name='Same name',wikidata='Q123',latitude=48.85,longitude=2.35,
                    country='FR',kind='event',dates=['2026-12-10'],tickets='https://example.org/tickets')
               for case in ['match','other','empty','quota']]
@@ -23,7 +25,8 @@ with sync_playwright() as pw:
         page.add_style_tag(path=root/'nearby-discovery.css')
         for s in ['culture','photos','favorites','discovery']:
             page.add_script_tag(path=root/f'nearby-{s}.js')
-        if not live:
+        if reviewed:page.route("https://**/*",lambda route:route.abort())
+        elif not live:
             page.context.route('https://**/*',lambda route:route.abort())
             page.evaluate('''scenario=>{
               const claim=value=>[{mainsnak:{snaktype:'value',datavalue:{value}}}];
@@ -53,7 +56,15 @@ with sync_playwright() as pw:
                 card.locator('.nearby-result-overview').click()
             page.wait_for_timeout(10000 if live else 1200)
             for card in cards.all():
-                if not live:
+                if reviewed:
+                    card.locator('.nearby-event-more summary').click()
+                    link=card.locator('a').filter(has_text='Nánar um markaðinn')
+                    expected={'Torvehallerne':('torvehallerne-gdk545401','ensku','grænmeti'),
+                              'Vanha Kauppahalli':('vanha-kauppahalli/','finnsku','skelfiski'),
+                              'Hakaniemen kauppahalli':('hakaniemi-market-hall/?lng=en-GB','ensku','blóm')}
+                    path,lang,goods=expected[row['name']]
+                    assert link.get_attribute('href').endswith(path) and lang in link.inner_text() and goods in card.inner_text()
+                elif not live:
                     assert ('Festival featuring' in card.inner_text())==(row['id']=='match')
                     if row['id']=='match':assert 'Á ensku' in card.inner_text()
                     assert ('10.12.2026' if view=='#panel' else '2026-12-10') in card.inner_text()

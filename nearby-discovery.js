@@ -118,6 +118,15 @@ function selectedMarket(rows,p){
 }
 // Reviewed landing pages. Never identify a market by its (often shared) name alone.
 const marketPages=[
+ {name:'Torvehallerne',lat:55.68387910605614,lon:12.569566233583721,type:'Markaðshöll',lang:'en',
+  url:'https://www.visitcopenhagen.com/copenhagen/planning/torvehallerne-gdk545401',
+  text:'Í markaðshöllinni fást ferskt grænmeti, sælkeravörur og eldhúsáhöld. Litlir veitingastaðir bjóða rétti frá ýmsum löndum.'},
+ {name:'Vanha Kauppahalli',lat:60.166161462627265,lon:24.95278094000873,type:'Markaðshöll',lang:'fi',
+  url:'https://www.myhelsinki.fi/fi/places/vanha-kauppahalli/',
+  text:'Matarmarkaður innandyra með ostum, fiski, skelfiski, kjöti, ávöxtum, kryddi og kaffi.'},
+ {name:'Hakaniemen kauppahalli',lat:60.18004645473915,lon:24.95137608416306,type:'Markaðshöll',lang:'en',
+  url:'https://www.myhelsinki.fi/places/hakaniemi-market-hall/?lng=en-GB',
+  text:'Á tveimur hæðum fást meðal annars matvörur, blóm, skartgripir og vefnaðarvara. Kaffihús og veitingastaðir bjóða bakkelsi og hádegisverð.'},
  {name:'Marché Gourmet',lat:50.84126727427724,lon:4.354730595988883,type:'Sælkeramarkaður',
   url:'https://belgianmarkt.be/fr/bruxelles/marche-gourmet-sablon',
   text:'Sælkeramarkaður með smökkun. Þar fást ávextir, grænmeti, mjólkurvörur, brauð og sjávarfang.'},
@@ -205,13 +214,13 @@ function marketSections(details,more,actions,p,culture){
  details.append(description,record);
  actions.prepend(status);
  function showPage(url,lang){
-  const language=lang==='is'?'íslensku':lang==='en'?'ensku':'frönsku';
+  const language=lang==='fi'?'finnsku':lang==='is'?'íslensku':lang==='en'?'ensku':'frönsku';
   const link=cameraLink('Nánar um markaðinn ↗',url);
   link.className='btn small';
   link.append(node('span',' · Á '+language));
   status.replaceWith(link);
  }
- if(page)showPage(page.url,page.url.includes('/en/')?'en':'fr');
+ if(page)showPage(page.url,page.lang||(page.url.includes('/en/')?'en':'fr'));
  else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,showPage,description,
   classify:source=>actions.marketType(marketType(p,page,source))});
  let requested=false;
