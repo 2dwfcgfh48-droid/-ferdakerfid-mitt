@@ -1,3 +1,15 @@
+### Markaðsspjöld í leit og safni
+
+Kóðabreyting `9e3438ff8d138d4269504677f780ea8d4d99df03` byggir á PR #43 (`9c78dc9`). Óbirt. Beiðni notanda um sameinaða dagskrá, lýsingu og sérstaka upplýsingasíðu gildir ásamt UI-HEIMILDIR-I-01. Áður endurtók nearby-discovery.js heiti og vikudaga þegar borgarfærsla opnaðist. Nú er ein dagskrárlína með heimilisfangi í opnum kafla. nearby-favorites.js notar sömu birtingu. ⓘ, kort, leiðsögn, stjörnur og dagasíun halda fyrri virkni í kóða. Engin breyting á vistuðum gögnum. index.html uppfærir skyndiminnislykla fjögurra skráa.
+
+Tíu síður staðfestar með efnislestri og samanburði slóða. Belgianmarkt fyrir Sablon, Berchem-Sainte-Agathe, Parvis de Saint-Gilles, Peter Benoit, Werrie, chaussée d’Anvers og Chasseurs Ardennais. Evere fyrir markaðinn við kirkjugarðinn. Parísarborg fyrir Bastille (venjulegur fimmtudagur til 13:30, áramótafrávik á síðunni), Paris je t’aime fyrir vöruúrval. Tuomaan Markkinat fyrir tímabilið 27.11.–22.12.2026. Nákvæmar slóðir eru í marketPages. Í Berchem segir borgarskrá 18:00 og sérsíða 19:00. Viðvörun fylgir. Vörutegundir óstaðfestar þar, á Werrie og Chasseurs Ardennais.
+
+Sjálfvirk leið í nearby-photos.js og nearby-culture.js notar eldri samsvörun á nafni, hnitum og tegund og staðfestir Wikidata-auðkenni greinar. Íslenska fyrst, síðan merktur enskur úrdráttur með útgáfu og leyfi. Sama hámark sex sjálfvirkra auðkennisleita á lista án Q-auðkennis. Ekki tryggð lýsing eða sérsíða fyrir hvern markað. Enginn almennur listi eða kort sett fram sem sérsíða.
+
+Prófað í V8 með new Function á fjórum JS skrám og innfelldri prófskrift reviewed.html. Einangraður DOM-hermir keyrði eventSections fyrir leitar- og safngögn á tíu mörkuðum, rauntexta úr ensku Borough Market greininni með hermdu greinarsvari og óþekktum markaði. Athugað að tengill og heiti birtist einu sinni, að þrjár Brussel-færslur haldi réttum vikudegi og stað, og að tvítekið svar og veituviðvörun sýni varatexta. Þetta prófaði hvorki vistun í vafra né lifandi Wikidata-keðju.
+
+Ókeyrt vegna ræsingarbilunar skýjatölvu (502). Keyra þarf tests/nearby/reviewed.html, python3 tests/nearby/brussels-records.py með opinberri JSON-skrá sem viðfangi og tests/nearby/municipal-browser.py í Chromium. Staðfesta opnun síðna úr báðum sýnum, vistun, kort og símaútlit. Fyrri iPhone-staðfesting á 25 mörkuðum í Brussel á b964ee1 stendur óbreytt. Engin ný notandastaðfesting. Afturköllun með því að bakfæra PR í heild.
+
 ### Fellispjöld og kort fyrir svæðismyndavélar
 
 Uppgötva og Geymt til seinna nota sama svæðisspjald. Það notar sömu HTML-uppbyggingu, fellihnapp, aðskilda stjörnu, hnappastíla og röð aðgerða og hefðbundnar myndavélarniðurstöður. Kīlauea heldur 24 klst. tímarunu og ytri valkostum. Á eldri vistuðum svæðisfærslum dugar fyrirliggjandi auðkenni; gögn eru ekki endurskrifuð.
