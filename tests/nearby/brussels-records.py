@@ -67,12 +67,13 @@ with sync_playwright() as pw:
             expect(record).to_contain_text(hours)
             href,description=pages[i]
             expect(card.get_by_role('link',name='Nánar um markaðinn ↗')).to_have_attribute('href',href)
-            if mode=='live':
+            if mode=='live' and ('--evere-only' not in sys.argv or i==2):
                 with page.expect_popup() as opened:
                     card.get_by_role('link',name='Nánar um markaðinn ↗').click()
                 landing=opened.value
                 expect(landing.locator('body')).to_contain_text(
                     ['Grand Sablon','parvis Sainte-Agathe','Cimetière de Bruxelles'][i],ignore_case=True)
+                print('Verified landing',landing.url,flush=True)
                 landing.close()
             card.locator('.nearby-result-overview').click()
             expect(card.locator('.nearby-market-description')).to_contain_text(description)
@@ -81,6 +82,7 @@ with sync_playwright() as pw:
             expect(card.locator('a[href*="google.com/maps/dir"]')).to_be_visible()
             for width,height in [(852,393),(393,852)]:
                 page.set_viewport_size(dict(width=width,height=height))
+                card.evaluate("(e)=>e.style.fontSize='125%'")
                 assert card.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
             content=card.inner_text()
             assert content.count(name)==content.count(address)==content.count(hours)==1

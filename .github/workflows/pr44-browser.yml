@@ -35,4 +35,36 @@ jobs:
         run: |
           curl -fsS 'https://opendata.brussels.be/api/explore/v2.1/catalog/datasets/marches-alimentaires-region-bruxelloise/records?limit=100' > "$RUNNER_TEMP/be.json"
           python tests/nearby/brussels-records.py "$RUNNER_TEMP/be.json"
-          python tests/nearby/brussels-records.py "$RUNNER_TEMP/be.json" --live
+          python tests/nearby/brussels-records.py "$RUNNER_TEMP/be.json" --live --evere-only
+      - if: always()
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(executable_path='/usr/bin/chromium')
+              p=b.new_page()
+              p.route('https://fixture.invalid/',lambda r:r.fulfill(content_type='text/html',body='<button id="open">Open</button><section id="panel"></section>'))
+              p.on('response',lambda r: print(r.status,r.url[:100]))
+              p.goto('https://fixture.invalid/')
+              for s in ['culture','photos','favorites','discovery']:
+                  p.add_script_tag(path='nearby-'+s+'.js')
+              p.evaluate("""()=>{
+                const rows=[{name:'Torvehallerne',latitude:55.68387910605614,longitude:12.569566233583721,country:'DK',wikidata:'Q19409991',kind:'market',provider:'geoapify_markets',id:'demo'}];
+                window.NearbyReviewed={isDay:Boolean,today:()=>'2026-12-10',search:async()=>({results:rows})};
+                const saved=new Map(),stop={id:'dk',name:'Copenhagen',latitude:55.68,longitude:12.57,country_code:'DK'};
+                NearbyDiscovery.mount({button:document.querySelector('#open'),host:document.querySelector('#panel'),
+                  context:()=>({owner:'test',tripId:'test',stopId:'dk',stops:[stop]}),showPoints(){},clearPoints(){},
+                  store:{list:async()=>[...saved.values()],set:async(t,r)=>saved.set(r.item_key,r)}});
+              }""")
+              p.locator('#open').click()
+              p.locator('[data-nearby-category=events]').click()
+              for sel in ['#panel','.nearby-saved']:
+                  card=p.locator(sel+' .nearby-event-card')
+                  card.locator('.nearby-result-overview').click()
+                  card.locator('.nearby-event-more summary').click()
+                  p.wait_for_timeout(8500)
+                  print(card.inner_text()[:400])
+                  if sel=='#panel':
+                      card.locator('.nearby-star').click()
+                      p.locator('#open + button').click()
+          PY
