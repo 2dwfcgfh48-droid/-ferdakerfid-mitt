@@ -3190,3 +3190,6 @@ Vefmyndavélar eftir #33 — til yfirferðar. Samræmd spjöld og hnappastærð 
 
 
 Skyline eftir #34 — Kristján staðfesti á iPhone að Skyline-forskoðun, Stækka/Minnka og X virka. Snerting á spilunarpílunni opnar síðu veitunnar. Nákvæm prófdagsetning, útgáfunúmer og vél voru ekki tilgreind. Staðfestingin á við fyrri birtingu, fyrir textabreytinguna. Ekki endurtaka þessi próf. Ytri spilun er skráð takmörkun samkvæmt skilmálum Skyline. Sjá MYNDAVELAVEITUR.md.
+
+
+Vefmyndavélar · PR #35 · lokalota til yfirferðar, óbirt. Skyline lokið með skyldutengdri forskoðun og ytri spilun. YouTube og stök USGS-mynd afgreidd með ytri opnun. Eldri ólokin atriði um veitur hér að ofan víkja fyrir lokatöflu og einum aðgangslista í MYNDAVELAVEITUR.md. Breytt flæði og afmörkuð próf skráð í CODEX-STADA.md. Fyrri staðfestingar standa. Nýjar breytingar óstaðfestar á raun-iPhone. 0 kr. viðbót. Bíður yfirferðar og samþykkis.
