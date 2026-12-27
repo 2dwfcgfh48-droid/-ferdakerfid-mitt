@@ -1,3 +1,7 @@
+### PR #44 tilbúið til samþykktar
+
+Yfirferð á `858f0a4` staðfestir að allar tíu skráðu upplýsingaslóðirnar passa við fyrri efnisyfirferð. Sjö vísa á Belgianmarkt. Leit í nearby-discovery.js og safn í nearby-favorites.js nota sama eventSections og marketSections. Heiti og hnit velja færslu og cameraLink setur page.url óbreytta í href. Fyrri Chromium-próf staðfestu href fyrir Sablon, Berchem-Sainte-Agathe og Evere í báðum sýnum. Engin endurkeyrsla eða ný beiðni til Belgianmarkt. Prófaður forritskóði er óbreyttur frá c69dbd1.
+
 ### Tegund undir markaðsheiti og vafrapróf PR #44
 
 Kóði `c69dbd10fad541a6c9a4aba0ba1d463883fdac2a`. nearby-discovery.js setur íslenska tegund fremst í upplýsingalínuna í leit og safni. Yfirfarnar færslur, matvælaflokkur Brussel og staðfestar Wikidata-tegundir í nearby-photos.js (Q2080521 og Q385870) hafa forgang. nearby-culture.js les einnig beina skilgreiningu í staðfestri grein við opnun. Óþekkt tegund helst „Markaður“. Nafnið eitt dugar ekki. index.html uppfærir útgáfulykla. Fyrsta vafrapróf fann að node var utan gildissviðs marketSections. Lagfært í aac3da1 og endurprófað.
@@ -7,7 +11,7 @@ Kóði `c69dbd10fad541a6c9a4aba0ba1d463883fdac2a`. nearby-discovery.js setur ís
 - tests/nearby/reviewed.html gaf PASS 47, þar á meðal „Bændamarkaður“ úr hermdri grein. python tests/nearby/municipal-browser.py stóðst í öllum fimm tilvikum með korti, leiðsögn, ⓘ og vistun.
 - python tests/nearby/brussels-records.py með JSON úr borgarskrá stóðst fyrir skráð gögn, tvíræðni og kvótavillu. Með --live --evere-only stóðust lifandi borgargögn um þrjá markaði, tegundir, heimilisföng, tímar og slóðir í báðum sýnum. Prófaðar breiddir 393 og 852 px, 125% letur og lárétt yfirflæði. Evere opnað úr leit og safni og staðarheiti lesið á síðunni.
 - Lifandi Wikidata Q19409991 skilaði „Markaðshöll“ fyrir Torvehallerne í leit og eftir vistun og enduropnun. Engin staðfest sérsíða eða vörulýsing í þeirri uppflettingu.
-- Fyrri --live keyrsla 52161071705 fékk „Sorry, you have been blocked“ hjá Belgianmarkt fyrir Sablon. --evere-only sleppir smellum til þess léns. Slóðir og vefefni voru yfirfarin sérstaklega en eftir stendur lifandi vafrapróf Belgianmarkt úr báðum sýnum þar sem aðgangur er opinn. Óstaðfest fyrir birtingu. Engin ný iPhone-staðfesting eða birting.
+- Fyrri --live keyrsla 52161071705 fékk „Sorry, you have been blocked“ hjá Belgianmarkt fyrir Sablon. --evere-only sleppir smellum til þess léns. Efni áfangasíðnanna var yfirfarið sérstaklega. Bein opnun tengla Belgianmarkt úr leit og safni verður staðfest síðar á iPhone samkvæmt ákvörðun notanda. Þetta hindrar ekki samþykkt PR. Engin ný iPhone-staðfesting eða birting.
 
 ### Markaðsspjöld í leit og safni
 
