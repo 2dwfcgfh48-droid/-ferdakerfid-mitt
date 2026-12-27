@@ -52,6 +52,8 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
     for city, mode in cases:
         page = browser.new_page(viewport={'width':393,'height':852})
+        if not live and not outdoors:
+            page.clock.set_fixed_time(first+'T12:00:00Z')
         loc = {'Paris':"'Paris',48.86,2.35,'FR'",'Bruxelles':"'Bruxelles',50.85,4.35,'BE'",
                "Brest":"'Brest',48.39,-4.49,'FR'","Luzern":"'Luzern',47.05,8.31,'CH'",
                'Helsinki':"'Helsinki',60.17,24.94,'FI'",'Toulouse':"'Toulouse',43.60,1.44,'FR'"}[city]
@@ -127,13 +129,15 @@ with sync_playwright() as pw:
             expect(cards).to_have_count(25)
             expect(cards.filter(has_text='Concert 0').locator('summary')).to_have_count(0)
             later=cards.filter(has_text='Concert 32').first
-            later.locator('summary').click()
+            later.locator('.nearby-result-overview').click()
+            later.locator('.nearby-event-more summary').click()
             expect(later).to_contain_text('18.12.2026')
             expect(later.get_by_role('link',name='Heimild ↗')).to_have_attribute('href','https://www.paris.fr/evenements/concert-32')
             assert any('2026-12-13' in row['dates'] for row in responses[-1]['items'])
         elif mode=='fixture':
             expect(cards).to_have_count(1)
-            cards.locator('summary').click()
+            cards.locator('.nearby-result-overview').click()
+            cards.locator('.nearby-event-more summary').click()
             expect(cards).to_contain_text('13.12.2026' if city=='Paris' else 'þriðjudaga, fimmtudaga')
             source=cards.get_by_role('link',name='Heimild ↗')
             expect(source).to_be_visible()

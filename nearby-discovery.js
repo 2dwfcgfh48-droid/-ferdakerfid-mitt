@@ -110,12 +110,12 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);
  const summary=node('p','', 'nearby-summary');summary.hidden=true;host.append(summary);
- const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,windyCredit,tflCredit,savedAreaCard,resultShell,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
+ const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
  function addStar(parent,key,id,data){
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});
  }
- const culture=window.NearbyCulture?.mount({host,addStar});
+ const culture=window.NearbyCulture?.mount({host,addStar,eventSections});
  const radiusSlot=node('div',null,'nearby-category-radius');radiusSlot.hidden=true;host.append(radiusSlot);
  const filterBox=node('div',null,'nearby-filters');filterBox.hidden=true;filterBox.setAttribute('role','group');filterBox.setAttribute('aria-label','Flokkasíur');host.append(filterBox);
  const dates=node('div',null,'nearby-context nearby-dates');
@@ -225,6 +225,16 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   actions.append(areaOptions([...area.links,['Leita að skráðum vélum í OSM',osmUrl]]));
   return actions;
  }
+ function eventSections(card,details,overview,actions,p){
+  card.classList.add('nearby-event-card');
+  const cultureOnly=p.subject===true;
+  if(!cultureOnly)actions.eventBackground=entity=>culture?.eventBackground?.(entity,details);
+  const title=cultureOnly?'Menningarfróðleikur':p.kind==='market'?'Markaðsdagar':'Dagsetningar';
+  overview.append(node('span',title,'nearby-event-heading'));
+  const more=node('details',null,'nearby-event-more');
+  more.append(node('summary',cultureOnly?'Heimild':'Staður og tenglar'),actions);
+  details.after(more);
+ }
  function resultShell(name){
   const card=node('article',null,'nearby-result'),details=node('details');
   const overview=node('summary',null,'nearby-result-overview'),copy=node('span',null,'nearby-result-copy');
@@ -267,6 +277,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  }
  function change(){if(category)search(category);else invalidate()}
  function kind(p){if(category==='food'){if(hasCategory(p,'catering.cafe'))return 'Kaffihús';if(hasCategory(p,'catering.restaurant'))return 'Veitingastaður';if(hasCategory(p,'catering.bar')||hasCategory(p,'catering.pub'))return subtype==='wine'?'Vínbar':'Bar'}if(subtype!=='all')return filters[category]?.find(x=>x[0]===subtype)?.[1]||'';return ''}
+ let eventStop;
  async function search(key,append=false){
   const entering=category!==key;
   let usesReviewed=Boolean(reviewed&&['events','outdoors','webcams'].includes(key));
@@ -276,7 +287,8 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   const ctx=context(),stop=select.value==='gps'?gps:(ctx.stops||[]).find(s=>s.id===select.value),center=point(stop);
   if(!ctx.tripId||!center){status.textContent='Staðsetningu vantar. Veldu áfangastað með kortapunkti eða núverandi staðsetningu.';return}
   if(usesReviewed&&key==='events'){
-   if(entering){
+   if(entering||eventStop!==select.value){
+    eventStop=select.value;
     startDay.value=[stop.start_date,ctx.startDay].find(reviewed.isDay)||reviewed.today();
     endDay.value=[stop.end_date,ctx.endDay].find(reviewed.isDay)||startDay.value;
     if(endDay.value<startDay.value)endDay.value=startDay.value;
@@ -362,6 +374,11 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
     if(data.partial)status.textContent+=' Hluti gagna er óaðgengilegur.';
     if(data.quotaLimited)status.textContent+=' Veita hefur tímabundið takmarkað leit vegna kvóta.';
     if(key==='events'&&subtype!=='market'&&!data.calendarAvailable)status.textContent+=' Dagsett dagskrá er ekki tiltæk fyrir þessa leit.';
+    if(key==='events'&&subtype!=='market'&&requestSupplement){
+     const horizon=new Date();
+     horizon.setUTCDate(horizon.getUTCDate()+30);
+     if(publicQuery.end>horizon.toISOString().slice(0,10))status.textContent+=' Lifandi viðburðaleit nær mest 30 daga fram í tímann.';
+    }
     if(results.some(p=>p.stale))status.textContent+=' Eldri færslur eru merktar.';
     if(!results.length&&data.retryable&&!data.quotaLimited){retry=true;more.hidden=false}
     return;
@@ -467,18 +484,16 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
     const days=Array.isArray(p.dates)&&p.dates.length?[...p.dates].sort():p.range;
     const eventKey=category==='events'&&source&&Array.isArray(days)&&days.length?
      JSON.stringify([source,p.name,days]):p.id;
-    addStar(card,category,eventKey,{name:p.name,description:[p.address,days?.join(' – ')].filter(Boolean).join(' · '),
+    const schedule=p.marketDays?.length?'Venjuleg markaðsdagskrá: '+p.marketDays.map(day=>marketWeekdays[day-1]).join(', ')+'. Sjá frávik hjá markaðinum.':
+     p.kind==='market'&&!p.range?'Sjá opnunardaga hjá markaðinum.':'';
+    addStar(card,category,eventKey,{name:p.name,description:[p.address,days?.join(p.dates?', ':' – '),schedule,category==='events'&&p.stale?'Eldri skráning.':''].filter(Boolean).join(' · '),
      latitude:p.latitude,longitude:p.longitude,source,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:trailReference});
-    if(p.address)body.append(node('p',p.address,'notice'));
+    if(p.address&&category!=='events')body.append(node('p',p.address,'notice'));
     if(publicKind){
      const day=value=>value.split('-').reverse().join('.');
      if(p.dates)body.append(node('p',p.dates.map(day).join(', '),'notice'));
      if(p.range)body.append(node('p',p.range.map(day).join(' – '),'notice'));
-     if(p.kind==='market'&&!p.range&&!p.marketDays?.length)body.append(node('p','Sjá opnunardaga hjá markaðinum.','notice'));
-     if(p.marketDays?.length){
-      const days=p.marketDays.map(day=>marketWeekdays[day-1]).join(', ');
-      body.append(node('p','Venjuleg markaðsdagskrá: '+days+'. Sjá frávik hjá markaðinum.','notice'));
-     }
+     if(schedule)body.append(node('p',schedule,'notice'));
      if(p.kind==='walking'&&p.lengthKm)body.append(node('p','Leiðarlengd: '+p.lengthKm.toLocaleString('is-IS')+' km.','notice'));
      if(p.stale)body.append(node('p','Eldri skráning. Ekki tókst að uppfæra hana.','notice'));
      if(p.kind==='webcam'&&p.listsLive)body.append(node('p','Veitan skráir lifandi spilara.','notice'));
@@ -488,7 +503,12 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
     const actions=node('div',null,'nearby-actions');const map=node('button','Sýna á korti','btn small');map.type='button';map.onclick=()=>showPoints([p],true);actions.append(map);
     if(!trailReference){const nav=node('a','Leiðsögn í Google Maps ↗','btn small');nav.href=directions(p,mode.value,center);nav.target='_blank';nav.rel='noopener noreferrer';actions.append(nav)}
     if(category==='webcams')card.classList.add('nearby-webcam-card');
-    appendActions(p,details,actions,publicKind);body.append(actions);list.append(card);
+    appendActions(p,details,actions,publicKind);body.append(actions);
+    if(category==='events'){
+     if(p.address)actions.prepend(node('p',p.address,'notice'));
+     eventSections(card,details,overview,actions,p);
+    }
+    list.append(card);
     if(usesReviewed&&['webcams','outdoors','practical'].includes(category)&&p.source){
      window.NearbyCulture?.reviewedNotes?.(null,category,p.country,p)?.then(notes=>{
       if(!actions.isConnected||host.hidden)return;

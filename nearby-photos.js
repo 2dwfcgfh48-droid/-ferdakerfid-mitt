@@ -134,6 +134,25 @@ let localCreditId=0;
 function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
  const cache=new Map(),cooldowns=new Map();let queue=[],running=false,epoch=0,active=null,lastCall=0,notice=null,depictionSearches=0,identitySearches=0;
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);const job=jobs.get(e.target);if(job){jobs.delete(e.target);queue.push(job)}}pump()},{rootMargin:'120px'}):null;
+ // Measure only the two closed headers. Expanded text must never resize a photo.
+ const eventSizes=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{
+  const groups=new Set(entries.map(({target})=>target.closest('.nearby-event-card')?.parentElement));
+  for(const group of groups){
+   if(!group?.isConnected)continue;
+   const sizes=[];
+   for(const card of group.querySelectorAll(':scope > .nearby-event-card:has(> .nearby-photo-frame)')){
+    const first=card.querySelector('.nearby-result-overview').getBoundingClientRect().height;
+    const second=card.querySelector('.nearby-event-more>summary').getBoundingClientRect().height;
+    if(first&&second)sizes.push({card,first,second});
+   }
+   const height=Math.ceil(Math.max(0,...sizes.map(s=>s.first+s.second)));
+   for(const {card,first,second} of sizes){
+    card.style.setProperty('--event-height',height+'px');
+    card.style.setProperty('--event-first-gap',(height-first)+'px');
+    card.style.setProperty('--event-last-gap',(height-first-second)+'px');
+   }
+  }
+ }):null;
  let jobs=new WeakMap();
  function problem(){if(notice||host.hidden)return;notice=document.createElement('p');notice.className='notice nearby-photo-status';notice.textContent='Ekki tókst að sækja staðarmyndir. Staðalistinn er áfram aðgengilegur.';const anchor=host.querySelector('.nearby-results');if(anchor)anchor.after(notice);else host.append(notice)}
  function api(site,params,signal){
@@ -200,7 +219,8 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
   let verified=null;
   const types=Object.hasOwn(expectedTypes,place.kind)?expectedTypes[place.kind]:null;
   for(const id of ids){
-   const entity=await record(id,{props:'labels|aliases|claims'},signal);
+   const entity=await record(id,place.knowledgeCategory==='events'?
+    {props:'labels|aliases|claims|sitelinks',sitefilter:'iswiki|enwiki'}:{props:'labels|aliases|claims'},signal);
    if(!matches({...place,wikidata:id},entity)||types&&!values(entity,'P31').some(value=>types.includes(value?.id)))continue;
    if(verified)return null;
    verified=entity;
@@ -217,10 +237,12 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
   let photo=null,reference=null;
   if(discovered&&entity)place={...place,wikidata:entity.id};
   if(entity&&(place.subject||matches(place,entity))){
+   if(place.knowledgeCategory==='events'&&!place.subject&&
+      expectedTypes[place.kind]&&!values(entity,'P31').some(type=>expectedTypes[place.kind]?.includes(type?.id)))return null;
    if(showReference){
     const article=['iswiki','enwiki'].find(site=>typeof entity.sitelinks?.[site]?.title==='string'&&entity.sitelinks[site].title.trim());
     const notes=await window.NearbyCulture?.reviewedNotes(entity.id,place.knowledgeCategory,place.country)||[];
-    reference={article:null,facts:historicalFacts(entity),reviewed:notes.filter(note=>!note.section),
+    reference={entity:place.knowledgeCategory==='events'?entity:null,article:null,facts:historicalFacts(entity),reviewed:notes.filter(note=>!note.section),
      heritage:window.NearbyCulture?.heritageNotes(entity)||[]};
     if(article){
      const title=encodeURIComponent(entity.sitelinks[article].title.trim().replaceAll(' ','_'));
@@ -234,7 +256,7 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
     .map(claim=>claim.mainsnak.datavalue?.value).filter(validFile);
    // Ambiguous image statements need independent evidence of the subject.
    const primary=files.length===1?files:[];
-   if(primary.length&&allowSecondaryImage&&normal.length===1&&normal[0]!==files[0])primary.push(normal[0]);
+   if(primary.length&&(allowSecondaryImage||place.knowledgeCategory==='events')&&normal.length===1&&normal[0]!==files[0])primary.push(normal[0]);
    for(const file of primary){
     photo=await checkedPhoto(file,place,discovered||Boolean(place.subject),signal);
     if(photo)break;
@@ -263,6 +285,9 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    const fill=result||!!owner;
    if(fill){const target=owner||card;target.classList.add('nearby-media-card');target.prepend(frame)}
    else{overview.prepend(frame);overview.classList.add('nearby-result-with-photo')}
+   if(card.classList.contains('nearby-event-card')){
+    for(const heading of card.querySelectorAll(':scope > details > summary'))eventSizes?.observe(heading);
+   }
    const shared=fill&&addCredit&&(sightPhoto
     ? photo.unportedCredit||((photo.license==='CC BY-SA 4.0'||photo.license==='CC BY 4.0')&&photo.listCredit)
     : photo.license==='CC BY-SA 4.0'&&photo.details.length===0);
@@ -274,7 +299,7 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    attribution.append(document.createTextNode(label+(photo.author?'Mynd: '+photo.author:'Myndahöfundar')),
     document.createTextNode(' · '),link(photo.license,photo.licenseUrl),document.createTextNode(' · '),link(shared?photo.title:'Heimild',photo.source));
    credit.append(attribution);
-   const notes=document.createElement('p');notes.textContent=(shared?'':photo.title+' · ')+(fill?'Smámynd, skorin að ramma.':'Smámynd.');
+   const notes=document.createElement('p');notes.textContent=(shared?'':photo.title+' · ')+(fill&&!card.classList.contains('nearby-event-card')?'Smámynd, skorin að ramma.':'Smámynd.');
    credit.append(notes);
    for(const detail of photo.details){const p=document.createElement('p');p.textContent=detail;credit.append(p)}
    const extras=photo.links.filter(([url])=>url!==photo.source&&url!==photo.licenseUrl);
@@ -313,6 +338,7 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
      const link=document.createElement('a');link.href=item.url;link.textContent=item.label;
      link.target='_blank';link.rel='noopener noreferrer';target.append(link);return link;
     };
+    if(reference.entity)referenceTarget.eventBackground?.(reference.entity);
     if(reference.article)add(reference.article,referenceTarget).className='btn small';
     for(const fact of reference.facts){
      const line=document.createElement('p');line.className='notice';add(fact,line);
@@ -334,7 +360,7 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
   watchSubject(entity,title,card,kind){
    if(entity?.type==='item'&&qid(entity.id))watch({wikidata:entity.id,name:title,subject:true,kind},card,card,entity);
   },
-  reset(){epoch++;active?.abort();queue=[];jobs=new WeakMap();observer?.disconnect();notice?.remove();notice=null;identitySearches=0;depictionSearches=0}
+  reset(){epoch++;active?.abort();queue=[];jobs=new WeakMap();observer?.disconnect();eventSizes?.disconnect();notice?.remove();notice=null;identitySearches=0;depictionSearches=0}
  };
 }
 window.NearbyPhotos={mount,historicalFacts};

@@ -149,6 +149,9 @@
       throw new Error('Invalid reviewed discovery data');
     }
     const {category, subtype, country, start, end} = query;
+    if (category === 'events' && (!isDay(start) || !isDay(end) || start > end)) {
+      throw new Error('Invalid event dates');
+    }
     const results = [];
     const seen = new Set();
     let expired = false;
@@ -186,20 +189,28 @@
         dates = [...new Set(row.dates.filter(date => isDay(date) && date >= start && date <= end))].sort();
         if (!dates.length) continue;
       }
+      let outsideSchedule = false;
       if (isMarket && (row.start || row.end)) {
-        if (!isDay(row.start) || !isDay(row.end) || row.start > row.end ||
-            row.start > end || row.end < start) continue;
+        if (!isDay(row.start) || !isDay(row.end) || row.start > row.end) continue;
+        outsideSchedule = row.start > end || row.end < start;
         range = [row.start, row.end];
       }
       const tickets = isEvent ? sourceUrl(row.tickets, ['www.billetterie-parismusees.paris.fr']) : null;
       const marketDays = (!generated || row.provider === 'brussels_markets') && isMarket && Array.isArray(row.marketDays) &&
         row.marketDays.every(day => Number.isInteger(day) && day >= 1 && day <= 7)
         ? [...new Set(row.marketDays)].sort() : [];
+      if (marketDays.length && !outsideSchedule) {
+        // Civil dates, independent of the device timezone and DST. A week covers every weekday.
+        const first = new Date(range && range[0] > start ? range[0] : start);
+        const last = new Date(range && range[1] < end ? range[1] : end);
+        const weekday = first.getUTCDay() || 7;
+        outsideSchedule = !marketDays.some(d => (d - weekday + 7) % 7 <= (last - first) / 86400000);
+      }
       seen.add(row.id);
       results.push({
         id: 'reviewed-' + row.id, name: row.name.trim(), address: row.address,
         latitude: row.latitude, longitude: row.longitude, kind: row.kind, country: row.country, source, tickets,
-        dates, range, marketDays, lengthKm: Number.isFinite(row.lengthKm) && row.lengthKm > 0 ? row.lengthKm : null,
+        dates, range, marketDays, outsideSchedule, lengthKm: Number.isFinite(row.lengthKm) && row.lengthKm > 0 ? row.lengthKm : null,
         distance, provider: generated ? row.provider : null, stale: row.stale === true,
         still: row.provider === 'digitraffic' && /^https:\/\/weathercam\.digitraffic\.fi\/C[0-9]{7}\.jpg$/.test(row.still) ? row.still :
           row.provider === 'tfl' && row.still === 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/'+source.split('_').pop()+'.jpg' ? row.still : null,
@@ -286,9 +297,16 @@
   function sameListing(first, second) {
     if (first.kind !== second.kind) return false;
     if (first.dates || second.dates) {
-      return first.source === second.source && second.dates?.every(day => first.dates?.includes(day));
+      return first.source === second.source && first.name === second.name &&
+        first.latitude === second.latitude && first.longitude === second.longitude;
     }
+    // A publisher can reuse a market page for several seasons.
+    if (first.kind === 'market' && first.range && second.range &&
+        (first.range[0] !== second.range[0] || first.range[1] !== second.range[1])) return false;
     if (first.source === second.source) return true;
+    if (first.kind === 'market' && Boolean(first.range) !== Boolean(second.range)) {
+      return first.name === second.name && first.latitude === second.latitude && first.longitude === second.longitude;
+    }
     if (!['market', 'sight', 'food', 'practical'].includes(first.kind) || first.range || second.range) return false;
     const name = row => row.name.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
     const tolerance = first.kind === 'market' ? 0.001 : 0.0005;
@@ -327,11 +345,28 @@
       for (const row of catalog.results) {
         const duplicate = results.findIndex(existing => sameListing(existing, row));
         if (duplicate === -1) results.push(row);
+        else if (row.kind === 'market' && row.source === results[duplicate].source &&
+          row.stale === results[duplicate].stale && Boolean(row.range) === Boolean(results[duplicate].range) &&
+          row.marketDays.length && results[duplicate].marketDays.length) {
+          const existing = results[duplicate];
+          existing.marketDays = [...new Set([...existing.marketDays, ...row.marketDays])].sort();
+          existing.outsideSchedule &&= row.outsideSchedule;
+        }
+        else if (row.dates && results[duplicate].stale === row.stale) {
+          const existing = results[duplicate];
+          existing.dates = [...new Set([...existing.dates, ...row.dates])].sort();
+          existing.tickets ||= row.tickets;
+        }
         else if (!row.stale && (results[duplicate].stale ||
-          (row.provider === 'brussels_markets' && results[duplicate].provider === 'geoapify_markets'))) {
+          (row.kind === 'market' && (row.range || row.marketDays.length) &&
+            !results[duplicate].range && !results[duplicate].marketDays.length))) {
           results[duplicate] = row;
         }
       }
+    }
+    // Filter after merging so an undated place cannot reintroduce an excluded market.
+    for (let i = results.length - 1; i >= 0; i--) {
+      if (results[i].outsideSchedule) results.splice(i, 1);
     }
     const categoryRank = row => Number(query.category === 'webcams' && row.view === 'Önnur sýn');
     results.sort((a, b) => (categoryRank(a)-categoryRank(b)) || a.distance - b.distance || a.id.localeCompare(b.id));

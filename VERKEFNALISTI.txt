@@ -3220,3 +3220,10 @@ Aðeins fjórir réttir og þrír drykkir í Napólí. 4:3 mynd vinstra megin í
 
 FYRIRHUGUÐ SAMRÆMING · BÍÐUR STAÐFESTINGAR KRISTJÁNS
 Aðeins eftir staðfestingu á Napólí-útfærslunni skal nota hana sem fyrirmynd fyrir sambærileg spjöld í öðrum flokkum og áfangastöðum. Yfirfara þá myndhlutföll, fulla breidd, heimildir, vistun og bæði skjásnið. Engin útvíkkun í þessari lotu.
+
+VIÐBURÐIR OG MARKAÐIR · 27.12.2026 · TIL YFIRFERÐAR
+Útfært á codex/events-markets frá 1da0ab9. UI-SPJALD-FYRIRMYND-01 úr PR #39 gildir samkvæmt fyrirmælum Kristjáns. Leit og safn fá sameiginlega kafla, heila mynd og vikudaga. Dagsett dagskrá, venjulegir markaðsdagar, staður án þekktra daga og sögulegur fróðleikur eru aðgreind. Sjá próf og mörk í CODEX-STADA.md.
+Staðfesting Kristjáns á lifandi Brussel-leit 4.12. í b964ee1 stendur. Ný síun getur fækkað niðurstöðum fyrir stuttar dvalir. Fyrri iPhone-samþykkt á Napólí í PR #38 nær til fyrirmyndarinnar. Ný viðburðaspjöld bíða yfirferðar og staðfestingar á tæki.
+Opið eftir yfirferð og sérstaka birtingarheimild: kanna nýtt flæði á raun-iPhone og mynd/grein við nýjan áfangastað þar sem veita skilar viðeigandi efni. Engin loforð um tæmandi dagskrá, heimsþekju eða sjálfvirka miðaleit.
+
+PR #40 · yfirferð 0ea0a1e. Lokið við sameiningu vikudaga innan sömu árstíðar og leiðréttingu myndhæðar og textabreiddar í leit og safni. Afmörkuð próf stóðust. Eftir samþykkt og sérstaka heimild til birtingar bíður raun-iPhone-staðfesting á nýju spjöldunum. Fyrri staðfesting Brussel stendur.

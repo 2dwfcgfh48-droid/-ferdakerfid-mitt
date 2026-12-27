@@ -118,6 +118,7 @@
   };
   const photoCard=async(place,accepted,entity)=>{
    const card=document.createElement('article');card.textContent=place.name;host.append(card);
+   card.scrollIntoView();
    window.NearbyPhotos.mount({host}).watch(place,card,card,entity);
    for(let i=0;i<(accepted?100:60)&&!card.querySelector('.nearby-photo-credit');i++)await new Promise(r=>setTimeout(r,25));
    return card;
@@ -148,6 +149,16 @@
   recipe.scrollIntoView();
   for(let i=0;i<100&&!recipe.querySelector('img');i++)await new Promise(r=>setTimeout(r,25));
   check(recipe.querySelector('.nearby-photo-credit')?.textContent.includes(name),'A verified recipe subject uses a photo depicting the recipe itself');
+  const before=host.querySelectorAll('.nearby-photo-status').length;
+  window.Image=function(){
+   const image=document.createElement('img');
+   Object.defineProperty(image,'src',{set:()=>queueMicrotask(()=>image.onerror())});
+   return image;
+  };
+  depiction=marketSubject.id;
+  const failed=await photoCard({...market,wikidata:marketSubject.id,knowledgeCategory:'events'},false,marketSubject);
+  check(!failed.querySelector('img')&&failed.textContent===market.name&&
+    host.querySelectorAll('.nearby-photo-status').length>before,'Broken market image leaves the listing visible');
   report.textContent='PASS '+checks;
  }catch(error){report.textContent='FAIL '+error.message}
 })();

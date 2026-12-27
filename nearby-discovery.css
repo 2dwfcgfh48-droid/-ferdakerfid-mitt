@@ -307,3 +307,33 @@ body:has(.nearby-camera-dialog[open]) .nearby-provider-credit:not(.nearby-camera
 @container (min-width:800px) and (min-height:545px){
  .nearby-camera-stage .nearby-hut-player{--controls:95px}
 }
+
+/* Viðburðir í leit og safni. Myndflöturinn miðast við báða lokaða kaflatitla. */
+article.nearby-event-card.nearby-result,
+article.nearby-event-card.nearby-result:has(>.nearby-photo-frame){
+ position:relative;display:block;padding:0;--photo-width:min(37%,200px);
+}
+.nearby-event-card:has(>.nearby-photo-frame){--event-indent:calc(var(--photo-width) + .5rem)}
+.nearby-event-card.nearby-result>.nearby-photo-frame{
+ height:var(--event-height,80px);width:var(--photo-width);background:var(--panel2);
+}
+.nearby-event-card>.nearby-photo-frame img.nearby-place-photo{object-fit:contain}
+.nearby-event-card .nearby-result-overview{
+ margin-left:var(--event-indent,.5rem);padding:.35rem 1.6rem 0 0;box-sizing:border-box;
+}
+.nearby-event-card .nearby-result-overview::after{right:.2rem}
+.nearby-event-card:has(>.nearby-photo-frame) .nearby-result-overview{min-height:80px}
+.nearby-event-heading,.nearby-event-more>summary{
+ color:var(--blue,#67aaff);font-weight:600;min-height:28px;cursor:pointer;
+ line-height:1.2;padding:.1em 0;box-sizing:border-box;
+}
+.nearby-event-heading{display:block}
+.nearby-event-more>summary{margin-left:.5rem}
+.nearby-event-card>details:not([open])+.nearby-event-more>summary{margin-left:var(--event-indent,.5rem)}
+.nearby-event-card>details[open]>.nearby-result-overview{margin-bottom:var(--event-first-gap,0)}
+.nearby-event-card>details[open]+.nearby-event-more>summary{margin-left:0;margin-right:var(--event-indent,.5rem)}
+.nearby-event-card>details:not([open])+.nearby-event-more>summary{margin-bottom:var(--event-last-gap,0)}
+.nearby-event-card .nearby-result-details{padding:0 0 .5rem}
+.nearby-event-card>details>p,.nearby-event-card .nearby-result-details>p{color:var(--text)}
+.nearby-event-card .nearby-actions>p{flex-basis:100%}
+.nearby-event-card .nearby-actions>*{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}

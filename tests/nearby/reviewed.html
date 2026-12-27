@@ -71,6 +71,14 @@
       return Response.json({version:1, reviewedOn:'2026-11-29', items:liveRows,
         feeds:{windy:'network_error'}, calendarAvailable:false});
     }
+    if (url.hostname === 'is.wikipedia.org') return new Response(null,{status:429});
+    if (url.hostname === 'en.wikipedia.org') {
+      if(url.searchParams.get('titles')==='Fixture market')return Response.json({query:{
+        rightsinfo:{url:'https://creativecommons.org/licenses/by-sa/4.0/'},
+        pages:[{ns:0,pageid:41,title:'Fixture market',pageprops:{wikibase_item:'Q42'}}]}});
+      if(url.searchParams.get('pageid')==='41')return Response.json({parse:{pageid:41,revid:501,
+        text:'<p>This is the original description of the market from a verified test article.</p>'}});
+    }
     if (url.hostname === 'www.wikidata.org' && url.pathname === '/wiki/Special:EntityData/Q42.json') {
       enrichmentCalls++;
       if (options.credentials !== 'omit' || url.searchParams.has('latitude')) throw new Error('Private enrichment request');
@@ -82,7 +90,7 @@
       return Response.json({entities:{Q42:{id:'Q42',type:'item',labels:{en:{value:'Prufumarkaður'}},
         claims:{P625:[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:{
           globe:'http://www.wikidata.org/entity/Q2', latitude:46.0569, longitude:14.5058,
-        }}}}],P571:[cited],P1619:[year(1900),year(1901)],P1435:[{rank:'normal',mainsnak:{snaktype:'value',
+        }}}}],P31:[{mainsnak:{snaktype:'value',datavalue:{value:{id:'Q132510'}}}}],P571:[cited],P1619:[year(1900),year(1901)],P1435:[{rank:'normal',mainsnak:{snaktype:'value',
           datavalue:{value:{id:'Q9259'}}},references:[{snaks:{P854:[{datavalue:{value:'https://whc.unesco.org/en/list/91/'}}]}}]}]},
         sitelinks:{iswiki:{title:'Prufumarkaður'},enwiki:{title:'Fixture market'}}}}});
     }
@@ -203,6 +211,12 @@
     assert(cards()[0].querySelector('a[href="https://whc.unesco.org/en/list/91/"]') &&
            cards()[0].textContent.includes('Staðurinn er á heimsminjaskrá UNESCO.'),
            'A shared card lacked source-backed cultural heritage context');
+    for(let i=0;i<150&&!cards()[0].querySelector('.nearby-event-background');i++)
+      await new Promise(resolve=>setTimeout(resolve,25));
+    const background=cards()[0].querySelector('.nearby-event-background');
+    assert(background?.textContent.includes('Á ensku')&&background.querySelector('[lang=en]')&&
+      background.querySelector('a[href*="oldid=501"]')&&background.querySelector('button'),
+      'Verified English fallback after Icelandic quota missing');
     stop = {id:'bergen', label:'Bergen', latitude:60.39137, longitude:5.32243, country_code:'NO'};
     discovery.contextChanged();
     const publicItem = {latitude:60.39, longitude:5.32, country:'NO', validUntil:'2026-12-06'};
@@ -252,7 +266,7 @@
     assert(names().includes('Au fil de la Penfeld') && !names().includes('Opið lag') &&
            !cards()[0].querySelector('a[href*="google.com/maps/dir"]'),
            'Brest route source and reference point were not enforced');
-    stop = {id:'brussels', label:'Brussel', latitude:50.85, longitude:4.35, country_code:'BE'};
+    stop = {id:'brussels', label:'Brussel', latitude:50.85, longitude:4.35, country_code:'BE',start_date:'2026-12-03',end_date:'2026-12-03'};
     liveRows = [{id:'be-market', country:'BE', latitude:50.85, longitude:4.35, validUntil:'2026-12-06',
       provider:'brussels_markets', kind:'market', name:'Marché Gourmet', marketDays:[4],
       source:'https://marches.bruxelles.be/marches/marche-gourmet'}];
@@ -260,6 +274,11 @@
     choose('events'); await settled();
     assert(cards().some(card => card.textContent.includes('Venjuleg markaðsdagskrá: fimmtudaga')),
            'Recurring market weekday was not labelled separately');
+    setValue(to,'2026-12-05'); await settled();
+    setValue(from,'2026-12-04'); await settled();
+    assert(!cards().length && !points.length,'Thursday market shown on Friday or Saturday');
+    setValue(to,'2026-12-10'); await settled();
+    assert(cards().length===1,'Thursday on the final day of the stay was lost');
     stop = {id:'vienna', label:'Vín', latitude:48.21, longitude:16.37, country_code:'AT'};
     const fountain = {id:'water', country:'AT', latitude:48.21, longitude:16.37, validUntil:'2026-12-06',
       provider:'vienna_water', kind:'practical', detailKind:'drinking_water', name:'Drykkjarbrunnur',
@@ -278,7 +297,7 @@
     const edgeButton = document.body.appendChild(document.createElement('button'));
     let edgeCalls = 0, edgePoints = [], quota = false, upstreamFailure = false;
     const edgeMarket = {id:'market-edge', name:'Marché Edge', country:'BE', validUntil:'2026-12-06',
-      longitude:4.35, latitude:50.85, provider:'brussels_markets', kind:'market', marketDays:[4],
+      longitude:4.35, latitude:50.85, provider:'brussels_markets', kind:'market', marketDays:[5],
       source:'https://marches.bruxelles.be/marches/marche-gourmet'};
     stop = {id:'brussels-edge', label:'Brussel', latitude:50.8507, longitude:4.3511, country_code:'BE',
       start_date:'2026-12-04',end_date:'2026-12-05'};
