@@ -3215,8 +3215,10 @@ AFGREITT INNAN NÚVERANDI MARKA, EKKI OPIÐ ENDURSMÍÐAVERK: Skyline tengd fors
 FRAMHALDSREGLA: Enduropna hindraðan veituverkpunkt þegar tilskilin ný heimild, aðgangur, stöðugt auðkenni eða nothæf gagnaleið liggur fyrir. Ekkert af ofangreindu er fullgert með þessari skráningu. Engin reikningsstofnun, áskrift, samskipti við veitur eða ný prófun fylgja. Ekki breyta forgangi annarra sex-flokka verka eða hefja samhliða útfærslu. Enginn viðbótarrekstrarkostnaður.
 
 
-SMAKKAÐU ÁFANGASTAÐINN — NAPÓLÍ · TIL YFIRFERÐAR
-Aðeins fjórir réttir og þrír drykkir í Napólí. 4:3 mynd vinstra megin í upphafsröð með heiti, stuttri lýsingu og stjörnu efst til hægri. Saga og uppruni og Hvar fæst þetta? opnast undir röðinni í fullri breidd, hvort í sínu lagi eða saman. Myndin heldur stærð.
+SMAKKAÐU ÁFANGASTAÐINN — NAPÓLÍ · BIRT OG ÚTLIT SAMÞYKKT — 27-12-2026
+Kristján birti PR #38 og samþykkti Napólí-spjöld matar og drykkjar með iPhone-skjáskotum. Fyrri færsla um bið eftir staðfestingu og 4:3-uppsetningu víkur fyrir UI-SPJALD-FYRIRMYND-01 í GILDANDI-AKVARDANIR.txt. Varðveita staðfestinguna; ekki kalla eftir endurprófun óbreyttra atriða af venju. Þetta staðfestir sýnt útlit, ekki allar aðgerðir eða öll tæki.
 
-FYRIRHUGUÐ SAMRÆMING · BÍÐUR STAÐFESTINGAR KRISTJÁNS
-Aðeins eftir staðfestingu á Napólí-útfærslunni skal nota hana sem fyrirmynd fyrir sambærileg spjöld í öðrum flokkum og áfangastöðum. Yfirfara þá myndhlutföll, fulla breidd, heimildir, vistun og bæði skjásnið. Engin útvíkkun í þessari lotu.
+UI-SPJALD-SAMRAEMING-01 — SAMÞYKKT FRAMHALDSVERK / ÓLOKIÐ
+Nota birta og notandasamþykkta Napólí-útlitið úr PR #38 sem fasta fyrirmynd fyrir sambærileg spjöld í öðrum flokkum Uppgötva og áfangastöðum, ásamt sambærilegri birtingu í safni. Finna viðeigandi birtingar áður en útfærsla hefst. Fylgja UI-SPJALD-FYRIRMYND-01: stöðug upphafssýn, heil mynd vinstra megin án teygju/aðdráttar/skurðar, bláir kaflatitlar þétt saman hægra megin og opinn skýringartexti í fullri breidd undir mynd; næsti kaflatitill fylgir á eftir opnum texta.
+Varðveita efni, heimildir, leyfi, stjörnur, vistun og sértækar aðgerðir. Ekki búa til kafla sem gögn vantar fyrir. Prófa aðeins breytt og tengt flæði: lokað, hvor kafli opinn, báðir opnir, lokun, bæði skjásnið og stærra letur; greina hermda símaathugun frá raun-iPhone.
+STAÐA: Heimfærsla samþykkt sem næsta verk, ekki framkvæmd eða prófuð með þessari skráningu. Þessi lota breytir eingöngu ákvörðunum, vinnureglum og verkefnalista; enginn appkóði eða ferðagögn breytast. Sameining/birting bíður sérstaks samþykkis.
