@@ -134,3 +134,22 @@ Virk ný samþætting er TfL JamCam: hnitaleit á London-svæðinu, kyrrmynd, ko
 Í einangruðum Chromium-vafra var ein raunmyndabeiðni leyfð eftir val á TfL-spjaldi þessarar stöðvar; hún stöðvaðist með net::ERR_TUNNEL_CONNECTION_FAILED. Engin ný veitusókn var reynd. Birting raun-JPEG í sjálfum appglugganum bíður enn. Nákvæmt afmarkað próf fyrir aðgengilegt net er `python tests/nearby/tfl-browser.py --live-image`; það notar tilbúna ferð og hleður enga London-stöðvaskrá. Án rofans notar sama próf aðeins stýrð svör.
 
 Birtingarmat: lokapakkinn tilbúinn í yfirferð. Bíða með birtingu þar til eina raunmyndin afkóðast í appglugganum á aðgengilegu neti. USGS/YouTube-spilun er ekki birtingarskilyrði þessa ytri tenglaflæðis. Ef sérstakt samþykki fæst þarf fyrst að uppfæra nearby-supplement með núverandi JWT og kvótatakmörkum, síðan Pages. Afturköllun eftir hugsanlega birtingu: endurútgefa framenda #28, síðan fyrri Edge-pakka frá sama grunni 03e9b05. Engin gagnagrunnsbreyting eða hreinsun vistaðra færslna.
+
+### Eftir PR #33 — sameiginleg spjöld og prófaðar forskoðanir
+
+Kristján staðfesti að nýju spjöldin virkuðu á iPhone eftir #33 og sá enn stærðarmun á hnöppum. Eldri iPhone-staðfestingar fyrir Windy, TfL og USGS og fyrri Fintraffic-staðfesting standa. Nýja útlitið hefur verið mælt í Chromium.
+
+| Veita | Staða í þessum pakka og næsta skilyrði |
+|---|---|
+| SkylineWebcams | Þrjár yfirfarnar, tengdar kyrrmyndir úr opinberu Share/Embed fyrir Los Cristianos, Fañabé og Trieste. Vefsíða veitunnar opnast frá myndinni. Raun-JPEG 450 × 264 afkóðaðist fyrir allar þrjár í glugga. Engin sjálfvirk Skyline-leit eða innfellt myndband. [Raunpróf](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/50876460735). |
+| YouTube | Opinber V1cam-tenging áfram ytri. Í prófi á opinbera IFrame-spilaranum kom villa 150 eftir spilunartilraun og spilunartími hélst 0. V2-styttislóð fékk 403 í annarri athugun. Til innfellingar þarf stöðugt, opinbert myndbandsauðkenni með heimilli innfellingu og staðfesta spilun. [Spilarapróf](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/50846543451). |
+| OSM / Overpass | Einn afmarkaður Geofabrik-útdráttur gaf HTTPS-tengil fyrir Pfälzerhütte. Appið sýnir yfirfarið skálasvæði við leit í radíus og landi, með nafngreindri leiðsögn og OSM-heimild. Ytri Overpass-leit helst tiltæk. Til að gera þetta almennt þarf gagnaleið sem heimilar appálagið og yfirferð miðlaréttinda fyrir hverja heimild. Afmörkuð svissnesk fyrirspurn fékk 406. [Útdráttur og V2-athugun](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/50876648595). |
+| ZenitMap | Staðfest ytri opnun Bardolino–Porto stendur. Fyrir almenna leit og innfellingu vantar leyfða gagnaleið og rétt frá viðkomandi myndavélaeiganda. |
+| feratel | Ytri tengill stendur. Eigandi þarf að sækja um gjaldfrjálst Online-Partner samþykki fyrir lénið og fá tilskilinn kóðabút. [Umsókn](https://www.feratel.com/feratel-online-partner). |
+| LiveCamCroatia | Bol–Luka stendur sem ytri tengill. Fyrir innfellingu þarf skriflega heimild og viðurkennda innfellingarslóð. [Skilmálar](https://www.livecamcroatia.com/en/page/terms-of-use-the-legal-stuff). |
+| EarthCam | Búdapest stendur sem ytri tengill. Vantar staðfest app-/lénaleyfi, 0 kr. kjör og samþykktan kóða eða gagnaleit. [FAQ](https://www.earthcam.com/faq.php). |
+| OpenWebcamDB | Fyrir reikningsstofnun þarf skýrt leyfi fyrir fjölveituappi og varanlegri vistun auðkennis/heimildarsíðu í sameiginlegu safni. Free krefst lykils, sýnilegrar heimildar, mest 25 beiðna á dag og 5 á mínútu og allt að klukkustundar skyndiminnis. Myndréttindi þarf einnig að staðfesta. [API-reglur](https://openwebcamdb.com/api/docs). |
+
+Afturköllun eftir hugsanlega birtingu: endurútgefa framendann frá b67f243. Engin Edge-, geymslusniðs- eða gagnagrunnsbreyting fylgir. Vistaðar færslur halda upprunaslóð og heiti.
+
+**Foto-Webcam.eu, Pfälzerhütte.** Innfelldur myndaskoðari frá veitunni opnast að beiðni með eigin myndmerkingum og stýringum. Úr leit og safni má velja ytri opnun. Raunvafri á GitHub afkóðaði mynd úr slóð skálans, að minnsta kosti 320 mynddíla breiða, í sandkassaramma. Stýringar appsins og stærðarregla voru síðan prófaðar með stýrðu svari á báðum skjásniðum. Engin fullyrðing um beina útsendingu. [Heimilaður rammi og stærðarregla](https://www.foto-webcam.eu/webcam/iframe/?wc=pfaelzerhuette) · [raunpróf](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52026187408).

@@ -3185,3 +3185,5 @@ PR #15 · Áhugaverðir staðir: stærri mynd vinstra megin í 1,4:1 ramma. Pró
 Uppgötva · sex flokkar: gul vistuð stjarna efst til hægri, mynd við vinstri brún og aðskildar myndheimildir í listum. Drög prófuð með einangruðum gögnum, sbr. CODEX-STADA.md.
 
 12.12.2026 — Uppgötva, áfangi í drögum: afstemming sex flokka og Windy-hnitaleit með stýrðu svari. Sjá UPPGOTVA-AFSTEMMING.md fyrir rekjanleika, óaðgengilegar frumheimildir, raunveitumörk og næsta verkpunkt. Lifandi ný Windy-tenging og birting bíða.
+
+Vefmyndavélar eftir #33 — til yfirferðar. Samræmd spjöld og hnappastærð í leit og safni; þrjár Skyline-forskoðanir og ein yfirfarin OSM-svæðistenging við myndaskoðara Pfälzerhütte. Ólokið: almenn gjaldfrjáls leit um fleiri OSM-svæði, YouTube-spilun, USGS-stök kyrrmynd og leyfi/aðgangur að ZenitMap, feratel, LiveCamCroatia, EarthCam og OpenWebcamDB. Ytri tenglar áfram tiltækir þar sem yfirfarnir. Nákvæm sönnun, skilmálar og næsta skilyrði hverrar veitu í lokakafla MYNDAVELAVEITUR.md. Kristján staðfesti spjöld #33 á iPhone en sá mun á hnappastærð.

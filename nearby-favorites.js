@@ -1,5 +1,5 @@
 /* Shared trip collection. Search remains usable when the collection cannot be read. */
-window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, reviewedLinks, windyCredit, tflCredit, appendCameraActions, savedAreaCard, navigation}) {
+window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, reviewedLinks, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, navigation}) {
  const outer=node('button','','btn'), inner=node('button','','btn small');
  outer.type=inner.type='button';
  button.after(outer);host.querySelector('.nearby-toolbar').after(inner);
@@ -76,19 +76,23 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
     const area=savedAreaCard?.(p);
     if(area){star(area,r.category,r.item_key,p,true);list.append(area);continue}
    }
-   const card=node('article'),details=node('details'),summary=node('summary',p.name);
+   const camera=r.category==='webcams' && resultShell?.(p.name);
+   const card=camera?camera.card:node('article'),details=camera?camera.details:node('details');
+   const summary=camera?camera.overview:node('summary',p.name);
    const meta=node('p',[p.destination,categories.find(c=>c[0]===r.category)?.[2]].filter(Boolean).join(' · '),'notice');
-   details.append(summary);card.append(meta);
-   if(p.description)details.append(node('p',p.description));
-   function link(label,url){const href=safe(url);if(!href)return;const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';details.append(a)}
-   if(r.category==='webcams' && appendCameraActions)appendCameraActions(p,details);
-   else for(const [label,href] of reviewedLinks(p))link(label,href);
+   const actions=camera?node('div',null,'nearby-actions'):details;
+   if(camera){card.classList.add('nearby-webcam-card');camera.copy.append(meta)}
+   else {details.append(summary);card.append(details,meta)}
+   if(p.description)(camera?camera.body:details).append(node('p',p.description));
+   function link(label,url){const href=safe(url);if(!href)return;const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}
+   if(!camera)for(const [label,href] of reviewedLinks(p))link(label,href);
    if(point(p)){
-    if(p.referenceOnly)details.append(node('p','Punkturinn er hvorki staðfestur upphafsstaður né leiðarlína.','notice'));
-    const map=node('button',p.referenceOnly?'Sýna tilvísunarpunkt á korti':'Sýna á korti','btn small');map.onclick=()=>{dialog.close();showPoints([{...p,id:r.item_key}],true);(document.getElementById('map')||button).scrollIntoView({block:'center'})};details.append(map);
+    if(p.referenceOnly)actions.append(node('p','Punkturinn er hvorki staðfestur upphafsstaður né leiðarlína.','notice'));
+    const map=node('button',p.referenceOnly?'Sýna tilvísunarpunkt á korti':'Sýna á korti','btn small');map.onclick=()=>{dialog.close();showPoints([{...p,id:r.item_key}],true);(document.getElementById('map')||button).scrollIntoView({block:'center'})};actions.append(map);
     if(!p.referenceOnly)link('Leiðsögn í Google Maps ↗',navigation(p));
    }
-   card.prepend(details);star(card,r.category,r.item_key,p,true);list.append(card);
+   if(camera){appendCameraActions(p,details,actions);camera.body.append(actions)}
+   star(card,r.category,r.item_key,p,true);list.append(card);
    if(!p.cameraAreaId&&!['windy','tfl'].includes(p.provider)&&!window.NearbyCulture?.savedFoodPicture?.(p,card,foodCredits))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card);
   }
   if(ready&&!list.children.length&&!error)message.textContent='Engin geymd atriði í þessu vali.';
