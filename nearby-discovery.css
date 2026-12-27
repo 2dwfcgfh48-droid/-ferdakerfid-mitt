@@ -205,8 +205,7 @@
   padding:max(2px,env(safe-area-inset-top)) max(2px,env(safe-area-inset-right))
           max(2px,env(safe-area-inset-bottom)) max(2px,env(safe-area-inset-left));
 }
-.nearby-camera-expanded .nearby-camera-header strong,
-.nearby-camera-expanded .nearby-camera-options{display:none}
+.nearby-camera-expanded .nearby-camera-header strong{display:none}
 .nearby-camera-expanded .nearby-camera-footer p{margin:0}
 
 .nearby-camera-stage .nearby-camera-still{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}
@@ -221,8 +220,8 @@
  max-height:35dvh;min-height:0;overflow:auto;
 }
 .nearby-image-dialog .nearby-provider-credit{margin:0;font-size:.8125rem;line-height:1.25}
-.nearby-image-dialog .nearby-camera-footer .btn{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px}
-.nearby-image-dialog .nearby-camera-options{display:block}
+
+.nearby-camera-options{min-width:0;max-width:100%}
 @media (orientation:landscape) and (max-height:600px){
  .nearby-image-dialog[open]{
   grid-template:"media header" auto "media actions" minmax(0,1fr) / minmax(0,1fr) clamp(10rem,28%,18rem);
@@ -243,8 +242,23 @@ body:has(.nearby-camera-dialog[open]) .nearby-provider-credit:not(.nearby-camera
 
 .nearby-camera-linked-image{display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0}
 .nearby-webcam-card .nearby-actions{align-items:flex-start}
-.nearby-webcam-card .nearby-actions .btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;margin:0}
-.nearby-webcam-card .nearby-camera-options[open] a{margin:.25rem}
+.nearby-results .nearby-camera-search,
+.nearby-webcam-card .nearby-actions .btn,
+.nearby-camera-dialog .nearby-camera-footer .btn{
+ display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+ min-height:44px;min-width:44px;max-width:100%;margin:0;padding:.5rem .7rem;
+ font:inherit;font-size:.9375rem;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere
+}
+.nearby-camera-dialog .nearby-camera-options[open] a{margin-block-start:4px}
+.nearby-camera-header .btn{box-sizing:border-box;min-width:44px;min-height:44px}
+.nearby-camera-header strong{min-width:0}
+.nearby-camera-footer .nearby-provider-credit{overflow-wrap:anywhere}
+.nearby-camera-footer:has(>.nearby-windy-credit){
+ display:flex;flex-direction:column;flex:none;max-height:40%;overflow:hidden
+}
+.nearby-camera-footer>.nearby-windy-credit{flex:none}
+.nearby-camera-footer:has(>.nearby-windy-credit) .nearby-camera-options{overflow:auto}
+.nearby-webcam-card .nearby-camera-options[open] a{margin-block-start:4px}
 
 /* The published Foto-Webcam frame includes its own controls below the 16:9 image. */
 .nearby-camera-stage .nearby-hut-player{
