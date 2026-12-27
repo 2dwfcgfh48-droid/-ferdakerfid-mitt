@@ -53,6 +53,7 @@ with sync_playwright() as pw:
         source = card.get_by_role('link',name='Opna hjá SkylineWebcams ↗').get_attribute('href')
         button.click()
         dialog = page.locator('.nearby-camera-dialog')
+        expect(dialog.get_by_role('link',name='Forskoðun — opna lifandi mynd hjá Skyline ↗',exact=True)).to_have_attribute('href',source)
         img = dialog.locator('a img')
         expect(img).to_have_attribute('src',url)
         expect(img.locator('..')).to_have_attribute('href',source)
@@ -64,7 +65,7 @@ with sync_playwright() as pw:
         page.set_viewport_size({'width':852,'height':393})
         expect(img).to_have_css('object-fit','contain')
         dialog.get_by_role('button',name='Minnka').click()
-        dialog.get_by_role('button',name='Loka spilara').click()
+        dialog.get_by_role('button',name='Loka forskoðun').click()
         expect(button).to_be_focused()
         def sizes(scope):
             return scope.locator('.nearby-actions .btn:visible,.nearby-camera-info:visible').evaluate_all(
@@ -89,8 +90,8 @@ with sync_playwright() as pw:
             saved.get_by_role('button',name='Skoða forskoðunarmynd').click()
             expect(img).to_have_attribute('src',url)
             img.dispatch_event('error')
-            expect(dialog.get_by_role('link',name='Opna hjá SkylineWebcams ↗')).to_have_attribute('href',source)
-            dialog.get_by_role('button',name='Loka spilara').click()
+            expect(dialog.get_by_role('link',name='Forskoðun — opna lifandi mynd hjá Skyline ↗',exact=True)).to_have_attribute('href',source)
+            dialog.get_by_role('button',name='Loka forskoðun').click()
         saved.locator('.nearby-star').click()
         page.locator('.nearby-saved').get_by_role('button',name='Loka',exact=True).click()
         page.locator('.nearby-toolbar button').first.click()
