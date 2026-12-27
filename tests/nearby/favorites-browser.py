@@ -212,7 +212,7 @@ with sync_playwright() as pw:
     for width in (320,393,1024):
         culture.set_viewport_size({'width':width,'height':852})
         photo=item.locator('img').bounding_box();box=item.bounding_box()
-        assert abs(photo['x']-box['x'])<2 and abs(photo['height']-photo['width']*0.75)<1
+        assert abs(photo['x']-box['x'])<2 and abs(photo['height']-box['height'])<=1 and item.locator('img').evaluate('img=>getComputedStyle(img).objectFit')=='contain'
         expect(item.locator(':scope > .nearby-star')).to_have_css('color','rgb(255, 220, 66)')
         notices=culture.locator('.nearby-food-section').first.locator('.nearby-list-credits')
         notices.locator('summary').click();expect(notices.locator('li').first).to_be_visible();notices.locator('summary').click()
