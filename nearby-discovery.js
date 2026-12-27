@@ -204,12 +204,14 @@ function marketSections(details,more,actions,p,culture){
  record.setAttribute('aria-live','polite');
  details.append(description,record);
  actions.prepend(status);
- function showPage(url){
+ function showPage(url,lang){
+  const language=lang==='is'?'íslensku':lang==='en'?'ensku':'frönsku';
   const link=cameraLink('Nánar um markaðinn ↗',url);
   link.className='btn small';
+  link.append(node('span',' · Á '+language));
   status.replaceWith(link);
  }
- if(page)showPage(page.url);
+ if(page)showPage(page.url,page.url.includes('/en/')?'en':'fr');
  else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,showPage,description,
   classify:source=>actions.marketType(marketType(p,page,source))});
  let requested=false;
@@ -224,7 +226,7 @@ function marketSections(details,more,actions,p,culture){
    const row=selectedMarket(await marketCatalogue(),p);
    if(!row){message('Ekki tókst að staðfesta eina færslu fyrir þennan markað.');return}
    record.textContent=marketText(row,p,regular,page?.warning);
-   if(!page&&description.isConnected)
+   if(!page&&description.isConnected&&!description.children.length)
     description.textContent='Matvælamarkaður. Nánari lýsing á vöruúrvali fannst ekki.';
   }catch{message('Markaðsskrá Brussel er ekki tiltæk núna.')}
  }

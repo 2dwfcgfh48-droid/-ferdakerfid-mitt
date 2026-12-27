@@ -204,7 +204,7 @@
     for (let i = 0; i < 100 && !cards()[0].querySelector('.nearby-event-background'); i++) {
       await new Promise(resolve => setTimeout(resolve, 20));
     }
-    assert(enrichmentCalls === 1 && cards()[0].querySelector('a[href="https://en.wikipedia.org/wiki/Fixture_market"]')?.textContent==='Nánar um markaðinn ↗',
+    assert(enrichmentCalls === 1 && cards()[0].querySelector('a[href="https://en.wikipedia.org/wiki/Fixture_market"]')?.textContent==='Nánar um markaðinn ↗ · Á ensku',
            'The exact entity did not produce the verified English article');
     assert(cards()[0].querySelector('a[href="https://www.wikidata.org/wiki/Q42#P571"]')?.textContent.includes('1793') &&
            !cards()[0].textContent.includes('1900'), 'Unambiguous cited history was not distinguished from other claims');
