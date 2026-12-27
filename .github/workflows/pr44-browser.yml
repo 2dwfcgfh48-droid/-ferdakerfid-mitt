@@ -1,0 +1,37 @@
+name: PR44 Chromium
+on:
+  push:
+    branches: [codex/market-information]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m pip install playwright==1.51.0
+          sudo ln -sf /usr/bin/google-chrome /usr/bin/chromium
+      - run: python tests/nearby/municipal-browser.py
+      - if: always()
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(executable_path='/usr/bin/chromium')
+              p=b.new_page()
+              p.on('pageerror',lambda e: print(e))
+              p.goto('http://127.0.0.1:8765/tests/nearby/reviewed.html')
+              p.wait_for_function("document.querySelector('#report').textContent!='RUNNING'")
+              report=p.locator('#report').inner_text()
+              print(report)
+              assert report.startswith('PASS')
+          PY
+      - if: always()
+        run: |
+          curl -fsS 'https://opendata.brussels.be/api/explore/v2.1/catalog/datasets/marches-alimentaires-region-bruxelloise/records?limit=100' > "$RUNNER_TEMP/be.json"
+          python tests/nearby/brussels-records.py "$RUNNER_TEMP/be.json"

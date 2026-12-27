@@ -1183,6 +1183,7 @@ function mount({host,addStar,eventSections}){
      const source=await article(entity,lang,request.signal);
      if(market){
       if(!source||!details.isConnected||!source.intro.length)continue;
+      market.classify(source);
       // The entity, coordinates and market type were checked in NearbyPhotos.
       // Keep the source wording, licence and revision. Omit a leading name and copula.
       const names=[market.name,source.title].map(name=>clean(name).toLowerCase());

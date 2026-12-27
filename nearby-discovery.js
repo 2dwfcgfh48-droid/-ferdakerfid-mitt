@@ -117,43 +117,65 @@ function selectedMarket(rows,p){
 }
 // Reviewed landing pages. Never identify a market by its (often shared) name alone.
 const marketPages=[
- {name:'Marché Gourmet',lat:50.84126727427724,lon:4.354730595988883,
+ {name:'Marché Gourmet',lat:50.84126727427724,lon:4.354730595988883,type:'Sælkeramarkaður',
   url:'https://belgianmarkt.be/fr/bruxelles/marche-gourmet-sablon',
   text:'Sælkeramarkaður með smökkun. Þar fást ávextir, grænmeti, mjólkurvörur, brauð og sjávarfang.'},
- {name:'Marché du vendredi',lat:50.8640789612817,lon:4.295192082025738,
+ {name:'Marché du vendredi',lat:50.8640789612817,lon:4.295192082025738,type:'Matvælamarkaður',
   url:'https://belgianmarkt.be/fr/berchem-sainte-agathe/marche-vendredi-berchem-sainte-agathe',
   text:'Matvælamarkaður. Nánari lýsing á vöruúrvali fannst ekki.',
   warning:'Tími samkvæmt borgarskrá. Heimildum ber ekki saman um lokunartíma.'},
- {name:'Marché du vendredi',lat:50.86446263187711,lon:4.41720061086118,
+ {name:'Marché du vendredi',lat:50.86446263187711,lon:4.41720061086118,type:'Matvælamarkaður',
   url:'https://evere.brussels/fr/que-faire/marches/marche-du-vendredi',
   text:'Matvælamarkaður með grænmeti, lífrænum vörum og handunnum matvælum.'},
- {name:'Marché Bastille',lat:48.855255,lon:2.37008,
+ {name:'Marché Bastille',lat:48.855255,lon:2.37008,type:'Matvælamarkaður',
   url:'https://www.paris.fr/lieux/marche-bastille-5477',
   text:'Matvælamarkaður með ostum, kjöti, fiski, ávöxtum og grænmeti.',
   // Vöruúrval samkvæmt https://parisjetaime.com/shopping/marche-bastille-p2267
   hours:'Venjulega fimmtudaga kl. 07:00–13:30 og sunnudaga kl. 07:00–14:30 samkvæmt Parísarborg. Sjá frávik á síðu markaðarins.',
   days:'4,7'},
- {name:'Tuomaan Markkinat',lat:60.16954,lon:24.95246,
+ {name:'Tuomaan Markkinat',lat:60.16954,lon:24.95246,type:'Jólamarkaður',
   url:'https://tuomaanmarkkinat.fi/en/info-3/',
   text:'Jólamarkaður utandyra með veitingum og handunnum gjöfum frá handverksfólki.',
   hours:'Sunnudaga til fimmtudaga kl. 11:00–19:00 og föstudaga og laugardaga kl. 11:00–20:00.',
   season:'2026-11-27,2026-12-22'},
- {name:'Marché du parvis (Jeudi)',lat:50.83052727792685,lon:4.3453046237276,
+ {name:'Marché du parvis (Jeudi)',lat:50.83052727792685,lon:4.3453046237276,type:'Matar- og blómamarkaður',
   url:'https://belgianmarkt.be/fr/saint-gilles/marche-parvis-saint-gilles',
   text:'Matar- og blómamarkaður með ferskvöru á virkum dögum.'},
- {name:'Marché Peter Benoit',lat:50.89605149807514,lon:4.387625816868962,
+ {name:'Marché Peter Benoit',lat:50.89605149807514,lon:4.387625816868962,type:'Matvælamarkaður',
   url:'https://belgianmarkt.be/fr/neder-over-heembeek/marche-peter-benoit',
   text:'Lítill hverfismarkaður með brauði, ávöxtum, grænmeti, býlisvörum og vefnaðarvöru.'},
- {name:'Marché Werrie',lat:50.86822616074028,lon:4.334985686171507,
+ {name:'Marché Werrie',lat:50.86822616074028,lon:4.334985686171507,type:'Matvælamarkaður',
   url:'https://belgianmarkt.be/fr/jette/marche-werrie-jette',
   text:'Hverfismarkaður með matvæli. Nánari lýsing á vöruúrvali fannst ekki.'},
- {name:"Marché chaussée d'Anvers",lat:50.864076,lon:4.357409,
+ {name:"Marché chaussée d'Anvers",lat:50.864076,lon:4.357409,type:'Götumarkaður',
   url:'https://belgianmarkt.be/fr/bruxelles/marche-chaussee-anvers',
   text:'Stór götumarkaður með ávöxtum, grænmeti, fiski, fatnaði og heimilisvörum.'},
- {name:'Marché chasseurs ardennais',lat:50.849146988212084,lon:4.390514499674936,
+ {name:'Marché chasseurs ardennais',lat:50.849146988212084,lon:4.390514499674936,type:'Matvælamarkaður',
   url:'https://belgianmarkt.be/fr/schaerbeek/marche-chasseurs-ardennais',
   text:'Matvælamarkaður þar sem fólk hittist gjarnan í fordrykk. Nánari lýsing á vöruúrvali fannst ekki.'}
 ];
+// Only accept a definition of the verified subject, never a keyword in its name.
+function marketType(p,page,source){
+ if(page)return page.type;
+ // The supplement accepts only type_infrastructure_fr === 'Marché alimentaire'.
+ if(p.provider==='brussels_markets')return 'Matvælamarkaður';
+ const lead=source?.intro[0]?.trim().toLowerCase()||'';
+ const subject=[p.name,source?.title].find(name=>name&&
+  [name,'the '+name].some(n=>lead.startsWith(n.toLowerCase()+' ')));
+ if(!subject)return 'Markaður';
+ const prefix=lead.startsWith(subject.toLowerCase()+' ')?subject:'the '+subject;
+ const definition=lead.slice(prefix.length).match(/^ (?:is (?:an? |the )?|er )(?:(?:traditional|weekly|annual|outdoor|covered|public|indoor) )*([^.,;]+)/u)?.[1]||'';
+ for(const [term,label] of [
+  ['christmas market','Jólamarkaður'],['flea market','Flóamarkaður'],
+  ['farmers market','Bændamarkaður'],["farmers' market",'Bændamarkaður'],
+  ['fish market','Fiskmarkaður'],['flower market','Blómamarkaður'],
+  ['food market','Matvælamarkaður'],['street market','Götumarkaður']
+ ]){
+  const phrase=definition.replaceAll('’',"'")+' ';
+  if(phrase.startsWith(term+' ')||phrase.startsWith(label.toLowerCase()+' '))return label;
+ }
+ return 'Markaður';
+}
 function marketSummary(p){
  const page=marketPages.find(m=>m.name===p.name&&m.lat===p.latitude&&m.lon===p.longitude);
 
@@ -167,6 +189,12 @@ function marketSummary(p){
 function marketSections(details,more,actions,p,culture){
  const {page,regular,summary}=marketSummary(p);
  const municipal=brusselsMarket(p);
+ const label=node('span',marketType(p,page),'nearby-market-type');
+ const meta=details.querySelector('summary .notice');
+ if(meta){
+  if(meta.textContent)meta.prepend(' · ');
+  meta.prepend(label);
+ }
  const fallback=summary||p.description||'Opnunartími óstaðfestur.';
  const record=node('p',fallback,'nearby-market-record');
  const description=node('p',page?.text||'Staðfest lýsing fannst ekki.','nearby-market-description');
@@ -180,7 +208,8 @@ function marketSections(details,more,actions,p,culture){
   status.replaceWith(link);
  }
  if(page)showPage(page.url);
- else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,showPage,description});
+ else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,showPage,description,
+  classify:source=>{if(label.textContent==='Markaður')label.textContent=marketType(p,page,source)}});
  let requested=false;
  async function update(){
   if(more.open&&!details.open)actions.prepend(record);
@@ -691,7 +720,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
     const {card,details,overview,copy,body}=resultShell(p.name);card.dataset.nearbyResult=p.id;
     const publicKind=usesReviewed?(listingDetails[p.detailKind]||reviewedKinds[p.kind]):null;
     const trailReference=usesReviewed&&['wiki_trails','swiss_trails','brest_trails'].includes(p.provider);
-    const km=Number.isFinite(p.distance_m)?(p.distance_m<1000?p.distance_m+' m':(p.distance_m/1000).toLocaleString('is-IS',{maximumFractionDigits:1})+' km'):'';const meta=[km?km+' frá leitarmiðju':'',publicKind||kind(p),p.view].filter(Boolean).join(' · ');if(meta)copy.append(node('span',meta,'notice'));
+    const km=Number.isFinite(p.distance_m)?(p.distance_m<1000?p.distance_m+' m':(p.distance_m/1000).toLocaleString('is-IS',{maximumFractionDigits:1})+' km'):'';const meta=[km?km+' frá leitarmiðju':'',category==='events'&&p.kind==='market'?'':publicKind||kind(p),p.view].filter(Boolean).join(' · ');if(meta||p.kind==='market')copy.append(node('span',meta,'notice'));
     const source=safe(p.source)||safe(p.website);
     const days=Array.isArray(p.dates)&&p.dates.length?[...p.dates].sort():p.range;
     const eventKey=category==='events'&&source&&Array.isArray(days)&&days.length?

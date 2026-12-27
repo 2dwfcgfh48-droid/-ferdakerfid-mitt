@@ -55,6 +55,7 @@ with sync_playwright() as pw:
         page.locator('[data-nearby-category=events]').click()
         def verify(card,i):
             card.locator('.nearby-event-more summary').click()
+            expect(card.locator('summary .nearby-market-type')).to_have_text('Sælkeramarkaður' if i==0 else 'Matvælamarkaður')
             record=card.locator('.nearby-market-record')
             expect(record).to_be_visible()
             if mode in ('quota','ambiguous'):
