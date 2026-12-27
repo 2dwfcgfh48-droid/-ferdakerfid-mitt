@@ -31,18 +31,23 @@ def route(r):
 def measure(card, count):
     return card.evaluate("""(card,count)=>{
       const box=e=>e.getBoundingClientRect(), rect=box(card);
-      const image=box(card.querySelector('img')), copy=box(card.querySelector('.nearby-food-copy'));
+      const img=card.querySelector('img'), image=box(img),copy=box(card.querySelector('.nearby-food-copy'));
       const star=box(card.querySelector(':scope > .nearby-star'));
-      const open=[...card.querySelectorAll('.nearby-food-detail[open]')];
-      if(open.length!==count || Math.abs(image.width*.75-image.height)>1 ||
-         Math.abs(image.left-rect.left)>1 || image.right>copy.left ||
+      const [story,places]=card.querySelectorAll('.nearby-food-detail');
+      const [first,last]=[story,places].map(d=>box(d.querySelector('summary')));
+      const open=[story,places].filter(d=>d.open);
+      const near=(a,b)=>Math.abs(a-b)<1;
+      if(open.length!==count || !img.naturalWidth || getComputedStyle(img).objectFit!=='contain' ||
+         !near(image.left,rect.left) || image.right>copy.left || !near(copy.left,first.left) ||
+         !near(last.left,story.open?rect.left:copy.left) || last.top<box(story).bottom-1 ||
          Math.abs(star.right-rect.right)>2 || star.top-rect.top>3 || star.width<44 ||
          card.scrollWidth>card.clientWidth+1 || open.some(d=>{
-           const r=box(d);
-           return r.top<Math.max(image.bottom,copy.bottom)-1 ||
-             Math.abs(r.width-rect.width)>1 || Math.abs(r.left-rect.left)>1
-         }))throw Error(card.querySelector('h5').innerText+' '+JSON.stringify({rect,image,copy,star,open:open.map(box)}));
-      return [image.width,image.height,Math.round(image.top-rect.top),copy.width,copy.height];
+           const r=box(d.querySelector('summary + *'));
+           return r.top<Math.max(image.bottom,copy.bottom,box(d.querySelector('summary')).bottom)-1 ||
+             !near(r.width,rect.width) || !near(r.left,rect.left)
+         }))throw Error(JSON.stringify([card.scrollWidth,card.clientWidth,open.map(d=>box(d.querySelector('summary + *'))),image.width,img.naturalWidth,getComputedStyle(img).objectFit]));
+      return [image,box(card.querySelector('h5')),box(card.querySelector('.nearby-food-copy p')),star,first]
+        .map(r=>[r.left-rect.left,r.top-rect.top,r.width,r.height]);
     }""",count)
 
 with sync_playwright() as pw:
@@ -64,19 +69,25 @@ with sync_playwright() as pw:
         credits.locator('summary').click()
         expect(credits.locator('li').first).to_be_visible()
         credits.locator('summary').click()
-    for width,height in [(393,852),(852,393),(320,568)]:
+    for width,height,size in [(320,568,150),(393,852,100),(852,393,100),(320,568,100),(393,852,150),(852,393,150)]:
+        page.evaluate("size=>document.documentElement.style.fontSize=size+'%'",size)
         page.set_viewport_size(dict(width=width,height=height))
+        page.wait_for_function("""()=> {
+            const heights=Array.from(document.querySelectorAll('.nearby-naples-food'),e=>e.offsetHeight);
+            return new Set(heights).size===1
+        }""")
         for card in cards.all():
             card.scroll_into_view_if_needed()
             card.locator('img').evaluate('img=>img.decode()')
             before = measure(card,0)
             links = card.locator('a').evaluate_all('a=>a.map(e=>e.href)')
             history,places = card.locator('.nearby-food-detail > summary').all()
-            for control,count in [(history,1),(places,2),(history,1),(places,0)]:
+            for control,count in [(history,1),(places,2),(history,1),(places,0),
+                                  (places,1),(history,2),(places,1),(history,0)]:
                 control.click()
                 assert measure(card,count)==before
             assert links == card.locator('a').evaluate_all('a=>a.map(e=>e.href)')
-        print(width,height,'OK')
+        print(width,height,size,'OK',flush=True)
     item = cards.first
     for summary in item.locator('.nearby-food-detail > summary').all():
         summary.click()
