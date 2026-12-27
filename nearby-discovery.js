@@ -20,6 +20,7 @@ function distanceMeters(center,target){
  const a=Math.sin(dLat/2)**2+Math.cos(center[1]*radians)*Math.cos(target[1]*radians)*Math.sin(dLon/2)**2;
  return 12742000*Math.asin(Math.sqrt(Math.min(1,a)));
 }
+const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el};
 function cameraLink(text,url){
  const a=document.createElement('a');a.textContent=text;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
 }
@@ -344,7 +345,6 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  const photos=window.NearbyPhotos?.mount({host,addCredit});
  const reviewed=window.NearbyReviewed;
  const availableFilters=reviewed?{...filters,events:[['all','Allt'],['event','Viðburðir'],['market','Markaðir']]}:filters;
- const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el};
  host.hidden=true;host.classList.add('nearby-discovery');
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);

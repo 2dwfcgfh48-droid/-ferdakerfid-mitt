@@ -35,3 +35,4 @@ jobs:
         run: |
           curl -fsS 'https://opendata.brussels.be/api/explore/v2.1/catalog/datasets/marches-alimentaires-region-bruxelloise/records?limit=100' > "$RUNNER_TEMP/be.json"
           python tests/nearby/brussels-records.py "$RUNNER_TEMP/be.json"
+          python tests/nearby/brussels-records.py "$RUNNER_TEMP/be.json" --live
