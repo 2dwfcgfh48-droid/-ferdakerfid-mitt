@@ -191,6 +191,7 @@ function marketSections(details,more,actions,p,culture){
  const {page,regular,summary}=marketSummary(p);
  const municipal=brusselsMarket(p);
  const label=node('span',marketType(p,page),'nearby-market-type');
+ actions.marketType=type=>{if(label.textContent==='Markaður')label.textContent=type};
  const meta=details.querySelector('summary .notice');
  if(meta){
   if(meta.textContent)meta.prepend(' · ');
@@ -210,7 +211,7 @@ function marketSections(details,more,actions,p,culture){
  }
  if(page)showPage(page.url);
  else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,showPage,description,
-  classify:source=>{if(label.textContent==='Markaður')label.textContent=marketType(p,page,source)}});
+  classify:source=>actions.marketType(marketType(p,page,source))});
  let requested=false;
  async function update(){
   if(more.open&&!details.open)actions.prepend(record);

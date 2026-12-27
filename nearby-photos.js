@@ -13,7 +13,9 @@ function distance(a,b){
 }
 const nearby=(e,place,radius)=>{const coordinates=values(e,'P625');return point(place)&&coordinates.length>0&&
  coordinates.every(c=>c?.globe==='http://www.wikidata.org/entity/Q2'&&point(c)&&distance(c,place)<=radius)};
-const expectedTypes={market:['Q132510','Q385870'],event:['Q1656682','Q132241','Q18608583'],webcam:['Q29576']};
+// Wikidata P31, after matching the label and coordinates.
+const marketTypes=new Map([['Q385870','Flóamarkaður'],['Q2080521','Markaðshöll']]);
+const expectedTypes={market:['Q132510',...marketTypes.keys()],event:['Q1656682','Q132241','Q18608583'],webcam:['Q29576']};
 function matches(place,e){
  if(!qid(place.wikidata)||e?.id!==place.wikidata||e.type!=='item')return false;
  const names=[...Object.values(e.labels||{}),...Object.values(e.aliases||{}).flat()].map(x=>folded(x?.value));
@@ -340,6 +342,10 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
      const link=document.createElement('a');link.href=item.url;link.textContent=item.label;
      link.target='_blank';link.rel='noopener noreferrer';target.append(link);return link;
     };
+    if(reference.entity&&place.kind==='market'){
+     const labels=new Set(values(reference.entity,'P31').map(type=>marketTypes.get(type?.id)).filter(Boolean));
+     if(labels.size===1)referenceTarget.marketType?.([...labels][0]);
+    }
     if(reference.entity)referenceTarget.eventBackground?.(reference.entity);
     if(reference.article&&place.kind!=='market')add(reference.article,referenceTarget).className='btn small';
     for(const fact of reference.facts){

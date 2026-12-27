@@ -64,6 +64,7 @@ jobs:
                   card.locator('.nearby-event-more summary').click()
                   p.wait_for_timeout(8500)
                   print(card.inner_text()[:400])
+                  assert card.locator('summary .nearby-market-type').inner_text()=='Markaðshöll'
                   if sel=='#panel':
                       card.locator('.nearby-star').click()
                       p.locator('#open + button').click()
