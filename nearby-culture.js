@@ -1223,7 +1223,10 @@ function mount({host,addStar,eventSections}){
       });
       const relevant=line=>/\b(?:sells?|selling|offers?|produce|fruit|vegetables|seafood|meat|flowers|antiques|handicrafts|crafts|flea market|farmers[’\x27]? market|clothes|cheese|food|fish)\b|seld|selur|selja|grænmeti|ávext|handverk|matvæl|fisk|blóm/i.test(line);
       if(!linked){market.showPage(source.url,lang);linked=true}
-      const candidates=lines.filter(line=>line.length<=290&&relevant(line)&&
+      // A product keyword in a history paragraph is not evidence of current stock.
+      const present=line=>/\b(?:sells?|selling|offers?|features?|includes?|speciali[sz]es|are sold|can buy|can find)\b|selja|selur|fást|í boði|eru seld/iu.test(line);
+      const past=line=>/\b(?:was|were|formerly|previously|prior|offered|used to|until|closed|destroyed|no longer|historically|once|will|[12]\d{3})\b|áður|var áður|seldi|selt var|ekki lengur/iu.test(line);
+      const candidates=lines.filter(line=>line.length<=290&&relevant(line)&&present(line)&&!past(line)&&
        !names.some(name=>line.toLowerCase().includes(name)));
       const text=candidates.find(line=>/\b(?:sell|sells|selling|offers)\b|selja|selur|seld/i.test(line))||candidates[0];
       if(!text)continue;
