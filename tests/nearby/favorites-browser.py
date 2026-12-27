@@ -281,7 +281,7 @@ with sync_playwright() as pw:
     layout.route('https://commons.wikimedia.org/w/api.php*',commons)
     layout.route(thumb,lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#287c89"/><path d="M15 75 65 20 100 60 125 40 160 75" fill="#b8e2d3"/><text x="80" y="85" text-anchor="middle" font-size="12" fill="white">Tilbúin mynd</text></svg>'))
     layout.route(thumb.replace('Fixture.png','Other.png'),lambda r:r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40"><rect width="60" height="40" fill="navy"/></svg>'))
-    layout.evaluate("t=>{let n=0;NearbyReviewed.search=async()=>({page:{offset:n?20:0,has_more:!n,next_offset:n?null:20,capped:false},results:n++?[{id:'later',name:t,kind:'event',latitude:60,longitude:10,wikidata:'Q41'},{id:'layout',name:t,latitude:60,longitude:10}]:[{id:'layout',name:t,kind:'event',dates:['2026-12-05'],latitude:60,longitude:10,wikidata:'Q40'},{id:'plain',name:t+' II',kind:'event',latitude:60,longitude:10}]})}",title)
+    layout.evaluate("t=>{let n=0;NearbyReviewed.search=async()=>({page:{offset:n?20:0,has_more:!n,next_offset:n?null:20,capped:false},results:n++?[{id:'later',name:t,kind:'event',latitude:60,longitude:10,wikidata:'Q41'},{id:'layout',name:t,latitude:60,longitude:10}]:[{id:'layout',name:t,kind:'event',provider:'helsinki_events',dates:['2026-12-05'],latitude:60,longitude:10,wikidata:'Q40'},{id:'plain',name:t+' II',kind:'event',latitude:60,longitude:10}]})}",title)
     later={**entity,'id':'Q41','labels':{'is':{'value':title}}}
     later['claims']={**entity['claims'],'P18':claim('Other.png')}
     layout.route('https://www.wikidata.org/wiki/Special:EntityData/Q41.json',lambda r:r.fulfill(json={'entities':{'Q41':later}}))
@@ -311,7 +311,7 @@ with sync_playwright() as pw:
             expect(star).to_have_text('☆')
         bar=layout.locator('.nearby-result-bar')
         sources=bar.locator('.nearby-photo-sources')
-        credit=sources.get_by_label('Myndheimildir',exact=True)
+        credit=sources.get_by_label('Heimildir og leyfi',exact=True)
         more=bar.get_by_role('button',name='Sýna fleiri')
         mb=more.bounding_box()
         target=credit.bounding_box()
@@ -326,10 +326,15 @@ with sync_playwright() as pw:
         credit.click()
         assert not card.locator('.nearby-result-overview').evaluate('e=>e.parentElement.open')
         expect(card.locator('.nearby-star')).to_have_text('☆')
-        expect(sources.get_by_text('Mynd: Prufuhöfundur',exact=False)).to_be_visible()
-        expect(sources.locator('a[href="'+license+'"]')).to_be_visible()
-        expect(sources.locator('a[href="'+source+'"]').first).to_be_visible()
-        expect(sources.get_by_text('skorin að ramma',exact=False)).to_have_count(0)
+        expect(sources.get_by_text('Helsinki · Linked Events')).to_be_visible()
+        expect(sources.locator('.nearby-photo-credit')).to_have_count(0)
+        details=card.locator('.nearby-event-more')
+        details.locator('summary').click()
+        expect(details.get_by_text('Mynd: Prufuhöfundur',exact=False)).to_be_visible()
+        expect(details.locator('a[href="'+license+'"]')).to_be_visible()
+        expect(details.locator('a[href="'+source+'"]')).to_be_visible()
+        expect(details.get_by_text('skorin að ramma',exact=False)).to_have_count(0)
+        details.locator('summary').click()
         for expanded in (True,False):
             if not expanded:credit.click()
             box,pic=card.bounding_box(),image.bounding_box()
@@ -379,25 +384,21 @@ with sync_playwright() as pw:
     saved=collection(layout).locator('article').filter(has_text=title).first
     event_layout(saved)
     saved.locator('.nearby-event-more summary').click()
+    expect(saved.locator('.nearby-event-more .nearby-photo-credit')).to_be_visible()
     expect(saved.locator('a[href*="google.com/maps/dir"]')).to_be_visible()
     saved.get_by_text('Sýna á korti').click()
     assert layout.evaluate('focusedPoint')==[10,60]
     card.locator('.nearby-star').click()
-    expect(sources.locator('li')).to_have_count(1)
-    if os.environ.get('NEARBY_CARD_SCREENSHOT'):
-        bar.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('myndheimildir-stika.png'))
-    credit.click();more.click()
+    more.click()
     expect(more).to_be_hidden()
-    expect(sources.locator('li')).to_have_count(2)
-    expect(sources.locator('li strong',has_text=title)).to_have_count(2)
-    for entry,file in zip(sources.locator('li').all(),('Fixture.png','Other.png')):
-        expect(entry.locator('img')).to_have_attribute('src',thumb.replace('Fixture.png',file))
-        expect(entry.locator('a[href="'+source.replace('Fixture.png',file)+'"]')).to_have_count(1)
-    if os.environ.get('NEARBY_CARD_SCREENSHOT'):
-        bar.screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('myndheimildir-listi.png'))
+    expect(sources.locator('li')).to_have_count(0)
+    for key,file in [('layout','Fixture.png'),('later','Other.png')]:
+        item=layout.locator('[data-nearby-result='+key+']')
+        expect(item.locator('img')).to_have_attribute('src',thumb.replace('Fixture.png',file))
+        expect(item.locator('.nearby-event-more a[href="'+source.replace('Fixture.png',file)+'"]')).to_have_count(1)
     back(layout)
     expect(credit).to_be_hidden()
-    expect(sources.locator('li')).to_have_count(0)
+    credit=sources.get_by_label('Myndheimildir',exact=True)
     sight_title='Menningarsögusafnið við torgið'
     entity['labels']['is']['value']=sight_title
     sight_fixture="t=>{NearbyReviewed.search=async()=>({results:[{id:'hall',name:t,kind:'sight',provider:'geoapify_sights',latitude:60,longitude:10,wikidata:'Q40'},{id:'square',name:'Gamla torgið',kind:'sight',latitude:60.1,longitude:10}]})}"
@@ -536,7 +537,10 @@ with sync_playwright() as pw:
         layout.reload();layout.evaluate(sight_fixture,sight_title)
         layout.locator('#nearbyOpenBtn').click();open_results(layout,cat)
         expect(hall.locator('img')).to_be_visible()
-        expect(info).to_be_visible()
+        if cat=='events':
+            expect(info).to_be_hidden()
+            expect(hall.locator('.nearby-event-more .nearby-photo-credit')).to_have_count(1)
+        else:expect(info).to_be_visible()
         for width in (320,393,1024):
             layout.set_viewport_size({'width':width,'height':852})
             if cat=='events':layout.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")

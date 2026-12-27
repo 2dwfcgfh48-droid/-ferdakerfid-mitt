@@ -137,11 +137,11 @@ with sync_playwright() as pw:
             later.locator('.nearby-result-overview').click()
             later.locator('.nearby-event-more summary').click()
             expect(later).to_contain_text('18.12.2026')
-            expect(cards.locator('a[href*="paris.fr"]')).to_have_count(0)
+            expect(cards.locator('a[href*="www.paris.fr/evenements/"]')).to_have_count(25)
             expect(page.get_by_text('Paris Data',exact=True)).to_be_visible()
             expect(page.get_by_text('ODbL',exact=True)).to_have_count(1)
-            page.get_by_label('Heimildir og leyfi',exact=True).click()
-            expect(page.locator('.nearby-event-sources a[href$="/concert-32"]')).to_be_visible()
+            expect(page.locator('.nearby-result-bar .nearby-photo-sources')).to_be_hidden()
+            expect(later.locator('.nearby-event-more a[href$="/concert-32"]')).to_be_visible()
             assert any('2026-12-13' in row['dates'] for row in responses[-1]['items'])
         elif mode=='fixture':
             expect(cards).to_have_count(1)
@@ -151,30 +151,35 @@ with sync_playwright() as pw:
             def check_sources(root):
                 panel=root.locator('.nearby-photo-sources').filter(has=root.page.locator('.nearby-event-sources'))
                 toggle=panel.get_by_label('Heimildir og leyfi',exact=True)
-                expect(toggle).to_be_visible()
                 card=root.locator('.nearby-event-card')
                 expect(card.get_by_text('Heimild ↗')).to_have_count(0)
-                box=toggle.bounding_box()
-                assert box['width']>=44 and box['height']>=44
-                assert box['y']+box['height']<=card.bounding_box()['y']+1
-                assert abs(box['x']+box['width']-card.bounding_box()['x']-card.bounding_box()['width'])<3
-                toggle.click()
+                expect(panel.locator('a[href*="refine="],a[href*="/evenements/"]')).to_have_count(0)
                 if city=='Bruxelles':
+                    expect(toggle).to_be_visible()
+                    box=toggle.bounding_box()
+                    assert box['width']>=44 and box['height']>=44
+                    assert box['y']+box['height']<=card.bounding_box()['y']+1
+                    assert abs(box['x']+box['width']-card.bounding_box()['x']-card.bounding_box()['width'])<3
+                    toggle.click()
                     expect(panel.get_by_text('CC BY 4.0',exact=True)).to_be_visible()
-                    expect(panel.locator('a[href*="marches.bruxelles.be"]')).to_have_count(0)
-                    link=panel.get_by_text('Leit í markaðsskrá Brussel',exact=False)
+                    expect(root.locator('a[href*="marches.bruxelles.be"]')).to_have_count(0)
+                    toggle.press('Escape')
+                    expect(toggle).to_be_focused()
+                    expect(panel.locator('.nearby-event-sources')).to_be_hidden()
+                    link=card.locator('.nearby-event-more').get_by_text('Leit í markaðsskrá Brussel ↗',exact=True)
+                    expect(link).to_be_visible()
                     expect(link).to_have_attribute('href','https://opendata.brussels.be/explore/assets/marches-alimentaires-region-bruxelloise/view/?refine=name_fr%3AMarch%C3%A9+t%C3%A9moin')
+                    expect(card).to_contain_text('þriðjudaga, fimmtudaga')
                 else:
                     expect(root.get_by_text('ODbL',exact=True)).to_be_visible()
-                    expect(panel.locator('a[href$="/concert-temoin"]')).to_be_visible()
-                toggle.press('Escape')
-                expect(toggle).to_be_focused()
-                expect(panel.locator('.nearby-event-sources')).to_be_hidden()
+                    expect(panel).to_be_hidden()
+                    expect(card.locator('.nearby-event-more a[href$="/concert-temoin"]')).to_be_visible()
                 expect(card.locator('a[href*="google.com/maps/dir/"]')).to_be_visible()
                 card.get_by_text('Sýna á korti').click()
                 expect(page.locator('#points')).to_contain_text('Valinn kortapunktur')
             check_sources(page.locator('#panel'))
             cards.locator('.nearby-star').click()
+            expect(cards.locator('.nearby-star')).to_have_text('★')
             page.locator('#open + button').click()
             dialog=page.locator('.nearby-saved')
             dialog.locator('select').select_option('food')
@@ -204,6 +209,10 @@ with sync_playwright() as pw:
                 expect(dialog.get_by_text('Brussels Open Data',exact=False)).to_have_count(1)
                 expect(dialog.get_by_text('Helsinki · Linked Events')).to_be_visible()
                 expect(dialog.locator('a[href*="markten.brussel.be"]')).to_have_count(0)
+                expect(dialog.locator('.nearby-event-sources a[href*="refine="]')).to_have_count(0)
+                lookups=dialog.locator('.nearby-event-card .nearby-event-more a[href*="refine="]')
+                expect(lookups).to_have_count(2)
+                assert len(set(lookups.evaluate_all('links=>links.map(a=>a.href)')))==2
                 dialog.locator('select').select_option('food')
                 expect(dialog.locator('.nearby-event-sources a')).to_have_count(0)
                 expect(dialog.get_by_text('Powered by Geoapify')).to_have_count(0)

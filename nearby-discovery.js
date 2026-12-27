@@ -77,6 +77,12 @@ const brusselsData='https://opendata.brussels.be/explore/assets/marches-alimenta
 const ccBy='https://creativecommons.org/licenses/by/4.0/';
 const openLicence='https://www.data.gouv.fr/pages/legal/licences/etalab-2-0';
 const parisData='https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/';
+function brusselsMarket(p){
+ const href=safe(p.source);
+ const host=href&&new URL(href).hostname;
+ return p.provider==='brussels_markets'||['marches.bruxelles.be','markten.brussel.be'].includes(host)||
+     (host==='opendata.brussels.be'&&href.includes('/marches-alimentaires-region-bruxelloise/'));
+}
 function eventSources(panel,saved=false){
  const toggle=panel.querySelector('summary'),title=toggle.nextElementSibling;
  const data=document.createElement('div'),notice=document.createElement('div');
@@ -119,15 +125,9 @@ function eventSources(panel,saved=false){
  }
  function add(p){
   if(p.subject)return;
-  let href=safe(p.source),description='Færsla';
-  const host=href&&new URL(href).hostname;
   const provider=p.provider;
-  if(provider==='brussels_markets'||['marches.bruxelles.be','markten.brussel.be'].includes(host)||
-     (host==='opendata.brussels.be'&&href.includes('/marches-alimentaires-region-bruxelloise/'))){
+  if(brusselsMarket(p)){
    licensed('brussels',cameraLink('Brussels Open Data · Ville de Bruxelles/Stad Brussel',brusselsData),ccBy);
-   const lookup=new URL(brusselsData);
-   lookup.searchParams.set('refine','name_fr:'+p.name);
-   href=lookup.href;description='Leit í markaðsskrá Brussel';
   }else if(provider==='paris_events'){
    line(notice,'paris','Gögn frá ',cameraLink('Paris Data',parisData),' · ',cameraLink('ODbL','https://opendatacommons.org/licenses/odbl/1-0/'));
   }else if(provider==='helsinki_events'){
@@ -139,7 +139,6 @@ function eventSources(panel,saved=false){
   }else if(saved&&provider==='geoapify_markets'){
    line(notice,'geoapify',cameraLink('Powered by Geoapify','https://www.geoapify.com/'),' · ',cameraLink('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'));
   }
-  if(href&&href!==safe(p.tickets))line(data,href,cameraLink(description+' · '+p.name+' ↗',href));
  }
  panel.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&panel.open&&data.childElementCount){
@@ -149,7 +148,20 @@ function eventSources(panel,saved=false){
  return {add,reset};
 }
 function reviewedLinks(p,events=false){
- if(events&&!p.subject)return [['Opinberir miðar ↗',p.tickets]];
+ if(events&&!p.subject){
+  const links=[['Opinberir miðar ↗',p.tickets]];
+  if(brusselsMarket(p)){
+   const lookup=new URL(brusselsData);
+   lookup.searchParams.set('refine','name_fr:'+p.name);
+   links.unshift(['Leit í markaðsskrá Brussel ↗',lookup.href]);
+  }else if(safe(p.source)&&safe(p.source)!==safe(p.tickets)){
+   const label=p.provider==='toulouse_events'?'Leit í viðburðaskrá Toulouse':
+    p.provider==='geoapify_markets'?'Markaður á OpenStreetMap':
+    p.kind==='market'?'Upplýsingar um markað':'Upplýsingar um viðburð';
+   links.unshift([label+' ↗',p.source]);
+  }
+  return links;
+ }
     const cameraName=cameraProviders[p.provider]?.[0];
     const publicLinks=[[cameraName?'Opna hjá '+cameraName+' ↗':'Heimild ↗',p.source],['Opinberir miðar ↗',p.tickets]];
     if(p.provider==='vienna_water')publicLinks.push(['Vínarborg · CC BY 4.0','https://www.data.gv.at/katalog/datasets/2ed52078-7e55-40ea-8036-0d89118a06f4']);

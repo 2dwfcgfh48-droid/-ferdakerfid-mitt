@@ -291,8 +291,10 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    const shared=fill&&addCredit&&(sightPhoto
     ? photo.unportedCredit||((photo.license==='CC BY-SA 4.0'||photo.license==='CC BY 4.0')&&photo.listCredit)
     : photo.license==='CC BY-SA 4.0'&&photo.details.length===0);
-   const credit=document.createElement(shared?'li':'details');credit.className='notice nearby-photo-credit';
-   if(shared){const name=document.createElement('strong');name.textContent=place.name;credit.append(name);const preview=image.cloneNode();preview.className='nearby-credit-preview';credit.append(preview)}
+   // Keep individual photo credits with the event, outside the shared data notice.
+   const eventLinks=shared&&card.classList.contains('nearby-event-card')&&card.querySelector('.nearby-event-more');
+   const credit=document.createElement(eventLinks?'div':shared?'li':'details');credit.className='notice nearby-photo-credit';
+   if(shared&&!eventLinks){const name=document.createElement('strong');name.textContent=place.name;credit.append(name);const preview=image.cloneNode();preview.className='nearby-credit-preview';credit.append(preview)}
    const attribution=document.createElement(shared?'p':'summary');
    const link=(label,url)=>{const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a};
    const label=place.overview?'Yfirlitsmynd af '+place.name+' · ':place.kind==='event'||place.kind==='webcam'?'Heimildarmynd · ':'';
@@ -308,7 +310,7 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
     extras.forEach(([url,label],i)=>{if(i)p.append(document.createTextNode(' · '));p.append(link(label,url))});
     credit.append(p);
    }
-   if(shared)addCredit(credit,card);else card.append(credit);
+   if(eventLinks)eventLinks.append(credit);else if(shared)addCredit(credit,card);else card.append(credit);
    if(!shared&&fill&&(!owner||owner===card)){
     const panel=document.createElement('div');panel.className='nearby-local-credit-body';
     while(attribution.nextSibling)panel.append(attribution.nextSibling);
