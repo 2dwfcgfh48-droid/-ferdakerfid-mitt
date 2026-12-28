@@ -1182,10 +1182,15 @@ function mount({host,addStar,eventSections}){
  }
  function eventBackground(entity,details,market){
   // Only entities already checked for identity, location and type reach this callback.
+  const goods={Q3314483:'ávextir',Q11004:'grænmeti',Q10943:'ostar',Q7802:'brauð',Q10987:'hunang'};
+  const products=market&&!market.hasGoods?[...new Set((entity.claims?.P1056||[])
+   .filter(c=>c.rank!=='deprecated'&&c.mainsnak?.snaktype==='value'&&!c.qualifiers)
+   .map(c=>goods[c.mainsnak.datavalue?.value?.id]).filter(Boolean))]:[];
   const short=market?.description||node('div',null,'nearby-event-background');
   const types=valuesForSummary(entity);
-  const fallback=types.length===1?types[0]:'';
+  const fallback=products.length?'Skráð vöruúrval: '+products.join(', ')+'.':types.length===1?types[0]:'';
   for(const lang of ['is','en']){
+   if(market?.hasGoods)break;
    const value=entity.descriptions?.[lang]?.value?.trim();
    if(!fallback&&(!value||value.length>245||value.length<12||
       (market&&value.toLowerCase().includes(market.name.toLowerCase()))))continue;
@@ -1226,6 +1231,7 @@ function mount({host,addStar,eventSections}){
       // A product keyword in a history paragraph is not evidence of current stock.
       const present=line=>/\b(?:sells?|selling|offers?|features?|includes?|speciali[sz]es|are sold|can buy|can find)\b|selja|selur|fást|í boði|eru seld/iu.test(line);
       const past=line=>/\b(?:was|were|formerly|previously|prior|offered|used to|until|closed|destroyed|no longer|historically|once|will|[12]\d{3})\b|áður|var áður|seldi|selt var|ekki lengur/iu.test(line);
+      if(market.hasGoods||products.length)return;
       const candidates=lines.filter(line=>line.length<=290&&relevant(line)&&present(line)&&!past(line)&&
        !names.some(name=>line.toLowerCase().includes(name)));
       const text=candidates.find(line=>/\b(?:sell|sells|selling|offers)\b|selja|selur|seld/i.test(line))||candidates[0];

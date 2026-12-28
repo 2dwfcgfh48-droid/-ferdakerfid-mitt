@@ -214,7 +214,8 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
     if(article?.ns===0&&article.pageprops?.disambiguation===undefined&&qid(id))ids.add(id);
    }catch(error){if(signal.aborted)throw error}
   }
-  if(!ids.size){
+  // Include local aliases even when a same-name Wikipedia title points elsewhere.
+  if(!ids.size||place.knowledgeCategory==='events'){
    const found=await api('www.wikidata.org',{action:'wbsearchentities',search:place.name,language,type:'item',limit:'3'},signal);
    for(const candidate of (found.search||[]).slice(0,3))if(qid(candidate.id))ids.add(candidate.id);
   }

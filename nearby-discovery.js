@@ -196,6 +196,18 @@ function marketSummary(p){
   'Venjuleg markaðsdagskrá: '+weekdays.join(', ')+'. Sjá frávik hjá markaðinum.':'';
  return {page,regular,summary:[regular,p.address].filter(Boolean).join(' · ')};
 }
+function offeringText(p){
+ if(!Array.isArray(p.offerings))return '';
+ const market=p.provider==='geoapify_markets'&&p.kind==='market';
+ if(!market&&!(p.kind==='event'&&['paris_events','helsinki_events'].includes(p.provider)))return '';
+ const labels=market?{fish:'fiskur',fruit:'ávextir',vegetables:'grænmeti',cheese:'ostar',
+  flowers:'blóm',bread:'brauð',meat:'kjöt',honey:'hunang'}:
+  {concert:'tónleikar',music:'tónlist',theatre:'leikhús',exhibition:'sýning',workshop:'vinnusmiðja',
+   dance:'dans',film:'kvikmyndir',sport:'íþróttir',tour:'leiðsögn',talk:'fyrirlestur',show:'sviðslistir'};
+ const words=[...new Set(p.offerings.filter(k=>Object.hasOwn(labels,k)).map(k=>labels[k]))];
+ if(!words.length)return '';
+ return (market?'Skráð vöruúrval samkvæmt OpenStreetMap: ':'Efni samkvæmt viðburðaskrá: ')+words.join(', ')+'.';
+}
 function marketSections(details,more,actions,p,culture){
  const {page,regular,summary}=marketSummary(p);
  const municipal=brusselsMarket(p);
@@ -208,7 +220,7 @@ function marketSections(details,more,actions,p,culture){
  }
  const fallback=summary||p.description||'Opnunartími óstaðfestur.';
  const record=node('p',fallback,'nearby-market-record');
- const description=node('p',page?.text||'Staðfest lýsing fannst ekki.','nearby-market-description');
+ const description=node('p',page?.text||offeringText(p)||'Staðfest lýsing fannst ekki.','nearby-market-description');
  const status=node('p','Staðfest upplýsingasíða fannst ekki.','notice');
  record.setAttribute('aria-live','polite');
  details.append(description,record);
@@ -221,7 +233,7 @@ function marketSections(details,more,actions,p,culture){
   status.replaceWith(link);
  }
  if(page)showPage(page.url,page.lang||(page.url.includes('/en/')?'en':'fr'));
- else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,showPage,description,
+ else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,showPage,description,hasGoods:!!offeringText(p),
   classify:source=>actions.marketType(marketType(p,page,source))});
  let requested=false;
  async function update(){
@@ -483,6 +495,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  function eventSections(card,details,overview,actions,p){
   card.classList.add('nearby-event-card');
   const cultureOnly=p.subject===true;
+  if(!cultureOnly&&p.kind==='event'&&offeringText(p))details.append(node('p',offeringText(p),'nearby-offerings'));
   if(!cultureOnly&&p.kind!=='market')actions.eventBackground=entity=>culture?.eventBackground?.(entity,details);
   const title=cultureOnly?'Menningarfróðleikur':p.kind==='market'?'Um markaðinn':'Dagsetningar';
   overview.append(node('span',title,'nearby-event-heading'));
@@ -742,7 +755,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
      JSON.stringify([source,p.name,days]):p.id;
     const schedule=p.kind==='market'?marketSummary(p).summary:'';
     addStar(card,category,eventKey,{name:p.name,description:[p.kind==='market'?'':p.address,days?.join(p.dates?', ':' – '),schedule,category==='events'&&p.stale?'Eldri skráning.':''].filter(Boolean).join(' · '),
-     latitude:p.latitude,longitude:p.longitude,source,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:trailReference});
+     latitude:p.latitude,longitude:p.longitude,source,offerings:p.offerings?.length?p.offerings:undefined,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:trailReference});
     if(p.address&&category!=='events')body.append(node('p',p.address,'notice'));
     if(publicKind){
      const day=value=>value.split('-').reverse().join('.');

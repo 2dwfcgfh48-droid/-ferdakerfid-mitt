@@ -132,7 +132,7 @@ export function endpoint(provider, q) {
     return link("https://api.hel.fi/linkedevents/v1/event/", {
       start: q.first,
       end: q.last,
-      include: "location",
+      include: "location,keywords",
       page_size: "50",
       bbox: extent(q).join(","),
       sort: "start_time",
@@ -220,6 +220,22 @@ function safeSource(value, host, path) {
   return null;
 }
 
+// Keep only controlled facts. No HTML, prices, schedules or free-form upstream copy.
+function offeringCodes(provider, row) {
+  const tags = provider === "paris_events" ? String(row.tags || "").split(/[,;|]/)
+    : provider === "helsinki_events" && Array.isArray(row.keywords)
+    ? row.keywords.map(k => k?.name?.en) : [];
+  const codes = new Map([
+    ["concert", "concert"], ["concerts", "concert"], ["musique", "music"],
+    ["music", "music"], ["théâtre", "theatre"], ["theatre", "theatre"],
+    ["exposition", "exhibition"], ["exhibitions", "exhibition"],
+    ["atelier", "workshop"], ["workshops", "workshop"], ["danse", "dance"],
+    ["cinéma", "film"], ["films", "film"], ["sport", "sport"],
+    ["visite guidée", "tour"], ["conférence", "talk"], ["spectacle", "show"],
+  ]);
+  return [...new Set(tags.map(t => codes.get(String(t).trim().toLowerCase())).filter(Boolean))].slice(0, 4);
+}
+
 function event(provider, row, q) {
   let name, point, source, first, last;
   if (provider === "helsinki_events") {
@@ -266,6 +282,7 @@ function event(provider, row, q) {
     point,
     source,
     dates: [first],
+    offerings: offeringCodes(provider, row),
     country: q.country,
   };
 }
@@ -321,6 +338,10 @@ function place(provider, row, q) {
     !Number.isSafeInteger(raw.osm_id) || raw.osm_id < 1
   ) return null;
   return {
+    ...(provider === "geoapify_markets" ? {
+      offerings: String(raw.product || "").split(";").map(v => v.trim().toLowerCase())
+        .filter(v => ["fish", "fruit", "vegetables", "cheese", "flowers", "bread", "meat", "honey"].includes(v)).slice(0, 6),
+    } : {}),
     kind: geo[provider][1],
     name: p.name,
     country,
