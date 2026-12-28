@@ -1,3 +1,13 @@
+## Tenerife · fc834a0 · til yfirferðar, óvirkt og óbirt
+
+Tímasett athugun stöðvuð. v14 sendir aðeins result.items úr normalize í finish. Fyrri gögn geta ekki staðfest vinnslutap. Engin ný leit.
+
+handler.mjs og providers.mjs í nearby-supplement. Aðeins eftir sérstakt samþykki má setja traceStart (UTC millisekúndur) í createHandler í index.ts og birta Edge. Sjálfgefið null. Þriggja klukkustunda gluggi, eingöngu venjuleg fersk svör eftir aðgangs- og kvótavarnir. Engin auka sókn. Glugginn getur náð til fleiri en eins svars. Velja eitt ferskt svar með marketProbe úr einkaskyndiminni. Lesa aðeins viðeigandi opinbera markaðsreiti, aldrei lykil eða eiganda. Fjarlægja virkjun eftir mælingu. Útrunnin gögn eru ekki endilega eydd. Áður en eldri Edge-kóði án síunar er settur upp þarf að tryggja að engin merkt svör séu enn nýtanleg.
+
+Sama OSM-færsla tengir raw og properties við marketHours, marketNote, marketClass og offerings. selectedHours segir hvor tíminn var valinn. clock er takmarkað við daga og klukkutákn. notePolicy er í röðinni is, en. Athuga sérstaklega ef báðir tímar finnast en sá valdi er ólesanlegur. Aðgreina skráða síun frá óvæntu tapi. Enginn frjáls texti í viðbótinni. Ekki hægt að sannreyna orðalag lýsinga, endurbyggja óstudd tímasnið eða greina færslur sem detta alveg út fyrir vistun. Aðeins þrjú valin auðkenni. Engin breyting á framenda.
+
+node tests/nearby/market-probe.mjs og git diff --check stóðust. Afmarkað hermipróf á nýju greiningunni, þ.m.t. óvirkni, tímamörk, síun og fersk og eldri skyndiminnissvör. Fyrri próf varðveitt.
+
 ## Tenerife eftir #49 · d14a320 · óbirt próf
 
 tests/nearby/market-replay.py --trace með tenerife-trace.json og tenerife-trace.mjs. Keyrt með python, einnig með stakri JSON-skrá eldri Edge-færslna sem viðfangi á eftir --trace. Chromium 393 px, einangrað minni, engin raunferð. Endurnýjað validUntil aðeins í prófi. OSM-auðkenni, heiti og staðarhnit stemma 3/3. Leit, stjarna, enduropnað safn, kort og leiðarhnit stemma fyrir allar þrjár í báðum keyrsluleiðum. Engar staðbundnar viðbætur. Eldra unnið Geoapify-svar án sérflokks, vöru, lýsingar eða tíma. Farmers Market flokkast af heiti. OSM/Overpass 19:18 UTC 28.12.2026 skilar aðeins einum tíma (Farmers Market miðvikudaga 08–13), engum lýsingum, sérflokki eða vörum. Mercadillo og Ubuntu Bitcoin Project án tíma. OSM í hermdum Geoapify-hjúp varðveitir tímann í báðum sýnum. Engin virk varasókn staðfest.
