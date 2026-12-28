@@ -1,3 +1,9 @@
+## Tenerife eftir #49 · d14a320 · óbirt próf
+
+tests/nearby/market-replay.py --trace með tenerife-trace.json og tenerife-trace.mjs. Keyrt með python, einnig með stakri JSON-skrá eldri Edge-færslna sem viðfangi á eftir --trace. Chromium 393 px, einangrað minni, engin raunferð. Endurnýjað validUntil aðeins í prófi. OSM-auðkenni, heiti og staðarhnit stemma 3/3. Leit, stjarna, enduropnað safn, kort og leiðarhnit stemma fyrir allar þrjár í báðum keyrsluleiðum. Engar staðbundnar viðbætur. Eldra unnið Geoapify-svar án sérflokks, vöru, lýsingar eða tíma. Farmers Market flokkast af heiti. OSM/Overpass 19:18 UTC 28.12.2026 skilar aðeins einum tíma (Farmers Market miðvikudaga 08–13), engum lýsingum, sérflokki eða vörum. Mercadillo og Ubuntu Bitcoin Project án tíma. OSM í hermdum Geoapify-hjúp varðveitir tímann í báðum sýnum. Engin virk varasókn staðfest.
+
+Fersk Edge-mæling bíður eftir 23:20:54 UTC. Hráir Geoapify-reitir eru ekki í skyndiminni v14. Vöntun fyrir normaliseringu verður því óstaðfest án heimilaðs samanburðar við inntak. Engin staðfest vinnsluvilla. Esquilino áfram á lista.
+
 ## PR #49 · birt 28.12.2026 · ca3464da7695b006dfab8e011350dff432997036
 
 Samþykki notanda náði til þessa commits eftir yfirferð. Fyrst var nearby-supplement uppfært úr v13 í v14. ACTIVE, verify_jwt=true og endurlesnar skrár index.ts, handler.mjs og providers.mjs samsvara samþykktu útgáfunni. Beiðni án auðkenningar fékk 401. Því næst var main fært frá ae18a0f í ca3464d. [GitHub Pages](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52376260942) lauk með success og built fyrir ca3464d. index.html, nearby-discovery.css, nearby-discovery.js, nearby-photos.js og nearby-reviewed.js á vefnum voru eins og í Git. Engin breyting á raunferðum eða fyrri staðfestingum.
