@@ -3284,3 +3284,20 @@ HUG-VEITUR-NAEST-01 og HUG-VEITA-UNESCO-01 · framhald #46 í #48 · b8974d4
 - Lokið á vinnugrein. Sjálfvirk sérflokkun 5 → 13 af 45 í endurspilun. Engin mæld aukning lýsinga, vara, mynda eða nákvæmra tengla. Fjórar yfirfarnar markaðsfærslur taldar sér. Wikivoyage-sókn fjarlægð í d5281f5. Engin veituköll til hindraðra veitna í prófi á leit og safni. UNESCO merkt sem handvalið undir ⓘ.
 - Ólokið. Staðfesta raunverulegt MediaWiki-svar, leyfissvið og þekju Wikivoyage. Staðfesta heimildir, ókeypis kvóta, miðlaréttindi og raunform Europeana og DATAtourisme áður en lesarar til yfirferðar eru virkjaðir. Staðfesta auðkenni og útflutning Bretagne í OpenAgenda. Halda WHC og nýjum UNESCO-tengingum utan birtingar þar til gagnaleið, réttindi og staðatenging liggja fyrir.
 - Næsta mæling með heimiluðum nýjum veitusvörum. Endurtaka sömu fimm mælikvarða í leit og safni. Engin beiðni um endurtekið tækjapróf. Sjá CODEX-STADA.md.
+
+HUG-VEITUR-SAMEIGINLEGAR-01 · PR #48 · Opin verkefni, hvert með eigin prófi í leit og safni. Sjá aðgangshindranir og stöðu í VEITUR.md. Þessi staða leysir af hólmi eldri lýsingu um fjarlægða Wikivoyage-leit.
+[ ] U1 UNESCO / staðir · Staðfesta WHC-gagnaleið, leyfi og nákvæm mörk staða.
+[ ] U2 UNESCO / matur · Yfirfara ICH-matarhefðir með sannanlegri borgartengingu.
+[ ] U3 UNESCO / útivist · Staðfesta náttúruminjar og landfræðilega samsvörun án loforðs um aðgang.
+[ ] W1 Wikivoyage / markaðir · Finna eina raunfærslu sem stenst allar síur og prófa texta, afritun og leyfi í báðum birtingum.
+[ ] W2 Wikivoyage og UNESCO · Staðfesta viðmót sérstaklega fyrir Basel, Vín og Valencia í hverjum viðeigandi flokki, þar á meðal sérsniðna matarsíðu Vínar.
+[ ] E1 Europeana / staðir · Sanna staðarauðkenni, aldur og CC0-rétt miðils.
+[ ] E2 Europeana / markaðir · Tengja eldri mynd við réttan markað og merkja tímabil.
+[ ] E3 Europeana / matur · Staðfesta uppruna réttar og miðlarétt, án framboðsfullyrðingar.
+[ ] E4 Europeana / útivist · Sannreyna landslag og myndrétt, án leiðsagnar.
+[ ] D1 DATAtourisme / staðir · Staðfesta safna- og minjaflokka, auðkenni og hnit.
+[ ] D2 DATAtourisme / viðburðir · Prófa staka daga, aflýsingar og tvítekningar í raunformi.
+[ ] D3 DATAtourisme / matur · Staðfesta tegund framleiðanda eða veitingastaðar án ályktunar um matseðil.
+[ ] D4 DATAtourisme / útivist · Greina leiðarlínu, upphaf og tilvísunarpunkt í raungögnum.
+[ ] D5 DATAtourisme / hagnýtt · Staðfesta þjónustutegund, hnit og ferskleika.
+[ ] O1 OpenAgenda / viðburðir · Sannreyna Bretagne-auðkenni og útflutning sjálfstætt.

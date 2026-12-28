@@ -85,6 +85,11 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
    const actions=camera||events?node('div',null,'nearby-actions'):details;
    if(camera){card.classList.add('nearby-webcam-card');camera.copy.append(meta)}
    else {details.append(summary);card.append(details,meta)}
+   if(window.NearbyCulture?.savedContext?.(details,r.category,r.item_key)){
+    if(events)details.append(node('p','Menningarfróðleikur · ekki dagskrá','notice'));
+    star(card,r.category,r.item_key,p,true);list.append(card);
+    continue;
+   }
    if(events&&p.subject){
     details.append(node('p','Menningarfróðleikur · ekki dagskrá','notice'));
     if(p.original)details.append(node('strong','Á ensku'));

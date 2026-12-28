@@ -4,7 +4,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[2]
-allowed = {'tests/nearby/culture.html', 'nearby-food-data.js', 'nearby-culture.js', 'nearby-discovery.js'}
+allowed = {'tests/nearby/culture.html', 'nearby-food-data.js', 'nearby-favorites.js', 'nearby-unesco.json', 'nearby-culture.js', 'nearby-discovery.js'}
 
 def fixture(route):
     url = urlsplit(route.request.url)

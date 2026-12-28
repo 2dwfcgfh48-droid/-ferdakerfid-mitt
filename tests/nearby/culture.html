@@ -5,6 +5,7 @@
 <pre id="report">RUNNING</pre>
 <script src="../../nearby-food-data.js"></script>
 <script src="../../nearby-culture.js"></script>
+<script src="../../nearby-favorites.js"></script>
 <script src="../../nearby-discovery.js"></script>
 <script>
 (async () => {
@@ -24,6 +25,8 @@
   ]));
   const article = '<h2>History</h2><p>A verified sample about the founding of the city with a source revision.</p>';
   const rightsinfo = {url:'https://creativecommons.org/licenses/by-sa/4.0/'};
+  const localFetch=window.fetch.bind(window);
+  let ichReads=0;
   let checks = 0;
   function assert(value, label) { if (!value) throw Error(label); checks++; }
   async function run(options = {}) {
@@ -51,7 +54,7 @@
       if (fetchOptions.credentials !== 'omit' || args.has('latitude') || args.has('longitude')) {
         throw Error('Request must omit trip data and credentials');
       }
-      if(url.pathname.endsWith('/nearby-unesco.json'))return Response.json([{city:'Q239',country:'BE',ref:'01366',text:'Ommegang í Brussel.'}]);
+      if(url.pathname.endsWith('/nearby-unesco.json')){ichReads++;return localFetch(input,fetchOptions)}
       if (url.pathname.endsWith('/nearby-knowledge.json')) return Response.json({version:1,items:[
         {qid:'Q300',country:'BE',category:'outdoors',section:'',reviewedOn:'2026-11-29',
          text:'Yfirfarinn fróðleikur prófsins um gamlan almenningsgarð.',sources:[{label:'Staðarheimild',url:'https://www.wikidata.org/wiki/Q300'}]},
@@ -123,7 +126,9 @@
     const host=document.createElement('div');document.body.append(host);
     const destination={...stop,...options.center,id:'fixture-stop',name,country_code:countryCode};
     const button=document.createElement('button');host.before(button);
+    const saved=[];
     const panel=window.NearbyDiscovery.mount({host,button,
+      store:options.anchors?{list:async()=>saved,set:async(_,row)=>saved.push(row)}:undefined,
       context:()=>({owner:'fixture',tripId:'fixture',stopId:destination.id,stops:[destination]}),
       request:async()=>({results:[]}),clearPoints(){},showPoints(){}});
     try {
@@ -148,6 +153,26 @@
             for(let n=0;n<350&&!section.querySelector('div')?.textContent.match(/15 km|fundust ekki|Ekki tókst/);n++){
               await new Promise(resolve=>setTimeout(resolve,25));
             }
+          }
+          if(options.anchors){
+            const check=(container,view)=>{
+              const anchors=[...container.querySelectorAll('a[href*="en.wikivoyage.org/"]')].map(a=>a.href);
+              assert(JSON.stringify(anchors)===JSON.stringify(options.anchors.map(a=>'https://en.wikivoyage.org/w/index.php?oldid=5473714#'+a)),category+' links '+view);
+              const ich=['events','sights'].includes(category);
+              assert(container.querySelectorAll('a[href*="ich.unesco.org/"]').length===(ich?2:0),category+' UNESCO '+view);
+              if(ich)assert(container.innerHTML.includes('yfirfarinni borgartengingu')&&container.innerHTML.includes('by-sa/4.0/'),category+' licence '+view);
+            };
+            check(body,'search');
+            for(const star of body.querySelectorAll('article .nearby-star')){
+              if(!star.parentElement.querySelector('a[href*="ich.unesco.org/"],a[href*="en.wikivoyage.org/"]'))continue;
+              star.click();await Promise.resolve();
+            }
+            button.nextElementSibling.click();
+            const dialog=document.querySelector('.nearby-saved[open]');
+            for(const details of dialog.querySelectorAll('article > details'))details.open=true;
+            await new Promise(resolve=>setTimeout(resolve,100));
+            check(dialog,'saved');
+            dialog.close();
           }
           let copied=null,selected=null;
           if(options.copy){
@@ -355,8 +380,12 @@
       region.claims.P36=[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:{id}}}}];
     };
     setCapital(metro,'Q239');
+    for(const [category,anchors] of Object.entries({events:['Buy'],sights:['See'],food:['Eat','Drink'],outdoors:['Do'],practical:['Get_around','Cope']})){
+      await run({...regionalCase,category,anchors,copy:false});
+    }
+    assert(ichReads===1,'ICH file shared across categories and saved views');
     const brussels=await run(regionalCase);
-    assert(brussels.html.includes('Ommegang í Brussel.')&&brussels.html.includes('ich.unesco.org/en/RL/01366')&&brussels.html.includes('UNESCO · ICH001')&&brussels.html.includes('yfirfarinni borgartengingu'),'Local heritage with credits');
+    assert(brussels.html.includes('Ommegang í Brussel er')&&brussels.html.includes('ich.unesco.org/en/RL/01366')&&brussels.html.includes('UNESCO · ICH001')&&brussels.html.includes('yfirfarinni borgartengingu'),'Local heritage with credits');
     assert(brussels.sections[0].copy===regionalFestival&&brussels.sections[1].copy?.includes('athletics competitions')&&
       brussels.sections[2].copy===regionalMarket&&brussels.copied===regionalFestival&&
       brussels.html.includes('Svæðisfróðleikur · Brussel-höfuðborgarsvæðið')&&brussels.html.includes('oldid=906')&&

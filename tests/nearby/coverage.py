@@ -117,6 +117,7 @@ with sync_playwright() as pw:
                         assert 'Staðfest lýsing fannst ekki' in content and 'Unlabelled' not in content
                         assert card.locator('.nearby-market-type').inner_text()=='Markaður'
                 elif guide:
+                    assert card.get_by_role('button', name='Leita í Wikivoyage · Á ensku').count()==1
                     assert not page.evaluate('Boolean(window.blockedProviderRequested)')
                     assert 'Staðfest lýsing fannst ekki' in card.inner_text()
                     assert 'Heimild ferðafróðleiks' not in card.inner_text()
