@@ -1,3 +1,19 @@
+## Viðbót við PR #45
+
+Fyrstu þrjár niðurstöður í hverri borg úr leit appsins með ókeypis borgargögnum og einangruðu safni. Engin hafði fyrirfram skráð Wikidata-auðkenni. Prófunardagar 28.12.2026–04.01.2027. Sama niðurstaða í leit og eftir vistun.
+
+- [París og Helsinki](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52194047617) skiluðu 24 og 25 dagsettum færslum. Íslensk efnisflokkun 6/6, mynd 0/6. Fimm heiti á sex færslum, tvær dagsetningar sömu dagskrár. Flokkun úr qfap_tags og YSO er ekki ítarleg viðburðalýsing. Fyrsta tilraun notaði rangt svið í París og útvíkkað svar Helsinki sem veitulagið hafnaði. Leyst með réttu sviði og óútvíkkuðum auðkennum.
+- [Brussel](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52193732758) skilaði 25 mörkuðum. Matvælaflokkur 3/3, vöruúrval 0/3, mynd 0/3. Skráin gaf engar vörumerkingar.
+- [Önnur mæling](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52194105588) með leitarvél appsins, föstum degi 02.12.2026 og eldri Geoapify-gögnum, lifandi Wikimedia. Fyrstu tveir markaðir án auðkennis í Helsinki, París og Kaupmannahöfn. Vörulýsing og mynd 0/6. Þetta var ekki lifandi Geoapify-leit.
+- [Nafnagreining](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52194421308) gaf engar tillögur fyrir 7/9 markaðsheiti. Fyrir Fredrikintori og Kauppatori komu meðal annars bygging, gata, málverk og torg. Engin örugg markaðstenging staðfest. Ekki nota mynd af torgi í stað markaðar.
+- Hermipróf stóðust fyrir sjálfvirka vörulýsingu úr OSM product og Wikidata P1056, leit að staðbundnu samheiti þrátt fyrir röng Wikipedia-samnefni og höfnun tvíræðrar tengingar. Engin staðfest aukning á raunþekju vörulýsinga.
+
+## Eftirstöðvar og afhending
+
+Til að nýta borgarflokka og vörugögn þarf að uppfæra nearby-supplement með vefkóða eftir samþykki og leyfa eldri skyndiminni að renna út. Lifandi Geoapify-próf þarf samþykktan ókeypis lykil og staðfestingu á ókeypis notkun í prófumhverfi. Engin leyndarmál notuð. Vantar staðfestar sérfærslur með vörugögnum og myndaleyfi fyrir úrtakið. Sjá VERKEFNALISTI.txt. Afturköllun nær til vefkóða og nearby-supplement saman.
+
+Kóði cae9b96 og 25acfdf. Breytt providers.mjs í nearby-supplement, nearby-reviewed.js, nearby-discovery.js, nearby-photos.js, nearby-culture.js og útgáfulyklum index.html. Prófanir undir tests/nearby með node products.mjs, python coverage.py --products, python municipal-browser.py --sample (einnig --markets fyrir Brussel) og python unlinked.py. Tímabundin GitHub Actions keyrsla fjarlægð. Eldri mæling fjögurra markaða með þekkt auðkenni stendur aðskilin.
+
 ### Viðburðir og markaðir, kóði 2847f98 á grunni 856cfcc
 
 Notandastaðfest á iPhone eftir PR #44 samkvæmt skilaboðum notanda. Tegundarmerkingar sjást og Marché chaussée d’Anvers opnast á réttri síðu. Nákvæmt útgáfunúmer tækis og dagsetning prófs ekki tilgreind. Þetta staðfestir ekki önnur Belgianmarkt-spjöld eða nýju breytingarnar.
