@@ -351,3 +351,4 @@ article.nearby-event-card.nearby-result:has(>.nearby-photo-frame){
 .nearby-event-photo-dialog{box-sizing:border-box;width:min(26rem,90vw);max-height:85dvh;overflow:auto;overflow-wrap:anywhere;background:var(--bg,#fff);color:var(--text,inherit);border:1px solid var(--line,#667);border-radius:12px}
 .nearby-event-photo-dialog .nearby-photo-credit{padding:.5rem 0}
 .nearby-event-photo-dialog::backdrop{background:rgba(0,0,0,.55)}
+.nearby-destination-context.nearby-star-card{padding-inline-end:48px}

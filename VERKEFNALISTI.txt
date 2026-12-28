@@ -3290,7 +3290,7 @@ HUG-VEITUR-SAMEIGINLEGAR-01 · PR #48 · Opin verkefni, hvert með eigin prófi 
 [ ] U2 UNESCO / matur · Yfirfara ICH-matarhefðir með sannanlegri borgartengingu.
 [ ] U3 UNESCO / útivist · Staðfesta náttúruminjar og landfræðilega samsvörun án loforðs um aðgang.
 [ ] W1 Wikivoyage / markaðir · Finna eina raunfærslu sem stenst allar síur og prófa texta, afritun og leyfi í báðum birtingum.
-[ ] W2 Wikivoyage og UNESCO · Staðfesta viðmót sérstaklega fyrir Basel, Vín og Valencia í hverjum viðeigandi flokki, þar á meðal sérsniðna matarsíðu Vínar.
+[x] W2 Wikivoyage og UNESCO · Vín, Basel og Valencia. Leit og safn prófuð í fimm flokkum á borg, þar á meðal matur í Vín. Mörk prófana í VEITUR.md.
 [ ] E1 Europeana / staðir · Sanna staðarauðkenni, aldur og CC0-rétt miðils.
 [ ] E2 Europeana / markaðir · Tengja eldri mynd við réttan markað og merkja tímabil.
 [ ] E3 Europeana / matur · Staðfesta uppruna réttar og miðlarétt, án framboðsfullyrðingar.

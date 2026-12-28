@@ -257,7 +257,13 @@ async function traditions(category,city,country){
    typeof row.ref==='string'&&/^\d{5}$/.test(row.ref)&&typeof row.text==='string'&&row.text.trim());
  }catch{return []}
 }
-function renderTraditions(section,local){
+function traditionNote(rows,entry){
+ return rows.find(note=>note.sources.length===1&&
+  note.sources[0].url.startsWith('https://ich.unesco.org/en/RL/')&&
+  note.sources[0].url.endsWith('-'+entry.ref));
+}
+function renderTraditions(section,local,notes){
+ section.append(node('p','Handvalið og yfirfarið efni','notice'));
  const credits=photoList('UNESCO · Menningarhefðir');
  credits.hidden=false;
  const item=node('li');
@@ -265,8 +271,9 @@ function renderTraditions(section,local){
   document.createTextNode(' · Handvaldar færslur með yfirfarinni borgartengingu · Heiti þýdd og stytt · '),link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'));
  credits.querySelector('ul').append(item);
  for(const row of local){
-  const p=node('p',row.text+' ');
-  p.append(link('Nánar á ensku ↗','https://ich.unesco.org/en/RL/'+row.ref));
+  const note=traditionNote(notes,row);
+  const p=node('p',(note?.text||row.text)+' ');
+  p.append(link('Nánar á ensku ↗',note?.sources[0].url||'https://ich.unesco.org/en/RL/'+row.ref));
   section.append(p);
  }
  section.append(credits);
@@ -284,7 +291,7 @@ const guideSections={
 function renderGuide(parent,category,key,save){
  const revision=guideCities[key],sections=guideSections[category];
  if(!Number.isSafeInteger(revision)||!Object.hasOwn(guideSections,category))return false;
- const article=node('article');
+ const article=node('article',null,'nearby-destination-context');
  article.append(node('p','Wikivoyage · Á ensku','notice'));
  for(const [anchor,label] of Object.entries(sections)){
   const url='https://en.wikivoyage.org/w/index.php?oldid='+revision+'#'+anchor;
@@ -306,7 +313,10 @@ function savedContext(details,category,key){
   if(!details.open)return;
   details.removeEventListener('toggle',showSaved);
   const local=await traditions(category,match[1],match[2]);
-  if(local.length)renderTraditions(details,local);
+  if(local.length){
+   const notes=await reviewedNotes(match[1],category,match[2]);
+   renderTraditions(details,local,notes.filter(note=>note.section===CONFIG[category].groups[traditionSection[category]][0]));
+  }
   else details.append(node('p','Menningarhefðir eru ekki tiltækar.','notice'));
  });
  return true;
@@ -1176,11 +1186,14 @@ function mount({host,addStar,eventSections}){
    const section=node('details',null,'nearby-culture-section'),heading=node('summary',group[0]);section.open=index===0;section.append(heading);
    const hasTraditions=local.length&&index===traditionSection[category];
    if(hasTraditions){
-    const article=node('article');
-    renderTraditions(article,local);
+    const article=node('article',null,'nearby-destination-context');
+    const notes=row?.reviewed?[row]:[];
+    renderTraditions(article,local,notes);
     const {city,country}=local[0];
     addStar?.(article,category,'ich:'+city+':'+country,{name:'Menningarhefðir · '+(stop.label||stop.name)});
     section.append(article);
+    // One reviewed account and one link per ICH entry, including the saved view.
+    if(local.some(entry=>traditionNote(notes,entry))){body.append(section);continue}
    }
    if(!group[1])mountLandmarks(section,entity,is,en,signal,own);
    else if(row?.text){

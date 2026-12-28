@@ -1,23 +1,43 @@
 # Uppgötva · veitur eftir flokkum
 
-HUG-VEITUR-SAMEIGINLEGAR-01. Prófað merkir útfært og prófað í viðkomandi flokki í leit og safni í Chromium fyrir Brussel. Engin staðfesting notanda eða raunpróf á iPhone. Ólokið merkir óvirkt í appinu. Á ekki við merkir að engin viðeigandi gagnaleið fannst. Verkefnisnúmer vísa í VERKEFNALISTI.txt.
+HUG-VEITUR-SAMEIGINLEGAR-01. Fyrri taflan afmarkar kóðann. Seinni taflan greinir prófaðar birtingar frá lestri raunheimilda og staðfestingu á tæki. Ólokið merkir óvirkt í appinu. Verkefnisnúmer vísa í VERKEFNALISTI.txt.
 
 | Flokkur | UNESCO | Wikivoyage | Europeana | DATAtourisme |
 |---|---|---|---|---|
-| Áhugaverðir staðir | Prófað · Saga og menning, ICH001. WHC ólokið U1 | Prófað · See | Ólokið E1 · sögulegar staðarmyndir | Ólokið D1 · söfn og minjar |
-| Viðburðir og markaðir | Prófað · hefðir, engin dagskrá | Prófað · Buy. Markaðsleit útfærð, jákvætt raunpróf ólokið W1 | Ólokið E2 · sögulegir markaðir | Ólokið D2 · markaðsdagar |
-| Matur og drykkur | Ólokið U2 · engin staðfest matarhefð í úrtaki | Prófað · Eat og Drink | Ólokið E3 · matarmenning | Ólokið D3 · framleiðendur og veitingastaðir |
-| Afþreying og útivist | Ólokið U3 · engin staðfest náttúrusvæði eða leið. Reiðlist í Vín sannar ekki aðgang | Prófað · Do | Ólokið E4 · landslagsmyndir | Ólokið D4 · leiðir og afþreying |
+| Áhugaverðir staðir | Útfært · Saga og menning, ICH001. WHC ólokið U1 | Útfært · See | Ólokið E1 · sögulegar staðarmyndir | Ólokið D1 · söfn og minjar |
+| Viðburðir og markaðir | Útfært · hefðir, engin dagskrá | Útfært · Buy. Markaðsleit útfærð, jákvætt raunpróf ólokið W1 | Ólokið E2 · sögulegir markaðir | Ólokið D2 · markaðsdagar |
+| Matur og drykkur | Ólokið U2 · engin staðfest matarhefð í úrtaki | Útfært · Eat og Drink | Ólokið E3 · matarmenning | Ólokið D3 · framleiðendur og veitingastaðir |
+| Afþreying og útivist | Ólokið U3 · engin staðfest náttúrusvæði eða leið. Reiðlist í Vín sannar ekki aðgang | Útfært · Do | Ólokið E4 · landslagsmyndir | Ólokið D4 · leiðir og afþreying |
 | Vefmyndavélar | Á ekki við | Á ekki við | Á ekki við | Á ekki við |
-| Hagnýtt nálægt mér | Á ekki við | Prófað · Get around og Cope, almennur fróðleikur | Á ekki við | Ólokið D5 · þjónustustaðir |
+| Hagnýtt nálægt mér | Á ekki við | Útfært · Get around og Cope, almennur fróðleikur | Á ekki við | Ólokið D5 · þjónustustaðir |
 
 Engin þessara fjögurra leiða staðfestir virkan myndstraum og sýningarrétt. Söguleg mynd eða ferðagrein staðfestir ekki núverandi þjónustu.
+
+## Prófsönnun eftir efnisleið
+
+| Útfærsla | Hermipróf í Chromium, leit og safn | Raunveitupróf | Raun-iPhone |
+|---|---|---|---|
+| UNESCO · staðir | Vín, Basel, Valencia og Brussel · Saga og menning, ⓘ | Handvalið ICH001 úr staðbundinni skrá. Engin lifandi leit | Óstaðfest |
+| UNESCO · viðburðir | Sömu fjórar borgir prófaðar sér · yfirfarinn texti, ⓘ og ein Fallas-færsla | Sama staðbundna skrá. Engin dagskrársókn | Óstaðfest |
+| Wikivoyage · staðir | Fjórar borgir · See | Söfn og kennileiti | Óstaðfest |
+| Wikivoyage · markaðir | Fjórar borgir · Buy | Verslun og markaðir. Engin staðfesting á opnun | Óstaðfest |
+| Wikivoyage · matur | Fjórar borgir · Eat og Drink. Einnig staðbundinn matur í Vín og Valencia | Matur og drykkir, m.a. paella í Valencia og kaffihús í Vín | Óstaðfest |
+| Wikivoyage · útivist | Fjórar borgir · Do | Afþreying, m.a. hátíðir og tónlist | Óstaðfest |
+| Wikivoyage · hagnýtt | Fjórar borgir · Get around og Cope | Samgöngur og staðbundin ráð. Cope í Valencia er þröngur kafli um ræðisþjónustu | Óstaðfest |
+| Wikivoyage · valfrjáls markaðslýsing | Hnappur í leit og safni, engin sjálfvirk sókn | Torvehallerne gaf enga gilda markaðslýsingu. W1 opið | Óstaðfest |
+| Europeana, DATAtourisme og aðrar óloknar leiðir | Engin staðfest birting í þessum flokkum | Engin ný próf. Sjá hindranir neðar | Óstaðfest |
+
+Wikivoyage-efnisprófið náði aðeins til Vínar, Basel og Valencia. Ein opinber Action API-beiðni (action=query, prop=revisions, rvprop=ids|content, rvslots=main) skilaði sömu þremur útgáfum og appið tengir í. Efni allra 21 kaflanna var skoðað. Í Brussel voru áður staðfest kaflaauðkenni. Appið birtir tengla á enska kafla, ekki innfluttan kaflatexta.
+
+W2 · tests/nearby/pr48-cities.py notar tækihermi device.js, staðbundið efni og safn í minni. Fyrir hverja borg voru flokkarnir fimm opnaðir sérstaklega. Bæði birtingarflæði nota renderGuide og renderTraditions í nearby-culture.js. Prófið athugar rétta útgáfu og kafla, stjörnu, enduropnun, heimild og leyfi UNESCO undir ⓘ. Kortaaðgerð og áfangahnit leiðsagnar eru prófuð á sérstöku hermdu staðarspjaldi. Smellir á ytri tengla eru stöðvaðir í prófinu. Engin prófun á ytra kortaappi eða innskráðu ferðasafni.
+
+Lóðrétt 393 × 852 og lárétt 852 × 393 við 100% og 150% grunnletur, einnig 320 × 568 við 150%. Athugað var yfirflæði og hvort stjarna færi yfir texta. Nýju fróðleiksspjöldin eru myndlaus og fá hvorki kortapunkt né leiðsögn. Myndhlutföll og heimildir á myndspjöldum voru prófuð sérstaklega í favorites-browser.py og naples-food.py. Myndir tiltekinna staða í borgunum þremur eru ekki staðfestar.
 
 ## Sameiginleg útfærsla og prófmörk
 
 - nearby-culture.js velur eftir flokki, staðfestu Wikidata-auðkenni og landi þegar fróðleikur er opnaður. nearby-favorites.js endurnýtir birtingu með geymdum auðkennum. Engin sjálfvirk vistun. GPS án staðfests áfangastaðar dugir ekki.
 - UNESCO · nearby-unesco.json inniheldur fimm handvaldar ICH001-færslur með heimild og CC BY-SA 4.0 undir ⓘ. Einn sameiginlegur staðbundinn lestur. Eldri P1435-tilvísanir í Wikidata eru aðskildar frá beinum WHC-innflutningi.
-- Wikivoyage · raunlestur úr Action API með action=parse, prop=tocdata|properties|revid, formatversion=2. Prófað með tests/nearby/wikivoyage-index.py og fjórum vistuðum svörum utan safnsins. Staðfest voru borgarauðkenni og sjö kaflaakkeri í Brussel 5473714, Vín 5450282, Basel 5471619 og Valencia 5471250. Eingöngu tenglar á þessar útgáfur. Ný borg þarf yfirfarna landstengingu og kafla. Viðmótspróf fyrir aðrar borgir eru ólokin W2.
+- Wikivoyage · raunlestur úr Action API með action=parse, prop=tocdata|properties|revid, formatversion=2. Prófað með tests/nearby/wikivoyage-index.py og fjórum vistuðum svörum utan safnsins. Staðfest voru borgarauðkenni og sjö kaflaakkeri í Brussel 5473714, Vín 5450282, Basel 5471619 og Valencia 5471250. Eingöngu tenglar á þessar útgáfur. Ný borg þarf yfirfarna landstengingu og kafla.
 - Sérstök markaðsleit er valfrjáls eftir að annað efni þrýtur, óháð borgalistanum. Ekkert sjálfvirkt Wikivoyage-kall. Opinbert markaðsheiti, engin GPS-hnit. Hámark þrjár síður, tíu óskyndivistaðar tilraunir fyrir hvert uppsett Uppgötva-viðmót, sameiginlegt klukkustundarskyndiminni, tímamörk og bið við 429/503. Tíu er varúðarmörk appsins. Aðeins ein nákvæm buy/listing-færsla með staðfestu landi, heiti, auðkenni, hnitum og CC BY-SA 4.0. Raunsvar staðfesti leyfisslóð með /deed.en. Torvehallerne gaf tvær síður en enga gilda markaðsfærslu.
 - tests/nearby/culture-browser.py prófar flokka hvern fyrir sig með raunskrá UNESCO, staðbundnum kaflatenglum og einangruðu borgarprófi. coverage.py --guide prófar að engin sjálfvirk sókn fari fram í leit eða safni. Hvorugt staðfestir lifandi markaðslýsingu.
 
