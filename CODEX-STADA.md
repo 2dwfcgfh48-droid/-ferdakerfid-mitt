@@ -1,3 +1,15 @@
+## Tenerife · fc834a0 · eingöngu til yfirferðar
+
+Óbreyttur Edge-kóði úr fc834a0. Prófið tests/nearby/market-probe.mjs notar opinber hnit og þrjú auðkenni úr tenerife-trace.json, tilbúna efnisreiti og fjórða stað utan úrtaks. node tests/nearby/market-probe.mjs og git diff --check ea0643c stóðust. Ein hermd virk leit, þrjár merkingar, fjórði staður ómerktur. Engin raunleit. Öll tólf raunatriði enn óstaðfest.
+
+### Tillaga sem þarf sérstakt samþykki
+
+1. Fyrst staðfesta að gild heimiluð próflota með aðgangi að einangraðri prófferð sé til. Hún var ekki tiltæk við síðustu athugun. Staðfesta með lestri að hefðbundinn lykill fyrir fyrirspurnina sé laus, kvóti nægur og enginn biðtími. Annars stöðva fyrir uppsetningu. Ekki hreinsa skyndiminni eða breyta lykli til að þvinga sókn.
+2. Aðeins nearby-supplement, verify_jwt=true. handler.mjs og providers.mjs úr fc834a0. Í index.ts er eina tímabundna breytingin að skipta createHandler({ env }) út fyrir createHandler({ env, traceStart: T }) þar sem T er föst UTC-tala í millisekúndum við samþykkta uppsetningu, aldrei Date.now() við ræsingu. Engin ný leyndarmál. Staðfesta útgáfu, skrár og JWT. Glugginn er þrjár klukkustundir að hámarki, ekki læsing við eina beiðni. Aðrar venjulegar leitir sem skila sömu þremur staðarauðkennum geta því einnig fengið merki í einkaskyndiminni.
+3. Ein POST með venjulegri auðkenningu prófferðar. events, market, ES, center [-16.59,28.1], radius_km 10, start=end UTC-dagur leitar. 11 km veituhringur, hámark 20. Staðirnir eru um 7,95, 8,11 og 7,46 km frá miðju. Engin endurtekning. Aðeins sami ferski skyndiminnispakki með marketProbe og samsvarandi Edge-úttak gildir. Bera saman source, opinbert heiti og hnit í minni. Sleppa ósamræmi. Ekki vista beiðni, svartexta eða notendagögn.
+4. Fyrir hvern stað bera saman raw og properties við úttak. Fjarvera í báðum skoðuðum slóðum merkir vöntun þar. Greina tómt gildi, óstutt snið og vísvitandi síun sérstaklega. Athuga description og is/en/es með notePolicy og marketNote, marketplace við marketClass, product og products við offerings og opening_hours með selectedHours og clock við marketHours. Aðeins staðfest nýtanlegt inntak sem hverfur telst vinnslutap. Merki um tilvist sanna ekki nákvæmt innihald. Ef óvissa er um samsvörun, færsla vantar eða hrátt gildi er ógreinanlegt helst reitur óstaðfestur. Varðveita eingöngu niðurstöðutöflu með hreinsuðum merkjum.
+5. Strax eftir eina tilraun, líka við villu, endursetja óvirkan index.ts úr fc834a0 með sömu síandi einingum og JWT. Staðfesta aftur. Áður en v14-kóði úr ca3464d er endursettur þarf að staðfesta að engin nothæf merkt skyndiminnissvör séu eftir. Útrunnir pakkar hreinsast við venjulega claim-vinnslu samkvæmt 20261204000100_nearby_supplement.sql. Engin handvirk eyðing, aukaleit eða tímasett athugun.
+
 ## Tenerife · fc834a0 · til yfirferðar, óvirkt og óbirt
 
 Tímasett athugun stöðvuð. v14 sendir aðeins result.items úr normalize í finish. Fyrri gögn geta ekki staðfest vinnslutap. Engin ný leit.
