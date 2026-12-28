@@ -1,3 +1,20 @@
+### PR #48 · Til samþykktar · d5281f5
+
+**Tilbúið** Starfstímabil, sérflokkun markaða og handvaldar UNESCO-heimildir. Fyrri endurspilun á 45 færslum gaf 13 sérflokkanir í stað 5. Engin mæld aukning í lýsingum, vörum, myndum eða nákvæmum tenglum.
+
+**Óvirkar veitur**
+
+- **Wikivoyage** — Skráð ástæða í fyrri afhendingu er „Sjálfvirk heimildaryfirferð hafnaði beinni Wikivoyage-sókn vegna fyrirmæla um engin veitusamskipti.“ Frumskilaboð yfirferðarinnar fylgdu ekki. Engin endurtilraun. Sókn og birting fjarlægð úr nearby-culture.js, óþarfar breytur úr nearby-discovery.js og útgáfumerki uppfærð í index.html. Ný heimild þarf fyrir lifandi próf á svari, leyfi og þekju.
+- **Europeana** — [Ókeypis reikningur og API-lyklar](https://www.europeana.eu/account/api-keys) · [leiðbeiningar](https://api.europeana.eu/en). Persónulykill fyrir þróunarpróf á Search API. Sækja um Project key fyrir sameiginlegt app. Staðfesta myndréttindi sérstaklega.
+- **DATAtourisme** — [Recevoir votre clé API](https://www.datatourisme.fr/utiliser-les-donnees/). Ókeypis lykill fyrir lesaðgang að [API v1](https://api.datatourisme.fr/v1/docs), stig habituel. Staðbundinn JSON-LD lesari staðfestir ekki API-snið. Varðveita HasBeenCreatedBy og uppfærsludag.
+- **OpenAgenda** — Sjálfstæð innflutningsleið. Vantar staðfesta dagskrá Bretagne, tölulegt auðkenni, NEARBY_OPENAGENDA og sannprófun útflutnings. Eldra dæmi sannar enga beina DATAtourisme-tengingu.
+
+Fyrir báða lykla þarf að staðfesta kvóta og stöðvun án kostnaðar fyrir virkjun. Geyma eingöngu í leyndarmálageymslu bakenda. Engin lyklaöflun eða ný hermitenging.
+
+**Ný próf** í tests/nearby stóðust. python coverage.py --guide athugar nú að engin köll fari til þessara fjögurra veitna í leit eða safni og að vöntun lýsingar sé sýnileg. Einnig python coverage.py --products, python market-season.py, python culture-browser.py (65), python -B -m unittest test_provider_candidates test_openagenda_feed (5), node events.mjs, node products.mjs, node geo-market-edge.mjs, node --check á báðum JS-skrám og git diff --check. Einangrað Chromium, engin ný raunveitu- eða iPhone-próf. Engin sameining eða birting.
+
+## Eldri afhendingar · staða við þáverandi útgáfu
+
 ### Evrópskir markaðir og ferðafróðleikur · b8974d4 · PR #48
 
 Grunnur 7af987d á codex/market-seasons með #47. Engin birting, sameining, ný áskrift, samskipti við veitendur, lyklaöflun eða skrif í raunferðir. 0 kr. viðbótarrekstur. Sjá einnig HUG-VEITUR-NAEST-01 og HUG-VEITA-UNESCO-01 í #46. Sérstök afhending Vinnsluspjalls 6 fannst ekki í safninu. Stuðst við CODEX-AFHENDING, fyrri stöðu og kóða.
