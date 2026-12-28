@@ -3313,3 +3313,9 @@ Markaðir á Tenerife og í Róm · ce419ca
 [x] Aðgreina vikuopnun og starfstímabil, yfirfara samnefni og endurspila gögn í leit og safni. Sjá CODEX-STADA.md.
 [ ] Eftir samþykkta birtingu mæla ferskt svar án varðveislu lykla eða ferðagagna. Staðfesta hlutfall weeklyHours fyrir og eftir síun og útkljá misræmi um opnunartíma ef skýrari heimildir fást.
 [ ] Raun-iPhone eftir birtingu · ⓘ fyrir ofan efsta spjaldið, heiti myndheimilda, stjörnur, tímar og samanburður við skjáskot. Eldri vistunum ekki breytt.
+
+PR #49 · Birting 28.12.2026
+[x] Edge v14 og Pages ca3464d staðfest.
+[ ] Samræma stjörnu við yfirfarin samheiti markaða, einkum eldri Esquilino-vistun. Engin sjálfvirk eyðing.
+[ ] Ein fersk Tenerife-mæling eftir útrunnið skyndiminni. Aðgreina handvirkt efni og sjálfvirkt.
+[ ] Almenn lýsinga- og opnunartímaþekja ólokin þar til raunstaðfest. Varðveita eldri iPhone-staðfestingar.

@@ -1,3 +1,13 @@
+## PR #49 · birt 28.12.2026 · ca3464da7695b006dfab8e011350dff432997036
+
+Samþykki notanda náði til þessa commits eftir yfirferð. Fyrst var nearby-supplement uppfært úr v13 í v14. ACTIVE, verify_jwt=true og endurlesnar skrár index.ts, handler.mjs og providers.mjs samsvara samþykktu útgáfunni. Beiðni án auðkenningar fékk 401. Því næst var main fært frá ae18a0f í ca3464d. [GitHub Pages](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52376260942) lauk með success og built fyrir ca3464d. index.html, nearby-discovery.css, nearby-discovery.js, nearby-photos.js og nearby-reviewed.js á vefnum voru eins og í Git. Engin breyting á raunferðum eða fyrri staðfestingum.
+
+Þekkt frávik fylgir samþykktu útgáfunni. Vistað Mercato Esquilino getur birst með tómri stjörnu í Nuovo Mercato Esquilino og vistast tvöfalt. Allar 28 eldri prófvistanir voru læsilegar. Engin hreinsun eða sameining eldri vistana.
+
+Almenn lýsinga- og opnunartímaþekja er ólokin. Í skyndiminnisprófi komu 6 sérflokkanir úr heitum en 9 til viðbótar, allar 12 lýsingar og allir 5 tímar voru handvirk viðbót. Í aðskildu OSM-hermiprófi voru 13 sjálfvirkir tímar og 5 yfirfarnir. Fjórir yfirfarnir tímar tóku við af sjálfvirkum. Þetta eru ekki mælingar á nýju Geoapify-svari.
+
+Eldri Tenerife-gögn renna út í síðasta lagi 28.12.2026 kl. 23:20:54 UTC. Sjálfvirk athugun á einu fersku svari hefst kl. 23:25 UTC, að hámarki í sólarhring. Engin auðkennd próflota tiltæk við útgáfu. Aðgreina ný sjálfvirk gögn og handvirkar viðbætur, halda almennri þekju opinni. Afturköllun ef heimiluð yrði með vef úr ae18a0f og síðan samsvarandi Edge-kóða úr v13. Varðveita JWT og kvótavarnir.
+
 ## Myndheimildir og markaðir · ce419ca
 
 Grunnur ae18a0f. Ný iPhone-athugun og skjáskot staðfesta að færslur finnast á Tenerife og í Róm. Notandi staðfesti ekki efnisgæði eða nýtt viðmót.
