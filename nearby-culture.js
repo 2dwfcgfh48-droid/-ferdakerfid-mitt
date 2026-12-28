@@ -426,7 +426,7 @@ function mount({host,addStar,eventSections}){
  }
  function prose(row){
   const text=node('p',row.text);text.lang=row.original?'en':'is';
-  const credit=sourceCredit(row.source,row.anchor,row.translated,row.sources);
+  const credit=row.entityCredit||sourceCredit(row.source,row.anchor,row.translated,row.sources);
   const scope=row.regionalName?[node('p','Svæðisfróðleikur · '+row.regionalName,'notice')]:[];
   if(!row.original)return [...scope,text,credit];
   const block=node('div',null,'nearby-culture-original');
@@ -1171,7 +1171,39 @@ function mount({host,addStar,eventSections}){
  }
  function clear(){naplesSizes?.disconnect();naplesSizes=null;epoch++;controller?.abort();controller=null;photos?.reset();cardPhotos?.reset();loaded=false;body.replaceChildren();body.classList.remove('nearby-food-body','nearby-food-no-hero');body.removeAttribute('aria-busy')}
  outer.addEventListener('toggle',()=>{if(outer.open)load();else clear()});
+ function valuesForSummary(entity){
+  const summaries={
+   Q2080521:'Markaðshöll með sölubásum innandyra. Nánara vöruúrval er óstaðfest.',
+   Q385870:'Flóamarkaður þar sem verslað er með notaða muni.'
+  };
+  const claims=(entity.claims?.P31||[]).filter(c=>c.rank!=='deprecated'&&c.mainsnak?.snaktype==='value');
+  const active=claims.some(c=>c.rank==='preferred')?claims.filter(c=>c.rank==='preferred'):claims;
+  return [...new Set(active.map(c=>summaries[c.mainsnak.datavalue?.value?.id]).filter(Boolean))];
+ }
  function eventBackground(entity,details,market){
+  // Only entities already checked for identity, location and type reach this callback.
+  const goods={Q3314483:'ávextir',Q11004:'grænmeti',Q10943:'ostar',Q7802:'brauð',Q10987:'hunang'};
+  const products=market&&!market.hasGoods?[...new Set((entity.claims?.P1056||[])
+   .filter(c=>c.rank!=='deprecated'&&c.mainsnak?.snaktype==='value'&&!c.qualifiers)
+   .map(c=>goods[c.mainsnak.datavalue?.value?.id]).filter(Boolean))]:[];
+  const short=market?.description||node('div',null,'nearby-event-background');
+  const types=valuesForSummary(entity);
+  const fallback=products.length?'Skráð vöruúrval: '+products.join(', ')+'.':types.length===1?types[0]:'';
+  for(const lang of ['is','en']){
+   if(market?.hasGoods)break;
+   const value=entity.descriptions?.[lang]?.value?.trim();
+   if(!fallback&&(!value||value.length>245||value.length<12||
+      (market&&value.toLowerCase().includes(market.name.toLowerCase()))))continue;
+   const entityCredit=link('Wikidata ↗','https://www.wikidata.org/wiki/'+entity.id);
+   const content=node('div',null,'nearby-event-background');
+   content.append(...prose({text:fallback||value,original:!fallback&&lang==='en',entityCredit}));
+   if(market){
+    short.replaceWith(content);
+    market.description=content;
+   }else short.replaceChildren(content);
+   if(!market)details.append(short);
+   break;
+  }
   let loaded=false;
   const loadText=async()=>{
    if(loaded||(!details.open&&!market?.more.open)||!details.isConnected)return;
@@ -1187,15 +1219,20 @@ function mount({host,addStar,eventSections}){
       // The entity, coordinates and market type were checked in NearbyPhotos.
       // Keep the source wording, licence and revision. Omit a leading name and copula.
       const names=[market.name,source.title].map(name=>clean(name).toLowerCase());
-      const lines=source.intro.flatMap(sentences).map(line=>{
+      const stock=source.entries.filter(entry=>/^(products|goods|produce|stalls|vendors|vörur|vöruúrval)$/i.test(entry.heading));
+      const lines=[...source.intro,...stock.map(entry=>entry.text)].flatMap(sentences).map(line=>{
        const prefix=names.find(name=>line.toLowerCase().startsWith(name+' '));
        if(!prefix)return line;
        const rest=line.slice(prefix.length);
        return /^ (?:is |er )/i.test(rest)?rest.replace(/^ (?:is (?:an? |the )?|er )/i,''):line;
       });
       const relevant=line=>/\b(?:sells?|selling|offers?|produce|fruit|vegetables|seafood|meat|flowers|antiques|handicrafts|crafts|flea market|farmers[’\x27]? market|clothes|cheese|food|fish)\b|seld|selur|selja|grænmeti|ávext|handverk|matvæl|fisk|blóm/i.test(line);
-      if(!linked){market.showPage(source.url);linked=true}
-      const candidates=lines.filter(line=>line.length<=290&&relevant(line)&&
+      if(!linked){market.showPage(source.url,lang);linked=true}
+      // A product keyword in a history paragraph is not evidence of current stock.
+      const present=line=>/\b(?:sells?|selling|offers?|features?|includes?|speciali[sz]es|are sold|can buy|can find)\b|selja|selur|fást|í boði|eru seld/iu.test(line);
+      const past=line=>/\b(?:was|were|formerly|previously|prior|offered|used to|until|closed|destroyed|no longer|historically|once|will|[12]\d{3})\b|áður|var áður|seldi|selt var|ekki lengur/iu.test(line);
+      if(market.hasGoods||products.length)return;
+      const candidates=lines.filter(line=>line.length<=290&&relevant(line)&&present(line)&&!past(line)&&
        !names.some(name=>line.toLowerCase().includes(name)));
       const text=candidates.find(line=>/\b(?:sell|sells|selling|offers)\b|selja|selur|seld/i.test(line))||candidates[0];
       if(!text)continue;
@@ -1209,7 +1246,7 @@ function mount({host,addStar,eventSections}){
      if(!row)continue;
      const block=node('div',null,'nearby-event-background');
      block.append(node('strong','Fróðleikur · ekki dagskrá'),...prose({...row,original:lang==='en'}));
-     details.append(block);
+     short.remove();details.append(block);
      return;
     }catch{if(!details.isConnected)return}
    }

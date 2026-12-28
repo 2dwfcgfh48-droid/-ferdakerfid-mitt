@@ -124,7 +124,7 @@ export function endpoint(provider, q) {
     return link("https://api.geoapify.com/v2/places", {
       categories: geo[provider][0],
       filter: "circle:" + circle,
-      bias: "proximity:" + circle,
+      bias: "proximity:" + [q.lon, q.lat].join(","),
       limit: "20",
     });
   }
@@ -220,6 +220,26 @@ function safeSource(value, host, path) {
   return null;
 }
 
+// Keep only controlled facts. No HTML, prices, schedules or free-form upstream copy.
+function offeringCodes(provider, row) {
+  const yso = new Map([["p5121","exhibitions"],["p14710","story hours"],["p25338","walking tours"],
+    ["p12697","ice hockey"],["p965","sports"],["p2739","fine arts"],["p8113","literature"],["p3670","food"]]);
+  const tags = provider === "paris_events" ? [row.qfap_tags,row.universe_tags,row.tags].join(",").split(/[,;|]/)
+    : provider === "helsinki_events" && Array.isArray(row.keywords)
+    ? row.keywords.map(k => k?.name?.en || yso.get(String(k?.id || k?.["@id"]).match(/yso:(p\d+)\/?$/)?.[1])) : [];
+  const codes = new Map([
+    ["story hours","story"],["walking tours","walk"],["ice hockey","hockey"],["sports","sport"],
+    ["fine arts","art"],["literature","literature"],["food","food"],["jazz","jazz"],
+    ["concerts et musique","music"],["concert", "concert"], ["concerts", "concert"], ["musique", "music"],
+    ["music", "music"], ["théâtre", "theatre"], ["theatre", "theatre"],
+    ["exposition", "exhibition"], ["exhibitions", "exhibition"],
+    ["atelier", "workshop"], ["workshops", "workshop"], ["danse", "dance"],
+    ["cinéma", "film"], ["films", "film"], ["sport", "sport"],
+    ["visite guidée", "tour"], ["conférence", "talk"], ["spectacle", "show"],
+  ]);
+  return [...new Set(tags.map(t => codes.get(String(t).trim().toLowerCase())).filter(Boolean))].slice(0, 4);
+}
+
 function event(provider, row, q) {
   let name, point, source, first, last;
   if (provider === "helsinki_events") {
@@ -266,6 +286,7 @@ function event(provider, row, q) {
     point,
     source,
     dates: [first],
+    offerings: offeringCodes(provider, row),
     country: q.country,
   };
 }
@@ -306,6 +327,28 @@ function market(row) {
   };
 }
 
+function marketFields(raw, name) {
+  const products = typeof raw.product === "string" ? raw.product.split(";") : [];
+  const known = ["fish", "fruit", "vegetables", "cheese", "flowers", "bread", "meat", "honey", "eggs", "milk", "wine", "coffee", "tea"];
+  const offerings = [...new Set(products.map(v => v.trim().toLowerCase())
+    .filter(v => known.includes(v)))].slice(0, 6);
+  const fields = { offerings };
+  if (["flea", "farmers", "food", "fish", "christmas"].includes(raw.marketplace)) {
+    fields.marketClass = raw.marketplace;
+  }
+  // Untagged descriptions have no reliable language. Never forward the raw record.
+  for (const lang of ["is", "en"]) {
+    const value = raw["description:" + lang];
+    if (typeof value !== "string") continue;
+    const text = value.trim();
+    if (text.length < 12 || text.length > 245 || /[<>@\d\p{C}]|https?:|www\./iu.test(text) ||
+        text.toLowerCase() === String(name).trim().toLowerCase()) continue;
+    fields.marketNote = { lang, text };
+    break;
+  }
+  return fields;
+}
+
 function place(provider, row, q) {
   const p = row.properties;
   const raw = p?.datasource?.raw;
@@ -321,6 +364,9 @@ function place(provider, row, q) {
     !Number.isSafeInteger(raw.osm_id) || raw.osm_id < 1
   ) return null;
   return {
+    ...(provider === "geoapify_markets" ? {
+      ...marketFields(raw, p.name),
+    } : {}),
     kind: geo[provider][1],
     name: p.name,
     country,

@@ -11,11 +11,15 @@ from playwright.sync_api import sync_playwright, expect
 here = Path(__file__).resolve().parent
 trip = '00000000-0000-4000-8000-000000000001'
 first, last = '2026-12-13', '2026-12-20'
-live = sys.argv[1:2] in (['--live'], ['--live-paris'])
+sample='--sample' in sys.argv
+live = sample or sys.argv[1:2] in (['--live'], ['--live-paris'])
 cases = [('Paris','saturated'),('Paris','fixture'),('Bruxelles','fixture'),('Paris','empty'),('Paris','error')]
 if live:
     first, last = date.today().isoformat(), (date.today()+timedelta(days=7)).isoformat()
     cases = [('Paris','live'),('Bruxelles','live'),('Helsinki','live'),('Toulouse','live')]
+    if sample:
+        cases=[('Paris','live'),('Helsinki','live')]
+        if '--markets' in sys.argv:cases=[('Bruxelles','live')]
     if sys.argv[1]=='--live-paris':
         cases=[('Paris','live')]
         if len(sys.argv)==4:
@@ -64,10 +68,14 @@ with sync_playwright() as pw:
         script="const saved=new Map();"+script.replace("host:panel,", """host:panel,
           store:{list:async()=>[...saved.values()],set:async(t,row,remove)=>{
             if(remove)saved.delete(row.item_key);else saved.set(row.item_key,row)}}, """)
+        if sample:
+            script=script.replace('if (!liveSources) window.fetch','if (false) window.fetch')
         catalog_calls=[]
         script=script.replace("if (url.origin !== location.origin)", "if(url.hostname==='opendata.brussels.be')return wikiFetch(target,options); if (url.origin !== location.origin)")
         def route(req):
             u=urlsplit(req.request.url)
+            if sample and (u.hostname in ('opendata.brussels.be','www.wikidata.org','commons.wikimedia.org','upload.wikimedia.org') or u.hostname.endswith('.wikipedia.org')):
+                return req.continue_()
             if u.hostname=='opendata.brussels.be':
                 assert u.path=='/api/explore/v2.1/catalog/datasets/marches-alimentaires-region-bruxelloise/records'
                 assert u.query=='limit=100' and 'referer' not in req.request.headers
@@ -138,6 +146,31 @@ with sync_playwright() as pw:
             data=responses[-1]
             print(city,first,last,data['feeds'],cards.count(),status.inner_text())
             print('Returned dates:',sorted({day for row in data['items'] for day in row.get('dates',[])}))
+            if sample:
+                selected=[]
+                for i in range(min(3,cards.count())):
+                    card=cards.nth(i)
+                    key=card.get_attribute('data-nearby-result').removeprefix('reviewed-')
+                    row=next(r for r in data['items'] if r['id']==key)
+                    assert not row.get('wikidata')
+                    card.locator('.nearby-result-overview').click()
+                    if row['kind']=='event':
+                        assert all(first<=day<=last for day in row['dates'])
+                        expect(card).to_contain_text('.'.join(row['dates'][0].split('-')[::-1]))
+                    selected.append(row)
+                    card.locator('.nearby-star').click()
+                    expect(card.locator('.nearby-star')).to_have_text('★')
+                if selected:
+                    for view in ['search','saved']:
+                        if view=='saved':
+                            page.locator('#open + button').click()
+                            saved=page.locator('.nearby-saved .nearby-event-card')
+                            expect(saved).to_have_count(len(selected))
+                            for card in saved.all():card.locator('.nearby-result-overview').click()
+                        page.wait_for_timeout(12000)
+                        for card in (cards.all()[:len(selected)] if view=='search' else saved.all()):
+                            print('SAMPLE',city,view,card.locator('.nearby-offerings').count(),
+                                  card.locator('.nearby-place-photo').count(),card.inner_text().replace('\n',' ')[:240],flush=True)
             for row in data['items'][:3]:
                 print(row['name'],row.get('dates',row.get('marketDays')),row['source'])
             page.close()

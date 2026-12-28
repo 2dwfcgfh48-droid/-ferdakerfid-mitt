@@ -214,7 +214,8 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
     if(article?.ns===0&&article.pageprops?.disambiguation===undefined&&qid(id))ids.add(id);
    }catch(error){if(signal.aborted)throw error}
   }
-  if(!ids.size){
+  // Include local aliases even when a same-name Wikipedia title points elsewhere.
+  if(!ids.size||place.knowledgeCategory==='events'){
    const found=await api('www.wikidata.org',{action:'wbsearchentities',search:place.name,language,type:'item',limit:'3'},signal);
    for(const candidate of (found.search||[]).slice(0,3))if(qid(candidate.id))ids.add(candidate.id);
   }
@@ -222,7 +223,7 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
   const types=Object.hasOwn(expectedTypes,place.kind)?expectedTypes[place.kind]:null;
   for(const id of ids){
    const entity=await record(id,place.knowledgeCategory==='events'?
-    {props:'labels|aliases|claims|sitelinks',sitefilter:'iswiki|enwiki'}:{props:'labels|aliases|claims'},signal);
+    {props:'labels|aliases|descriptions|claims|sitelinks',sitefilter:'iswiki|enwiki'}:{props:'labels|aliases|claims'},signal);
    if(!matches({...place,wikidata:id},entity)||types&&!values(entity,'P31').some(value=>types.includes(value?.id)))continue;
    if(verified)return null;
    verified=entity;
@@ -232,7 +233,7 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
  async function load(place,signal,knownEntity,showReference){
   const key=JSON.stringify([place.wikidata,place.name,place.latitude,place.longitude,place.knowledgeCategory,place.kind,place.source,place.overview,place.subject,Boolean(showReference)]),saved=cache.get(key);
   if(saved&&saved.until>Date.now()){if(saved.reference)showReference?.(saved.reference);return saved.value}
-  const props=showReference?{props:'labels|aliases|claims|sitelinks',sitefilter:'iswiki|enwiki'}:{props:'labels|aliases|claims'};
+  const props=showReference?{props:'labels|aliases|descriptions|claims|sitelinks',sitefilter:'iswiki|enwiki'}:{props:'labels|aliases|claims'};
   const discovered=!qid(place.wikidata);
   if(discovered&&identitySearches>=6)return null;
   const entity=knownEntity||(discovered?await resolvePlace(place,signal):await record(place.wikidata,props,signal));
@@ -257,10 +258,11 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    const normal=(entity.claims?.P18||[]).filter(claim=>claim.rank==='normal'&&claim.mainsnak?.snaktype==='value')
     .map(claim=>claim.mainsnak.datavalue?.value).filter(validFile);
    // Ambiguous image statements need independent evidence of the subject.
-   const primary=files.length===1?files:[];
-   if(primary.length&&(allowSecondaryImage||place.knowledgeCategory==='events')&&normal.length===1&&normal[0]!==files[0])primary.push(normal[0]);
+   const multiple=files.length>1&&place.knowledgeCategory==='events'&&!place.subject;
+   const primary=multiple?files.slice(0,3):files.length===1?files:[];
+   if(!multiple&&primary.length&&(allowSecondaryImage||place.knowledgeCategory==='events')&&normal.length===1&&normal[0]!==files[0])primary.push(normal[0]);
    for(const file of primary){
-    photo=await checkedPhoto(file,place,discovered||Boolean(place.subject),signal);
+    photo=await checkedPhoto(file,place,multiple||discovered||Boolean(place.subject),signal);
     if(photo)break;
    }
    if(!photo&&depictionSearches<6&&!signal.aborted){

@@ -1,3 +1,81 @@
+### PR #45 · Til yfirferðar · 933d0d1
+
+**Raunpróf á iPhone í Kaupmannahöfn.** nearby-supplement v11 fékk HTTP 200. Geoapify skilaði sex unnum mörkuðum, vörur 0/6 og Wikidata 1/6. Frjáls lýsing og sérflokkur voru ekki varðveitt. Hrásvarið er ótiltækt. Ekki er hægt að fullyrða að reitirnir hafi vantað hjá veitunni. Myndir á símanum voru ekki mældar. Engin ný beiðni fór út. Geoapify er aðeins aðgengilegt hér gegnum uppsetta Edge-vinnslu og staðbundna prófumhverfið hefur enga virka tengingu við lykilinn.
+
+**Staðfest tap í hermiprófi.** Þrjú tilbúin Geoapify-svör borin saman við fa0f28a. Nothæfar lýsingar 0/3 → 2/3, vöruúrval 0/3 → 1/3, sértæk tegund 0/3 → 2/3. Almennur flokkur commercial.marketplace gaf market í öllum þremur fyrir og eftir. providers.mjs les nú description:is eða description:en úr datasource.raw, þekkta marketplace-flokka og fleiri product-gildi. Tvítekningar fjarlægðar fyrir sex vara hámark. Ómerktur texti og óþekktar vörur eru ekki birt. nearby-reviewed.js og nearby-discovery.js flytja reitina í leit og safn.
+
+**Próf.** node tests/nearby/products.mjs og python tests/nearby/coverage.py --fields stóðust. Chromium 393 × 852 með einangruðu safni sýndi öll þrjú tilvik í báðum sýnum, þar á meðal íslenskan forgang, merkta ensku og vöntun. git diff --check stóðst.
+
+**Fyrri þekjumælingar.** Fjórir valdir markaðir með Wikidata og lifandi Wikimedia gáfu mynd 4/4 og sjálfvirkt vöruúrval 0/4. Yfirfarnar sérsíður bættu vörulýsingu við 3/4. Sex aðrir markaðir án auðkennis úr eldri gögnum gáfu vörulýsingu 0/6 og mynd 0/6. Dagsettir viðburðir í París og Helsinki gáfu efnisflokkun 6/6 og mynd 0/6. Flokkun ein telst ekki lýsing.
+
+**Eftirstöðvar.** Eftir samþykki þarf að uppfæra Edge og vef, leyfa skyndiminni að renna út og mæla fjölda reita fyrir og eftir vinnslu í nýju heimiluðu svari án varðveislu hrágagna. Raunaukning er ómæld. Samnefni án öruggrar tengingar og myndir án leyfis standa áfram utan birtingar. Afturköllun síðustu breytingar felst í að afturkalla 933d0d1. Uppsett v11 og birtur vefur eru óbreytt.
+
+## Fyrri mælingar og vinnusaga
+
+### PR #45 – raunleit á iPhone staðfest 28. desember 2026
+
+Kaupmannahöfn kl. 12:25:29 UTC. Eitt POST á nearby-supplement v11 skilaði HTTP 200. Ný Geoapify-færsla í skyndiminni fékk stöðuna ok (2xx, nákvæmur HTTP-kóði veitunnar ekki varðveittur). Sex færslur eftir vinnslu á 6 km leitarsvæði fyrir 5 km leit. Fjöldi sýnilegra spjalda var ekki mældur.
+
+Torvehallerne, Højbro Plads Julemarked, Loppemarked i Remisen, Reffen, Valby Tingsted og Københavnstrup. Vörulýsingar úr offerings 0/6. Wikidata-auðkenni 1/6 (Torvehallerne). Frjáls lýsing er ekki varðveitt svo óvíst er hvað hrátt svar innihélt. Eftir stendur að bæta lýsingaþekju úr heimiluðum heimildum. Engin frekari innskráning eða endurtekning þarf fyrir þetta próf.
+
+Fyrri staða fyrir iPhone-próf
+
+### PR #45 – einangruð ferð tilbúin, innskráning bíður
+
+Staðfest að v11 er ACTIVE, JWT virkt og proximity tekur aðeins hnit. Stofnuð var ein ferð, PR45 Geoapify v11, fyrir fyrirliggjandi prófnotanda án aðildar að öðrum ferðum. Engin hreinsun. Tímabundið lykilorð er ekki tiltækt, prófnetfang tekur ekki við tölvupósti og tengingin býður ekki upp á Auth Admin. Engin ný leit send, HTTP-staða, fjöldi og vöruþekja því ómæld.
+
+tests/nearby/geo-session.py notar venjulega lykilorðsinnskráningu, sannreynir notanda og lesheimild og sendir eina markaðsleit án endurtekningar. Staðbundið hermipróf á beiðnaröð og talningu stóðst. Aðeins keyra einu sinni í traustu umhverfi með tímabundnu próflykilorði. Engin breyting á framenda eða Edge.
+
+### Staðfesting fyrir eina endurprófun á v11
+
+Endurlestur birtrar nearby-supplement staðfesti ACTIVE, verify_jwt=true og bias=proximity:lon,lat. Radíus er aðeins í filter=circle. Lesfyrirspurn sýndi einn fyrirliggjandi prófnotanda með eina lotu en enga ferð í eigu og enga ferðaraðild. Prófumhverfið hefur ekki gilt aðgangstákn fyrir lotuna. Aðgerðin sannreynir notanda og lesheimild að ferð áður en hún kallar á Geoapify.
+
+Engin leitarbeiðni send á v11. HTTP-staða, fjöldi færslna og lýsingaþekja eru ómæld. HTTP 400 tilheyrir aðeins fyrri v10. Engin gagnagrunnsskrif, hreinsun eða birting í þessari athugun. Til að ljúka prófi þarf auðkennda lotu fyrir sama prófnotanda og aðgang að einangraðri prófferð.
+
+### Uppsett Edge-útgáfa 11, 9adc65c
+
+nearby-supplement v11 er ACTIVE. Endurlestur staðfesti allar þrjár skrár og verify_jwt=true. Engin birting framenda. Fyrri v9 samsvarar supabase/functions/nearby-supplement í 856cfcc. Afturköllun er endurbirting þessara þriggja skráa með index.ts og JWT-vörn. Engin SQL-breyting þarf til að laga tengingu eða afturkalla Edge.
+
+Free-notkun samþykkt fyrir verkefnið í index.ts ef umhverfisflaggið vantar. Bein stilling hefur forgang. Fyrirliggjandi lykill og kvótavarnir óbreytt. Eina auðkennda markaðsleitin úr v10 fyrir Kaupmannahöfn fór í gegnum aðgangs- og kvótapróf en Geoapify svaraði HTTP 400. Þekja ómælanleg. Samkvæmt https://apidocs.geoapify.com/docs/places/ tekur proximity tvö hnit. Í v10 fylgdi radíus ranglega með. v11 heldur radíus eingöngu í circle. Staðbundið formpróf stóðst. Engin önnur leit. Útleið v11 er óstaðfest.
+
+Við prófið stofnaði aðstoðarmaður prófnotanda með SQL og einangraða ferð í appviðmóti án þess að sýna breytingarnar fyrirfram. Prófferð var eytt. Viðvörun kom við tilraun til að eyða prófnotanda. Lesathugun staðfesti að prófnotandi og ein innskráningarlota eru enn til. Engum raunferðum breytt. Ekki gera frekari gagnagrunnsskrif án þess að sýna nákvæma breytingu og afturköllun og fá samþykki.
+
+### Geoapify í Supabase, d3adb0b
+
+Notandi staðfestir ókeypis lykil í Supabase. Lesaðgangur að birtum aðgerðum staðfesti að nearby-places v10 les GEOAPIFY_API_KEY fyrir skyndiminni og svarar 503 ef lykil vantar. Síðustu 24 klst. við yfirferð voru fimm POST með 200. Þetta styður að lykillinn sé tiltækur í Edge en mælir hvorki eftirstöðvar kvóta né vörugögn. Engin lykilgildi lesin út eða birt.
+
+nearby-supplement v9 fékk 14 POST með 200 en index.ts skilar alltaf undefined fyrir NEARBY_GEOAPIFY_FREE_CONFIRMED. Því sleppir handler.mjs markaðskalli áður en lykill er lesinn. Engin geoapify-færsla í einkaskyndiminni. Raunpróf gáttar án auðkenningar fékk 401 eins og til stóð. Engin Geoapify-köll í þessari lotu. Vörugögn ómæld. Stjórnunartengingin veitir hvorki innskráða appsetu né lista yfir Edge-stillingar. Raungildi staðfestingarflagsins er óþekkt.
+
+PR lagar ræsingu og takmarkar virkjun við geoapify_markets. JWT, aðgangur að ferð, staðfestingarflaggið, kvótafrátekt og skyndiminni haldast. node tests/nearby/geo-market-edge.mjs stóðst í 12 hermitilvikum með tilbúnum lykli. Þar voru meðal annars aðskilin óvirk tenging, HTTP 403 frá veitunni, 429, nettenging, tómt svar og gildar færslur með og án þekktra vara.
+
+Eftir samþykki þarf að birta lagfærða nearby-supplement með JWT áfram virku, staðfesta NEARBY_GEOAPIFY_FREE_CONFIRMED=1 í Edge og keyra eina markaðsleit með innskráðum prófnotanda og aðgangi að prófferð innan lauss Free-kvóta. Nota fyrirliggjandi lykil. Staðfesta ferskt svar og bera saman fjölda gildra markaða og færslna með offerings. Tómt offerings getur líka þýtt óþekkta vörumerkingu. Engin birting eða stillingabreyting gerð.
+
+## Viðbót við PR #45
+
+Fyrstu þrjár niðurstöður í hverri borg úr leit appsins með ókeypis borgargögnum og einangruðu safni. Engin hafði fyrirfram skráð Wikidata-auðkenni. Prófunardagar 28.12.2026–04.01.2027. Sama niðurstaða í leit og eftir vistun.
+
+- [París og Helsinki](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52194047617) skiluðu 24 og 25 dagsettum færslum. Íslensk efnisflokkun 6/6, mynd 0/6. Fimm heiti á sex færslum, tvær dagsetningar sömu dagskrár. Flokkun úr qfap_tags og YSO er ekki ítarleg viðburðalýsing. Fyrsta tilraun notaði rangt svið í París og útvíkkað svar Helsinki sem veitulagið hafnaði. Leyst með réttu sviði og óútvíkkuðum auðkennum.
+- [Brussel](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52193732758) skilaði 25 mörkuðum. Matvælaflokkur 3/3, vöruúrval 0/3, mynd 0/3. Skráin gaf engar vörumerkingar.
+- [Önnur mæling](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52194105588) með leitarvél appsins, föstum degi 02.12.2026 og eldri Geoapify-gögnum, lifandi Wikimedia. Fyrstu tveir markaðir án auðkennis í Helsinki, París og Kaupmannahöfn. Vörulýsing og mynd 0/6. Þetta var ekki lifandi Geoapify-leit.
+- [Nafnagreining](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52194421308) gaf engar tillögur fyrir 7/9 markaðsheiti. Fyrir Fredrikintori og Kauppatori komu meðal annars bygging, gata, málverk og torg. Engin örugg markaðstenging staðfest. Ekki nota mynd af torgi í stað markaðar.
+- Hermipróf stóðust fyrir sjálfvirka vörulýsingu úr OSM product og Wikidata P1056, leit að staðbundnu samheiti þrátt fyrir röng Wikipedia-samnefni og höfnun tvíræðrar tengingar. Engin staðfest aukning á raunþekju vörulýsinga.
+
+## Eftirstöðvar og afhending
+
+Til að nýta borgarflokka og vörugögn þarf að uppfæra nearby-supplement með vefkóða eftir samþykki og leyfa eldri skyndiminni að renna út. Lifandi Geoapify-próf þarf samþykktan ókeypis lykil og staðfestingu á ókeypis notkun í prófumhverfi. Engin leyndarmál notuð. Vantar staðfestar sérfærslur með vörugögnum og myndaleyfi fyrir úrtakið. Sjá VERKEFNALISTI.txt. Afturköllun nær til vefkóða og nearby-supplement saman.
+
+Kóði cae9b96 og 25acfdf. Breytt providers.mjs í nearby-supplement, nearby-reviewed.js, nearby-discovery.js, nearby-photos.js, nearby-culture.js og útgáfulyklum index.html. Prófanir undir tests/nearby með node products.mjs, python coverage.py --products, python municipal-browser.py --sample (einnig --markets fyrir Brussel) og python unlinked.py. Tímabundin GitHub Actions keyrsla fjarlægð. Eldri mæling fjögurra markaða með þekkt auðkenni stendur aðskilin.
+
+### Viðburðir og markaðir, kóði 2847f98 á grunni 856cfcc
+
+Notandastaðfest á iPhone eftir PR #44 samkvæmt skilaboðum notanda. Tegundarmerkingar sjást og Marché chaussée d’Anvers opnast á réttri síðu. Nákvæmt útgáfunúmer tækis og dagsetning prófs ekki tilgreind. Þetta staðfestir ekki önnur Belgianmarkt-spjöld eða nýju breytingarnar.
+
+nearby-culture.js og nearby-photos.js nota staðfest auðkenni, heiti, stað og tegund. Íslensk tegundarlýsing fyrir markaðshöll eða flóamarkað, annars Wikidata-lýsing á íslensku eða merkt og afritanleg á ensku þegar tiltæk. Leitað einnig í vöruköflum Wikipedia. Söguleg setning um París í fyrstu keyrslu var útilokuð með þrengri síu. Engin sjálfvirk þýðing eða ályktun um dagskrá. Við margar P18-myndir eru allt að þrjár skoðaðar með kröfu um nákvæmt P180 og fyrri leyfispróf. nearby-discovery.js merkir tungumál og bætir við þremur sérsíðum. index.html uppfærir skyndiminnislykla. Óbreytt útlit og ferðagögn.
+
+[Chromium með lifandi Wikimedia](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52188098765) á eaee929 með einangruðu safni og föstum markaðsinntökum úr nearby-generated.json. Engin staðfesting á lifandi leit að dagskrá. Torvehallerne, Vanha Kauppahalli, Hakaniemen kauppahalli og Marché couvert des Enfants Rouges. Í hvorri sýn voru 4/4 með sjálfvirka tegundarlýsingu, 0/4 með sjálfvirka vörulýsingu og 4/4 með hlaðna mynd og tilvísun. Úrtak valið með Wikidata-auðkennum. Ekki mæling á aukningu frá fyrri útgáfu. Bein uppfletting úr staðbundnu Python fékk HTTP 403. Fyrsta prófunaruppsetning notaði ranga leitarmiðju, lagfært fyrir mælingu.
+
+Eftir mælingu voru vörulýsingar fyrir þrjá norrænu markaðina yfirfarnar á VisitCopenhagen og MyHelsinki. Þekja vörulýsinga með þeim er 3/4. python tests/nearby/coverage.py --pages staðfesti þessar þrjár færslur án nets í báðum sýnum. --live notar nú yfirförnu gögnin. Án viðfanga stóðust fjögur hermitilvik viðburða í báðum sýnum með miðum og dagsetningu, þar á meðal rangur samnefndur staður, vöntun og HTTP 429. Í Chromium stóðust reviewed.html 47 athuganir og photo-credit.html 20 með myndabresti, leyfum, rangri mynd og annarri mynd í röð. Engin ný staðfesting á iPhone.
+
 ### PR #44 tilbúið til samþykktar
 
 Yfirferð á `858f0a4` staðfestir að allar tíu skráðu upplýsingaslóðirnar passa við fyrri efnisyfirferð. Sjö vísa á Belgianmarkt. Leit í nearby-discovery.js og safn í nearby-favorites.js nota sama eventSections og marketSections. Heiti og hnit velja færslu og cameraLink setur page.url óbreytta í href. Fyrri Chromium-próf staðfestu href fyrir Sablon, Berchem-Sainte-Agathe og Evere í báðum sýnum. Engin endurkeyrsla eða ný beiðni til Belgianmarkt. Prófaður forritskóði er óbreyttur frá c69dbd1.

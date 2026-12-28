@@ -1,3 +1,37 @@
+### PR #45 · Til yfirferðar · 933d0d1
+
+**Raunpróf á iPhone í Kaupmannahöfn.** nearby-supplement v11 fékk HTTP 200. Geoapify skilaði sex unnum mörkuðum, vörur 0/6 og Wikidata 1/6. Frjáls lýsing og sérflokkur voru ekki varðveitt. Hrásvarið er ótiltækt. Ekki er hægt að fullyrða að reitirnir hafi vantað hjá veitunni. Myndir á símanum voru ekki mældar. Engin ný beiðni fór út. Geoapify er aðeins aðgengilegt hér gegnum uppsetta Edge-vinnslu og staðbundna prófumhverfið hefur enga virka tengingu við lykilinn.
+
+**Staðfest tap í hermiprófi.** Þrjú tilbúin Geoapify-svör borin saman við fa0f28a. Nothæfar lýsingar 0/3 → 2/3, vöruúrval 0/3 → 1/3, sértæk tegund 0/3 → 2/3. Almennur flokkur commercial.marketplace gaf market í öllum þremur fyrir og eftir. providers.mjs les nú description:is eða description:en úr datasource.raw, þekkta marketplace-flokka og fleiri product-gildi. Tvítekningar fjarlægðar fyrir sex vara hámark. Ómerktur texti og óþekktar vörur eru ekki birt. nearby-reviewed.js og nearby-discovery.js flytja reitina í leit og safn.
+
+**Próf.** node tests/nearby/products.mjs og python tests/nearby/coverage.py --fields stóðust. Chromium 393 × 852 með einangruðu safni sýndi öll þrjú tilvik í báðum sýnum, þar á meðal íslenskan forgang, merkta ensku og vöntun. git diff --check stóðst.
+
+**Fyrri þekjumælingar.** Fjórir valdir markaðir með Wikidata og lifandi Wikimedia gáfu mynd 4/4 og sjálfvirkt vöruúrval 0/4. Yfirfarnar sérsíður bættu vörulýsingu við 3/4. Sex aðrir markaðir án auðkennis úr eldri gögnum gáfu vörulýsingu 0/6 og mynd 0/6. Dagsettir viðburðir í París og Helsinki gáfu efnisflokkun 6/6 og mynd 0/6. Flokkun ein telst ekki lýsing.
+
+**Eftirstöðvar.** Eftir samþykki þarf að uppfæra Edge og vef, leyfa skyndiminni að renna út og mæla fjölda reita fyrir og eftir vinnslu í nýju heimiluðu svari án varðveislu hrágagna. Raunaukning er ómæld. Samnefni án öruggrar tengingar og myndir án leyfis standa áfram utan birtingar. Afturköllun síðustu breytingar felst í að afturkalla 933d0d1. Uppsett v11 og birtur vefur eru óbreytt.
+
+## Fyrri mælingar og vinnusaga
+
+### PR #45 – raunleit á iPhone staðfest 28. desember 2026
+
+Kaupmannahöfn kl. 12:25:29 UTC. Eitt POST á nearby-supplement v11 skilaði HTTP 200. Ný Geoapify-færsla í skyndiminni fékk stöðuna ok (2xx, nákvæmur HTTP-kóði veitunnar ekki varðveittur). Sex færslur eftir vinnslu á 6 km leitarsvæði fyrir 5 km leit. Fjöldi sýnilegra spjalda var ekki mældur.
+
+Torvehallerne, Højbro Plads Julemarked, Loppemarked i Remisen, Reffen, Valby Tingsted og Københavnstrup. Vörulýsingar úr offerings 0/6. Wikidata-auðkenni 1/6 (Torvehallerne). Frjáls lýsing er ekki varðveitt svo óvíst er hvað hrátt svar innihélt. Eftir stendur að bæta lýsingaþekju úr heimiluðum heimildum. Engin frekari innskráning eða endurtekning þarf fyrir þetta próf.
+
+Fyrri staða fyrir iPhone-próf
+
+PR #45. Einangruð ferð tilbúin fyrir sama prófnotanda. Innskráning bíður studdrar Auth Admin-aðgerðar hjá verkefniseiganda. Ein leit enn ónotuð. Engin hreinsun.
+
+PR #45. Leiðrétt proximity staðfest í virkri v11. Ein samþykkt leit enn ónotuð. Vantar gilda lotu í prófumhverfinu og lesheimild fyrirliggjandi prófnotanda að einangraðri ferð. Engin ný HTTP-niðurstaða.
+
+PR #45. nearby-supplement v11 með JWT uppsett úr 9adc65c. Eina raunleitin í v10 fékk HTTP 400. Formvilla lagfærð og prófuð staðbundið. Raunþekja v11 ómæld. Ekki endurtaka leit eða breyta gögnum án sérstaks samþykkis. Prófferð farin, prófnotandi og ein lota eftir. Sjá CODEX-STADA.md.
+
+PR #45 Geoapify. Fyrirliggjandi Free-lykill staðfestur af notanda. Birta v9 af nearby-supplement felur staðfestingarflaggið. Lagfært í d3adb0b. Eftir samþykki þarf uppfærða Edge-aðgerð, staðfest virkt Free-flagg, lausan kvóta og innskráða prófferð fyrir eina ferska markaðsleit. Vörugögn Geoapify enn ómæld. Sjá CODEX-STADA.md.
+
+PR #45 framhald. Dagsettar færslur 6/6 með íslenska efnisflokkun, 0/6 myndir. Markaðir án auðkennis 0/3 vörulýsingar í lifandi Brussel-leit og 0/6 í eldri leitarniðurstöðum með lifandi uppflettingu. Eftir er að finna staðfestar markaðsfærslur fyrir Marché Objectif 0 Déchet, Marché BIO „Place Sainte-Catherine“, Marché Annessens, Marché Baudoyer, Marché Maubert, Højbro Plads Julemarked og Loppemarked i Remisen. Wikidata-nafnaleit gaf engin framboð. Fredrikintori og Kauppatori þurfa sértæka markaðstengingu aðgreinda frá torgi og samnefnum. Þörf á vörumerkingum og leyfðum myndum hjá réttum aðilum, einnig fyrir dagsettu viðburðina. Geoapify var free_key_unconfirmed í einangruðu prófi. Raunpróf nýrra product-gagna þarf GEOAPIFY_API_KEY og NEARBY_GEOAPIFY_FREE_CONFIRMED=1 fyrir sannreyndan ókeypis aðgang. Eftir samþykki þarf samræmda uppfærslu á nearby-supplement og vef, síðan próf á ferskum gögnum. Engin birting framkvæmd.
+
+Viðburðir og markaðir 2847f98 til yfirferðar. Notandi staðfesti tegundarmerkingar og rétta síðu Marché chaussée d’Anvers á iPhone eftir PR #44. Eftir stendur að finna staðfest vöruúrval Marché couvert des Enfants Rouges, bæta sjálfvirka vörulýsingu umfram tegund (0/4 sjálfvirkt, 3/4 með yfirförnum gögnum), mæla lifandi dagsetta viðburði og úrtak án Wikidata-auðkenna, sannreyna fleiri tvíræðar myndir á raunveitu og staðfesta nýtt efni á síma. Eldri óvissa um aðra Belgianmarkt-tengla, vöruúrval og lokunartíma helst. Sjá CODEX-STADA.md.
+
 PR #44, c69dbd1. Íslensk markaðstegund í leit og safni prófuð í Chromium, einnig með lifandi gögnum frá Brussel og Wikidata. Evere staðfest úr báðum sýnum. Tilbúið til samþykktar. Tíu slóðir og efni yfirfarin. Belgianmarkt hindraði beina opnun í prófvafra. Staðfesta síðar á iPhone úr leit og safni. Vöruúrval óstaðfest á þremur yfirförnum mörkuðum. Sjá CODEX-STADA.md.
 
 Eftir PR #32: samræmd fellispjöld svæðismyndavéla, svæðiskort og nafngreind leiðsagnarmörk í leit og safni til yfirferðar. Staðfest hnit myndavéla og nákvæmir aðkomustaðir vantar fyrir svæðisfærslurnar þrjár. Sjá CODEX-STADA.md.
