@@ -7,6 +7,13 @@ const feature={geometry:{type:'Point',coordinates:[q.lon,q.lat]},properties:{nam
 const market=await normalize('geoapify_markets',{features:[feature]},q);
 assert.deepEqual(market.items[0]?.offerings,['fish','cheese','bread']);
 const event=await normalize('paris_events',{results:[{title:'Example',url:'https://www.paris.fr/evenements/example',
- date_start:q.first+'T12:00:00Z',date_end:q.first+'T14:00:00Z',lat_lon:{lat:q.lat,lon:q.lon},tags:'Concert;Musique;concert;unknown'}]},q);
+ date_start:q.first+'T12:00:00Z',date_end:q.first+'T14:00:00Z',lat_lon:{lat:q.lat,lon:q.lon},qfap_tags:'Concert;Musique;concert;unknown'}]},q);
 assert.deepEqual(event.items[0]?.offerings,['concert','music']);
+const helsinki=await normalize('helsinki_events',{data:[{
+ id:'helsinki:abc123',name:{fi:'Example'},event_status:'EventScheduled',
+ location:{position:{type:'Point',coordinates:[24.94,60.17]}},
+ start_time:q.first+'T12:00:00Z',end_time:q.first+'T13:00:00Z',
+ keywords:[{'@id':'https://api.hel.fi/linkedevents/v1/keyword/yso:p2739/'},{id:'yso:p3670'},{id:'unknown'}],
+}]},{...q,lat:60.17,lon:24.94,country:'FI'});
+assert.deepEqual(helsinki.items[0]?.offerings,['art','food']);
 console.log('PASS');
