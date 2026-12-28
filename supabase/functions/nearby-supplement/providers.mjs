@@ -132,7 +132,7 @@ export function endpoint(provider, q) {
     return link("https://api.hel.fi/linkedevents/v1/event/", {
       start: q.first,
       end: q.last,
-      include: "location,keywords",
+      include: "location",
       page_size: "50",
       bbox: extent(q).join(","),
       sort: "start_time",
@@ -222,11 +222,15 @@ function safeSource(value, host, path) {
 
 // Keep only controlled facts. No HTML, prices, schedules or free-form upstream copy.
 function offeringCodes(provider, row) {
-  const tags = provider === "paris_events" ? String(row.tags || "").split(/[,;|]/)
+  const yso = new Map([["p5121","exhibitions"],["p14710","story hours"],["p25338","walking tours"],
+    ["p12697","ice hockey"],["p965","sports"],["p2739","fine arts"],["p8113","literature"],["p3670","food"]]);
+  const tags = provider === "paris_events" ? [row.qfap_tags,row.universe_tags,row.tags].join(",").split(/[,;|]/)
     : provider === "helsinki_events" && Array.isArray(row.keywords)
-    ? row.keywords.map(k => k?.name?.en) : [];
+    ? row.keywords.map(k => k?.name?.en || yso.get(String(k?.id || k?.["@id"]).match(/yso:(p\d+)\/?$/)?.[1])) : [];
   const codes = new Map([
-    ["concert", "concert"], ["concerts", "concert"], ["musique", "music"],
+    ["story hours","story"],["walking tours","walk"],["ice hockey","hockey"],["sports","sport"],
+    ["fine arts","art"],["literature","literature"],["food","food"],["jazz","jazz"],
+    ["concerts et musique","music"],["concert", "concert"], ["concerts", "concert"], ["musique", "music"],
     ["music", "music"], ["théâtre", "theatre"], ["theatre", "theatre"],
     ["exposition", "exhibition"], ["exhibitions", "exhibition"],
     ["atelier", "workshop"], ["workshops", "workshop"], ["danse", "dance"],

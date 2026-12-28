@@ -36,6 +36,11 @@ const handler=createHandler({env:k=>env[k],now:()=>body.start ? Date.parse(body.
   }
   if(mode==='live'){
     const response=await fetch(url,options);
+    if(process.env.SAMPLE_META && response.ok){
+      const raw=await response.clone().text(), payload=JSON.parse(raw);
+      const first=(payload.data||payload.results)[0];
+      console.error('META',url.hostname,Buffer.byteLength(raw),JSON.stringify([first?.qfap_tags,first?.universe_tags,first?.keywords?.slice(0,2)]).slice(0,350));
+    }
     if(response.ok && url.hostname==='opendata.paris.fr'){
       const payload=await response.clone().json();
       const days=payload.results.map(row=>new Date(row.date_start).toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}));

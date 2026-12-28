@@ -1,6 +1,7 @@
 """Opt-in public Wikimedia sample. Stored coordinates are test inputs, not current listings."""
 import json, sys
 live="--live" in sys.argv
+products="--products" in sys.argv
 reviewed="--pages" in sys.argv
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -16,6 +17,10 @@ with sync_playwright() as pw:
         rows=[dict(id=case,name='Same name',wikidata='Q123',latitude=48.85,longitude=2.35,
                    country='FR',kind='event',dates=['2026-12-10'],tickets='https://example.org/tickets')
               for case in ['match','other','empty','quota']]
+    if products:
+        rows=[dict(id=case,name='Test Market',latitude=48.85,longitude=2.35,
+                   country='FR',kind='market',provider='geoapify_markets',offerings=['bread'] if case=='osm' else [])
+              for case in ['alias','ambiguous','osm']]
     for row in rows:
         page=browser.new_page(viewport=dict(width=393,height=852))
         page.route('https://fixture.invalid/',lambda r:r.fulfill(content_type='text/html',body='<button id="open">Open</button><section id="panel"></section>'))
@@ -31,6 +36,17 @@ with sync_playwright() as pw:
             page.evaluate('''scenario=>{
               const claim=value=>[{mainsnak:{snaktype:'value',datavalue:{value}}}];
               window.fetch=async url=>{
+                if(['alias','ambiguous','osm'].includes(scenario)){
+                  const u=new URL(url);
+                  if(u.hostname.endsWith('.wikipedia.org'))return Response.json({query:{pages:[{ns:0,pageprops:{wikibase_item:'Q101'}}]}});
+                  if(u.searchParams.get('action')==='wbsearchentities')return Response.json({search:[{id:'Q102'}]});
+                  const id=u.pathname.match(/Q[0-9]+/)?.[0];
+                  if(!id)return Response.json({});
+                  const latitude=id==='Q101'&&scenario!=='ambiguous'?47:48.85;
+                  return Response.json({entities:{[id]:{type:'item',id,labels:{en:{value:'Test Market'}},
+                    claims:{P31:claim({id:'Q132510'}),P625:claim({latitude,longitude:2.35,globe:'http://www.wikidata.org/entity/Q2'}),
+                      P1056:[...claim({id:'Q10943'}),...claim({id:'Q11004'}),...claim({id:'Q42'})]}}}});
+                }
                 if(scenario==='quota')return new Response('',{status:429});
                 if(!String(url).includes('Q123.json'))return Response.json({});
                 return Response.json({entities:{Q123:{type:'item',id:'Q123',labels:{en:{value:'Same name'}},
@@ -54,9 +70,17 @@ with sync_playwright() as pw:
             assert cards.count()==1
             for card in cards.all():
                 card.locator('.nearby-result-overview').click()
-            page.wait_for_timeout(10000 if live else 1200)
+            page.wait_for_timeout(10000 if live else 2100 if products else 1200)
             for card in cards.all():
-                if reviewed:
+                if products:
+                    from playwright.sync_api import expect
+                    if row['id']=='alias':
+                        expect(card).to_contain_text('ostar, grænmeti')
+                        assert card.locator('a[href$="/Q102"]').count()==1
+                    elif row['id']=='ambiguous':
+                        assert 'Staðfest lýsing fannst ekki' in card.inner_text()
+                    else:assert 'brauð' in card.inner_text() and 'ostar' not in card.inner_text()
+                elif reviewed:
                     card.locator('.nearby-event-more summary').click()
                     link=card.locator('a').filter(has_text='Nánar um markaðinn')
                     expected={'Torvehallerne':('torvehallerne-gdk545401','ensku','grænmeti'),

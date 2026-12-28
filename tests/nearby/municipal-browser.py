@@ -17,7 +17,9 @@ cases = [('Paris','saturated'),('Paris','fixture'),('Bruxelles','fixture'),('Par
 if live:
     first, last = date.today().isoformat(), (date.today()+timedelta(days=7)).isoformat()
     cases = [('Paris','live'),('Bruxelles','live'),('Helsinki','live'),('Toulouse','live')]
-    if sample:cases=cases[:3]
+    if sample:
+        cases=[('Paris','live'),('Helsinki','live')]
+        if '--markets' in sys.argv:cases=[('Bruxelles','live')]
     if sys.argv[1]=='--live-paris':
         cases=[('Paris','live')]
         if len(sys.argv)==4:

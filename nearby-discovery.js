@@ -202,7 +202,8 @@ function offeringText(p){
  if(!market&&!(p.kind==='event'&&['paris_events','helsinki_events'].includes(p.provider)))return '';
  const labels=market?{fish:'fiskur',fruit:'ávextir',vegetables:'grænmeti',cheese:'ostar',
   flowers:'blóm',bread:'brauð',meat:'kjöt',honey:'hunang'}:
-  {concert:'tónleikar',music:'tónlist',theatre:'leikhús',exhibition:'sýning',workshop:'vinnusmiðja',
+  {story:'sögustund',walk:'gönguferð',hockey:'íshokkí',art:'myndlist',literature:'bókmenntir',
+   food:'matur',jazz:'djass',concert:'tónleikar',music:'tónlist',theatre:'leikhús',exhibition:'sýning',workshop:'vinnusmiðja',
    dance:'dans',film:'kvikmyndir',sport:'íþróttir',tour:'leiðsögn',talk:'fyrirlestur',show:'sviðslistir'};
  const words=[...new Set(p.offerings.filter(k=>Object.hasOwn(labels,k)).map(k=>labels[k]))];
  if(!words.length)return '';
