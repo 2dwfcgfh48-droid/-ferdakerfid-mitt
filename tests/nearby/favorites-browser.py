@@ -328,13 +328,8 @@ with sync_playwright() as pw:
         expect(card.locator('.nearby-star')).to_have_text('☆')
         expect(sources.get_by_text('Helsinki · Linked Events')).to_be_visible()
         expect(sources.locator('.nearby-photo-credit')).to_have_count(0)
-        details=card.locator('.nearby-event-more')
-        details.locator('summary').click()
-        expect(details.get_by_text('Mynd: Prufuhöfundur',exact=False)).to_be_visible()
-        expect(details.locator('a[href="'+license+'"]')).to_be_visible()
-        expect(details.locator('a[href="'+source+'"]')).to_be_visible()
-        expect(details.get_by_text('skorin að ramma',exact=False)).to_have_count(0)
-        details.locator('summary').click()
+        expect(card.locator('.nearby-event-photo-info')).to_have_count(1)
+        expect(plain.locator('.nearby-event-photo-info')).to_have_count(0)
         for expanded in (True,False):
             if not expanded:credit.click()
             box,pic=card.bounding_box(),image.bounding_box()
@@ -352,6 +347,21 @@ with sync_playwright() as pw:
             for scale in (100,150):
                 layout.evaluate("s=>document.documentElement.style.fontSize=s+'%'",scale)
                 layout.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+                info=item.locator('.nearby-event-photo-info>button')
+                expect(info).to_have_count(1)
+                expect(item).not_to_contain_text('Mynd: Prufuhöfundur')
+                assert min(info.bounding_box()[k] for k in ('width','height'))>=44
+                info.click()
+                dialog=item.locator('.nearby-event-photo-dialog')
+                expect(dialog).to_be_visible()
+                expect(dialog).to_contain_text('Mynd: Prufuhöfundur')
+                for url in (license,source):
+                    expect(dialog.locator(f'a[href="{url}"]')).to_have_count(1)
+                assert dialog.evaluate('e=>e.scrollWidth<=e.clientWidth')
+                if scale==100:dialog.get_by_role('button',name='Loka').click()
+                else:layout.keyboard.press('Escape')
+                expect(dialog).to_have_count(0)
+                expect(info).to_be_focused()
                 item.evaluate("""async c=>{
                   const [a,b]=c.querySelectorAll(':scope > details');
                   const img=c.querySelector('img'), box=e=>e.getBoundingClientRect();
@@ -384,7 +394,7 @@ with sync_playwright() as pw:
     saved=collection(layout).locator('article').filter(has_text=title).first
     event_layout(saved)
     saved.locator('.nearby-event-more summary').click()
-    expect(saved.locator('.nearby-event-more .nearby-photo-credit')).to_be_visible()
+    expect(saved.locator('.nearby-event-more .nearby-photo-credit')).to_have_count(0)
     expect(saved.locator('a[href*="google.com/maps/dir"]')).to_be_visible()
     saved.get_by_text('Sýna á korti').click()
     assert layout.evaluate('focusedPoint')==[10,60]
@@ -395,7 +405,9 @@ with sync_playwright() as pw:
     for key,file in [('layout','Fixture.png'),('later','Other.png')]:
         item=layout.locator('[data-nearby-result='+key+']')
         expect(item.locator('img')).to_have_attribute('src',thumb.replace('Fixture.png',file))
-        expect(item.locator('.nearby-event-more a[href="'+source.replace('Fixture.png',file)+'"]')).to_have_count(1)
+        item.locator('.nearby-event-photo-info>button').click()
+        expect(item.locator('.nearby-event-photo-dialog a[href="'+source.replace('Fixture.png',file)+'"]')).to_have_count(1)
+        item.get_by_role('button',name='Loka',exact=True).click()
     back(layout)
     expect(credit).to_be_hidden()
     credit=sources.get_by_label('Myndheimildir',exact=True)
@@ -539,7 +551,7 @@ with sync_playwright() as pw:
         expect(hall.locator('img')).to_be_visible()
         if cat=='events':
             expect(info).to_be_hidden()
-            expect(hall.locator('.nearby-event-more .nearby-photo-credit')).to_have_count(1)
+            expect(hall.locator('.nearby-event-photo-info>button')).to_have_count(1)
         else:expect(info).to_be_visible()
         for width in (320,393,1024):
             layout.set_viewport_size({'width':width,'height':852})
@@ -549,6 +561,12 @@ with sync_playwright() as pw:
         if star.get_attribute('aria-pressed')=='true':star.click()
         star.click();expect(star).to_have_css('color','rgb(255, 220, 66)')
         star.click();expect(star).to_have_text('☆')
+    extra_credit=True
+    license='https://creativecommons.org/licenses/by/4.0/'
+    layout.reload();layout.evaluate(sight_fixture,sight_title)
+    layout.locator('#nearbyOpenBtn').click();open_results(layout,'events')
+    expect(hall.locator('.nearby-photo-credit>summary')).to_be_visible()
+    expect(hall.locator('.nearby-event-photo-info')).to_have_count(0)
     print('Search cards, independent controls, photo bounds and attribution passed at 320, 393 and 1024 px.')
     browser.close()
 print('393 px, six categories, both counters, filtering, two clients, reopen, trip switch, event identity, removals and denied access passed.')

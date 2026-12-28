@@ -130,7 +130,15 @@ function metadata(data,file){
   (rawLicense==='https://creativecommons.org/licenses/by-sa/3.0'||rawLicense==='https://creativecommons.org/licenses/by-sa/3.0/')&&
   m.License?.value==='cc-by-sa-3.0'&&m.UsageTerms?.value===standardUsage&&m.AttributionRequired?.value==='true'&&
   !m.Permission?.value&&listCredit&&linkedCommonsAuthor(m.Artist.value,author);
- return {file,listCredit,unportedCredit,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links,license,licenseUrl:url.href};
+ // This standard request specifies the byline, without requiring inline placement.
+ const byline=author+' - commons.wikimedia.org';
+ const requested=license==='CC BY-SA 3.0'&&author&&m.License?.value==='cc-by-sa-3.0'&&
+  m.UsageTerms?.value===standardUsage&&fields.slice(0,4).every(raw=>ordinaryCredit(raw,author,license,links))&&
+  text(m.Permission?.value)==='If this file is used outside of the Wikipedia projects, then please use the following: Attribution: '+byline+' - CC-BY-SA-3. or '+byline;
+ const eventInfo=requested||unportedCredit||(listCredit&&!m.Permission?.value&&
+  (cc0||(['CC BY-SA 4.0','CC BY 4.0'].includes(license)&&
+   (!m.UsageTerms?.value||['Creative Commons Attribution 4.0','Creative Commons Attribution-Share Alike 4.0'].includes(m.UsageTerms.value)))));
+ return {file,eventInfo,byline:requested?byline:null,bylineRequest:requested?text(m.Permission.value):null,listCredit,unportedCredit,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links,license,licenseUrl:url.href};
 }
 let localCreditId=0;
 function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
@@ -292,30 +300,32 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    if(card.classList.contains('nearby-event-card')){
     for(const heading of card.querySelectorAll(':scope > details > summary'))eventSizes?.observe(heading);
    }
-   const shared=fill&&addCredit&&(sightPhoto
+   const event=!!card.photoInfo;
+   const compact=event&&photo.eventInfo;
+   const shared=!event&&fill&&addCredit&&(sightPhoto
     ? photo.unportedCredit||((photo.license==='CC BY-SA 4.0'||photo.license==='CC BY 4.0')&&photo.listCredit)
     : photo.license==='CC BY-SA 4.0'&&photo.details.length===0);
-   // Keep individual photo credits with the event, outside the shared data notice.
-   const eventLinks=shared&&card.classList.contains('nearby-event-card')&&card.querySelector('.nearby-event-more');
-   const credit=document.createElement(eventLinks?'div':shared?'li':'details');credit.className='notice nearby-photo-credit';
-   if(shared&&!eventLinks){const name=document.createElement('strong');name.textContent=place.name;credit.append(name);const preview=image.cloneNode();preview.className='nearby-credit-preview';credit.append(preview)}
-   const attribution=document.createElement(shared?'p':'summary');
+   const credit=document.createElement(compact?'div':shared?'li':'details');credit.className='notice nearby-photo-credit';
+   if(shared){const name=document.createElement('strong');name.textContent=place.name;credit.append(name);const preview=image.cloneNode();preview.className='nearby-credit-preview';credit.append(preview)}
+   const attribution=document.createElement(shared||compact?'p':'summary');
    const link=(label,url)=>{const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a};
    const label=place.overview?'Yfirlitsmynd af '+place.name+' · ':place.kind==='event'||place.kind==='webcam'?'Heimildarmynd · ':'';
-   attribution.append(document.createTextNode(label+(photo.author?'Mynd: '+photo.author:'Myndahöfundar')),
-    document.createTextNode(' · '),link(photo.license,photo.licenseUrl),document.createTextNode(' · '),link(shared?photo.title:'Heimild',photo.source));
+   attribution.append(document.createTextNode(label+(photo.author?'Mynd: '+(compact&&photo.byline||photo.author):'Myndahöfundar')),
+    document.createTextNode(' · '),link(photo.license,photo.licenseUrl),document.createTextNode(' · '),link(shared||compact?photo.title:'Heimild',photo.source));
    credit.append(attribution);
-   const notes=document.createElement('p');notes.textContent=(shared?'':photo.title+' · ')+(fill&&!card.classList.contains('nearby-event-card')?'Smámynd, skorin að ramma.':'Smámynd.');
+   const notes=document.createElement('p');notes.textContent=(shared||compact?'':photo.title+' · ')+(fill&&!card.classList.contains('nearby-event-card')?'Smámynd, skorin að ramma.':'Smámynd.');
    credit.append(notes);
-   for(const detail of photo.details){const p=document.createElement('p');p.textContent=detail;credit.append(p)}
+   for(const detail of photo.details){
+    if(compact&&photo.byline&&detail===photo.bylineRequest)continue;
+    const p=document.createElement('p');p.textContent=detail;credit.append(p)}
    const extras=photo.links.filter(([url])=>url!==photo.source&&url!==photo.licenseUrl);
    if(extras.length){
     const p=document.createElement('p');
     extras.forEach(([url,label],i)=>{if(i)p.append(document.createTextNode(' · '));p.append(link(label,url))});
     credit.append(p);
    }
-   if(eventLinks)eventLinks.append(credit);else if(shared)addCredit(credit,card);else card.append(credit);
-   if(!shared&&fill&&(!owner||owner===card)){
+   if(compact)frame.append(card.photoInfo(credit));else if(shared)addCredit(credit,card);else card.append(credit);
+   if(!compact&&!shared&&fill&&(!owner||owner===card)){
     const panel=document.createElement('div');panel.className='nearby-local-credit-body';
     while(attribution.nextSibling)panel.append(attribution.nextSibling);
     panel.hidden=true;card.after(panel);
@@ -327,7 +337,7 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    if(place.kind==='event'||place.kind==='webcam'){
     const note=document.createElement('p');note.className='notice';
     note.textContent=place.kind==='event'?'Myndin staðfestir ekki núverandi viðburð.':'Myndin staðfestir ekki virkan straum.';
-    if(shared)card.append(note);else credit.before(note);
+    if(shared||compact)card.append(note);else credit.before(note);
    }
   };
   image.onerror=()=>{if(own===epoch&&overview.isConnected)problem()};image.src=photo.url;

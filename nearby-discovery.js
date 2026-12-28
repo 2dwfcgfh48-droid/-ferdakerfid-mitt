@@ -39,22 +39,27 @@ const cameraProviders={
  feratel:['feratel'],
  livecamcroatia:['LiveCamCroatia','https://www.livecamcroatia.com/en/page/terms-of-use-the-legal-stuff']
 };
-function cameraInfo(provider){
- const [name,url]=cameraProviders[provider];
+function sourceInfo(label,populate){
  const wrap=document.createElement('span'),button=document.createElement('button');
  button.className='nearby-camera-info';button.type='button';
  const icon=document.createElement('span');icon.textContent='ⓘ';icon.setAttribute('aria-hidden','true');button.append(icon);
- button.setAttribute('aria-label','Um heimild · '+name);button.setAttribute('aria-haspopup','dialog');
+ button.setAttribute('aria-label',label);button.setAttribute('aria-haspopup','dialog');
  button.onclick=()=>{
   const dialog=document.createElement('dialog'), close=document.createElement('button');
-  dialog.setAttribute('aria-label','Um heimild · '+name);close.type='button';close.textContent='Loka';
-  const note=document.createElement('p');
-  note.textContent=provider==='usgs'?'Myndir frá Hawaiian Volcano Observatory (USGS). Public Domain.':'Yfirfarin myndavélasíða fyrir þetta svæði.';
-  dialog.append(note);if(provider!=='usgs')dialog.append(cameraLink('Notkunarskilmálar',url));dialog.append(close);wrap.append(dialog);
+  dialog.setAttribute('aria-label',label);close.type='button';close.textContent='Loka';
+  populate(dialog);dialog.append(close);wrap.append(dialog);
   dialog.onclose=()=>{dialog.remove();if(button.isConnected)button.focus()};
   close.onclick=()=>dialog.close();dialog.showModal();close.focus();
  };
  wrap.append(button);return wrap;
+}
+function cameraInfo(provider){
+ const [name,url]=cameraProviders[provider];
+ return sourceInfo('Um heimild · '+name,dialog=>{
+  const note=document.createElement('p');
+  note.textContent=provider==='usgs'?'Myndir frá Hawaiian Volcano Observatory (USGS). Public Domain.':'Yfirfarin myndavélasíða fyrir þetta svæði.';
+  dialog.append(note);if(provider!=='usgs')dialog.append(cameraLink('Notkunarskilmálar',url));
+ });
 }
 function windyCredit(){
  const line=document.createElement('div');line.className='nearby-provider-credit nearby-windy-credit';
@@ -503,6 +508,14 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  }
  function eventSections(card,details,overview,actions,p){
   card.classList.add('nearby-event-card');
+  card.photoInfo=credit=>{
+   const info=sourceInfo('Myndheimild · '+p.name,dialog=>{
+    dialog.className='nearby-event-photo-dialog';
+    dialog.append(node('strong','Myndheimild · '+p.name),credit);
+   });
+   info.className='nearby-event-photo-info';
+   return info;
+  };
   const cultureOnly=p.subject===true;
   if(!cultureOnly&&p.kind==='event'&&offeringText(p))details.append(node('p',offeringText(p),'nearby-offerings'));
   if(!cultureOnly&&p.kind!=='market')actions.eventBackground=entity=>culture?.eventBackground?.(entity,details);
