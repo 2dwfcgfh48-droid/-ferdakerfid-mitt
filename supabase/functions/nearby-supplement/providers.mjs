@@ -327,12 +327,26 @@ function market(row) {
   };
 }
 
+// Only a single, explicitly dated opening_hours rule. Do not infer a
+// recurring season from months, a founding date or the cache lifetime.
+function marketSeason(hours) {
+  if (typeof hours !== "string") return {};
+  const match = hours.trim().match(/^(\d{4}) ([A-Z][a-z]{2}) (\d{1,2})\s*-\s*(\d{4}) ([A-Z][a-z]{2}) (\d{1,2})(?: open| ([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d))?$/);
+  if (!match || (match[7] && match[7] + match[8] >= match[9] + match[10])) return {};
+  const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+  const date = (year, month, day) =>
+    [year, String(months.indexOf(month) + 1).padStart(2, "0"), day.padStart(2, "0")].join("-");
+  const start = date(match[1], match[2], match[3]);
+  const end = date(match[4], match[5], match[6]);
+  return isDay(start) && isDay(end) && start <= end ? { start, end } : {};
+}
+
 function marketFields(raw, name) {
   const products = typeof raw.product === "string" ? raw.product.split(";") : [];
-  const known = ["fish", "fruit", "vegetables", "cheese", "flowers", "bread", "meat", "honey", "eggs", "milk", "wine", "coffee", "tea"];
+  const known = ["fish", "fruit", "vegetables", "cheese", "flowers", "bread", "meat", "honey", "eggs", "milk", "wine", "coffee", "tea", "seafood", "spices", "nuts", "mushrooms", "herbs", "jam", "potatoes", "apples", "berries", "crafts", "clothes", "books"];
   const offerings = [...new Set(products.map(v => v.trim().toLowerCase())
     .filter(v => known.includes(v)))].slice(0, 6);
-  const fields = { offerings };
+  const fields = { offerings, ...marketSeason(raw.opening_hours) };
   if (["flea", "farmers", "food", "fish", "christmas"].includes(raw.marketplace)) {
     fields.marketClass = raw.marketplace;
   }

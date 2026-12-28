@@ -51,6 +51,7 @@
       if (fetchOptions.credentials !== 'omit' || args.has('latitude') || args.has('longitude')) {
         throw Error('Request must omit trip data and credentials');
       }
+      if(url.pathname.endsWith('/nearby-unesco.json'))return Response.json([{city:'Q239',country:'BE',ref:'01366',text:'Ommegang í Brussel.'}]);
       if (url.pathname.endsWith('/nearby-knowledge.json')) return Response.json({version:1,items:[
         {qid:'Q300',country:'BE',category:'outdoors',section:'',reviewedOn:'2026-11-29',
          text:'Yfirfarinn fróðleikur prófsins um gamlan almenningsgarð.',sources:[{label:'Staðarheimild',url:'https://www.wikidata.org/wiki/Q300'}]},
@@ -355,6 +356,7 @@
     };
     setCapital(metro,'Q239');
     const brussels=await run(regionalCase);
+    assert(brussels.html.includes('Ommegang í Brussel.')&&brussels.html.includes('ich.unesco.org/en/RL/01366')&&brussels.html.includes('UNESCO · ICH001'),'Local heritage with credits');
     assert(brussels.sections[0].copy===regionalFestival&&brussels.sections[1].copy?.includes('athletics competitions')&&
       brussels.sections[2].copy===regionalMarket&&brussels.copied===regionalFestival&&
       brussels.html.includes('Svæðisfróðleikur · Brussel-höfuðborgarsvæðið')&&brussels.html.includes('oldid=906')&&

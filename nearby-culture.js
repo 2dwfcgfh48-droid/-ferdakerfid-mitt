@@ -237,6 +237,15 @@ function savedFoodPicture(p,card,list){
  const frame=node('span',null,'nearby-photo-frame'),img=node('img');img.src=photo.local;img.alt=photo.alt||p.name;frame.append(img);card.prepend(frame);
  foodCredit(list,item,photo);return true;
 }
+async function traditions(city,country,signal){
+ try{
+  const response=await fetch(new URL('./nearby-unesco.json?v=1',assetBase),{
+   credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal});
+  if(response.ok)return (await response.json()).filter(row=>row.city===city&&row.country===country&&
+   /^\d{5}$/.test(row.ref)&&typeof row.text==='string');
+ }catch(error){if(signal.aborted)throw error}
+ return [];
+}
 function mount({host,addStar,eventSections}){
  const outer=document.createElement('details');outer.className='nearby-culture';outer.hidden=true;
  const title=document.createElement('summary'),body=document.createElement('div');body.className='nearby-culture-body';outer.append(title,body);host.append(outer);
@@ -1072,7 +1081,7 @@ function mount({host,addStar,eventSections}){
   if(cover)foodCredit(sources,{title:profile.name},foodImage(profile.hero));
   hero.after(sources);
  }
- function render(entity,matchedTitle,is,en,rows,signal,own,food){
+ function render(entity,matchedTitle,is,en,rows,signal,own,food,local=[]){
   const config=CONFIG[category];body.replaceChildren();const hero=node('div',null,'nearby-culture-hero'),picture=node('div');hero.append(picture);body.append(hero);
   body.append(node('h4',stop.label||stop.name));
   if(category==='food')body.append(node('p','Hér birtist tiltækur fróðleikur um staðbundinn mat og drykk. Upplýsingar um sölustaði þurfa staðfesta matseðilsheimild.','notice'));
@@ -1100,6 +1109,20 @@ function mount({host,addStar,eventSections}){
   for(let index=0;index<config.groups.length;index++){
    const group=config.groups[index],row=rows[index],items=food?.sections[index]?.items;
    const section=node('details',null,'nearby-culture-section'),heading=node('summary',group[0]);section.open=index===0;section.append(heading);
+   if(index===0&&local.length){
+    const credits=photoList('UNESCO · Menningarhefðir');
+    credits.hidden=false;
+    const item=node('li');
+    item.append(link('UNESCO · ICH001','https://data.unesco.org/explore/dataset/ich001/'),
+     document.createTextNode(' · Heiti þýdd og stytt · '),link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'));
+    credits.querySelector('ul').append(item);
+    for(const row of local){
+     const p=node('p',row.text+' ');
+     p.append(link('Nánar á ensku ↗','https://ich.unesco.org/en/RL/'+row.ref));
+     section.append(p);
+    }
+    section.append(credits);
+   }
    if(!group[1])mountLandmarks(section,entity,is,en,signal,own);
    else if(row?.text){
     if(row.reviewed)section.append(node('p','Fyrirfram yfirfarið','notice'),factLine(row));
@@ -1111,7 +1134,7 @@ function mount({host,addStar,eventSections}){
       content.append(...prose(entry));showSubjectPhoto(content,entry);
      }
     }
-   }else if(!row?.foodExample&&!items?.length){
+   }else if(!row?.foodExample&&!items?.length&&!(index===0&&local.length)){
     if(group[0]!=='Vissir þú að?'||!heritage.length){
      section.append(node('p',row?'Íslensk þýðing á þessum kafla er ekki tiltæk.':'Viðeigandi fróðleikur á íslensku fannst ekki.','notice'));
     }
@@ -1156,7 +1179,8 @@ function mount({host,addStar,eventSections}){
    }
    const canFindNature=category==='outdoors'&&String(stop.country_code).toUpperCase()!=='RU';
    const regionId=category==='events'?CAPITAL_REGIONS.get(e.id):null;
-   const hasSource=is||en||foreign||foundReview||canFindNature;
+   const local=category==='events'?await traditions(e.id,String(stop.country_code).toUpperCase(),current.signal):[];
+   const hasSource=local.length||is||en||foreign||foundReview||canFindNature;
    if(own!==epoch||!outer.open)return;
    const rows=hasSource||regionId?await localized(groups,is,[foreign,en],current.signal,reviewed,e,food):[];
    if(regionId)await fillRegionalBackground(regionId,e,groups,rows,current.signal);
@@ -1165,7 +1189,7 @@ function mount({host,addStar,eventSections}){
     if(sourceError)throw sourceError;
     body.replaceChildren(node('p','Fróðleikur fannst ekki í tiltækum heimildum fyrir þennan áfangastað.','notice'));return;
    }
-   render(e,matchedTitle,is,en||foreign,rows,current.signal,own,food);loaded=true;
+   render(e,matchedTitle,is,en||foreign,rows,current.signal,own,food,local);loaded=true;
   }catch(e){if(own===epoch&&outer.open)body.replaceChildren(node('p',[...cooldowns.values()].some(until=>until>Date.now())?'Heimildaveitan takmarkar sókn tímabundið. Prófaðu aftur síðar.':'Ekki tókst að sækja fróðleik. Lokaðu kaflanum og opnaðu aftur til að reyna á ný.','notice'))}
   finally{if(own===epoch)body.removeAttribute('aria-busy')}
  }
@@ -1173,6 +1197,8 @@ function mount({host,addStar,eventSections}){
  outer.addEventListener('toggle',()=>{if(outer.open)load();else clear()});
  function valuesForSummary(entity){
   const summaries={
+   Q18658261:'Nánari upplýsingar um blómaúrval eru óstaðfestar.',
+   Q1188480:'Nánari upplýsingar um fisktegundir eru óstaðfestar.',
    Q2080521:'Markaðshöll með sölubásum innandyra. Nánara vöruúrval er óstaðfest.',
    Q385870:'Flóamarkaður þar sem verslað er með notaða muni.'
   };
@@ -1193,7 +1219,7 @@ function mount({host,addStar,eventSections}){
    if(market?.hasGoods)break;
    const value=entity.descriptions?.[lang]?.value?.trim();
    if(!fallback&&(!value||value.length>245||value.length<12||
-      (market&&value.toLowerCase().includes(market.name.toLowerCase()))))continue;
+      (market&&(value.toLowerCase().includes(market.name.toLowerCase())||/^building in /i.test(value)))))continue;
    const entityCredit=link('Wikidata ↗','https://www.wikidata.org/wiki/'+entity.id);
    const content=node('div',null,'nearby-event-background');
    content.append(...prose({text:fallback||value,original:!fallback&&lang==='en',entityCredit}));
@@ -1219,22 +1245,28 @@ function mount({host,addStar,eventSections}){
       // The entity, coordinates and market type were checked in NearbyPhotos.
       // Keep the source wording, licence and revision. Omit a leading name and copula.
       const names=[market.name,source.title].map(name=>clean(name).toLowerCase());
-      const stock=source.entries.filter(entry=>/^(products|goods|produce|stalls|vendors|vörur|vöruúrval)$/i.test(entry.heading));
+      const stock=source.entries.filter(entry=>/^(products|goods|produce|stalls|vendors|market stalls|food stalls|traders|vörur|vöruúrval|sölubásar)$/i.test(entry.heading));
       const lines=[...source.intro,...stock.map(entry=>entry.text)].flatMap(sentences).map(line=>{
        const prefix=names.find(name=>line.toLowerCase().startsWith(name+' '));
        if(!prefix)return line;
        const rest=line.slice(prefix.length);
        return /^ (?:is |er )/i.test(rest)?rest.replace(/^ (?:is (?:an? |the )?|er )/i,''):line;
       });
-      const relevant=line=>/\b(?:sells?|selling|offers?|produce|fruit|vegetables|seafood|meat|flowers|antiques|handicrafts|crafts|flea market|farmers[’\x27]? market|clothes|cheese|food|fish)\b|seld|selur|selja|grænmeti|ávext|handverk|matvæl|fisk|blóm/i.test(line);
+      const relevant=line=>/\b(?:sells?|selling|offers?|produce|fruit|vegetables|seafood|meat|flowers|antiques|handicrafts|crafts|shellfish|groceries|baked goods|jewellery|textiles|pottery|spices|bread|flea market|farmers[’\x27]? market|clothes|cheese|food|fish)\b|seld|selur|selja|grænmeti|ávext|handverk|matvæl|fisk|blóm/i.test(line);
       if(!linked){market.showPage(source.url,lang);linked=true}
       // A product keyword in a history paragraph is not evidence of current stock.
       const present=line=>/\b(?:sells?|selling|offers?|features?|includes?|speciali[sz]es|are sold|can buy|can find)\b|selja|selur|fást|í boði|eru seld/iu.test(line);
       const past=line=>/\b(?:was|were|formerly|previously|prior|offered|used to|until|closed|destroyed|no longer|historically|once|will|[12]\d{3})\b|áður|var áður|seldi|selt var|ekki lengur/iu.test(line);
       if(market.hasGoods||products.length)return;
+      if(lang==='en'&&entity.descriptions?.is?.value&&market.description!==short)return;
       const candidates=lines.filter(line=>line.length<=290&&relevant(line)&&present(line)&&!past(line)&&
        !names.some(name=>line.toLowerCase().includes(name)));
-      const text=candidates.find(line=>/\b(?:sell|sells|selling|offers)\b|selja|selur|seld/i.test(line))||candidates[0];
+      // Introductory context is distinct from an inventory claim. Preserve
+      // the full sentence, including qualifications about multiple sites.
+      const intro=sentences(source.intro[0])[0];
+      const context=intro&&intro.length<=290&&names.some(name=>intro.toLowerCase().replace(/^the /,'').startsWith(name+' '))&&
+       /\b(?:is|are)\b.*\bmarkets?\b| er .*markað/iu.test(intro)&&!past(intro)?intro:'';
+      const text=candidates.find(line=>/\b(?:sell|sells|selling|offers)\b|selja|selur|seld/i.test(line))||candidates[0]||context;
       if(!text)continue;
       const block=node('div',null,'nearby-event-background');
       block.append(...prose({text,source,anchor:'',original:lang==='en'}));

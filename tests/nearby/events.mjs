@@ -36,3 +36,15 @@ const june={...monday,start:'2027-06-01',end:'2027-06-01'};
 assert.deepEqual((await search(june)).results.map(r=>r.marketDays),[[2]]);
 assert.deepEqual((await search({...june,start:'2027-06-07',end:'2027-06-07'})).results,[]);
 console.log('PASS event dates, tickets, expiry, duplicate weekdays, multiple seasons, country and radius');
+
+const {marketRange,marketStatus}=window.NearbyReviewed;
+const listing={provider:'geoapify_markets',country:'DK',name:'Højbro Plads Julemarked',
+  source:'https://www.openstreetmap.org/node/8124949022',validUntil:day};
+const range=marketRange(listing);
+assert.deepEqual(range,['2026-11-13','2026-12-20']);
+assert.equal(marketRange({...listing,source:'https://www.openstreetmap.org/node/42'}),undefined);
+assert.equal(marketStatus(listing,day,day),'unknown');
+assert.equal(marketStatus({range},'2026-11-12','2026-11-13'),'inside');
+assert.equal(marketStatus({range},'2026-12-21','2027-01-01'),'outside');
+assert.equal(marketStatus({range},'2027-11-13','2027-12-20'),'outside');
+assert.equal(marketStatus({range:['2026-02-29','2026-12-01']},day,day),'unknown');

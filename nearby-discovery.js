@@ -123,6 +123,9 @@ function selectedMarket(rows,p){
 }
 // Reviewed landing pages. Never identify a market by its (often shared) name alone.
 const marketPages=[
+ {name:'Højbro Plads Julemarked',lat:55.6783959,lon:12.5798866,type:'Jólamarkaður',
+  url:'https://kbhjulemarked.dk/',lang:'da',
+  text:'Á jólamarkaðnum á Højbro Plads árið 2026 voru sölubásar og talandi ævintýratré fyrir börn.'},
  {name:'Torvehallerne',lat:55.68387910605614,lon:12.569566233583721,type:'Markaðshöll',lang:'en',
   url:'https://www.visitcopenhagen.com/copenhagen/planning/torvehallerne-gdk545401',
   text:'Í markaðshöllinni fást ferskt grænmeti, sælkeravörur og eldhúsáhöld. Litlir veitingastaðir bjóða rétti frá ýmsum löndum.'},
@@ -176,6 +179,17 @@ function marketType(p,page,source){
  if(p.provider==='geoapify_markets'&&Object.hasOwn(classes,p.marketClass))return classes[p.marketClass];
  // The supplement accepts only type_infrastructure_fr === 'Marché alimentaire'.
  if(p.provider==='brussels_markets')return 'Matvælamarkaður';
+ // Only explicit compound names, never a product guessed from a place name.
+ if(p.provider==='geoapify_markets'){
+  const name=p.name.trim();
+  for(const [pattern,label] of [
+   [/(?:\bfish markets?|fiskmarkaður|fiskemarked|marché aux poissons)$/iu,classes.fish],
+   [/(?:\bfarmers[’']? markets?|bændamarkaður|bauernmarkt)$/iu,classes.farmers],
+   [/(?:\bflea markets?|loppemarked|flóamarkaður|flohmarkt|marché aux puces)$/iu,classes.flea],
+   [/(?:\bchristmas market|julemarked|jólamarkaður|weihnachtsmarkt|marché de noël)$/iu,classes.christmas],
+   [/(?:kauppahalli|markthalle|marché couvert)$/iu,'Markaðshöll']
+  ])if(pattern.test(name))return label;
+ }
  const lead=source?.intro[0]?.trim().toLowerCase()||'';
  const subject=[p.name,source?.title].find(name=>name&&
   [name,'the '+name].some(n=>lead.startsWith(n.toLowerCase()+' ')));
@@ -208,7 +222,9 @@ function offeringText(p){
  const market=p.provider==='geoapify_markets'&&p.kind==='market';
  if(!market&&!(p.kind==='event'&&['paris_events','helsinki_events'].includes(p.provider)))return '';
  const labels=market?{fish:'fiskur',fruit:'ávextir',vegetables:'grænmeti',cheese:'ostar',
-  flowers:'blóm',bread:'brauð',meat:'kjöt',honey:'hunang',eggs:'egg',milk:'mjólk',wine:'vín',coffee:'kaffi',tea:'te'}:
+  flowers:'blóm',bread:'brauð',meat:'kjöt',honey:'hunang',eggs:'egg',milk:'mjólk',wine:'vín',coffee:'kaffi',tea:'te',
+  seafood:'sjávarfang',spices:'krydd',nuts:'hnetur',mushrooms:'sveppir',herbs:'kryddjurtir',
+  jam:'sulta',potatoes:'kartöflur',apples:'epli',berries:'ber',crafts:'handverk',clothes:'fatnaður',books:'bækur'}:
   {story:'sögustund',walk:'gönguferð',hockey:'íshokkí',art:'myndlist',literature:'bókmenntir',
    food:'matur',jazz:'djass',concert:'tónleikar',music:'tónlist',theatre:'leikhús',exhibition:'sýning',workshop:'vinnusmiðja',
    dance:'dans',film:'kvikmyndir',sport:'íþróttir',tour:'leiðsögn',talk:'fyrirlestur',show:'sviðslistir'};
@@ -226,7 +242,7 @@ function marketSections(details,more,actions,p,culture){
   if(meta.textContent)meta.prepend(' · ');
   meta.prepend(label);
  }
- const fallback=summary||p.description||'Opnunartími óstaðfestur.';
+ const fallback=p.description||summary||'Opnunartími óstaðfestur.';
  const record=node('p',fallback,'nearby-market-record');
  const note=p.provider==='geoapify_markets'&&p.marketNote;
  const original=note&&['is','en'].includes(note.lang)&&typeof note.text==='string'&&note.text.length<=245
@@ -240,14 +256,14 @@ function marketSections(details,more,actions,p,culture){
  details.append(record);
  actions.prepend(status);
  function showPage(url,lang){
-  const language=lang==='fi'?'finnsku':lang==='is'?'íslensku':lang==='en'?'ensku':'frönsku';
+  const language=lang==='da'?'dönsku':lang==='fi'?'finnsku':lang==='is'?'íslensku':lang==='en'?'ensku':'frönsku';
   const link=cameraLink('Nánar um markaðinn ↗',url);
   link.className='btn small';
   link.append(node('span',' · Á '+language));
   status.replaceWith(link);
  }
  if(page)showPage(page.url,page.lang||(page.url.includes('/en/')?'en':'fr'));
- else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,showPage,description,hasGoods:!!goods,
+ else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,showPage,description,hasGoods:!!goods||!!(original&&note.lang==='is'),
   classify:source=>actions.marketType(marketType(p,page,source))});
  let requested=false;
  async function update(){
@@ -524,7 +540,17 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   const more=node('details',null,'nearby-event-more');
   more.append(node('summary',cultureOnly?'Heimild':'Staður og tenglar'),actions);
   details.after(more);
-  if(!cultureOnly&&p.kind==='market')marketSections(details,more,actions,p,culture);
+  if(!cultureOnly&&p.kind==='market'){
+   const ctx=context(),stop=ctx.stops?.find(s=>s.id===(p.marketStop||ctx.stopId));
+   const selected=eventStop&&(!p.marketStop||eventStop===p.marketStop);
+   const first=selected?startDay.value:stop?.start_date||ctx.startDay;
+   const last=selected?endDay.value:stop?.end_date||ctx.endDay||first;
+   const range=p.range||window.NearbyReviewed?.marketRange?.(p);
+   const state=window.NearbyReviewed?.marketStatus?.({...p,range},first,last)||'unknown';
+   const notice=state==='outside'?'Utan valinna ferðadaga.':state==='unknown'?'Starfstímabil óstaðfest.':'';
+   if(notice)overview.append(node('span',notice,'notice'));
+   marketSections(details,more,actions,p,culture);
+  }
  }
  function resultShell(name){
   const card=node('article',null,'nearby-result'),details=node('details');
@@ -777,7 +803,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
      JSON.stringify([source,p.name,days]):p.id;
     const schedule=p.kind==='market'?marketSummary(p).summary:'';
     addStar(card,category,eventKey,{name:p.name,description:[p.kind==='market'?'':p.address,days?.join(p.dates?', ':' – '),schedule,category==='events'&&p.stale?'Eldri skráning.':''].filter(Boolean).join(' · '),
-     latitude:p.latitude,longitude:p.longitude,source,marketClass:p.marketClass,marketNote:p.marketNote,offerings:p.offerings?.length?p.offerings:undefined,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:trailReference});
+     latitude:p.latitude,longitude:p.longitude,source,...(p.kind==='market'?{marketStop:eventStop,range:p.range,marketDays:p.marketDays,address:p.address}:{}),marketClass:p.marketClass,marketNote:p.marketNote,offerings:p.offerings?.length?p.offerings:undefined,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:trailReference});
     if(p.address&&category!=='events')body.append(node('p',p.address,'notice'));
     if(publicKind){
      const day=value=>value.split('-').reverse().join('.');

@@ -14,7 +14,7 @@ function distance(a,b){
 const nearby=(e,place,radius)=>{const coordinates=values(e,'P625');return point(place)&&coordinates.length>0&&
  coordinates.every(c=>c?.globe==='http://www.wikidata.org/entity/Q2'&&point(c)&&distance(c,place)<=radius)};
 // Wikidata P31, after matching the label and coordinates.
-const marketTypes=new Map([['Q385870','Flóamarkaður'],['Q2080521','Markaðshöll']]);
+const marketTypes=new Map([['Q18658261','Blómamarkaður'],['Q1188480','Fiskmarkaður'],['Q385870','Flóamarkaður'],['Q2080521','Markaðshöll']]);
 const expectedTypes={market:['Q132510',...marketTypes.keys()],event:['Q1656682','Q132241','Q18608583'],webcam:['Q29576']};
 function matches(place,e){
  if(!qid(place.wikidata)||e?.id!==place.wikidata||e.type!=='item')return false;
@@ -212,7 +212,7 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
  }
  async function resolvePlace(place,signal){
   identitySearches++;
-  const language={BE:'fr',FR:'fr',AT:'de',DE:'de',IT:'it',ES:'es',FI:'fi',NL:'nl',CH:'de'}[place.country]||'en';
+  const language={DK:'da',IS:'is',SI:'sl',PT:'pt',SE:'sv',BE:'fr',FR:'fr',AT:'de',DE:'de',IT:'it',ES:'es',FI:'fi',NL:'nl',CH:'de'}[place.country]||'en';
   const ids=new Set();
   for(const lang of new Set([language,'en'])){
    try{
@@ -272,6 +272,18 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    for(const file of primary){
     photo=await checkedPhoto(file,place,multiple||discovered||Boolean(place.subject),signal);
     if(photo)break;
+   }
+   // A free lead image on the exact linked article is another candidate.
+   // Require Commons to confirm both the rights and the depicted market.
+   if(!photo&&place.kind==='market'&&reference?.article){
+    const site=entity.sitelinks.iswiki?.title?'is':'en';
+    const title=entity.sitelinks[site+'wiki'].title;
+    try{
+     const result=await api(site+'.wikipedia.org',{action:'query',formatversion:'2',titles:title,prop:'pageprops'},signal);
+     const article=result.query?.pages?.[0],file=article?.pageprops?.page_image_free?.replaceAll('_',' ');
+     if(article?.ns===0&&article.pageprops?.wikibase_item===entity.id&&validFile(file)&&!primary.includes(file))
+      photo=await checkedPhoto(file,place,true,signal);
+    }catch(error){if(signal.aborted)throw error}
    }
    if(!photo&&depictionSearches<6&&!signal.aborted){
     depictionSearches++;

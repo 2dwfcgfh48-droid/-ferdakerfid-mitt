@@ -34,3 +34,10 @@ assert.equal(missing.marketNote,undefined);
 assert.equal(missing.marketClass,undefined);
 assert.deepEqual(missing.offerings,[]);
 console.log(process.argv.includes('--rows') ? JSON.stringify([is,en,missing]) : 'PASS');
+const winter=await sample({opening_hours:'2026 Dec 1-2027 Jan 03 10:00-19:00',product:'nuts;jam;books'});
+assert.deepEqual([winter.start,winter.end,winter.validUntil],['2026-12-01','2027-01-03','2026-12-11']);
+assert.deepEqual(winter.offerings,['nuts','jam','books']);
+for(const opening_hours of ['Nov-Dec','2026 Feb 29-2026 Mar 1','2026 Dec 20-2026 Dec 1',
+ '2026 Dec 1-2026 Dec 20; Su off','2026 Dec 1-2026 Dec 20 22:00-02:00']){
+ assert.equal((await sample({opening_hours})).start,undefined);
+}

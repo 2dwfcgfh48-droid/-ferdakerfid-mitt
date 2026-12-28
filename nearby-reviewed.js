@@ -39,6 +39,29 @@
     return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value;
   }
 
+  // One published edition only. Never roll the dates forward or use validUntil.
+  // https://kbhjulemarked.dk/ and https://www.cirkus-dk.dk/htm/dk/nyheder2026.htm (13 Nov)
+  function marketRange(row) {
+    if (row.start || row.end) return [row.start, row.end];
+    if (row.provider === 'geoapify_markets' && row.country === 'DK' &&
+        row.name === 'Højbro Plads Julemarked' && row.source === 'https://www.openstreetmap.org/node/8124949022')
+      return ['2026-11-13', '2026-12-20'];
+  }
+
+  function marketStatus({range, marketDays = []}, start, end) {
+    if (!isDay(start) || !isDay(end) || start > end) return 'unknown';
+    if (range) {
+      if (!Array.isArray(range) || range.length !== 2 || !range.every(isDay) || range[0] > range[1]) return 'unknown';
+      if (range[0] > end || range[1] < start) return 'outside';
+      if (range[0] > start) start = range[0];
+      if (range[1] < end) end = range[1];
+    }
+    if (!Array.isArray(marketDays) || !marketDays.length) return range ? 'inside' : 'unknown';
+    const weekday = new Date(start).getUTCDay() || 7;
+    const span = (Date.parse(end) - Date.parse(start)) / 86400000;
+    return marketDays.some(d => (d - weekday + 7) % 7 <= span) ? 'inside' : 'outside';
+  }
+
   function today() {
     const date = new Date();
     return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
@@ -189,23 +212,15 @@
         dates = [...new Set(row.dates.filter(date => isDay(date) && date >= start && date <= end))].sort();
         if (!dates.length) continue;
       }
-      let outsideSchedule = false;
-      if (isMarket && (row.start || row.end)) {
-        if (!isDay(row.start) || !isDay(row.end) || row.start > row.end) continue;
-        outsideSchedule = row.start > end || row.end < start;
-        range = [row.start, row.end];
+      if (isMarket) {
+        range = marketRange(row);
+        if (range && (!range.every(isDay) || range[0] > range[1])) range = undefined;
       }
       const tickets = isEvent ? sourceUrl(row.tickets, ['www.billetterie-parismusees.paris.fr']) : null;
       const marketDays = (!generated || row.provider === 'brussels_markets') && isMarket && Array.isArray(row.marketDays) &&
         row.marketDays.every(day => Number.isInteger(day) && day >= 1 && day <= 7)
         ? [...new Set(row.marketDays)].sort() : [];
-      if (marketDays.length && !outsideSchedule) {
-        // Civil dates, independent of the device timezone and DST. A week covers every weekday.
-        const first = new Date(range && range[0] > start ? range[0] : start);
-        const last = new Date(range && range[1] < end ? range[1] : end);
-        const weekday = first.getUTCDay() || 7;
-        outsideSchedule = !marketDays.some(d => (d - weekday + 7) % 7 <= (last - first) / 86400000);
-      }
+      const outsideSchedule = isMarket && marketStatus({range, marketDays}, start, end) === 'outside';
       seen.add(row.id);
       results.push({
         id: 'reviewed-' + row.id, name: row.name.trim(), address: row.address,
@@ -385,5 +400,5 @@
       retryable: missing || available.some(catalog => catalog.retryable)};
   }
 
-  window.NearbyReviewed = {search, isDay, today};
+  window.NearbyReviewed = {search, isDay, today, marketStatus, marketRange};
 })();

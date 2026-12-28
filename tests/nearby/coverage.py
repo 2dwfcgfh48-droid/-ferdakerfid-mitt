@@ -13,6 +13,12 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
     rows=[records[n] for n in ['Torvehallerne','Vanha Kauppahalli','Marché couvert des Enfants Rouges','Hakaniemen kauppahalli']]
     if reviewed:rows.pop(2)
+    if '--pair' in sys.argv:
+        assert live
+        rows=[r for r in records.values() if r['wikidata'] in ('Q3289836','Q7123382')]
+    if '--sydney' in sys.argv:
+        assert live
+        rows=[r for batch in data['batches'].values() for r in batch if r['kind']=='market' and r['country']=='AU']
     if not live and not reviewed:
         rows=[dict(id=case,name='Same name',wikidata='Q123',latitude=48.85,longitude=2.35,
                    country='FR',kind='event',dates=['2026-12-10'],tickets='https://example.org/tickets')
@@ -25,6 +31,7 @@ with sync_playwright() as pw:
     if fields:
         import subprocess
         rows=json.loads(subprocess.check_output(['node',str(root/'tests/nearby/products.mjs'),'--rows']).splitlines()[-1])
+    wait_ms=20000 if '--pair' in sys.argv else 4500 if '--sydney' in sys.argv else 10000
     for index,row in enumerate(rows):
         page=browser.new_page(viewport=dict(width=393,height=852))
         page.route('https://fixture.invalid/',lambda r:r.fulfill(content_type='text/html',body='<button id="open">Open</button><section id="panel"></section>'))
@@ -86,7 +93,7 @@ with sync_playwright() as pw:
             assert cards.count()==1
             for card in cards.all():
                 card.locator('.nearby-result-overview').click()
-            page.wait_for_timeout(10000 if live else 2100 if products else 1200)
+            page.wait_for_timeout(wait_ms if live else 2100 if products else 1200)
             for card in cards.all():
                 if fields:
                     content=card.inner_text()
@@ -127,7 +134,7 @@ with sync_playwright() as pw:
                     assert dialog.locator('.nearby-photo-credit a').count()>=2
                     dialog.get_by_role('button',name='Loka').click()
                 elif photo:assert card.locator('.nearby-photo-credit').count()
-                print('RESULT',view,photo,card.inner_text().replace('\n',' ')[:220],flush=True)
+                print('RESULT',row['name'],view,photo,card.inner_text().replace('\n',' ')[:220],flush=True)
                 if view=='#panel':card.locator('.nearby-star').click()
             if view=='#panel':page.locator('#open + button').click()
         page.close()
