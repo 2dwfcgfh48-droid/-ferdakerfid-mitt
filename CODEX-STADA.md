@@ -1,3 +1,17 @@
+### PR #48 · Til samþykktar · 46ec32f
+
+**W2 lokið.** Leit, vistun og enduropnun í safni prófuð fyrir Vín, Basel og Valencia í fimm flokkum hverrar borgar. Stjarna huldi texta í Vín. Tvær vísanir í sömu Fallas-hefð í Valencia birtust saman. Lagfært í nearby-culture.js og nearby-discovery.css, útgáfumerki í index.html. Handvalið UNESCO-efni er merkt og heimildir og leyfi undir ⓘ. Sjá [VEITUR.md](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/blob/codex/market-seasons/VEITUR.md) og VERKEFNALISTI.txt.
+
+**Sönnun.** Í tests/nearby stóðust python pr48-cities.py (15 samsetningar, bæði skjásnið, 100% og 150%), python naples-food.py, python favorites-browser.py og python culture-browser.py (90 athuganir, endurtekið vegna breyttrar UNESCO-birtingar). node --check nearby-culture.js og git diff --check stóðust. Kortapunktar hermdir og ytri smellir stöðvaðir. Sérstakur opinber Wikivoyage-lestur staðfesti efni 21 kafla í tengdum útgáfum. Engin breyting á raunferðum. Engar nýjar aðgangsbeiðnir.
+
+**Birting eftir samþykki.** Tryggja grunn #47 (codex/event-photo-info). Varðveita fyrri útgáfur. Uppfæra nearby-supplement með óbreyttum aðgangsvörnum áður en kóði vefsins sem nýtir gögnin fer út. Birta JSON, JS og CSS saman, index.html síðast eða í sömu heild. Sannreyna útgáfumerki og endurprófa eftir endurnýjun skyndiminnis. W2 eitt og sér breytir aðeins framenda og prófum/skjölum.
+
+**Afturköllun.** Endurheimta fyrri vefheild og síðan samsvarandi Edge-útgáfu ef henni var breytt. Halda #47, vistunum og ferðagögnum óbreyttum. Fyrir eingöngu W2 er fyrri greinarstaða 9059147.
+
+**Ný raun-iPhone-próf eftir birtingu.** Athuga snertiflöt stjörnu og ⓘ með stækkuðu letri í báðum skjásniðum, eina Fallas-færslu eftir enduropnun safns og að Wikivoyage opnist á réttum kafla í Safari með eðlilegri endurkomu í appið. Fyrri staðfestingar gilda áfram.
+
+## Fyrri afhendingar
+
 ### PR #48 · Til samþykktar · 4e8aa39
 
 **Tilbúið** Starfstímabil og sérflokkun markaða, sameiginlegur fróðleikur í leit og safni. HUG-VEITUR-SAMEIGINLEGAR-01 í GILDANDI-AKVARDANIR.txt og AGENTS.md. [Veita × flokkur](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/blob/codex/market-seasons/VEITUR.md) og sjálfstæð verkefni í VERKEFNALISTI.txt.
