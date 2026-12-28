@@ -3281,3 +3281,12 @@ Upphafsslóðir til athugunar:
 - https://data.unesco.org/explore/assets/ich001/api/
 - https://whc.unesco.org/en/syndication
 STAÐA: Hugmynd skráð. Engin tæknileg samþætting, raunveitupróf, samskipti við UNESCO, áskrift eða breyting á appkóða/ferðagögnum fylgja. Breytir ekki forgangi eða stöðu annarra opinna verkefna.
+
+
+HUG-VEITUR-NAEST-01 — NÆSTU VIÐBÓTARVEITUR TIL ATHUGUNAR — 28-12-2026 — ÓLOKIÐ
+Heimild: Kristján samþykkti að skrá Europeana, Wikivoyage og DATAtourisme sem næstu veitur á listann, til viðbótar UNESCO (HUG-VEITA-UNESCO-01). Skráningin heimilar ekki sjálfkrafa innleiðingu, reikningsstofnun, samskipti við veitur eða birtingu.
+- Wikivoyage: kanna ferðafróðleik um borgir, hverfi, markaði, mat og hefðir með MediaWiki API. Texti undir CC BY-SA; sannreyna viðeigandi útgáfu, heimildatilvísanir og skilyrði endurnýtingar/þýðinga. Ekki nota ferðalýsingu sem staðfestingu á núverandi dagskrá, verði eða opnunartíma. Upphafsheimild: https://en.wikivoyage.org/wiki/Wikivoyage:How_to_re-use_Wikivoyage_guides
+- Europeana: kanna evrópska menningarsögu, safnaefni og sögulegar ljósmyndir. Ókeypis API-lykill samkvæmt opinberum upplýsingum; yfirfara viðeigandi persónu-/verkefnislykil, kvóta og notkunarskilmála. Lýsigögn CC0 jafngilda ekki frjálsum myndréttindum; athuga leyfi hvers miðils. Söguleg mynd þarf að vera rétt tengd og merkt sem slík, ekki sett fram sem nýleg staðarmynd. Upphafsheimildir: https://api.europeana.eu/en og https://www.europeana.eu/en/rights/usage-guidelines-for-metadata
+- DATAtourisme: kanna opinber frönsk ferðamálagögn um staði, afþreyingu og viðburði frá staðbundnum ferðamálayfirvöldum. Ókeypis API samkvæmt opinberum upplýsingum; yfirfara lykilþörf, kvóta, Licence Ouverte, heimild og uppfærsludag. Staðfesta myndréttindi, tungumál og raunverulega þekju sérstaklega. Upphafsheimildir: https://www.datatourisme.fr/utiliser-les-donnees/ og https://www.datatourisme.fr/ressources-juridiques/
+FYRSTA VERK: Afstemma núverandi kóða, fyrri veiturannsóknir og próf áður en ný vinna hefst; endurnýta fyrirliggjandi tengingar og niðurstöður. Meta þessar veitur ásamt UNESCO, með Evrópu í forgangi, öruggri staða-/viðfangsefnistengingu, íslensku í forgangi samkvæmt gildandi varareglum og 0 kr. viðbótarrekstrarkostnaði. Ekki fullyrða að nein veita tryggi lýsingar/myndir fyrir alla markaði eða staðfesta viðburðadagskrá.
+STAÐA: Næstu veitur skráðar til athugunar, ekki tæknilega samþættar eða raunprófaðar í þessari lotu. Aðeins verkefnalisti breytist; fyrri samþykktir, staðfestingar og önnur ólokin verk halda gildi.
