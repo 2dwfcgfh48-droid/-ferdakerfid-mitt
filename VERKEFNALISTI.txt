@@ -3279,3 +3279,8 @@ UI-HEIMILDIR-I-01 · Viðburðir og markaðir · dd174ec til yfirferðar. Samein
 Viðburðir og markaðir · 4c8f50e til yfirferðar. Einstakar uppflettingar aftur á spjöldum undir „Staður og tenglar“. Sameiginlegt ⓘ geymir sameiginlegar gagna- og leyfisheimildir. Engin brottfelling lýsinga staðfest í PR #41. Sjá CODEX-STADA.md um gagnasvið, próf og takmarkanir. Eftir samþykkt og birtingarheimild bíður staðfesting á raun-iPhone, þ.m.t. nafnsía úr eldri vistun.
 
 Brussel eftir PR #42 · 89e52cd til yfirferðar. Almennur listi eingöngu undir sameiginlegu ⓘ. Staðfest færsla birtist í „Staður og tenglar“ eftir heiti og hnitum. Þrjár niðurstöður bornar saman við lifandi gögn í Chromium í leit og safni, þar af tveir samnefndir markaðir. Eftir samþykkt og birtingarheimild bíður staðfesting á iPhone. Sjá CODEX-STADA.md um fyrri nafnsíu og ný próf.
+
+HUG-VEITUR-NAEST-01 og HUG-VEITA-UNESCO-01 · framhald #46 í #48 · b8974d4
+- Lokið á vinnugrein. Sjálfvirk sérflokkun 5 → 13 af 45 í endurspilun. Engin mæld aukning lýsinga, vara, mynda eða nákvæmra tengla. Fjórar yfirfarnar markaðsfærslur taldar sér. Wikivoyage-varaleið og hermipróf í leit og safni. UNESCO merkt sem handvalið undir ⓘ.
+- Ólokið. Staðfesta raunverulegt MediaWiki-svar, leyfissvið og þekju Wikivoyage. Staðfesta heimildir, ókeypis kvóta, miðlaréttindi og raunform Europeana og DATAtourisme áður en lesarar til yfirferðar eru virkjaðir. Staðfesta auðkenni og útflutning Bretagne í OpenAgenda. Halda WHC og nýjum UNESCO-tengingum utan birtingar þar til gagnaleið, réttindi og staðatenging liggja fyrir.
+- Næsta mæling með heimiluðum nýjum veitusvörum. Endurtaka sömu fimm mælikvarða í leit og safni. Engin beiðni um endurtekið tækjapróf. Sjá CODEX-STADA.md.

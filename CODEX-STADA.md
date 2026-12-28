@@ -1,3 +1,37 @@
+### Evrópskir markaðir og ferðafróðleikur · b8974d4 · PR #48
+
+Grunnur 7af987d á codex/market-seasons með #47. Engin birting, sameining, ný áskrift, samskipti við veitendur, lyklaöflun eða skrif í raunferðir. 0 kr. viðbótarrekstur. Sjá einnig HUG-VEITUR-NAEST-01 og HUG-VEITA-UNESCO-01 í #46. Sérstök afhending Vinnsluspjalls 6 fannst ekki í safninu. Stuðst við CODEX-AFHENDING, fyrri stöðu og kóða.
+
+**Mæling í Chromium 393 × 852.** Endurspilun allra 45 evrópskra markaðsfærslna úr fjórum vistuðum Geoapify-leitum í nearby-generated.json. Sama inntak fyrir og eftir. Vefkallalokanir, hermdur leitarbakendi og óbreyttar vistuðu færslurnar einangra áhrif viðmótskóðans. Úrtakið er eldra og getur innihaldið sama nafn á fleiri en einni færslu. Þetta mælir hvorki nýja lifandi leit né núverandi opnun.
+
+|Sjálfvirkt, án marketPages|Fjöldi|Sértæk tegund|Gagnleg lýsing|Vörur|Leyfileg mynd|Nákvæm upplýsingasíða|
+|---|---:|---:|---:|---:|---:|---:|
+|Kaupmannahöfn|5|1 → 2|0 → 0|0 → 0|0 → 0|0 → 0|
+|París|25|0 → 6|0 → 0|0 → 0|0 → 0|0 → 0|
+|Helsinki|8|3 → 3|0 → 0|0 → 0|0 → 0|0 → 0|
+|Ljubljana|7|1 → 2|0 → 0|0 → 0|0 → 0|0 → 0|
+|Samtals|45|5 → 13|0 → 0|0 → 0|0 → 0|0 → 0|
+
+Sértæk heiti í nearby-discovery.js greina m.a. yfirbyggða markaði, lífræna markaði og blómamarkaði. Heiti staðfestir ekki framboð. Talið er staðbundið efni umfram tegund og heimilisfang, tilgreindar vörur, birt staðarmynd og sérstakur nánari tengill. Kort og almennar heimildir teljast ekki. Engin mynd eða lýsing frá lifandi auðgun getur komið í þessari mælingu. Vöruleit prófsins miðast við texta úrtaksins. Nýtt úrtak krefst nýs efnislegs mats.
+
+**Handvirkt yfirfarið.** Fjórar sömu færslur í báðum útgáfum með staðfestu nafni og hnitum í marketPages. Højbro og Torvehallerne í Kaupmannahöfn, Vanha og Hakaniemi í Helsinki. Í sömu röð mælikvarða 4 → 4, 4 → 4, 3 → 3, 0 → 0 og 4 → 4. Hlutmengi hinna 45. Hvorki nýjar viðbætur né aukning sjálfvirkrar þekju.
+
+**Wikivoyage.** nearby-culture.js notar MediaWiki Action API fyrir enskan varatexta á opnu markaðsspjaldinu. Íslenska og staðfestar vörur hafa forgang. Allt að þrjár leitarniðurstöður, aðeins ein gild einföld buy/listing-færsla með nákvæmu heiti, sama Wikidata-auðkenni, staðfestu landi og hnitum innan 100 m frá markaði og 150 m frá Wikidata. Leit sendir opinbert heiti, engin GPS-hnit. Staðfest rightsinfo fyrir CC BY-SA 4.0 er skilyrði vegna mismunandi útgáfa í [endurnotkunarleiðbeiningum](https://en.wikivoyage.org/wiki/Wikivoyage:How_to_re-use_Wikivoyage_guides). Óbreyttur enskur útdráttur með afritun, uppruna, útgáfu, sögu og leyfi undir ⓘ. Engin yfirfærsla í dagskrá eða vörusvið. Ekki telja borgargrein sem nákvæman markaðstengil. Flókin snið og vöntun auðkenna geta gefið enga niðurstöðu. Útgáfumerki í index.html. Sjálfvirk heimildaryfirferð hafnaði beinni Wikivoyage-sókn vegna fyrirmæla um engin veitusamskipti. Ný lifandi API-svör og raunþekja leiðarinnar eru óstaðfest.
+
+**Europeana.** [API](https://api.europeana.eu/en) og [lýsigögn](https://www.europeana.eu/en/rights/usage-guidelines-for-metadata). Enginn stilltur lykill. Staðfesta þarf verkefnisheimild, kvóta og stöðvun við gjaldfrjáls mörk. tests/nearby/provider_candidates.py undirbýr titilleit í safnlýsigögnum og yfirferð mynda. Aðeins CC0 með sérstakri staðfestingu á auðkenni, nákvæmri miðlaslóð og leyfi, samsvarandi titli og nálægum hnitum. Merking „Söguleg mynd“ er fyrir yfirferð. Enginn staðfestur miðill, ekkert sótt eða birt. Sannreyna þarf einnig aldur og myndefni sjálft.
+
+**DATAtourisme.** [Notkun](https://www.datatourisme.fr/utiliser-les-donnees/) og [API](https://api.datatourisme.fr/v1/docs). Vantar stilltan lykil, staðfestan kvóta, ókeypis stöðvun og raunprófun gagnasniðs. Staðbundinn lesari fyrir hluta JSON-LD útflutnings varðveitir franskan texta til yfirferðar, HasBeenCreatedBy og uppfærsludag. Stakir dagar, engin ályktun um samfellda dagskrá. Engin mynd eða sjálfvirk þýðing. Engin bein fyrri tenging fannst. Endurnýttur openagenda-feed.py með stuðningi við undirstrik í færsluslóð. NEARBY_OPENAGENDA óstillt og staðfest dagskrá með tölulegu auðkenni vantar.
+
+[Marché de Saint-Léger-des-Prés](https://openagenda.com/fr/datatourisme-region-bretagne/events/35149814_marche-de-saint-leger-des-pres) í leitarvísi OpenAgenda, DataTourisme – Région Bretagne, SPL Destination Saint-Malo Baie du Mont-Saint-Michel, uppfært 10.11.2026, Licence Ouverte 2.0. Rue de la Tourelle, bein sala staðbundinna afurða. 13. og 27. nóvember, 11. og 25. desember 2026 kl. 16–19. Endurbirt gögn með raunheiti, slóð og tímum í hermdum ramma með tilbúnum hnitum og auðkennum. Prófið útilokar millidaga, liðna og aflýsta viðburði. Engin ný færsla sett í appið.
+
+**UNESCO.** Fimm handvaldar ICH001-færslur, fjórar yfirfarnar borgartengingar, nú skýrt undir ⓘ. Engin almenn sjálfvirk borgarleit eða nýr innflutningur. WHC001, syndication, myndréttindi og sjálfvirkar staðatengingar bíða staðfestingar.
+
+**Próf sem stóðust** í tests/nearby
+- python europe.py 7af987d og python europe.py. Kortahnappur vísaði á rétta færslu og leiðsagnartengill var til staðar. Engin opnun ytri kortaveitu.
+- python coverage.py --guide með átta hermitilvikum í leit og safni. Jákvætt dæmi með heimildaglugga, rangt leyfi, tvítekning, fjarlæg hnit, rangt land, rangt auðkenni, opnunartími og 429. Einnig coverage.py án rofa og með --fields, --products og --pages sitt í hvorri keyrslu.
+- python market-season.py, python favorites-browser.py (320, 393 og 1024 px), python culture-browser.py (65 athuganir í culture.html). Hermd skjábreidd, engin ný iPhone-prófun.
+- python -B -m unittest test_provider_candidates test_openagenda_feed (5 próf). node events.mjs, node products.mjs og node geo-market-edge.mjs. node --check á báðum breyttum vefskrám og git diff --check.
+
 ### Viðburðir og markaðir · 25111d3 · Til yfirferðar
 
 Grunnur er opin grein #47 við 2faec3f. Nýja greinin miðast við codex/event-photo-info svo breytingar á myndaheimildum fylgja aðeins einu sinni. #46 er verkefnalýsing HUG-VEITA-UNESCO-01. Hvorugt PR var sameinað. Engin birting, breyting á raunferðum, lyklum eða áskriftum.
