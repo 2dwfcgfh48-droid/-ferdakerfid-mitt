@@ -91,7 +91,7 @@ function retrySeconds(response, now) {
     : 120;
 }
 
-export function createHandler({ env, fetcher = fetch, now = Date.now }) {
+export function createHandler({ env, fetcher = fetch, now = Date.now, traceStart = null }) {
   const origin = env("NEARBY_APP_ORIGIN") || appOrigin;
   const base = env("SUPABASE_URL");
   const anon = env("SUPABASE_ANON_KEY");
@@ -158,7 +158,12 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
     } catch {
       return { status: "network_error", items: [] };
     }
-    const cached = Array.isArray(claim?.items) ? claim.items : [];
+    // Never return diagnostics, including on stale fallback.
+    const cached = Array.isArray(claim?.items) ? claim.items.map(item => {
+      if (!item?.marketProbe) return item;
+      const { marketProbe, ...visible } = item;
+      return visible;
+    }) : [];
     const stale = () => cached.map((item) => ({ ...item, stale: true }));
     if (claim?.status !== "fetch") {
       return {
@@ -168,6 +173,10 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
     }
 
     let result = { status: "network_error", items: [] };
+    // Server-only opt-in for one cache freshness interval. No request override.
+    const elapsed = now() - traceStart;
+    const probes = provider === "geoapify_markets" && Number.isSafeInteger(traceStart) &&
+      elapsed >= 0 && elapsed < 10800000 ? new Map() : null;
     let retry = 60;
     try {
       const url = endpoint(provider, q);
@@ -183,7 +192,7 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
         await response.body?.cancel();
       } else {
         result = await boundedJson(response, 1000000)
-          .then((payload) => normalize(provider, payload, q))
+          .then((payload) => normalize(provider, payload, q, probes))
           .catch(() => ({ status: "invalid_response", items: [] }));
       }
     } catch { /* Do not log credential-bearing URLs or provider bodies. */ }
@@ -191,7 +200,8 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
       await rpc("finish", {
         ...args,
         p_status: result.status,
-        p_items: result.items,
+        p_items: probes ? result.items.map(item => probes.has(item.source)
+          ? { ...item, marketProbe: probes.get(item.source) } : item) : result.items,
         p_fresh: provider === "windy" ? 300 : result.status === "empty" ? 600 : isEvent ? 1800 : 10800,
         p_expire: provider === "windy" ? 900 : isEvent ? 7200 : 14400,
         p_retry: retry,

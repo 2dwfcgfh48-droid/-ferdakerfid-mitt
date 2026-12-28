@@ -542,7 +542,44 @@ function windyCamera(row) {
   };
 }
 
-export async function normalize(provider, payload, q) {
+// Fixed public sample. Never copy provider text, identifiers, URLs or query data.
+function marketProbe(p) {
+  const raw = p.datasource.raw;
+  const state = value => value == null ? "absent" : typeof value !== "string"
+    ? "other" : value.trim() ? "present" : "blank";
+  const inspect = fields => {
+    const hours = fields.opening_hours;
+    // Independent of weeklyHours: retain only complete clock/day tokens.
+    const clock = typeof hours === "string" && hours.length <= 180 &&
+      /^(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|off|24\/7|(?:[01]\d|2[0-4]):[0-5]\d|[ ,;-])+$/.test(hours)
+      ? hours : null;
+    return {
+      hours: state(hours),
+      clock,
+      description: state(fields.description),
+      is: state(fields["description:is"]), en: state(fields["description:en"]),
+      es: state(fields["description:es"]),
+      product: state(fields.product), marketplace: state(fields.marketplace),
+    };
+  };
+  return {
+    raw: inspect(raw), properties: inspect(p),
+    selectedHours: raw.opening_hours != null ? "raw" :
+      p.opening_hours != null ? "properties" : "none",
+    products: typeof raw.product === "string"
+      ? raw.product.split(";").filter(v => v.trim()).length : 0,
+    notePolicy: ["is","en"].map(lang => {
+      const value = raw["description:" + lang];
+      if (typeof value !== "string") return state(value);
+      const text = value.trim();
+      if (text.length < 12 || text.length > 245) return "length";
+      if (/[<>@\d\p{C}]|https?:|www\./iu.test(text)) return "filtered";
+      return text.toLowerCase() === p.name.trim().toLowerCase() ? "name" : "eligible";
+    }),
+  };
+}
+
+export async function normalize(provider, payload, q, probes = null) {
   const rows = provider === "tfl" ? payload?.places : provider === "digitraffic" ? payload?.features : provider === "windy" ? payload?.webcams : geo[provider] || provider === "brest_trails"
     ? payload?.features
     : provider === "helsinki_events"
@@ -602,6 +639,10 @@ export async function normalize(provider, payload, q) {
       : JSON.stringify([item.kind, item.source, item.dates]);
     if (all.has(key) && all.get(key).distance <= distance) continue;
     const { point: [longitude, latitude], ...rest } = item;
+    if (probes && provider === "geoapify_markets" && item.country === "ES" &&
+        /^https:\/\/www\.openstreetmap\.org\/node\/(8842635647|2667543440|12507453169)$/.test(item.source)) {
+      probes.set(item.source, marketProbe(row.properties));
+    }
     all.set(key, {
       distance,
       item: {
