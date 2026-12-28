@@ -27,6 +27,12 @@ with sync_playwright() as pw:
         rows=[dict(id=case,name='Test Market',latitude=48.85,longitude=2.35,
                    country='FR',kind='market',provider='geoapify_markets',offerings=['bread'] if case=='osm' else [])
               for case in ['alias','ambiguous','osm']]
+    guide='--guide' in sys.argv
+    if guide:
+        assert not (products or live or reviewed)
+        rows=[dict(id=case,name='Test Market',wikidata='Q123',latitude=48.85,longitude=2.35,
+                   country='FR',kind='market',provider='geoapify_markets')
+              for case in ['valid','rights','duplicate','far','country','wrong','hours','quota']]
     fields='--fields' in sys.argv
     if fields:
         import subprocess
@@ -47,6 +53,22 @@ with sync_playwright() as pw:
             page.evaluate('''scenario=>{
               const claim=value=>[{mainsnak:{snaktype:'value',datavalue:{value}}}];
               window.fetch=async url=>{
+                if(String(url).includes('Q142.json'))
+                  return Response.json({entities:{Q142:{id:'Q142',type:'item',claims:{P297:claim(scenario==='country'?'IT':'FR')}}}});
+                if(String(url).includes('en.wikivoyage.org')){
+                  window.guideRequested=true;
+                  if(scenario==='quota')return new Response('',{status:429});
+                  const content='The market has stalls selling cheese and fresh bread.'+(scenario==='hours'?' Open daily.':'');
+                  const listing='{{buy | name=Test Market | wikidata='+(scenario==='wrong'?'Q88':'Q123')+
+                    '| lat='+(scenario==='far'?'49.850':'48.850')+'| long=2.350 | content='+content+'}}';
+                  const main={content:scenario==='duplicate'?listing+listing:listing};
+                  return Response.json({query:{rightsinfo:{url:scenario==='rights'?'':'https://creativecommons.org/licenses/by-sa/4.0/'},
+                    pages:[{ns:0,pageid:42,revisions:[{revid:99,slots:{main}}]}]}});
+                }
+                if(['valid','rights','duplicate','far','country','wrong','hours','quota'].includes(scenario)&&String(url).includes('Q123.json'))
+                  return Response.json({entities:{Q123:{type:'item',id:'Q123',labels:{en:{value:'Test Market'}},
+                    claims:{P31:claim({id:'Q132510'}),P17:claim({id:'Q142'}),P625:claim({latitude:48.85,longitude:2.35,
+                     globe:'http://www.wikidata.org/entity/Q2'})}}}});
                 if(['alias','ambiguous','osm'].includes(scenario)){
                   const u=new URL(url);
                   if(u.hostname.endsWith('.wikipedia.org'))return Response.json({query:{pages:[{ns:0,pageprops:{wikibase_item:'Q101'}}]}});
@@ -105,6 +127,19 @@ with sync_playwright() as pw:
                     else:
                         assert 'Staðfest lýsing fannst ekki' in content and 'Unlabelled' not in content
                         assert card.locator('.nearby-market-type').inner_text()=='Markaður'
+                elif guide:
+                    from playwright.sync_api import expect
+                    if row['id']!='country':
+                        page.wait_for_function('window.guideRequested===true',timeout=5000)
+                    if row['id']=='valid':
+                        expect(card).to_contain_text('stalls selling cheese')
+                        card.get_by_role('button',name='Heimild ferðafróðleiks').click()
+                        dialog=card.locator('dialog[open]')
+                        assert dialog.locator('a[href$="oldid=99"]').count()==1
+                        assert dialog.locator('a[href$="/by-sa/4.0/"]').count()==1
+                        dialog.get_by_role('button',name='Loka').click()
+                    else:
+                        assert 'stalls selling' not in card.inner_text()
                 elif products:
                     from playwright.sync_api import expect
                     if row['id']=='alias':

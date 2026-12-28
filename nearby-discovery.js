@@ -183,6 +183,12 @@ function marketType(p,page,source){
  if(p.provider==='geoapify_markets'){
   const name=p.name.trim();
   for(const [pattern,label] of [
+   [/^loppemarked i .+/iu,classes.flea],
+   [/^marché couvert .+/iu,'Markaðshöll'],
+   [/^marché aux fleurs(?: |$)/iu,'Blómamarkaður'],
+   [/^marché biologique(?: |$)/iu,'Lífrænn markaður'],
+   [/^marché .+ - alimentaire$/iu,classes.food],
+   [/^pokrita tržnica$/iu,'Yfirbyggður markaður'],
    [/(?:\bfish markets?|fiskmarkaður|fiskemarked|marché aux poissons)$/iu,classes.fish],
    [/(?:\bfarmers[’']? markets?|bændamarkaður|bauernmarkt)$/iu,classes.farmers],
    [/(?:\bflea markets?|loppemarked|flóamarkaður|flohmarkt|marché aux puces)$/iu,classes.flea],
@@ -263,7 +269,7 @@ function marketSections(details,more,actions,p,culture){
   status.replaceWith(link);
  }
  if(page)showPage(page.url,page.lang||(page.url.includes('/en/')?'en':'fr'));
- else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,showPage,description,hasGoods:!!goods||!!(original&&note.lang==='is'),
+ else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,country:p.country,latitude:p.latitude,longitude:p.longitude,sourceInfo,showPage,description,hasGoods:!!goods||!!(original&&note.lang==='is'),
   classify:source=>actions.marketType(marketType(p,page,source))});
  let requested=false;
  async function update(){

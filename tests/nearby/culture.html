@@ -356,7 +356,7 @@
     };
     setCapital(metro,'Q239');
     const brussels=await run(regionalCase);
-    assert(brussels.html.includes('Ommegang í Brussel.')&&brussels.html.includes('ich.unesco.org/en/RL/01366')&&brussels.html.includes('UNESCO · ICH001'),'Local heritage with credits');
+    assert(brussels.html.includes('Ommegang í Brussel.')&&brussels.html.includes('ich.unesco.org/en/RL/01366')&&brussels.html.includes('UNESCO · ICH001')&&brussels.html.includes('yfirfarinni borgartengingu'),'Local heritage with credits');
     assert(brussels.sections[0].copy===regionalFestival&&brussels.sections[1].copy?.includes('athletics competitions')&&
       brussels.sections[2].copy===regionalMarket&&brussels.copied===regionalFestival&&
       brussels.html.includes('Svæðisfróðleikur · Brussel-höfuðborgarsvæðið')&&brussels.html.includes('oldid=906')&&

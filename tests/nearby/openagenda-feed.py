@@ -63,7 +63,7 @@ def event_items(data, feed, area, radius, day):
                 continue
             source = urllib.parse.urlsplit(row['canonicalUrl'])
             if source.scheme != 'https' or source.netloc not in ('openagenda.com', 'www.openagenda.com') or not re.fullmatch(
-                r'/[a-z0-9-]+(?:/[a-z0-9-]+)?/events/[a-z0-9-]+', source.path
+                r'/[a-z0-9-]+(?:/[a-z0-9-]+)?/events/[a-z0-9_-]+', source.path
             ):
                 continue
             source = source._replace(query='', fragment='')
