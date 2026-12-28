@@ -137,7 +137,8 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
 
   async function lookup(provider, q) {
     const p_group = group(provider);
-    if ((p_group === "geoapify" && !geoKey) || (provider === "windy" && !windyKey)) {
+    // Limit this activation to the market feed. Other Geoapify feeds stay off.
+    if ((p_group === "geoapify" && (provider !== "geoapify_markets" || !geoKey)) || (provider === "windy" && !windyKey)) {
       return { status: "free_key_unconfirmed", items: [] };
     }
     const isEvent = provider.endsWith("_events");

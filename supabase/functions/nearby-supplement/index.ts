@@ -1,6 +1,4 @@
 import { createHandler } from "./handler.mjs";
 
-Deno.serve(createHandler({
-  env: (key: string) =>
-    key === "NEARBY_GEOAPIFY_FREE_CONFIRMED" ? undefined : Deno.env.get(key),
-}));
+// The handler checks the explicit free-plan opt-in before reading the shared key.
+Deno.serve(createHandler({ env: (key: string) => Deno.env.get(key) }));
