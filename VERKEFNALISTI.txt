@@ -1,3 +1,11 @@
+### PR #45 – raunleit á iPhone staðfest 28. desember 2026
+
+Kaupmannahöfn kl. 12:25:29 UTC. Eitt POST á nearby-supplement v11 skilaði HTTP 200. Ný Geoapify-færsla í skyndiminni fékk stöðuna ok (2xx, nákvæmur HTTP-kóði veitunnar ekki varðveittur). Sex færslur eftir vinnslu á 6 km leitarsvæði fyrir 5 km leit. Fjöldi sýnilegra spjalda var ekki mældur.
+
+Torvehallerne, Højbro Plads Julemarked, Loppemarked i Remisen, Reffen, Valby Tingsted og Københavnstrup. Vörulýsingar úr offerings 0/6. Wikidata-auðkenni 1/6 (Torvehallerne). Frjáls lýsing er ekki varðveitt svo óvíst er hvað hrátt svar innihélt. Eftir stendur að bæta lýsingaþekju úr heimiluðum heimildum. Engin frekari innskráning eða endurtekning þarf fyrir þetta próf.
+
+Fyrri staða fyrir iPhone-próf
+
 PR #45. Einangruð ferð tilbúin fyrir sama prófnotanda. Innskráning bíður studdrar Auth Admin-aðgerðar hjá verkefniseiganda. Ein leit enn ónotuð. Engin hreinsun.
 
 PR #45. Leiðrétt proximity staðfest í virkri v11. Ein samþykkt leit enn ónotuð. Vantar gilda lotu í prófumhverfinu og lesheimild fyrirliggjandi prófnotanda að einangraðri ferð. Engin ný HTTP-niðurstaða.
