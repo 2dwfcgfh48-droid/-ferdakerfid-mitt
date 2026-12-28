@@ -11,15 +11,19 @@ root=here.parents[1]
 def read(file, old):
     return subprocess.check_output(['git','show','ae18a0f:'+file],cwd=root) if old else (root/file).read_bytes()
 
+trace=sys.argv[1:2]==['--trace']
+if trace:
+    batches=json.loads(subprocess.check_output(['node','tenerife-trace.mjs',*sys.argv[2:]],cwd=here))
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
-    for mode in ['before','cache','weekly']:
-        rows=json.loads(subprocess.check_output(['node','market-replay.mjs']+([] if mode=='weekly' else ['--cache']),cwd=here))
-        if mode!='weekly' and len(sys.argv)==2:
+    for mode in (batches if trace else ['before','cache','weekly']):
+        rows=batches[mode] if trace else json.loads(subprocess.check_output(['node','market-replay.mjs']+([] if mode=='weekly' else ['--cache']),cwd=here))
+        if not trace and mode!='weekly' and len(sys.argv)==2:
             # Optional local copy of the public items only. Rebase cache expiry for replay.
             day=rows[0]['validUntil']
             rows=[dict(row,validUntil=day) for row in json.loads(Path(sys.argv[1]).read_text())]
-        for country in ['ES','IT']:
+        for country in (['ES'] if trace else ['ES','IT']):
             page=browser.new_page(viewport={'width':393,'height':852})
             page.set_default_timeout(5000)
             page.route('**/*',lambda r:r.abort())
@@ -53,7 +57,8 @@ with sync_playwright() as pw:
                  const description=c.querySelector('.nearby-market-description').textContent;
                  return [new URL(nav.href).searchParams.get('destination'),c.querySelector('.nearby-market-type').textContent,
                   description,c.querySelector('.nearby-market-record').textContent,
-                  !!c.querySelector('a[href*="openstreetmap.org/"]'),c.textContent.includes('Starfstímabil óstaðfest')];
+                  !!c.querySelector('a[href*="openstreetmap.org/"]'),c.textContent.includes('Starfstímabil óstaðfest'),
+                  c.querySelector('a[href*="openstreetmap.org/"]')?.href,c.querySelector('.nearby-market-note')?.textContent||''];
                 })""")
             result=inspect('#panel')
             cards=page.locator('#panel .nearby-event-card')
@@ -67,6 +72,22 @@ with sync_playwright() as pw:
             saved=inspect('.nearby-saved')
             assert sorted(result)==sorted(saved),(country,result[:1],saved[:1])
             assert all(row[5] for row in result)
+            if trace:
+                assert len(result)==len(rows)
+                for r in rows:
+                    card,=[c for c in result if c[6]==r['source']]
+                    assert card[0]==str(r['latitude'])+','+str(r['longitude'])
+                    assert bool(card[7])==bool(r.get('marketNote'))
+                    if card[7]:
+                        assert r['marketNote']['text'] in card[7]
+                    assert bool(card[2] and 'fannst ekki' not in card[2])==bool(r.get('offerings'))
+                    shifts=r.get('marketHours',{}).get('shifts',[])
+                    assert (':' in card[3])==bool(shifts)
+                    for shift in shifts:
+                        assert shift['from'] in card[3] and shift['to'] in card[3]
+                    print(mode,r['name'],card[1:4],card[7])
+                page.close()
+                continue
             metrics=[len(result),sum(r[1]!='Markaður' for r in result),sum(bool(r[2]) and 'fannst ekki' not in r[2] for r in result),sum(':' in r[3] for r in result)]
             print(mode,country,metrics,flush=True)
             expected={'before':{'ES':[12,2,0,0],'IT':[16,0,0,0]},

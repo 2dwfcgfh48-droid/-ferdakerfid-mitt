@@ -1,0 +1,75 @@
+{
+  "attribution": "© OpenStreetMap contributors (ODbL), Powered by Geoapify",
+  "osmBase": "2026-12-28T19:18:51Z",
+  "sample": [
+    {
+      "edge": {
+        "id": "1d83554d0611d57f3b4fe920",
+        "kind": "market",
+        "name": "Farmers Market",
+        "source": "https://www.openstreetmap.org/node/8842635647",
+        "country": "ES",
+        "latitude": 28.0446838,
+        "provider": "geoapify_markets",
+        "longitude": -16.5385411,
+        "offerings": [],
+        "validUntil": "2026-12-29"
+      },
+      "osm": {
+        "amenity": "marketplace",
+        "opening_hours": "We 08:00-13:00",
+        "description": null,
+        "description:is": null,
+        "description:en": null,
+        "product": null,
+        "marketplace": null
+      }
+    },
+    {
+      "edge": {
+        "id": "530dcad0341420690718ad35",
+        "kind": "market",
+        "name": "Mercadillo",
+        "source": "https://www.openstreetmap.org/node/2667543440",
+        "country": "ES",
+        "latitude": 28.1601343,
+        "provider": "geoapify_markets",
+        "longitude": -16.6369706,
+        "offerings": [],
+        "validUntil": "2026-12-29"
+      },
+      "osm": {
+        "amenity": "marketplace",
+        "opening_hours": null,
+        "description": null,
+        "description:is": null,
+        "description:en": null,
+        "product": null,
+        "marketplace": null
+      }
+    },
+    {
+      "edge": {
+        "id": "9d33d7a4a3e3de5ccd01d56f",
+        "kind": "market",
+        "name": "Ubuntu Bitcoin Project",
+        "source": "https://www.openstreetmap.org/node/12507453169",
+        "country": "ES",
+        "latitude": 28.0340252,
+        "provider": "geoapify_markets",
+        "longitude": -16.5756727,
+        "offerings": [],
+        "validUntil": "2026-12-29"
+      },
+      "osm": {
+        "amenity": "marketplace",
+        "opening_hours": null,
+        "description": null,
+        "description:is": null,
+        "description:en": null,
+        "product": null,
+        "marketplace": null
+      }
+    }
+  ]
+}
