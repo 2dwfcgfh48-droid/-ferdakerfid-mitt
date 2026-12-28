@@ -57,3 +57,9 @@ for(const [flag,expected] of [[undefined,true],['0',false]]){
   await import('../../supabase/functions/nearby-supplement/index.ts?project='+flag);
   assert.equal(read,expected);
 }
+
+// Geoapify proximity accepts a point. Only the circle filter takes a radius.
+const {endpoint}=await import('../../supabase/functions/nearby-supplement/providers.mjs');
+const params=endpoint('geoapify_markets',{lon:12.57,lat:55.68,radius:6000}).searchParams;
+assert.equal(params.get('bias'),'proximity:12.57,55.68');
+assert.equal(params.get('filter'),'circle:12.57,55.68,6000');

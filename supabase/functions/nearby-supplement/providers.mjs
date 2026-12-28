@@ -124,7 +124,7 @@ export function endpoint(provider, q) {
     return link("https://api.geoapify.com/v2/places", {
       categories: geo[provider][0],
       filter: "circle:" + circle,
-      bias: "proximity:" + circle,
+      bias: "proximity:" + [q.lon, q.lat].join(","),
       limit: "20",
     });
   }
