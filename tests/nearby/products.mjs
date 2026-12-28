@@ -41,3 +41,17 @@ for(const opening_hours of ['Nov-Dec','2026 Feb 29-2026 Mar 1','2026 Dec 20-2026
  '2026 Dec 1-2026 Dec 20; Su off','2026 Dec 1-2026 Dec 20 22:00-02:00']){
  assert.equal((await sample({opening_hours})).start,undefined);
 }
+const weekly=await sample({opening_hours:'Mo-Th 07:00-14:00; Fr, Sa 07:00-19:30; PH off'});
+assert.deepEqual(weekly.marketHours,{shifts:[
+  {weekdays:[1,2,3,4],from:'07:00',to:'14:00'},
+  {weekdays:[5,6],from:'07:00',to:'19:30'}],holidaysClosed:true});
+assert.equal(weekly.start,undefined);
+assert.equal(weekly.marketDays,undefined);
+for(const opening_hours of ['Su 25:00-26:00','Mo 10:00-09:00','Mo-Fr 07:00-09:00; We off',
+ 'Sa 08:00-14:00; Sa 09:00-15:00','Sa-Su 08:00-14:00; PH unknown','Mo 08:00-14:00; <script>',
+ 'XY 10:00-11:00','PH off','Mo 08:00-14:00; 2026 Dec 25 off']){
+ assert.equal((await sample({opening_hours})).marketHours,undefined);
+}
+feature.properties.opening_hours='Sa,Su 08:00-13:30';
+assert.deepEqual((await sample({})).marketHours.shifts[0].weekdays,[6,7]);
+assert.equal((await sample({opening_hours:'Sa off'})).marketHours,undefined);

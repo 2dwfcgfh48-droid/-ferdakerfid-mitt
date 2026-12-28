@@ -345,10 +345,5 @@ article.nearby-event-card.nearby-result:has(>.nearby-photo-frame){
 .nearby-event-sources:not(:empty)~ul:empty{display:none}
 .nearby-result-bar>.nearby-event-notice:not([hidden]){flex:0 0 100%}
 
-.nearby-event-photo-info{position:absolute;bottom:0;left:0;z-index:1}
-.nearby-event-photo-info>.nearby-camera-info{display:grid;align-items:end;justify-items:start;padding:4px}
-.nearby-event-photo-info>.nearby-camera-info>span{box-shadow:0 0 0 1px white}
-.nearby-event-photo-dialog{box-sizing:border-box;width:min(26rem,90vw);max-height:85dvh;overflow:auto;overflow-wrap:anywhere;background:var(--bg,#fff);color:var(--text,inherit);border:1px solid var(--line,#667);border-radius:12px}
-.nearby-event-photo-dialog .nearby-photo-credit{padding:.5rem 0}
-.nearby-event-photo-dialog::backdrop{background:rgba(0,0,0,.55)}
 .nearby-destination-context.nearby-star-card{padding-inline-end:48px}
+.nearby-photo-sources .nearby-photo-credit{overflow-wrap:anywhere}

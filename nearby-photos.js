@@ -312,20 +312,20 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    if(card.classList.contains('nearby-event-card')){
     for(const heading of card.querySelectorAll(':scope > details > summary'))eventSizes?.observe(heading);
    }
-   const event=!!card.photoInfo;
+   const event=card.classList.contains('nearby-event-card');
    const compact=event&&photo.eventInfo;
-   const shared=!event&&fill&&addCredit&&(sightPhoto
+   const shared=fill&&addCredit&&(event?photo.eventInfo:sightPhoto
     ? photo.unportedCredit||((photo.license==='CC BY-SA 4.0'||photo.license==='CC BY 4.0')&&photo.listCredit)
     : photo.license==='CC BY-SA 4.0'&&photo.details.length===0);
-   const credit=document.createElement(compact?'div':shared?'li':'details');credit.className='notice nearby-photo-credit';
+   const credit=document.createElement(shared?'li':'details');credit.className='notice nearby-photo-credit';
    if(shared){const name=document.createElement('strong');name.textContent=place.name;credit.append(name);const preview=image.cloneNode();preview.className='nearby-credit-preview';credit.append(preview)}
-   const attribution=document.createElement(shared||compact?'p':'summary');
+   const attribution=document.createElement(shared?'p':'summary');
    const link=(label,url)=>{const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a};
    const label=place.overview?'Yfirlitsmynd af '+place.name+' · ':place.kind==='event'||place.kind==='webcam'?'Heimildarmynd · ':'';
    attribution.append(document.createTextNode(label+(photo.author?'Mynd: '+(compact&&photo.byline||photo.author):'Myndahöfundar')),
-    document.createTextNode(' · '),link(photo.license,photo.licenseUrl),document.createTextNode(' · '),link(shared||compact?photo.title:'Heimild',photo.source));
+    document.createTextNode(' · '),link(photo.license,photo.licenseUrl),document.createTextNode(' · '),link(shared?photo.title:'Heimild',photo.source));
    credit.append(attribution);
-   const notes=document.createElement('p');notes.textContent=(shared||compact?'':photo.title+' · ')+(fill&&!card.classList.contains('nearby-event-card')?'Smámynd, skorin að ramma.':'Smámynd.');
+   const notes=document.createElement('p');notes.textContent=(shared?'':photo.title+' · ')+(fill&&!card.classList.contains('nearby-event-card')?'Smámynd, skorin að ramma.':'Smámynd.');
    credit.append(notes);
    for(const detail of photo.details){
     if(compact&&photo.byline&&detail===photo.bylineRequest)continue;
@@ -336,8 +336,8 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
     extras.forEach(([url,label],i)=>{if(i)p.append(document.createTextNode(' · '));p.append(link(label,url))});
     credit.append(p);
    }
-   if(compact)frame.append(card.photoInfo(credit));else if(shared)addCredit(credit,card);else card.append(credit);
-   if(!compact&&!shared&&fill&&(!owner||owner===card)){
+   if(shared)addCredit(credit,card);else card.append(credit);
+   if(!shared&&fill&&(!owner||owner===card)){
     const panel=document.createElement('div');panel.className='nearby-local-credit-body';
     while(attribution.nextSibling)panel.append(attribution.nextSibling);
     panel.hidden=true;card.after(panel);
@@ -349,7 +349,7 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
    if(place.kind==='event'||place.kind==='webcam'){
     const note=document.createElement('p');note.className='notice';
     note.textContent=place.kind==='event'?'Myndin staðfestir ekki núverandi viðburð.':'Myndin staðfestir ekki virkan straum.';
-    if(shared||compact)card.append(note);else credit.before(note);
+    if(shared)card.append(note);else credit.before(note);
    }
   };
   image.onerror=()=>{if(own===epoch&&overview.isConnected)problem()};image.src=photo.url;

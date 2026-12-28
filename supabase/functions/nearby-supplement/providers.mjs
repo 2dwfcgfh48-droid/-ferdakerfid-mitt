@@ -341,12 +341,40 @@ function marketSeason(hours) {
   return isDay(start) && isDay(end) && start <= end ? { start, end } : {};
 }
 
-function marketFields(raw, name) {
+// Accept complete weekly schedules only. Never infer a season or filter trip dates.
+function weeklyHours(value) {
+  if (typeof value !== "string" || value.length > 180) return;
+  const days = ["Mo","Tu","We","Th","Fr","Sa","Su"];
+  const used = new Set(), shifts = [];
+  const rules = value.trim().split(/;\s*/);
+  const holidaysClosed = rules.at(-1) === "PH off";
+  if (holidaysClosed) rules.pop();
+  for (const rule of rules) {
+    const match = /^([A-Za-z]{2}(?:(?:,\s*|-)[A-Za-z]{2})*) ((?:[01]\d|2[0-3]):[0-5]\d)-((?:[01]\d|2[0-3]):[0-5]\d)$/.exec(rule);
+    if (!match || match[2] >= match[3]) return;
+    const weekdays = [];
+    for (const part of match[1].split(/,\s*/)) {
+      const range = part.split("-").map(d => days.indexOf(d));
+      if (range.length > 2 || range.includes(-1) || range[0] > range.at(-1)) return;
+      for (let i = range[0]; i <= range.at(-1); i++) {
+        if (used.has(i)) return;
+        used.add(i);
+        weekdays.push(i+1);
+      }
+    }
+    shifts.push({weekdays,from:match[2],to:match[3]});
+  }
+  if (shifts.length) return {shifts, holidaysClosed};
+}
+
+function marketFields(raw, name, hours) {
   const products = typeof raw.product === "string" ? raw.product.split(";") : [];
   const known = ["fish", "fruit", "vegetables", "cheese", "flowers", "bread", "meat", "honey", "eggs", "milk", "wine", "coffee", "tea", "seafood", "spices", "nuts", "mushrooms", "herbs", "jam", "potatoes", "apples", "berries", "crafts", "clothes", "books"];
   const offerings = [...new Set(products.map(v => v.trim().toLowerCase())
     .filter(v => known.includes(v)))].slice(0, 6);
-  const fields = { offerings, ...marketSeason(raw.opening_hours) };
+  const fields = { offerings, ...marketSeason(hours) };
+  const weekly = weeklyHours(hours);
+  if (weekly) fields.marketHours = weekly;
   if (["flea", "farmers", "food", "fish", "christmas"].includes(raw.marketplace)) {
     fields.marketClass = raw.marketplace;
   }
@@ -379,7 +407,7 @@ function place(provider, row, q) {
   ) return null;
   return {
     ...(provider === "geoapify_markets" ? {
-      ...marketFields(raw, p.name),
+      ...marketFields(raw, p.name, raw.opening_hours ?? p.opening_hours),
     } : {}),
     kind: geo[provider][1],
     name: p.name,

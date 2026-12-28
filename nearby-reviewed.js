@@ -241,6 +241,7 @@
         publisher: row.provider === 'openagenda' ? row.publisher : null,
         ...(generated && isMarket && row.provider === 'geoapify_markets' ? {
           marketClass: row.marketClass,
+          marketHours: row.marketHours,
           marketNote: row.marketNote,
         } : {}),
         offerings: generated && (isEvent || isMarket) && Array.isArray(row.offerings)
@@ -315,6 +316,26 @@
     }
   }
 
+  // Reviewed pairs only: complex/building at Esquilino and two stretches of
+  // Tuscolano I on Via Orvieto. Never join distinct OSM objects on name alone.
+  // MagicBelt is tagged as a seller, not a separate market. The Los Cristianos
+  // pair has the same operator, survey date and hours. Never join Fañabé to it.
+  const reviewedPairs = new Map([
+    ['ES/node/11032795817',['magic-lc','MagicBelt',28.04791,-16.71114]],
+    ['ES/node/11032773447',['magic-lc','MagicBelt',28.04737,-16.71063]],
+    ['IT/way/97833535', ['esquilino','Nuovo Mercato Esquilino',41.89575,12.50620]],
+    ['IT/way/97833537', ['esquilino','Mercato Esquilino',41.89544,12.50674]],
+    ['IT/way/124873519',['orvieto','Mercato di Via Orvieto',41.88576,12.51730]],
+    ['IT/way/124873522',['orvieto','Mercato di Via Orvieto',41.88466,12.51721]],
+  ]);
+  function reviewedMarket(row) {
+    if (row.provider !== 'geoapify_markets' || row.range) return;
+    const id = /^https:\/\/www\.openstreetmap\.org\/((?:node|way)\/\d+)$/.exec(row.source)?.[1];
+    const match = reviewedPairs.get(row.country+'/'+id);
+    if (match && row.name === match[1] && Math.abs(row.latitude-match[2]) < 0.0004 &&
+        Math.abs(row.longitude-match[3]) < 0.0004) return match[0];
+  }
+
   function sameListing(first, second) {
     if (first.kind !== second.kind) return false;
     if (first.dates || second.dates) {
@@ -325,6 +346,12 @@
     if (first.kind === 'market' && first.range && second.range &&
         (first.range[0] !== second.range[0] || first.range[1] !== second.range[1])) return false;
     if (first.source === second.source) return true;
+    if (first.kind === 'market' && first.provider === 'geoapify_markets' && second.provider === first.provider) {
+      const group = reviewedMarket(first);
+      return group && group === reviewedMarket(second) &&
+        (!first.wikidata || !second.wikidata || first.wikidata === second.wikidata) &&
+        JSON.stringify(first.marketHours) === JSON.stringify(second.marketHours);
+    }
     if (first.kind === 'market' && Boolean(first.range) !== Boolean(second.range)) {
       return first.name === second.name && first.latitude === second.latitude && first.longitude === second.longitude;
     }
@@ -366,6 +393,13 @@
       for (const row of catalog.results) {
         const duplicate = results.findIndex(existing => sameListing(existing, row));
         if (duplicate === -1) results.push(row);
+        else if (row.kind === 'market' && reviewedMarket(row) && reviewedMarket(results[duplicate]) &&
+          row.source !== results[duplicate].source) {
+          const old = results[duplicate];
+          const preferred = reviewedMarket(row) === 'esquilino'
+            ? row.name === 'Nuovo Mercato Esquilino' : row.distance < old.distance;
+          if (old.stale !== row.stale ? old.stale : preferred) results[duplicate] = row;
+        }
         else if (row.kind === 'market' && row.source === results[duplicate].source &&
           row.stale === results[duplicate].stale && Boolean(row.range) === Boolean(results[duplicate].range) &&
           row.marketDays.length && results[duplicate].marketDays.length) {

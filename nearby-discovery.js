@@ -123,6 +123,44 @@ function selectedMarket(rows,p){
 }
 // Reviewed landing pages. Never identify a market by its (often shared) name alone.
 const marketPages=[
+ ...[['11032795817',28.04791,-16.71114],['11032773447',28.04737,-16.71063],['11032779272',28.09174,-16.73630]]
+  .map(([id,lat,lon])=>({osm:'node/'+id,country:'ES',name:'MagicBelt',lat,lon,type:'Söluaðili á markaði',
+   text:'OpenStreetMap skráir MagicBelt sem söluaðila á markaði. Skráðir tímar eiga við söluaðilann.'})),
+ {osm:'way/51185358',country:'ES',name:'Marketplace',lat:28.04756,lon:-16.71082,type:'Markaður',
+  text:'Samkvæmt lýsingu í OpenStreetMap er markaðurinn einkum ætlaður ferðafólki og þar er helst seldur fatnaður.'},
+ {osm:'way/398695641',country:'ES',name:'Fresh Fish Market',lat:28.00787,lon:-16.65824,type:'Fiskmarkaður',
+  text:'OpenStreetMap staðsetur fiskmarkaðinn við Rambla Dionisio González 31. Heitið er skráð á ensku.'},
+ {osm:'way/170783972',country:'ES',name:'Agromercado Adeje',lat:28.12772,lon:-16.73870,type:'Bændamarkaður',
+  url:'https://www.adeje.es/agromercado/el-agromercado-de-adeje/223-agromercado',lang:'es',
+  text:'Á Las Torres í Adeje selja framleiðendur landbúnaðarafurðir og handverk.',
+  schedule:'Sveitarfélagið tilgreinir laugardaga og sunnudaga kl. 08:00–13:30. Miðvikudagar óstaðfestir.'},
+ {osm:'node/7057694897',country:'ES',name:'Mercado del Agricultor de San Miguel de Abona',lat:28.04948,lon:-16.61776,type:'Bændamarkaður',
+  url:'https://www.sanmigueldeabona.es/areas-municipales-y-concejalias/',lang:'es',
+  text:'Bændamarkaðurinn er í Las Chafiras við Avenida Modesto Hernández González 42.',
+  schedule:'Samkvæmt sveitarfélaginu á miðvikudögum kl. 14:30–19:30 og um helgar kl. 08:00–14:00.'},
+ {osm:'node/865021896',country:'ES',name:'Mercadillo de Fañabé',lat:28.09155,lon:-16.73624,type:'Götumarkaður',
+  url:'https://www.mercadillosemanal.com/en.tenerife/mercadillo-de-costa-adeje',lang:'es',
+  text:'Markaðurinn við Avenida de Bruselas í Fañabé er einnig þekktur sem Mercadillo de Costa Adeje.',
+  schedule:'Fimmtudaga og laugardaga frá kl. 09:00. Heimildir greinir á um lokunartíma.'},
+ {osm:'node/12986658170',country:'ES',name:'Los Cristianos Market',lat:28.04801,lon:-16.71095,type:'Götumarkaður',
+  url:'https://mercadillos.org/en/los-cristianos/los-cristianos-market',lang:'en',
+  text:'Á Avenida Juan Carlos I í Los Cristianos er vikulegur markaður með blönduðu vöruúrvali.',
+  schedule:'Venjulega þriðjudaga og sunnudaga kl. 09:00–14:00.'},
+ ...[['97833535','Nuovo Mercato Esquilino',41.89575,12.50620],['97833537','Mercato Esquilino',41.89544,12.50674]]
+  .map(([id,name,lat,lon])=>({osm:'way/'+id,country:'IT',name,lat,lon,type:'Hverfismarkaður',lang:'it',
+   url:'https://turismoroma.it/it/page/mercati-rionali',
+   text:'Við Via Principe Amedeo 184 er fjölþjóðlegur markaður með meðal annars kryddi, hrísgrjónum og grænmeti.'})),
+ ...[['124873519',41.88576,12.51730],['124873522',41.88466,12.51721]]
+  .map(([id,lat,lon])=>({osm:'way/'+id,country:'IT',name:'Mercato di Via Orvieto',lat,lon,type:'Götumarkaður',lang:'it',
+   url:'https://www.mercatidiroma.com/mercati-d-abbigliamento/17-mercato-tuscolano-1',
+   text:'Básar Tuscolano I liggja eftir Via Orvieto. Þar er meðal annars verslað með fisk, brauð og smávöru.'})),
+ {osm:'way/172777159',country:'IT',name:'Mercato Nomentano',lat:41.91125,lon:12.50156,type:'Markaðshöll',lang:'it',
+  url:'https://www.turismoroma.it/it/luoghi/mercato-rionale-nomentano-di-piazza-alessandria',
+  text:'Elena Luzzato hannaði markaðshöllina við Piazza Alessandria. Háir gluggar hleypa dagsbirtu inn í salinn.'},
+ {osm:'node/4573901189',country:'IT',name:'Mercato di Campagna Amica Circo Massimo',lat:41.88882,lon:12.48322,type:'Bændamarkaður',lang:'it',
+  url:'https://mercatocircomassimo.campagnamica.it/info/',
+  text:'Á markaðnum við Circo Massimo selja framleiðendur afurðir sínar beint til gesta.',
+  schedule:'Venjulega laugardaga og sunnudaga kl. 08:00–15:00.'},
  {name:'Højbro Plads Julemarked',lat:55.6783959,lon:12.5798866,type:'Jólamarkaður',
   url:'https://kbhjulemarked.dk/',lang:'da',
   text:'Á jólamarkaðnum á Højbro Plads árið 2026 voru sölubásar og talandi ævintýratré fyrir börn.'},
@@ -183,6 +221,9 @@ function marketType(p,page,source){
  if(p.provider==='geoapify_markets'){
   const name=p.name.trim();
   for(const [pattern,label] of [
+   [/^mercad(?:o|illo) del agricultor(?: |$)/iu,classes.farmers],
+   [/^mercadillo y rastro(?: |$)/iu,classes.flea],
+   [/^mercato rionale(?: |$)/iu,'Hverfismarkaður'],
    [/^loppemarked i .+/iu,classes.flea],
    [/^marché couvert .+/iu,'Markaðshöll'],
    [/^marché aux fleurs(?: |$)/iu,'Blómamarkaður'],
@@ -213,14 +254,35 @@ function marketType(p,page,source){
  }
  return 'Markaður';
 }
+function weeklySummary(hours){
+ if(!Array.isArray(hours?.shifts)||!hours.shifts.length||hours.shifts.length>7)return '';
+ const clock=t=>typeof t==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t);
+ const lines=[],seen=new Set();
+ for(const shift of hours.shifts){
+  if(!Array.isArray(shift?.weekdays)||!shift.weekdays.length||!clock(shift.from)||!clock(shift.to)||shift.from>=shift.to)return '';
+  const days=shift.weekdays;
+  for(const d of days){
+   if(!Number.isInteger(d)||d<1||d>7||seen.has(d))return '';
+   seen.add(d);
+  }
+  const label=days.length===7?'alla daga':days.length>2&&days.every((d,i)=>d===days[0]+i)?
+   marketWeekdays[days[0]-1]+'–'+marketWeekdays[days.at(-1)-1]:days.map(d=>marketWeekdays[d-1]).join(', ');
+  lines.push(label+' kl. '+shift.from+'–'+shift.to);
+ }
+ return 'Venjulega '+lines.join(' · ')+'.'+(hours.holidaysClosed===true?' Lokað á almennum frídögum.':'')+' (OpenStreetMap)';
+}
 function marketSummary(p){
- const page=marketPages.find(m=>m.name===p.name&&m.lat===p.latitude&&m.lon===p.longitude);
+ const page=marketPages.find(m=>m.name===p.name&&(m.osm?
+  p.provider==='geoapify_markets'&&p.source==='https://www.openstreetmap.org/'+m.osm&&p.country===m.country&&
+  Math.abs(m.lat-p.latitude)<0.0004&&Math.abs(m.lon-p.longitude)<0.0004:
+  m.lat===p.latitude&&m.lon===p.longitude));
 
  const useHours=page?.hours&&((page.days&&page.days===p.marketDays?.join())||
   (page.season&&page.season===p.range?.join()));
  const weekdays=[...new Set(p.marketDays||[])].map(d=>marketWeekdays[d-1]);
- const regular=useHours?page.hours:weekdays.length?
-  'Venjuleg markaðsdagskrá: '+weekdays.join(', ')+'. Sjá frávik hjá markaðinum.':'';
+ const weekly=p.provider==='geoapify_markets'&&!p.stale?weeklySummary(p.marketHours):'';
+ const regular=page?.schedule||weekly||(useHours?page.hours:weekdays.length?
+  'Venjuleg markaðsdagskrá: '+weekdays.join(', ')+'. Sjá frávik hjá markaðinum.':'');
  return {page,regular,summary:[regular,p.address].filter(Boolean).join(' · ')};
 }
 function offeringText(p){
@@ -248,7 +310,7 @@ function marketSections(details,more,actions,p,culture){
   if(meta.textContent)meta.prepend(' · ');
   meta.prepend(label);
  }
- const fallback=p.description||summary||'Opnunartími óstaðfestur.';
+ const fallback=(regular&&p.provider==='geoapify_markets'?summary:p.description||summary)||'Opnunartími óstaðfestur.';
  const record=node('p',fallback,'nearby-market-record');
  const note=p.provider==='geoapify_markets'&&p.marketNote;
  const original=note&&['is','en'].includes(note.lang)&&typeof note.text==='string'&&note.text.length<=245
@@ -262,14 +324,14 @@ function marketSections(details,more,actions,p,culture){
  details.append(record);
  actions.prepend(status);
  function showPage(url,lang){
-  const language=lang==='da'?'dönsku':lang==='fi'?'finnsku':lang==='is'?'íslensku':lang==='en'?'ensku':'frönsku';
+  const language=lang==='es'?'spænsku':lang==='it'?'ítölsku':lang==='da'?'dönsku':lang==='fi'?'finnsku':lang==='is'?'íslensku':lang==='en'?'ensku':'frönsku';
   const link=cameraLink('Nánar um markaðinn ↗',url);
   link.className='btn small';
   link.append(node('span',' · Á '+language));
   status.replaceWith(link);
  }
- if(page)showPage(page.url,page.lang||(page.url.includes('/en/')?'en':'fr'));
- else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,country:p.country,latitude:p.latitude,longitude:p.longitude,sourceInfo,showPage,description,hasGoods:!!goods||!!(original&&note.lang==='is'),
+ if(page?.url)showPage(page.url,page.lang||(page.url.includes('/en/')?'en':'fr'));
+ else if(!page)actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,country:p.country,latitude:p.latitude,longitude:p.longitude,sourceInfo,showPage,description,hasGoods:!!goods||!!(original&&note.lang==='is'),
   classify:source=>actions.marketType(marketType(p,page,source))});
  let requested=false;
  async function update(){
@@ -360,7 +422,7 @@ function eventSources(panel,saved=false){
   }
  }
  panel.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&panel.open&&data.childElementCount){
+  if(e.key==='Escape'&&panel.open){
    e.preventDefault();e.stopPropagation();panel.open=false;toggle.focus();
   }
  });
@@ -369,6 +431,9 @@ function eventSources(panel,saved=false){
 function reviewedLinks(p,events=false){
  if(events&&!p.subject){
   const links=[['Opinberir miðar ↗',p.tickets]];
+  if(p.kind==='market'&&p.provider==='geoapify_markets'&&/^https:\/\/www\.openstreetmap\.org\/(?:node|way|relation)\/[1-9]\d*$/.test(p.source)){
+   links.push(['Færsla í OpenStreetMap ↗',p.source]);
+  }
   if(p.kind!=='market'&&!brusselsMarket(p)&&safe(p.source)&&safe(p.source)!==safe(p.tickets)){
    const label=p.provider==='toulouse_events'?'Leit í viðburðaskrá Toulouse':
     'Upplýsingar um viðburð';
@@ -530,14 +595,6 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  }
  function eventSections(card,details,overview,actions,p){
   card.classList.add('nearby-event-card');
-  card.photoInfo=credit=>{
-   const info=sourceInfo('Myndheimild · '+p.name,dialog=>{
-    dialog.className='nearby-event-photo-dialog';
-    dialog.append(node('strong','Myndheimild · '+p.name),credit);
-   });
-   info.className='nearby-event-photo-info';
-   return info;
-  };
   const cultureOnly=p.subject===true;
   if(!cultureOnly&&p.kind==='event'&&offeringText(p))details.append(node('p',offeringText(p),'nearby-offerings'));
   if(!cultureOnly&&p.kind!=='market')actions.eventBackground=entity=>culture?.eventBackground?.(entity,details);
@@ -807,9 +864,9 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
     const days=Array.isArray(p.dates)&&p.dates.length?[...p.dates].sort():p.range;
     const eventKey=category==='events'&&source&&Array.isArray(days)&&days.length?
      JSON.stringify([source,p.name,days]):p.id;
-    const schedule=p.kind==='market'?marketSummary(p).summary:'';
+    const schedule=p.kind==='market'&&p.provider!=='geoapify_markets'?marketSummary(p).summary:'';
     addStar(card,category,eventKey,{name:p.name,description:[p.kind==='market'?'':p.address,days?.join(p.dates?', ':' – '),schedule,category==='events'&&p.stale?'Eldri skráning.':''].filter(Boolean).join(' · '),
-     latitude:p.latitude,longitude:p.longitude,source,...(p.kind==='market'?{marketStop:eventStop,range:p.range,marketDays:p.marketDays,address:p.address}:{}),marketClass:p.marketClass,marketNote:p.marketNote,offerings:p.offerings?.length?p.offerings:undefined,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:trailReference});
+     latitude:p.latitude,longitude:p.longitude,source,...(p.kind==='market'?{marketStop:eventStop,marketHours:p.marketHours,stale:p.stale,range:p.range,marketDays:p.marketDays,address:p.address}:{}),marketClass:p.marketClass,marketNote:p.marketNote,offerings:p.offerings?.length?p.offerings:undefined,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:trailReference});
     if(p.address&&category!=='events')body.append(node('p',p.address,'notice'));
     if(publicKind){
      const day=value=>value.split('-').reverse().join('.');

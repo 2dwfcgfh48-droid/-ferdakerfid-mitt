@@ -143,13 +143,11 @@ with sync_playwright() as pw:
                     assert ('10.12.2026' if view=='#panel' else '2026-12-10') in card.inner_text()
                     assert card.locator('a[href="https://example.org/tickets"]').count()==1
                 photo=card.locator('img.nearby-place-photo').count()
-                info=card.locator('.nearby-event-photo-info>button')
-                if photo and info.count():
-                    info.click()
-                    dialog=card.locator('.nearby-event-photo-dialog')
-                    assert dialog.locator('.nearby-photo-credit a').count()>=2
-                    dialog.get_by_role('button',name='Loka').click()
-                elif photo:assert card.locator('.nearby-photo-credit').count()
+                if photo and not card.locator('.nearby-photo-credit').count():
+                    panel=page.locator(view+' .nearby-photo-sources').filter(has_text=row['name'])
+                    panel.locator(':scope > summary').click()
+                    assert panel.locator('li.nearby-photo-credit a').count()>=2
+                    panel.locator(':scope > summary').click()
                 print('RESULT',row['name'],view,photo,card.inner_text().replace('\n',' ')[:220],flush=True)
                 if view=='#panel':card.locator('.nearby-star').click()
             if view=='#panel':page.locator('#open + button').click()

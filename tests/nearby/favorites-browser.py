@@ -327,8 +327,8 @@ with sync_playwright() as pw:
         assert not card.locator('.nearby-result-overview').evaluate('e=>e.parentElement.open')
         expect(card.locator('.nearby-star')).to_have_text('☆')
         expect(sources.get_by_text('Helsinki · Linked Events')).to_be_visible()
-        expect(sources.locator('.nearby-photo-credit')).to_have_count(0)
-        expect(card.locator('.nearby-event-photo-info')).to_have_count(1)
+        expect(sources.locator('.nearby-photo-credit strong')).to_have_text(title)
+        expect(card.locator('.nearby-event-photo-info')).to_have_count(0)
         expect(plain.locator('.nearby-event-photo-info')).to_have_count(0)
         for expanded in (True,False):
             if not expanded:credit.click()
@@ -340,28 +340,29 @@ with sync_playwright() as pw:
             layout.locator('.nearby-results').screenshot(path=os.environ['NEARBY_CARD_SCREENSHOT'])
     layout.set_viewport_size({'width':393,'height':852})
     # Keep the same image geometry when either section expands, including saved cards.
-    def event_layout(item):
+    def event_layout(item,in_collection=False):
         expect(item.locator('img')).to_be_visible()
         for w,h in [(320,568),(393,852),(852,393)]:
             layout.set_viewport_size({'width':w,'height':h})
             for scale in (100,150):
                 layout.evaluate("s=>document.documentElement.style.fontSize=s+'%'",scale)
                 layout.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
-                info=item.locator('.nearby-event-photo-info>button')
-                expect(info).to_have_count(1)
+                panel=collection(layout).locator(':scope > .nearby-photo-sources') if in_collection else sources
+                info=panel.locator(':scope > summary')
                 expect(item).not_to_contain_text('Mynd: Prufuhöfundur')
                 assert min(info.bounding_box()[k] for k in ('width','height'))>=44
+                assert info.bounding_box()['y'] < item.bounding_box()['y']
                 info.click()
-                dialog=item.locator('.nearby-event-photo-dialog')
-                expect(dialog).to_be_visible()
-                expect(dialog).to_contain_text('Mynd: Prufuhöfundur')
+                entry=panel.locator('li.nearby-photo-credit')
+                expect(entry).to_have_count(1)
+                expect(entry.locator('strong')).to_have_text(title)
+                expect(entry).to_contain_text('Mynd: Prufuhöfundur')
                 for url in (license,source):
-                    expect(dialog.locator(f'a[href="{url}"]')).to_have_count(1)
-                assert dialog.evaluate('e=>e.scrollWidth<=e.clientWidth')
-                if scale==100:dialog.get_by_role('button',name='Loka').click()
+                    expect(entry.locator(f'a[href="{url}"]')).to_have_count(1)
+                assert panel.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+                if scale==100:info.click()
                 else:layout.keyboard.press('Escape')
-                expect(dialog).to_have_count(0)
-                expect(info).to_be_focused()
+                expect(entry).to_be_hidden()
                 item.evaluate("""async c=>{
                   const [a,b]=c.querySelectorAll(':scope > details');
                   const img=c.querySelector('img'), box=e=>e.getBoundingClientRect();
@@ -392,7 +393,7 @@ with sync_playwright() as pw:
     card.locator('.nearby-star').click()
     outer(layout).click()
     saved=collection(layout).locator('article').filter(has_text=title).first
-    event_layout(saved)
+    event_layout(saved,True)
     saved.locator('.nearby-event-more summary').click()
     expect(saved.locator('.nearby-event-more .nearby-photo-credit')).to_have_count(0)
     expect(saved.locator('a[href*="google.com/maps/dir"]')).to_be_visible()
@@ -401,13 +402,9 @@ with sync_playwright() as pw:
     card.locator('.nearby-star').click()
     more.click()
     expect(more).to_be_hidden()
-    expect(sources.locator('li')).to_have_count(0)
-    for key,file in [('layout','Fixture.png'),('later','Other.png')]:
-        item=layout.locator('[data-nearby-result='+key+']')
-        expect(item.locator('img')).to_have_attribute('src',thumb.replace('Fixture.png',file))
-        item.locator('.nearby-event-photo-info>button').click()
-        expect(item.locator('.nearby-event-photo-dialog a[href="'+source.replace('Fixture.png',file)+'"]')).to_have_count(1)
-        item.get_by_role('button',name='Loka',exact=True).click()
+    expect(sources.locator('li.nearby-photo-credit')).to_have_count(2)
+    for file in ('Fixture.png','Other.png'):
+        expect(sources.locator('li a[href="'+source.replace('Fixture.png',file)+'"]')).to_have_count(1)
     back(layout)
     expect(credit).to_be_hidden()
     credit=sources.get_by_label('Myndheimildir',exact=True)
@@ -549,10 +546,7 @@ with sync_playwright() as pw:
         layout.reload();layout.evaluate(sight_fixture,sight_title)
         layout.locator('#nearbyOpenBtn').click();open_results(layout,cat)
         expect(hall.locator('img')).to_be_visible()
-        if cat=='events':
-            expect(info).to_be_hidden()
-            expect(hall.locator('.nearby-event-photo-info>button')).to_have_count(1)
-        else:expect(info).to_be_visible()
+        expect(info).to_be_visible()
         for width in (320,393,1024):
             layout.set_viewport_size({'width':width,'height':852})
             if cat=='events':layout.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
