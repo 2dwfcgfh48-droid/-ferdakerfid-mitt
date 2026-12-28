@@ -167,6 +167,8 @@ const marketPages=[
 // Only accept a definition of the verified subject, never a keyword in its name.
 function marketType(p,page,source){
  if(page)return page.type;
+ const classes={flea:'Flóamarkaður',farmers:'Bændamarkaður',food:'Matvælamarkaður',fish:'Fiskmarkaður',christmas:'Jólamarkaður'};
+ if(p.provider==='geoapify_markets'&&Object.hasOwn(classes,p.marketClass))return classes[p.marketClass];
  // The supplement accepts only type_infrastructure_fr === 'Marché alimentaire'.
  if(p.provider==='brussels_markets')return 'Matvælamarkaður';
  const lead=source?.intro[0]?.trim().toLowerCase()||'';
@@ -201,7 +203,7 @@ function offeringText(p){
  const market=p.provider==='geoapify_markets'&&p.kind==='market';
  if(!market&&!(p.kind==='event'&&['paris_events','helsinki_events'].includes(p.provider)))return '';
  const labels=market?{fish:'fiskur',fruit:'ávextir',vegetables:'grænmeti',cheese:'ostar',
-  flowers:'blóm',bread:'brauð',meat:'kjöt',honey:'hunang'}:
+  flowers:'blóm',bread:'brauð',meat:'kjöt',honey:'hunang',eggs:'egg',milk:'mjólk',wine:'vín',coffee:'kaffi',tea:'te'}:
   {story:'sögustund',walk:'gönguferð',hockey:'íshokkí',art:'myndlist',literature:'bókmenntir',
    food:'matur',jazz:'djass',concert:'tónleikar',music:'tónlist',theatre:'leikhús',exhibition:'sýning',workshop:'vinnusmiðja',
    dance:'dans',film:'kvikmyndir',sport:'íþróttir',tour:'leiðsögn',talk:'fyrirlestur',show:'sviðslistir'};
@@ -221,10 +223,16 @@ function marketSections(details,more,actions,p,culture){
  }
  const fallback=summary||p.description||'Opnunartími óstaðfestur.';
  const record=node('p',fallback,'nearby-market-record');
- const description=node('p',page?.text||offeringText(p)||'Staðfest lýsing fannst ekki.','nearby-market-description');
+ const note=p.provider==='geoapify_markets'&&p.marketNote;
+ const original=note&&['is','en'].includes(note.lang)&&typeof note.text==='string'&&note.text.length<=245
+  ?(note.lang==='en'?'Á ensku · ':'')+'OpenStreetMap · '+note.text:'';
+ const goods=offeringText(p);
+ const description=node('p',page?.text||goods||(original?'':'Staðfest lýsing fannst ekki.'),'nearby-market-description');
  const status=node('p','Staðfest upplýsingasíða fannst ekki.','notice');
  record.setAttribute('aria-live','polite');
- details.append(description,record);
+ details.append(description);
+ if(!page&&original)details.append(node('p',original,'nearby-market-note'));
+ details.append(record);
  actions.prepend(status);
  function showPage(url,lang){
   const language=lang==='fi'?'finnsku':lang==='is'?'íslensku':lang==='en'?'ensku':'frönsku';
@@ -234,7 +242,7 @@ function marketSections(details,more,actions,p,culture){
   status.replaceWith(link);
  }
  if(page)showPage(page.url,page.lang||(page.url.includes('/en/')?'en':'fr'));
- else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,showPage,description,hasGoods:!!offeringText(p),
+ else actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,showPage,description,hasGoods:!!goods,
   classify:source=>actions.marketType(marketType(p,page,source))});
  let requested=false;
  async function update(){
@@ -756,7 +764,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
      JSON.stringify([source,p.name,days]):p.id;
     const schedule=p.kind==='market'?marketSummary(p).summary:'';
     addStar(card,category,eventKey,{name:p.name,description:[p.kind==='market'?'':p.address,days?.join(p.dates?', ':' – '),schedule,category==='events'&&p.stale?'Eldri skráning.':''].filter(Boolean).join(' · '),
-     latitude:p.latitude,longitude:p.longitude,source,offerings:p.offerings?.length?p.offerings:undefined,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:trailReference});
+     latitude:p.latitude,longitude:p.longitude,source,marketClass:p.marketClass,marketNote:p.marketNote,offerings:p.offerings?.length?p.offerings:undefined,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:trailReference});
     if(p.address&&category!=='events')body.append(node('p',p.address,'notice'));
     if(publicKind){
      const day=value=>value.split('-').reverse().join('.');

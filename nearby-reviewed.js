@@ -224,6 +224,10 @@
         detailKind: generated && Object.hasOwn(detailKinds, row.provider) &&
           detailKinds[row.provider].includes(row.detailKind) ? row.detailKind : null,
         publisher: row.provider === 'openagenda' ? row.publisher : null,
+        ...(generated && isMarket && row.provider === 'geoapify_markets' ? {
+          marketClass: row.marketClass,
+          marketNote: row.marketNote,
+        } : {}),
         offerings: generated && (isEvent || isMarket) && Array.isArray(row.offerings)
           ? row.offerings.filter(code => typeof code === 'string' && /^[a-z]{2,16}$/.test(code)).slice(0,6) : [],
         wikidata: generated && typeof row.wikidata === 'string' && /^Q[1-9][0-9]{0,14}$/.test(row.wikidata)

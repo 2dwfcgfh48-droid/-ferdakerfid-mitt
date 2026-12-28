@@ -327,6 +327,28 @@ function market(row) {
   };
 }
 
+function marketFields(raw, name) {
+  const products = typeof raw.product === "string" ? raw.product.split(";") : [];
+  const known = ["fish", "fruit", "vegetables", "cheese", "flowers", "bread", "meat", "honey", "eggs", "milk", "wine", "coffee", "tea"];
+  const offerings = [...new Set(products.map(v => v.trim().toLowerCase())
+    .filter(v => known.includes(v)))].slice(0, 6);
+  const fields = { offerings };
+  if (["flea", "farmers", "food", "fish", "christmas"].includes(raw.marketplace)) {
+    fields.marketClass = raw.marketplace;
+  }
+  // Untagged descriptions have no reliable language. Never forward the raw record.
+  for (const lang of ["is", "en"]) {
+    const value = raw["description:" + lang];
+    if (typeof value !== "string") continue;
+    const text = value.trim();
+    if (text.length < 12 || text.length > 245 || /[<>@\d\p{C}]|https?:|www\./iu.test(text) ||
+        text.toLowerCase() === String(name).trim().toLowerCase()) continue;
+    fields.marketNote = { lang, text };
+    break;
+  }
+  return fields;
+}
+
 function place(provider, row, q) {
   const p = row.properties;
   const raw = p?.datasource?.raw;
@@ -343,8 +365,7 @@ function place(provider, row, q) {
   ) return null;
   return {
     ...(provider === "geoapify_markets" ? {
-      offerings: String(raw.product || "").split(";").map(v => v.trim().toLowerCase())
-        .filter(v => ["fish", "fruit", "vegetables", "cheese", "flowers", "bread", "meat", "honey"].includes(v)).slice(0, 6),
+      ...marketFields(raw, p.name),
     } : {}),
     kind: geo[provider][1],
     name: p.name,

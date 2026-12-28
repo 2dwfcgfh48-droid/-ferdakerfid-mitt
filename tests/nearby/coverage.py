@@ -21,7 +21,11 @@ with sync_playwright() as pw:
         rows=[dict(id=case,name='Test Market',latitude=48.85,longitude=2.35,
                    country='FR',kind='market',provider='geoapify_markets',offerings=['bread'] if case=='osm' else [])
               for case in ['alias','ambiguous','osm']]
-    for row in rows:
+    fields='--fields' in sys.argv
+    if fields:
+        import subprocess
+        rows=json.loads(subprocess.check_output(['node',str(root/'tests/nearby/products.mjs'),'--rows']).splitlines()[-1])
+    for index,row in enumerate(rows):
         page=browser.new_page(viewport=dict(width=393,height=852))
         page.route('https://fixture.invalid/',lambda r:r.fulfill(content_type='text/html',body='<button id="open">Open</button><section id="panel"></section>'))
         page.on('response',lambda r:print('HTTP',r.status,r.url[:75]) if r.status>=400 else None)
@@ -55,6 +59,18 @@ with sync_playwright() as pw:
                    longitude:2.35,globe:'http://www.wikidata.org/entity/Q2'})}}}});
               };
             }''',row['id'])
+        if fields:
+            page.route('https://fixture.invalid/reviewed.js',lambda route:route.fulfill(path=root/'nearby-reviewed.js'))
+            page.add_script_tag(url='https://fixture.invalid/reviewed.js')
+            row=page.evaluate('''async row=>{
+              const day=new Date().toISOString().slice(0,10);
+              row.validUntil=day;
+              const result=await NearbyReviewed.search({center:[2.35,48.86],country:'FR',category:'events',
+                subtype:'market',radiusKm:5,distanceTo:()=>0,start:day,end:day,
+                requestSupplement:async()=>Response.json({version:1,reviewedOn:day,items:[row],feeds:{geoapify_markets:'ok'}})});
+              return result.results[0];
+            }''',row)
+            assert row
         page.evaluate("""rows=>{
           window.NearbyReviewed={isDay:Boolean,today:()=>'2026-12-10',search:async()=>({results:rows})};
           const saved=new Map(),stop={...rows[0],id:'sample',country_code:rows[0].country};
@@ -72,7 +88,17 @@ with sync_playwright() as pw:
                 card.locator('.nearby-result-overview').click()
             page.wait_for_timeout(10000 if live else 2100 if products else 1200)
             for card in cards.all():
-                if products:
+                if fields:
+                    content=card.inner_text()
+                    if index==0:
+                        assert 'Bændamarkaður' in content and 'mjólk, egg' in content and 'Bændur selja' in content
+                        assert 'Á ensku' not in content
+                    elif index==1:
+                        assert 'Flóamarkaður' in content and 'Á ensku · OpenStreetMap · Stalls selling used books.' in content
+                    else:
+                        assert 'Staðfest lýsing fannst ekki' in content and 'Unlabelled' not in content
+                        assert card.locator('.nearby-market-type').inner_text()=='Markaður'
+                elif products:
                     from playwright.sync_api import expect
                     if row['id']=='alias':
                         expect(card).to_contain_text('ostar, grænmeti')

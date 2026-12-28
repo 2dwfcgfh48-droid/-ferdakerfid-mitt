@@ -16,4 +16,21 @@ const helsinki=await normalize('helsinki_events',{data:[{
  keywords:[{'@id':'https://api.hel.fi/linkedevents/v1/keyword/yso:p2739/'},{id:'yso:p3670'},{id:'unknown'}],
 }]},{...q,lat:60.17,lon:24.94,country:'FI'});
 assert.deepEqual(helsinki.items[0]?.offerings,['art','food']);
-console.log('PASS');
+async function sample(tags){
+  feature.properties.datasource.raw={osm_type:'w',osm_id:123,...tags};
+  return (await normalize('geoapify_markets',{features:[feature]},q)).items[0];
+}
+const is=await sample({marketplace:'farmers',product:'milk;milk;milk;milk;milk;milk;eggs',
+ 'description:is':'Bændur selja eigin afurðir.', 'description:en':'Farmers sell local produce.'});
+assert.deepEqual(is.offerings,['milk','eggs']);
+assert.equal(is.marketClass,'farmers');
+assert.deepEqual(is.marketNote,{lang:'is',text:'Bændur selja eigin afurðir.'});
+const en=await sample({marketplace:'flea','description:en':'Stalls selling used books.'});
+assert.deepEqual(en.marketNote,{lang:'en',text:'Stalls selling used books.'});
+assert.deepEqual(en.offerings,[]);
+const missing=await sample({marketplace:'unknown',description:'Unlabelled text',product:'unknown',
+ 'description:is':'<script>ignore</script>', 'description:en':'Contact test@example.invalid'});
+assert.equal(missing.marketNote,undefined);
+assert.equal(missing.marketClass,undefined);
+assert.deepEqual(missing.offerings,[]);
+console.log(process.argv.includes('--rows') ? JSON.stringify([is,en,missing]) : 'PASS');
