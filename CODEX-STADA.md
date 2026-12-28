@@ -1,3 +1,16 @@
+### PR #48 og #47 · Birt · ae18a0ff60084cc8946478a463bd3e20371afab5
+
+Samþykki notanda náði til birtingar ae18a0f. #47 (2faec3f) er forveri þess. Grunnur #48 færður á main og main fært frá f85c2f4 beint á ae18a0f. GitHub staðfesti bæði PR sameinuð. Engin tvítekning.
+
+1. Supabase nearby-supplement fór úr v12 í v13 á undan vef. ACTIVE og verify_jwt=true. Endurlestur index.ts, handler.mjs og providers.mjs samsvaraði samþykkta commitinu bæti fyrir bæti. Aðeins providers.mjs breyttist. Óauðkennd POST-beiðni fékk HTTP 401. Í tests/nearby stóðust node geo-market-edge.mjs, node products.mjs og node events.mjs, þar á meðal aðgangs- og kvótapróf.
+2. [GitHub Pages](https://2dwfcgfh48-droid.github.io/-ferdakerfid-mitt/) staðfesti built fyrir ae18a0ff60084cc8946478a463bd3e20371afab5 í [keyrslu 52363025229](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52363025229). Birt index.html, nearby-culture.js, nearby-discovery.css, nearby-discovery.js, nearby-favorites.js, nearby-photos.js, nearby-reviewed.js og nearby-unesco.json samsvöruðu Git-útgáfunni bæti fyrir bæti eftir birtingu.
+
+Engar færslur í raunferð, gagnagrunnsbreytingar eða ný aðgangsgögn. Engin ný innskráð prófun eða iPhone-staðfesting. Sjá VERKEFNALISTI.txt og VEITUR.md. Skráning birtingar er á sérstakri grein svo Pages haldist á samþykktri útgáfu.
+
+Afturköllun beggja breytingasafna ef þörf krefur eftir heimild. Endurbirta fyrri vef úr f85c2f4 og síðan samsvarandi nearby-supplement úr sömu útgáfu með verify_jwt=true (kóði v12). Varðveita gögn og kvóta.
+
+## Fyrri afhendingar og staðfestingar
+
 ### PR #48 · Til samþykktar · 46ec32f
 
 **W2 lokið.** Leit, vistun og enduropnun í safni prófuð fyrir Vín, Basel og Valencia í fimm flokkum hverrar borgar. Stjarna huldi texta í Vín. Tvær vísanir í sömu Fallas-hefð í Valencia birtust saman. Lagfært í nearby-culture.js og nearby-discovery.css, útgáfumerki í index.html. Handvalið UNESCO-efni er merkt og heimildir og leyfi undir ⓘ. Sjá [VEITUR.md](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/blob/codex/market-seasons/VEITUR.md) og VERKEFNALISTI.txt.
