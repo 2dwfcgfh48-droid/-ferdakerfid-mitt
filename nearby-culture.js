@@ -1206,53 +1206,6 @@ function mount({host,addStar,eventSections}){
   const active=claims.some(c=>c.rank==='preferred')?claims.filter(c=>c.rank==='preferred'):claims;
   return [...new Set(active.map(c=>summaries[c.mainsnak.datavalue?.value?.id]).filter(Boolean))];
  }
- // Read plain, explicitly identified listings only. No HTML, template expansion,
- // adjacent guide prose, prices or hours. Search terms come from the public item.
- const guides=new Map();
- async function travelGuide(subject,market,signal){
-  const name=market.name.normalize('NFC').trim();
-  if(!qid(subject.id)||!/^\p{L}[\p{L}\p{M}\d ’'.,-]{2,99}$/u.test(name))return;
-  const points=coords(subject);
-  if(!Number.isFinite(market.latitude)||!Number.isFinite(market.longitude)||
-     !points.length||!points.every(p=>distance(p,market)<=150)||
-     !/^[A-Z]{2}$/.test(market.country)||!await countryMatches(subject,market.country,signal))return;
-  const key=JSON.stringify([subject.id,name,market.country,market.latitude,market.longitude]);
-  const saved=get(guides,key);
-  if(saved!==undefined)return saved;
-  const {query}=await api('en.wikivoyage.org',{
-   action:'query',meta:'siteinfo',siprop:'rightsinfo',generator:'search',
-   gsrsearch:'"'+name+'"',gsrnamespace:'0',gsrlimit:'3',
-   prop:'revisions',rvprop:'ids|content',rvslots:'main'
-  },signal);
-  const license=query?.rightsinfo?.url;
-  if(license!=='https://creativecommons.org/licenses/by-sa/4.0/')return;
-  const matches=[];
-  for(const page of query.pages||[]){
-   const revision=page.revisions?.[0],raw=revision?.slots?.main?.content;
-   if(page.ns!==0||!Number.isSafeInteger(page.pageid)||page.pageid<1||!Number.isSafeInteger(revision?.revid)||revision.revid<1||
-      typeof raw!=='string'||/<nowiki|<pre\b|<syntaxhighlight/i.test(raw))continue;
-   for(const [,body] of raw.replace(/<!--[\s\S]*?-->/g,' ').matchAll(/\{\{\s*(?:buy|listing)\s*\|([^{}]+)\}\}/gi)){
-    const fields=new Map();
-    for(const field of body.split('|')){
-     if(!field.trim())continue;
-     const i=field.indexOf('='),k=field.slice(0,i).trim().toLowerCase();
-     if(i<1||fields.has(k)){fields.clear();break}
-     fields.set(k,field.slice(i+1).trim());
-    }
-    if(fields.get('wikidata')!==subject.id||fields.get('name')?.normalize('NFC')!==name)continue;
-    const lat=fields.get('lat'),lon=fields.get('long');
-    if(![lat,lon].every(v=>/^-?\d{1,3}\.\d{3,}$/.test(v)))continue;
-    const location={latitude:+lat,longitude:+lon};
-    if(Math.abs(+lat)>90||Math.abs(+lon)>180||distance(location,market)>100||
-       points.some(p=>distance(location,p)>150))continue;
-    const text=fields.get('content');
-    if(!text||text.length<40||text.length>290||/[<>\[\]{}=#&\d€£$]|''|https?:|\b(?:open\w*|clos\w*|daily|hours?|week\w*|today|tomorrow|prices?|free|costs?|every|currently|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b/i.test(text)||
-       !/\b(?:markets?|stalls?|vendors?|traders?)\b/i.test(text))continue;
-    matches.push({text,license,revision:revision.revid,page:page.pageid});
-   }
-  }
-  return cache(guides,key,matches.length===1?matches[0]:null);
- }
  function eventBackground(entity,details,market){
   // Only entities already checked for identity, location and type reach this callback.
   const goods={Q3314483:'ávextir',Q11004:'grænmeti',Q10943:'ostar',Q7802:'brauð',Q10987:'hunang'};
@@ -1329,22 +1282,6 @@ function mount({host,addStar,eventSections}){
      return;
     }catch{if(!details.isConnected)return}
    }
-   if(!market||market.hasGoods||products.length||entity.descriptions?.is?.value||
-      !details.isConnected||!(details.open||market.more.open))return;
-   try{
-    const guide=await travelGuide(entity,market,request.signal);
-    if(!guide||!details.isConnected)return;
-    const base='https://en.wikivoyage.org/w/index.php?';
-    const credit=market.sourceInfo('Heimild ferðafróðleiks',dialog=>{
-     dialog.append(link('Höfundar Wikivoyage · útgáfa',base+'oldid='+guide.revision),
-      document.createTextNode(' · '),link('Breytingasaga',base+'curid='+guide.page+'&action=history'),
-      document.createTextNode(' · Óbreyttur útdráttur · '),link('CC BY-SA 4.0',guide.license));
-    });
-    const block=node('div',null,'nearby-event-background');
-    block.append(node('strong','Ferðafróðleikur · ekki staðfest framboð eða dagskrá'),
-     ...prose({text:guide.text,original:true,entityCredit:credit}));
-    market.description.replaceWith(block);
-   }catch{/* Keep the existing description on provider failure. */}
   };
   details.addEventListener('toggle',loadText);
   market?.more.addEventListener('toggle',loadText);
