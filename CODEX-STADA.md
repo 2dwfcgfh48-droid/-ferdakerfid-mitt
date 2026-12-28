@@ -1,3 +1,9 @@
+### Staðfesting fyrir eina endurprófun á v11
+
+Endurlestur birtrar nearby-supplement staðfesti ACTIVE, verify_jwt=true og bias=proximity:lon,lat. Radíus er aðeins í filter=circle. Lesfyrirspurn sýndi einn fyrirliggjandi prófnotanda með eina lotu en enga ferð í eigu og enga ferðaraðild. Prófumhverfið hefur ekki gilt aðgangstákn fyrir lotuna. Aðgerðin sannreynir notanda og lesheimild að ferð áður en hún kallar á Geoapify.
+
+Engin leitarbeiðni send á v11. HTTP-staða, fjöldi færslna og lýsingaþekja eru ómæld. HTTP 400 tilheyrir aðeins fyrri v10. Engin gagnagrunnsskrif, hreinsun eða birting í þessari athugun. Til að ljúka prófi þarf auðkennda lotu fyrir sama prófnotanda og aðgang að einangraðri prófferð.
+
 ### Uppsett Edge-útgáfa 11, 9adc65c
 
 nearby-supplement v11 er ACTIVE. Endurlestur staðfesti allar þrjár skrár og verify_jwt=true. Engin birting framenda. Fyrri v9 samsvarar supabase/functions/nearby-supplement í 856cfcc. Afturköllun er endurbirting þessara þriggja skráa með index.ts og JWT-vörn. Engin SQL-breyting þarf til að laga tengingu eða afturkalla Edge.

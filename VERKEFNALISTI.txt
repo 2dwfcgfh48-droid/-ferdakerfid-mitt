@@ -1,3 +1,5 @@
+PR #45. Leiðrétt proximity staðfest í virkri v11. Ein samþykkt leit enn ónotuð. Vantar gilda lotu í prófumhverfinu og lesheimild fyrirliggjandi prófnotanda að einangraðri ferð. Engin ný HTTP-niðurstaða.
+
 PR #45. nearby-supplement v11 með JWT uppsett úr 9adc65c. Eina raunleitin í v10 fékk HTTP 400. Formvilla lagfærð og prófuð staðbundið. Raunþekja v11 ómæld. Ekki endurtaka leit eða breyta gögnum án sérstaks samþykkis. Prófferð farin, prófnotandi og ein lota eftir. Sjá CODEX-STADA.md.
 
 PR #45 Geoapify. Fyrirliggjandi Free-lykill staðfestur af notanda. Birta v9 af nearby-supplement felur staðfestingarflaggið. Lagfært í d3adb0b. Eftir samþykki þarf uppfærða Edge-aðgerð, staðfest virkt Free-flagg, lausan kvóta og innskráða prófferð fyrir eina ferska markaðsleit. Vörugögn Geoapify enn ómæld. Sjá CODEX-STADA.md.
