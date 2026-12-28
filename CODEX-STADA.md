@@ -1,3 +1,9 @@
+### PR #45 – einangruð ferð tilbúin, innskráning bíður
+
+Staðfest að v11 er ACTIVE, JWT virkt og proximity tekur aðeins hnit. Stofnuð var ein ferð, PR45 Geoapify v11, fyrir fyrirliggjandi prófnotanda án aðildar að öðrum ferðum. Engin hreinsun. Tímabundið lykilorð er ekki tiltækt, prófnetfang tekur ekki við tölvupósti og tengingin býður ekki upp á Auth Admin. Engin ný leit send, HTTP-staða, fjöldi og vöruþekja því ómæld.
+
+tests/nearby/geo-session.py notar venjulega lykilorðsinnskráningu, sannreynir notanda og lesheimild og sendir eina markaðsleit án endurtekningar. Staðbundið hermipróf á beiðnaröð og talningu stóðst. Aðeins keyra einu sinni í traustu umhverfi með tímabundnu próflykilorði. Engin breyting á framenda eða Edge.
+
 ### Staðfesting fyrir eina endurprófun á v11
 
 Endurlestur birtrar nearby-supplement staðfesti ACTIVE, verify_jwt=true og bias=proximity:lon,lat. Radíus er aðeins í filter=circle. Lesfyrirspurn sýndi einn fyrirliggjandi prófnotanda með eina lotu en enga ferð í eigu og enga ferðaraðild. Prófumhverfið hefur ekki gilt aðgangstákn fyrir lotuna. Aðgerðin sannreynir notanda og lesheimild að ferð áður en hún kallar á Geoapify.
