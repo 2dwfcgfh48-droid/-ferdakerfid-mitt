@@ -1,3 +1,11 @@
+### Uppsett Edge-útgáfa 11, 9adc65c
+
+nearby-supplement v11 er ACTIVE. Endurlestur staðfesti allar þrjár skrár og verify_jwt=true. Engin birting framenda. Fyrri v9 samsvarar supabase/functions/nearby-supplement í 856cfcc. Afturköllun er endurbirting þessara þriggja skráa með index.ts og JWT-vörn. Engin SQL-breyting þarf til að laga tengingu eða afturkalla Edge.
+
+Free-notkun samþykkt fyrir verkefnið í index.ts ef umhverfisflaggið vantar. Bein stilling hefur forgang. Fyrirliggjandi lykill og kvótavarnir óbreytt. Eina auðkennda markaðsleitin úr v10 fyrir Kaupmannahöfn fór í gegnum aðgangs- og kvótapróf en Geoapify svaraði HTTP 400. Þekja ómælanleg. Samkvæmt https://apidocs.geoapify.com/docs/places/ tekur proximity tvö hnit. Í v10 fylgdi radíus ranglega með. v11 heldur radíus eingöngu í circle. Staðbundið formpróf stóðst. Engin önnur leit. Útleið v11 er óstaðfest.
+
+Við prófið stofnaði aðstoðarmaður prófnotanda með SQL og einangraða ferð í appviðmóti án þess að sýna breytingarnar fyrirfram. Prófferð var eytt. Viðvörun kom við tilraun til að eyða prófnotanda. Lesathugun staðfesti að prófnotandi og ein innskráningarlota eru enn til. Engum raunferðum breytt. Ekki gera frekari gagnagrunnsskrif án þess að sýna nákvæma breytingu og afturköllun og fá samþykki.
+
 ### Geoapify í Supabase, d3adb0b
 
 Notandi staðfestir ókeypis lykil í Supabase. Lesaðgangur að birtum aðgerðum staðfesti að nearby-places v10 les GEOAPIFY_API_KEY fyrir skyndiminni og svarar 503 ef lykil vantar. Síðustu 24 klst. við yfirferð voru fimm POST með 200. Þetta styður að lykillinn sé tiltækur í Edge en mælir hvorki eftirstöðvar kvóta né vörugögn. Engin lykilgildi lesin út eða birt.
