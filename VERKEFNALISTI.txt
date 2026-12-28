@@ -1,3 +1,39 @@
+## HUG-VEITUR-RANNSOKN-02 · Minni og næsta tillaga · 28-12-2026
+
+Heimild: Kristján bað „Skráðu þetta allt til minnis. Hvað gerum við næst“. Skráningarheimild, ekki samþykki fyrir nýrri framleiðslutengingu. Aðeins verkefnisskrá breytt; eldri verk og samþykktir halda gildi.
+
+### Niðurstaða Tenerife-greiningar samkvæmt afhentum Codex-skjámyndum
+- Þrjár færslur: Farmers Market, Mercadillo og Ubuntu Bitcoin Project. Fjórir reitir á færslu: lýsing, sértæk markaðstegund frá veitu, vöruframboð og opnunartímar.
+- 11/12 vantaði í skoðuðum inntaksreitum Geoapify. Einn varðveittist: Farmers Market, We 08:00–13:00, rétt unnið sem miðvikudagar 08–13. Ekkert vinnslutap fannst í þessu úrtaki. Þetta er ekki almenn sönnun um alla reiti/endapunkta eða heimsþekju.
+- Bændamarkaður var ályktuð flokkun úr heiti, ekki sérflokkun frá veitunni. Skil á stöðum og tíma benda ekki til bilaðs API-lykils.
+- Samkvæmt skjámyndum: tímabundin greining í Edge v15, lokun í v16 ACTIVE, greiningarsöfnun óvirk en síun greiningarmerkja úr nothæfu skyndiminni áfram virk. JWT/kvótavarnir virkar, PR #50 ósameinað, engin breyting á framenda eða raunferðagögnum. Ekki ný sjálfstæð staðfesting uppsetningar í þessari skráningarlotu.
+- Ekki endurtaka þessa sömu iPhone-mælingu án nýrrar ástæðu. Almennt gagnasvið markaða er áfram ólokið.
+
+### Samanburður við tillögur Claude
+- OSM/Overpass, Wikipedia/Wikidata, UNESCO, Europeana, Ticketmaster og Windy eru þegar þekkt í verkefninu. Þekkt veita jafngildir hvorki virkri tengingu né staðfestri þekju allra sex flokka. Sjá VEITUR.md og fyrirliggjandi myndavélaskjöl.
+- UNESCO: núverandi handvalið menningarefni staðfestir ekki almenna sjálfvirka WHC-tengingu. Europeana E1–E4, DATAtourisme D1–D5, Wikivoyage W1 og OpenAgenda O1 halda fyrri ólokinni stöðu.
+- OSM getur fundið markaði (amenity=marketplace), veitingastaði/kaffihús/bari, þjónustustaði og útivist. Uppgötvun staðar er aðskilin frá lýsingu, vöruframboði, tíma, mynd og réttri auðkenningu. Sama vöntun í OSM-grunngögnum getur birst í Geoapify.
+- ICOMOS og ICOM gætu nýst minja-/safnatexta; IUCN náttúruverndarefni. Engin tiltekin nothæf app-gagnaleið eða réttindi staðfest hér.
+- UNICEF/OECD (menntun), UNEP/IPCC (umhverfi/loftslag), WHO/ILO/FAO (heilsa/vinna/matvæli), Alþjóðabankinn/Eurostat/Hagstofa (tölfræði) og norden.org eru varðveitt sem almennar heimildahugmyndir, ekki samþykktar eða útfærðar appveitur. Ekki stofna tengingu án skýrrar notendaþarfar og tiltekins gagnasafns.
+
+### Nýjar rannsóknarhugmyndir
+[ ] T1 · Opin gögn Tenerife. Skoðuð opinber skrá Cabildo de Tenerife „Establecimientos de hostelería y restauración de Tenerife“. Síðan tilgreinir JSON/CSV, API-tengil, mánaðarlega uppfærslu, uppfært 01-12-2026 og Creative Commons Attribution. Nákvæm leyfisútgáfa og raunreitir þarf að skoða fyrir endurnotkun. Lýsingar, tímar, myndir, tenging við núverandi staði og aukin þekja eru óstaðfest. Sérstakt markaðs-/viðburðagagnasafn var ekki staðfest í þessari yfirferð.
+Heimild: https://datos.tenerife.es/es/datos/conjuntos-de-datos/establecimientos-de-hosteleria-y-restauracion-de-tenerife
+API-handbók: https://datos.tenerife.es/es/reutiliza/formacion/guias-para-usuarios-y-desarrolladores/api-del-portal-de-datos-abiertos-consumo-de-datos-de-forma-automatizada
+
+[ ] R1 · Waymarked Trails fyrir göngu-/hjólaleiðir. Opinbert verkefni staðfestir vef og API sem vinna OSM-leiðagögn. Kanna viðbótarvirði við núverandi útivistarleiðir, þjónustuskilmála/kvóta, leiðarlínu, upphafspunkt, lýsigögn og miðlaréttindi áður en tenging er lögð til. Ekki sjálfstæð sönnun um öryggi, aðgengi eða nýjustu leiðarlokanir.
+Heimildir: https://github.com/waymarkedtrails/waymarkedtrails-website og https://github.com/waymarkedtrails/waymarkedtrails-api
+
+- Windy-athugasemd: fullyrðing Claude um 15 mínútna myndaslóð er ekki áreiðanlegt fast gildi. Verðsíða nefnir 15 mínútur en v3-skjöl nefna 10 mínútur á ókeypis þrepi. Við útfærslu þarf að sannreyna núverandi svar/skilmála; ekki breyta myndavélaflæði á grundvelli þessa lista.
+Heimildir: https://api.windy.com/webcams/pricing og https://api4.windy.com/webcams/docs
+
+### Tillaga að næstu afmörkuðu lotu — ekki framkvæmd með þessari skráningu
+1. T1 fyrst: lesa gagnalýsingu og lítið opinbert úrtak án nýrra lykla/reikninga. Skoða samhliða hvort sérstök opinber markaðsskrá sé til; ekki telja veitingaskrá sönnun um markaðsþekju.
+2. Skila reitatöflu: hvað fæst raunverulega, tenging eftir auðkenni/nafni/hnitum, ferskleiki, endurnotkun og 0 kr. aðgangur. Sýna efnisauka á áður óundirbúnum færslum, eða skýra að skrá bæti aðeins staðanöfnum.
+3. Ef gagnasafnið bætir við efni: leggja til eina endurnýtanlega tengingu samkvæmt HUG-VEITUR-SAMEIGINLEGAR-01; telja handskráðar viðbætur sér. R1 kemur síðar.
+4. Markmið markaða helst: sannanleg lýsing, tegund, vöruframboð og tímar úr heimiluðum heimildum; ekki giska á gildi eða skipta þöglu yfir í aðra flokka þegar markaðsgögn vantar.
+5. GitHub-vinnugrein og PR fyrir skráningu/yfirferð eru heimil. Engin sameining, Edge-/Pages-birting, reikningsstofnun, samskipti við rekstraraðila eða breyting á raunferðum fylgir þessari skráningu.
+
 ### Myndheimildir viðburða og markaða · 44548dc · UI-HEIMILDIR-I-01
 
 Í leit og safni opnar 22 px ⓘ í myndhorni með 44 × 44 CSS-pixla snertifleti sama upplýsingaglugga og aðrar staðbundnar heimildir. Höfundur, titill með slóð á mynd, leyfistengill og viðbótarupplýsingar eru saman. Engin endurtekning í sameiginlegum heimildum eða undir „Staður og tenglar“. Sérkröfur um staðsetningu og óþekkt fyrirmæli halda sýnilegri merkingu. Viðvörun um að mynd staðfesti ekki viðburð helst sýnileg.
