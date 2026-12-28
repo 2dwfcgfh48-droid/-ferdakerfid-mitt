@@ -1,3 +1,13 @@
+### Myndheimildir viðburða og markaða · 44548dc · UI-HEIMILDIR-I-01
+
+Í leit og safni opnar 22 px ⓘ í myndhorni með 44 × 44 CSS-pixla snertifleti sama upplýsingaglugga og aðrar staðbundnar heimildir. Höfundur, titill með slóð á mynd, leyfistengill og viðbótarupplýsingar eru saman. Engin endurtekning í sameiginlegum heimildum eða undir „Staður og tenglar“. Sérkröfur um staðsetningu og óþekkt fyrirmæli halda sýnilegri merkingu. Viðvörun um að mynd staðfesti ekki viðburð helst sýnileg.
+
+Stoð fyrir aðgengilega nafngift í samhengi við myndina er [CC BY-SA 3.0 §4(c)](https://creativecommons.org/licenses/by-sa/3.0/legalcode), [CC BY-SA 4.0 §3(a)(2)](https://creativecommons.org/licenses/by-sa/4.0/legalcode) og [CC BY 4.0 §3(a)(2)](https://creativecommons.org/licenses/by/4.0/legalcode). [CC0](https://creativecommons.org/publicdomain/zero/1.0/) er aðeins samþykkt með staðfestri undanþágu frá nafngift. [Torvehallerne](https://commons.wikimedia.org/wiki/File:Torvehallerne_2011-09-09.jpg) notar styttri nafngift sem ljósmyndarinn tilgreinir, „Knud Winckelmann - commons.wikimedia.org“, ásamt tenglum á frumskrá og CC BY-SA 3.0.
+
+Breytt í nearby-photos.js, nearby-discovery.js, nearby-discovery.css, útgáfumerkjum index.html og tests/nearby/{coverage.py,favorites-browser.py}. Engin Edge- eða gagnabreyting. Fyrri iPhone-staðfesting 28.12.2026 kl. 15:55 á f85c2f4 nær til myndar Torvehallerne, Markaðshallar og vörulýsingar eftir endurleit. Nýi glugginn er ekki staðfestur á raunverulegum iPhone. Óskyld árstíðasíun Højbro Plads úr PR #45 stendur áfram opin.
+
+Próf stóðust. python tests/nearby/favorites-browser.py í Chromium með einangruðum gögnum, 320 × 568, 393 × 852 og 852 × 393 við 100% og 150% letur. Opnun og lokun, Escape, fókus, tenglar, skyldumerking, myndlaus færsla, stjörnur og enduropnun úr safni. Eldri staðsetningarpróf voru uppfærð og heildarkeyrsla stóðst. Tímabundið afbrigði coverage.py með Torvehallerne úr fyrri leit og lifandi Wikimedia staðfesti nafngift einu sinni og rétta tengla í báðum sýnum. Staðbundin fróðleiksskrá var ekki aðgengileg í hermiumhverfi þess prófs. node --check á báðum JS-skrám og git diff --check stóðust.
+
 ### PR #45 · Til yfirferðar · 933d0d1
 
 **Raunpróf á iPhone í Kaupmannahöfn.** nearby-supplement v11 fékk HTTP 200. Geoapify skilaði sex unnum mörkuðum, vörur 0/6 og Wikidata 1/6. Frjáls lýsing og sérflokkur voru ekki varðveitt. Hrásvarið er ótiltækt. Ekki er hægt að fullyrða að reitirnir hafi vantað hjá veitunni. Myndir á símanum voru ekki mældar. Engin ný beiðni fór út. Geoapify er aðeins aðgengilegt hér gegnum uppsetta Edge-vinnslu og staðbundna prófumhverfið hefur enga virka tengingu við lykilinn.
