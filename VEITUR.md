@@ -50,3 +50,9 @@ D1–D5 þurfa [ókeypis DATAtourisme-lykil](https://www.datatourisme.fr/utilise
 Báðar veitur bíða staðfests gjaldfrjáls kvóta og stöðvunar fyrir gjaldtöku. Engin köll, reikningsstofnun eða áskrift. Lyklar eingöngu í leyndarmálageymslu bakenda.
 
 **OpenAgenda** er sjálfstæð leið utan töflunnar. Verkefni O1 þarf tölulegt auðkenni Bretagne, NEARBY_OPENAGENDA og sannprófun útflutnings. Engin staðfesting DATAtourisme fæst úr því prófi.
+
+## Geoapify og OpenStreetMap · viðburðir og markaðir
+
+Útfært á vinnugrein ce419ca. Yfirfarnar færslur og vikudagskrá fara í gegnum marketSummary í leit og safni. Sjá mælingar í CODEX-STADA.md. Virk leið staðfest með opinberum skyndiminnisfærslum. OSM-gögn lesin sérstaklega til samanburðar. Engin ný tenging í appinu. Ferskt Geoapify-hrásvar og ný iPhone-birting óstaðfest.
+
+tests/nearby/market-sample.tsv · © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Dálkurinn osm er slóð á www.openstreetmap.org. Tímar úr OSM, ekki úr skyndiminni. Endurspilun notar gildisdag prófs, aldrei sem opnunardag.

@@ -1,3 +1,45 @@
+## Myndheimildir og markaðir · ce419ca
+
+Grunnur ae18a0f. Ný iPhone-athugun og skjáskot staðfesta að færslur finnast á Tenerife og í Róm. Notandi staðfesti ekki efnisgæði eða nýtt viðmót.
+
+**Myndheimildir.** Eitt ⓘ hægra megin ofan við niðurstöður í leit og safni. Myndheimildin er merkt heiti færslu. Höfundur, leyfi, tenglar og séróskir fylgja. Óviss eða bundin staðsetning helst við mynd. Snertiflötur 44 × 44 CSS-pixlar. Engin breyting á stærð myndar eða stjörnu.
+
+**Mæling.** Endurspilun í Chromium með 29 ólíkum opinberum OSM-færslum úr Geoapify-skyndiminni, 13 á Tenerife og 16 í Róm. Ekki hægt að rekja allar færslur til einnar símalotu. Tölur eiga jafnt við leit og enduropnað safn. Sérflokkun telur einnig merkingu söluaðila. Lýsing merkir staðbundinn texta umfram tegund og getur verið um staðsetningu. Tími merkir að minnsta kosti eina skráða klukkustund, ekki staðfestingu á opnun í dag.
+
+| Úrtak | Spjöld | Sérflokkun | Lýsing | Tími |
+|---|---:|---:|---:|---:|
+| Tenerife, birt útgáfa | 12 | 2 | 0 | 0 |
+| Tenerife, sömu gögn eftir breytingu | 12 | 9 | 8 | 4 |
+| Róm, birt útgáfa | 16 | 0 | 0 | 0 |
+| Róm, sömu gögn eftir breytingu | 14 | 6 | 4 | 1 |
+| Tenerife, með OSM-vikutímum í prófinu | 12 | 9 | 8 | 9 |
+| Róm, með OSM-vikutímum í prófinu | 14 | 6 | 4 | 9 |
+
+**Gagnaleið.** nearby-supplement v13 var ACTIVE með JWT og providers.mjs samsvaraði ae18a0f. Skyndiminnisfærslur staðfesta virka Geoapify-markaðsleið. Engin hafði sérflokk, lýsingu, vörur, tímabil eða tíma. Ein hafði Wikidata-auðkenni. Engin upprunaleg Geoapify-svör voru varðveitt. Samanburður við [OpenStreetMap](https://www.openstreetmap.org/copyright) eftir tegund og auðkenni sýndi vikulega tíma fyrir 19/29, enga af studdu marketplace- eða description:is/en-merkingunum og tvær ómerktar lýsingar. Eldri Edge-sían tók aðeins dagsett tímabil. Nýja sían les heilar einfaldar vikureglur úr datasource.raw.opening_hours eða opening_hours og varðveitir PH off. Hún ályktar hvorki tímabil né opnun á ferðadegi. Óstuddar reglur falla út í heild.
+
+**Mismunandi heimildir.** Yfirfarin tenging krefst OSM-slóðar, heitis, lands og staðsetningar. [Adeje](https://www.adeje.es/agromercado/el-agromercado-de-adeje/223-agromercado) tilgreinir helgar, miðvikudagar óstaðfestir. [San Miguel](https://www.sanmigueldeabona.es/areas-municipales-y-concejalias/) hefur aðra tíma en OSM. [Fañabé](https://www.mercadillosemanal.com/en.tenerife/mercadillo-de-costa-adeje) og OSM eru ósammála um lokun. Ekki ályktað út frá nöfnum um vörur. Ubuntu Bitcoin Project hefur enga staðfesta vikudagskrá eða sérflokkun í úrtakinu.
+
+**Tvítekningar.** Tvær [Esquilino](https://turismoroma.it/it/page/mercati-rionali)-færslur (97833535 og 97833537) eru svæði og verslunarbygging með sameiginlegum jaðri. [Tuscolano I](https://romasitrasforma.it/intervento/sostenibilita/riqualificazione-del-mercato-tuscolano-i-di-orvieto) á [Via Orvieto](https://www.mercatidiroma.com/mercati-d-abbigliamento/17-mercato-tuscolano-1) nær yfir tvo hluta götunnar (124873519 og 124873522), um 122 m á milli miðpunkta og sömu skráðir tímar. Eitt spjald hvor markaður. MagicBelt er skráð sem söluaðili. Tvö nálæg auðkenni í Los Cristianos hafa sama rekstraraðilatexta, skráningardag og tíma. Fañabé er sér. Óþekkt OSM-auðkenni sameinast ekki vegna samnefnis og nálægðar. Fyrri vistunum er hvorki breytt né eytt.
+
+**Próf.** Í tests/nearby stóðust python market-replay.py með prófúrtaki og staðbundnum skyndiminnisfærslum, python favorites-browser.py, python market-season.py, python coverage.py með --fields, --guide og --pages sitt í hvorri keyrslu, node events.mjs, node products.mjs og node geo-market-edge.mjs. Einnig node --check og git diff --check. Prófaðar voru stjörnur, hnit korta og leiðsagnar, stærðir, sérmerkingar, síðbúnar myndir og enduropnun. Engin ytri kortaþjónusta opnuð.
+
+**Eftir stendur** að mæla raunhlutfall vikureglna sem berast í nýju Geoapify-svari eftir sérsamþykkta birtingu og endurnýjun skyndiminnis. Sannreyna á iPhone snertiflöt og heimildir efst í báðum sýnum og samanburð við skjáskot. Engin ný iPhone-staðfesting, lyklaöflun, kvótabreyting eða skrif í raunferðir. Engin sameining eða birting.
+
+Breytt í nearby-discovery.js, nearby-discovery.css, nearby-reviewed.js, nearby-photos.js, index.html, supabase/functions/nearby-supplement/providers.mjs og tests/nearby. Prófunarskráin market-sample.tsv inniheldur afmarkaðar opinberar staðreyndir með námunduðum hnitum og upplýsingum frá © OpenStreetMap contributors, ODbL, 28.12.2026. Engin leitarmiðja eða ferðagögn fylgja.
+
+### PR #48 og #47 · Birt · ae18a0ff60084cc8946478a463bd3e20371afab5
+
+Samþykki notanda náði til birtingar ae18a0f. #47 (2faec3f) er forveri þess. Grunnur #48 færður á main og main fært frá f85c2f4 beint á ae18a0f. GitHub staðfesti bæði PR sameinuð. Engin tvítekning.
+
+1. Supabase nearby-supplement fór úr v12 í v13 á undan vef. ACTIVE og verify_jwt=true. Endurlestur index.ts, handler.mjs og providers.mjs samsvaraði samþykkta commitinu bæti fyrir bæti. Aðeins providers.mjs breyttist. Óauðkennd POST-beiðni fékk HTTP 401. Í tests/nearby stóðust node geo-market-edge.mjs, node products.mjs og node events.mjs, þar á meðal aðgangs- og kvótapróf.
+2. [GitHub Pages](https://2dwfcgfh48-droid.github.io/-ferdakerfid-mitt/) staðfesti built fyrir ae18a0ff60084cc8946478a463bd3e20371afab5 í [keyrslu 52363025229](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52363025229). Birt index.html, nearby-culture.js, nearby-discovery.css, nearby-discovery.js, nearby-favorites.js, nearby-photos.js, nearby-reviewed.js og nearby-unesco.json samsvöruðu Git-útgáfunni bæti fyrir bæti eftir birtingu.
+
+Engar færslur í raunferð, gagnagrunnsbreytingar eða ný aðgangsgögn. Engin ný innskráð prófun eða iPhone-staðfesting. Sjá VERKEFNALISTI.txt og VEITUR.md. Skráning birtingar er á sérstakri grein svo Pages haldist á samþykktri útgáfu.
+
+Afturköllun beggja breytingasafna ef þörf krefur eftir heimild. Endurbirta fyrri vef úr f85c2f4 og síðan samsvarandi nearby-supplement úr sömu útgáfu með verify_jwt=true (kóði v12). Varðveita gögn og kvóta.
+
+## Fyrri afhendingar og staðfestingar
+
 ### PR #48 · Til samþykktar · 46ec32f
 
 **W2 lokið.** Leit, vistun og enduropnun í safni prófuð fyrir Vín, Basel og Valencia í fimm flokkum hverrar borgar. Stjarna huldi texta í Vín. Tvær vísanir í sömu Fallas-hefð í Valencia birtust saman. Lagfært í nearby-culture.js og nearby-discovery.css, útgáfumerki í index.html. Handvalið UNESCO-efni er merkt og heimildir og leyfi undir ⓘ. Sjá [VEITUR.md](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/blob/codex/market-seasons/VEITUR.md) og VERKEFNALISTI.txt.

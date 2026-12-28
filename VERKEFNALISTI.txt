@@ -3301,3 +3301,15 @@ HUG-VEITUR-SAMEIGINLEGAR-01 · PR #48 · Opin verkefni, hvert með eigin prófi 
 [ ] D4 DATAtourisme / útivist · Greina leiðarlínu, upphaf og tilvísunarpunkt í raungögnum.
 [ ] D5 DATAtourisme / hagnýtt · Staðfesta þjónustutegund, hnit og ferskleika.
 [ ] O1 OpenAgenda / viðburðir · Sannreyna Bretagne-auðkenni og útflutning sjálfstætt.
+
+PR #48 og #47 · Staða eftir birtingu
+[x] Edge nearby-supplement v13 ACTIVE, JWT og kvótavarnir varðveittar. GitHub Pages ae18a0f staðfest, átta birtar skrár bornar saman.
+[ ] Raun-iPhone · Prófa nýju stjörnuna og ⓘ með stækkuðu letri lóðrétt og lárétt, eina Fallas-færslu eftir enduropnun og réttan Wikivoyage-kafla í Safari með endurkomu í appið.
+[ ] Markaðir · Mæla breytingu á raunþekju eftir endurnýjun skyndiminnis þegar heimilað prófsvar er tiltækt. Uppsetning ein staðfestir ekki þekju.
+[ ] U1–U3, W1, E1–E4, D1–D5 og O1 haldast opin með skilyrðum í VEITUR.md. W2 lokið. Fyrri notandastaðfestingar gilda áfram.
+
+Markaðir á Tenerife og í Róm · ce419ca
+[x] Ný fyrirmæli um ⓘ ofan lista í stað myndhorns í leit og safni. Skyldumerkingar áfram við mynd.
+[x] Aðgreina vikuopnun og starfstímabil, yfirfara samnefni og endurspila gögn í leit og safni. Sjá CODEX-STADA.md.
+[ ] Eftir samþykkta birtingu mæla ferskt svar án varðveislu lykla eða ferðagagna. Staðfesta hlutfall weeklyHours fyrir og eftir síun og útkljá misræmi um opnunartíma ef skýrari heimildir fást.
+[ ] Raun-iPhone eftir birtingu · ⓘ fyrir ofan efsta spjaldið, heiti myndheimilda, stjörnur, tímar og samanburður við skjáskot. Eldri vistunum ekki breytt.
