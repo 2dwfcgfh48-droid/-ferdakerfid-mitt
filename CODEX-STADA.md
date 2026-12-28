@@ -1,3 +1,17 @@
+### PR #45 · Til yfirferðar · 933d0d1
+
+**Raunpróf á iPhone í Kaupmannahöfn.** nearby-supplement v11 fékk HTTP 200. Geoapify skilaði sex unnum mörkuðum, vörur 0/6 og Wikidata 1/6. Frjáls lýsing og sérflokkur voru ekki varðveitt. Hrásvarið er ótiltækt. Ekki er hægt að fullyrða að reitirnir hafi vantað hjá veitunni. Myndir á símanum voru ekki mældar. Engin ný beiðni fór út. Geoapify er aðeins aðgengilegt hér gegnum uppsetta Edge-vinnslu og staðbundna prófumhverfið hefur enga virka tengingu við lykilinn.
+
+**Staðfest tap í hermiprófi.** Þrjú tilbúin Geoapify-svör borin saman við fa0f28a. Nothæfar lýsingar 0/3 → 2/3, vöruúrval 0/3 → 1/3, sértæk tegund 0/3 → 2/3. Almennur flokkur commercial.marketplace gaf market í öllum þremur fyrir og eftir. providers.mjs les nú description:is eða description:en úr datasource.raw, þekkta marketplace-flokka og fleiri product-gildi. Tvítekningar fjarlægðar fyrir sex vara hámark. Ómerktur texti og óþekktar vörur eru ekki birt. nearby-reviewed.js og nearby-discovery.js flytja reitina í leit og safn.
+
+**Próf.** node tests/nearby/products.mjs og python tests/nearby/coverage.py --fields stóðust. Chromium 393 × 852 með einangruðu safni sýndi öll þrjú tilvik í báðum sýnum, þar á meðal íslenskan forgang, merkta ensku og vöntun. git diff --check stóðst.
+
+**Fyrri þekjumælingar.** Fjórir valdir markaðir með Wikidata og lifandi Wikimedia gáfu mynd 4/4 og sjálfvirkt vöruúrval 0/4. Yfirfarnar sérsíður bættu vörulýsingu við 3/4. Sex aðrir markaðir án auðkennis úr eldri gögnum gáfu vörulýsingu 0/6 og mynd 0/6. Dagsettir viðburðir í París og Helsinki gáfu efnisflokkun 6/6 og mynd 0/6. Flokkun ein telst ekki lýsing.
+
+**Eftirstöðvar.** Eftir samþykki þarf að uppfæra Edge og vef, leyfa skyndiminni að renna út og mæla fjölda reita fyrir og eftir vinnslu í nýju heimiluðu svari án varðveislu hrágagna. Raunaukning er ómæld. Samnefni án öruggrar tengingar og myndir án leyfis standa áfram utan birtingar. Afturköllun síðustu breytingar felst í að afturkalla 933d0d1. Uppsett v11 og birtur vefur eru óbreytt.
+
+## Fyrri mælingar og vinnusaga
+
 ### PR #45 – raunleit á iPhone staðfest 28. desember 2026
 
 Kaupmannahöfn kl. 12:25:29 UTC. Eitt POST á nearby-supplement v11 skilaði HTTP 200. Ný Geoapify-færsla í skyndiminni fékk stöðuna ok (2xx, nákvæmur HTTP-kóði veitunnar ekki varðveittur). Sex færslur eftir vinnslu á 6 km leitarsvæði fyrir 5 km leit. Fjöldi sýnilegra spjalda var ekki mældur.
