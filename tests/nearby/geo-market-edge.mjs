@@ -47,3 +47,13 @@ for(const scenario of ['off','missing','unauthorized','forbidden','budget','badK
   if(expected[scenario]==='ok')assert.deepEqual(result.items[0].offerings,scenario==='goods'?['bread','fruit']:[]);
   console.log('PASS',scenario);
 }
+for(const [flag,expected] of [[undefined,true],['0',false]]){
+  let read=false;
+  globalThis.Deno={serve(){},env:{get:key=>{
+    if(key==='SUPABASE_URL')return 'https://omvfsaokykpclzecfqlw.supabase.co';
+    if(key==='NEARBY_GEOAPIFY_FREE_CONFIRMED')return flag;
+    if(key==='GEOAPIFY_API_KEY')read=true;
+  }}};
+  await import('../../supabase/functions/nearby-supplement/index.ts?project='+flag);
+  assert.equal(read,expected);
+}
