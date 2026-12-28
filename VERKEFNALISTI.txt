@@ -3269,3 +3269,15 @@ UI-HEIMILDIR-I-01 · Viðburðir og markaðir · dd174ec til yfirferðar. Samein
 Viðburðir og markaðir · 4c8f50e til yfirferðar. Einstakar uppflettingar aftur á spjöldum undir „Staður og tenglar“. Sameiginlegt ⓘ geymir sameiginlegar gagna- og leyfisheimildir. Engin brottfelling lýsinga staðfest í PR #41. Sjá CODEX-STADA.md um gagnasvið, próf og takmarkanir. Eftir samþykkt og birtingarheimild bíður staðfesting á raun-iPhone, þ.m.t. nafnsía úr eldri vistun.
 
 Brussel eftir PR #42 · 89e52cd til yfirferðar. Almennur listi eingöngu undir sameiginlegu ⓘ. Staðfest færsla birtist í „Staður og tenglar“ eftir heiti og hnitum. Þrjár niðurstöður bornar saman við lifandi gögn í Chromium í leit og safni, þar af tveir samnefndir markaðir. Eftir samþykkt og birtingarheimild bíður staðfesting á iPhone. Sjá CODEX-STADA.md um fyrri nafnsíu og ný próf.
+
+
+HUG-VEITA-UNESCO-01 — UNESCO SEM VIÐBÓTARVEITA — TIL MINNIS / ÓLOKIÐ — 28-12-2026
+Heimild: Kristján bað um að skrá hugmyndina á listann. Þetta er heimild til skráningar, ekki fyrirmæli um innleiðingu eða nýja birtingu.
+Kanna UNESCO DataHub og viðeigandi UNESCO-frumheimildir fyrir heimsminjastaði, sögu, matarhefðir, hátíðir, handverk og óáþreifanlegan menningararf. Mögulegt notagildi: Áhugaverðir staðir, Matur og drykkur og menningarfróðleikur Viðburða og markaða. UNESCO er ekki hér staðfest veita fyrir núverandi markaðsframboð, opnunartíma eða næstu viðburðadagsetningar.
+Næsta skref þegar verkefnið er tekið fyrir: sannreyna aðgengileg gagnasöfn/API, örugga staða-/viðfangsefnistengingu, tungumál og raunverulega þekju; kanna sérstaklega leyfi hvers gagnasafns, texta, þýðinga og mynda. Aðgengilegt API jafngildir ekki almennu endurbirtingarleyfi. Skilmálar WHC-syndication og DataHub-gagnasafna þarf að afstemma áður en efni er sótt til birtingar. Halda 0 kr. viðbótarrekstrarkostnaði, varðveita heimildir/skyldumerkingar samkvæmt gildandi reglum og gera ekki ráð fyrir myndréttindum út frá texta-/gagnaleyfi.
+Upphafsslóðir til athugunar:
+- https://data.unesco.org/explore/dataset/whc001/
+- https://data.unesco.org/explore/dataset/ich001/
+- https://data.unesco.org/explore/assets/ich001/api/
+- https://whc.unesco.org/en/syndication
+STAÐA: Hugmynd skráð. Engin tæknileg samþætting, raunveitupróf, samskipti við UNESCO, áskrift eða breyting á appkóða/ferðagögnum fylgja. Breytir ekki forgangi eða stöðu annarra opinna verkefna.
