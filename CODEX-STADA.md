@@ -1,3 +1,18 @@
+### PR #48 · Til samþykktar · 4e8aa39
+
+**Tilbúið** Starfstímabil og sérflokkun markaða, sameiginlegur fróðleikur í leit og safni. HUG-VEITUR-SAMEIGINLEGAR-01 í GILDANDI-AKVARDANIR.txt og AGENTS.md. [Veita × flokkur](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/blob/codex/market-seasons/VEITUR.md) og sjálfstæð verkefni í VERKEFNALISTI.txt.
+
+- **UNESCO** · Fimm yfirfarnar ICH001-færslur fyrir fjórar borgir. Staðir og viðburðir nota sama staðbundna lestur, staðfestingu og heimildir. Engin dagskrárloforð.
+- **Wikivoyage** · Staðfest kaflaauðkenni fyrir Brussel, Vín, Basel og Valencia. Tenglar fyrir staði, viðburði og markaði, mat, útivist og hagnýtt. Markaðsleit endurheimt að beiðni notanda sem valfrjáls aðgerð með kvótavörn. Engin sjálfvirk Wikivoyage-köll við leit. Raunlestur á Torvehallerne skilaði engri öruggri samsvörun. Jákvætt raunpróf bíður.
+- Skráð fyrri höfnun var „Sjálfvirk heimildaryfirferð hafnaði beinni Wikivoyage-sókn vegna fyrirmæla um engin veitusamskipti.“ Notandi heimilaði síðan afmarkaðan opinberan gagnalestur. Ný yfirferð hafnaði engu prófi. Engin samskipti við rekstraraðila, skráning eða áskrift.
+- **Europeana** · [Lyklar](https://www.europeana.eu/account/api-keys). Óvirk. Persónulykill fyrir þróun og verkefnislykill fyrir app, miðlaréttindi og kvótavörn óstaðfest.
+- **DATAtourisme** · [Ókeypis lykill](https://www.datatourisme.fr/utiliser-les-donnees/) fyrir API v1, habituel. Óvirk. Lykil, raunform og kvótavörn vantar.
+- **OpenAgenda** · Sjálfstæð leið. Bretagne-auðkenni, NEARBY_OPENAGENDA og útflutningur óstaðfest.
+
+**Próf** í tests/nearby. python culture-browser.py (90 athuganir, Brussel eftir flokki í leit og safni), python coverage.py --guide og --products sitt í hvoru lagi, python market-season.py og python favorites-browser.py (320, 393 og 1024 px) stóðust í einangruðu Chromium. python wikivoyage-index.py með fjórum raunverulegum parse-svörum staðfesti 7 kafla í hverri borg. python -B -m unittest test_provider_candidates test_openagenda_feed, node events.mjs, node products.mjs, node geo-market-edge.mjs, node --check og git diff --check stóðust. Breyttar vefskrár eru nearby-culture.js, nearby-discovery.js, nearby-favorites.js og útgáfumerki í index.html. Engin ný iPhone-staðfesting. Engin sameining eða birting.
+
+## Eldri afhendingar · staða við þáverandi útgáfu
+
 ### PR #48 · Til samþykktar · d5281f5
 
 **Tilbúið** Starfstímabil, sérflokkun markaða og handvaldar UNESCO-heimildir. Fyrri endurspilun á 45 færslum gaf 13 sérflokkanir í stað 5. Engin mæld aukning í lýsingum, vörum, myndum eða nákvæmum tenglum.
