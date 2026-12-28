@@ -1,3 +1,13 @@
+### Geoapify í Supabase, d3adb0b
+
+Notandi staðfestir ókeypis lykil í Supabase. Lesaðgangur að birtum aðgerðum staðfesti að nearby-places v10 les GEOAPIFY_API_KEY fyrir skyndiminni og svarar 503 ef lykil vantar. Síðustu 24 klst. við yfirferð voru fimm POST með 200. Þetta styður að lykillinn sé tiltækur í Edge en mælir hvorki eftirstöðvar kvóta né vörugögn. Engin lykilgildi lesin út eða birt.
+
+nearby-supplement v9 fékk 14 POST með 200 en index.ts skilar alltaf undefined fyrir NEARBY_GEOAPIFY_FREE_CONFIRMED. Því sleppir handler.mjs markaðskalli áður en lykill er lesinn. Engin geoapify-færsla í einkaskyndiminni. Raunpróf gáttar án auðkenningar fékk 401 eins og til stóð. Engin Geoapify-köll í þessari lotu. Vörugögn ómæld. Stjórnunartengingin veitir hvorki innskráða appsetu né lista yfir Edge-stillingar. Raungildi staðfestingarflagsins er óþekkt.
+
+PR lagar ræsingu og takmarkar virkjun við geoapify_markets. JWT, aðgangur að ferð, staðfestingarflaggið, kvótafrátekt og skyndiminni haldast. node tests/nearby/geo-market-edge.mjs stóðst í 12 hermitilvikum með tilbúnum lykli. Þar voru meðal annars aðskilin óvirk tenging, HTTP 403 frá veitunni, 429, nettenging, tómt svar og gildar færslur með og án þekktra vara.
+
+Eftir samþykki þarf að birta lagfærða nearby-supplement með JWT áfram virku, staðfesta NEARBY_GEOAPIFY_FREE_CONFIRMED=1 í Edge og keyra eina markaðsleit með innskráðum prófnotanda og aðgangi að prófferð innan lauss Free-kvóta. Nota fyrirliggjandi lykil. Staðfesta ferskt svar og bera saman fjölda gildra markaða og færslna með offerings. Tómt offerings getur líka þýtt óþekkta vörumerkingu. Engin birting eða stillingabreyting gerð.
+
 ## Viðbót við PR #45
 
 Fyrstu þrjár niðurstöður í hverri borg úr leit appsins með ókeypis borgargögnum og einangruðu safni. Engin hafði fyrirfram skráð Wikidata-auðkenni. Prófunardagar 28.12.2026–04.01.2027. Sama niðurstaða í leit og eftir vistun.
