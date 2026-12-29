@@ -1,3 +1,33 @@
+## 29.12.2026 · Menningarstaðir, leiðir og markaðir · 1d61087 á fb8a5c0
+
+Til yfirferðar á codex/culture-routes. Óbirt. Óbreyttar fyrri notandastaðfestingar á leit í París og Helsinki, stjörnum og „Sýna á korti“ eru varðveittar neðar ásamt samanburði PR #56. Engin ný staðfesting á iPhone.
+
+**Raungögn.** Opinber niðurhöl og endurbygging samkvæmt VEITUR.md. Allar fimm skrár eins bæti fyrir bæti við endurkeyrslu. Sjálfvirkir útdrættir án handskráðra staðapara. Engin ný mynd. Engin ný API-köll til ytri veitna við leit vegna gagnaskránna. Engin tímasetning eða nýr rekstrarkostnaður.
+
+**Endurspilun í venjulegri leit.** Einangraðar ferðir í Chromium. Tóm önnur veitusvör, skrá fyrst ótiltæk (503), svo raunskrá, allir skammtar, 5 km. Grunnur 0 í hverri röð. Þetta mælir hvað útdrátturinn skilar einn og sér. Nettóaukning gagnvart fullri lifandi leit óþekkt.
+
+| Miðja (lengd, breidd) | Niðurstöður við 5 km | Við 1 km | Reitir |
+|---|---:|---:|---|
+| Róm 12.48, 41.90 | 138 | 51 | 138 ítalskar lýsingar og tegundir, 93 með tíma |
+| Napólí 14.26, 40.85 | 44 | 23 | 44 ítalskar lýsingar og tegundir, 31 með tíma |
+| Róm 12.48, 41.90 | 17 | 7 | 13 hjóla- og 4 gönguleiðir með línu og lengd |
+| Astroni vestan við Napólí 14.15, 40.84 | 1 | 1 | Gönguleið með línu og lengd |
+| Bolzano 11.35, 46.50 | 4 | 2 | 3 hjólaleiðir og 1 gönguleið með upphafspunkt og árstíð |
+| Madríd −3.70, 40.42 | 36 | 4 | 36 spænskar lýsingar og tímar, 43 vörumerkingar á 12 mörkuðum |
+
+218 staðafærslur og 22 leiðir. Innifalin eru 9 og 2 bókasöfn sem komu einnig í Hagnýtt í Róm og Napólí og 12 markaðir í bæði Mat og Hagnýtt í Madríd. Í sérstöku hermiprófi voru þrjár fyrirliggjandi færslur smíðaðar úr raunheitum, heimilisföngum og hnitum. Þrjár fengu viðbætur með tímum, engin tvítekning. Ein eldri vistun fékk viðbætur án skrifa. Ekki mælt í ferðum notanda.
+
+**Próf sem stóðust**
+
+- OPEN_DATA=search python -Bu tests/nearby/favorites-browser.py og tests/nearby/open_search.py. Tíu leitartilvik, fjöldi pinna, síur, minni radíus, stjarna og enduropnun með 429, eldri skrá eftir 90 daga. Hermt kort í flæðinu. Breidd opins leitarspjalds við 393×852, 852×393 og 320×568, 100% og 150% letur.
+- python -Bu tests/nearby/open_map.py DIR með staðbundnum MapLibre GL JS 6.11.2 úr dist. Raunvél kortsins á auðum grunni í Chromium teiknaði hjólaleið og fjarlægði hana við skipti.
+- node tests/nearby/open-catalogues.mjs prófaði m.a. rangar samsvaranir, land, árstíð, sunnudag, leiðarhnit og skyndiminni. Node-próf events.mjs, calendar-edge.mjs og products.mjs í sömu möppu stóðust, þ.m.t. varðveisla markaða við brottfall. favorites-db.mjs með PGLITE_MODULE í tímamöppu staðfesti fyrirliggjandi ferðaaðgang og synjun óauðkenndra í einangruðum gagnagrunni.
+- PARIS=pairs python -Bu tests/nearby/favorites-browser.py og python -Bu tests/nearby/municipal-browser.py --calendar 2027-01-15 PARIS HELSINKI með varðveittum svörum. París 25, Helsinki 21. Engin ný auðkennd framleiðsluleit.
+
+**Skrár og birtingarmat.** index.html, nearby-discovery.js, nearby-favorites.js, nearby-open.js, nearby-{roma,napoli,wmt,odh,madrid}.json, tools/{italy_culture,open_routes}.py og prófin favorites-browser.py, open_search.py, open_map.py, open-catalogues.mjs. Hindranir og réttindi eftir flokki í VEITUR.md og VERKEFNALISTI.txt. Áhættan felst einkum í aldri tímaskráa, ófullkomnum leiðarlínum og mögulegum ólíkum heitum milli veitna. Engin ályktun um inngang, færð eða ljósmyndarétt.
+
+Aðeins eftir sérstakt samþykki má sameina og birta framenda og skrár saman á Pages. Staðfesta þá að réttar útgáfur JS og fimm JSON skila 200 og endurtaka afmarkaða leit, kort og enduropnun með prófgögnum. Engin breyting á Edge, SQL, JWT, lyklum eða kvótum. Til afturköllunar birta fyrri framenda fb8a5c0 í heild. Halda vistunum óbreyttum. Eldri framendi nýtir ekki nýja record-reiti eða leiðarlínur.
+
 ## P4/H1 · 29.12.2026 · f993325 á grunni cbb7f4e
 
 ### 1. Staðfest í uppsettri útgáfu
