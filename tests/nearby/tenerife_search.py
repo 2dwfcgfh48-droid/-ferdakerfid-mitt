@@ -104,7 +104,7 @@ def check(device, rows):
         assert not errors,errors
         p.context.close()
     print('Unique',len(total),'distinct facts',len(fields))
-    assert (len(total),len(fields))==(185,199),(len(total),len(fields))
+    assert (len(total),len(fields))==(185,200),(len(total),len(fields))
     check_merge(device)
 
 

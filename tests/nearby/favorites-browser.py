@@ -49,7 +49,9 @@ def query(actor, op):
         rows.pop(key,None)
     return {'error':None}
 
-direct=os.getenv('TENERIFE')=='search'
+areas=os.getenv('TENERIFE')=='areas'
+paris=os.getenv('PARIS')=='search'
+direct=areas or paris or os.getenv('TENERIFE')=='search'
 if direct:
     app=app.replace('const supabase={from(table)',"""const SUPABASE_URL=location.origin,SUPABASE_KEY='test';
 const supabase={auth:{getSession:async()=>({data:{session:{access_token:'test'}}})},from(table)""")
@@ -61,6 +63,10 @@ const supabase={auth:{getSession:async()=>({data:{session:{access_token:'test'}}
     }""").replace('window.maplibregl=', 'window.testPins=new Set();window.maplibregl=')
     app=app.replace("window.registryPlace?.latitude??60","28.37").replace("window.registryPlace?.longitude??10","-16.55").replace("window.registryPlace?'ES':'IS'","'ES'")
 
+if areas:
+    app=app.replace("latitude:28.37","latitude:28.47").replace("longitude:-16.55","longitude:-16.28")
+if paris:
+    app=app.replace("latitude:28.37","latitude:48.8566").replace("longitude:-16.55","longitude:2.3522").replace("'ES'","'FR'")
 def route(req):
     u=urlsplit(req.request.url)
     if u.netloc!='fixture.test':
@@ -70,7 +76,7 @@ def route(req):
         return req.fulfill(path=root/path)
     if not path:
         return req.fulfill(content_type='text/html',body=app)
-    if direct and path in ('nearby-reviewed.json','nearby-generated.json'):
+    if direct and path in ('nearby-reviewed.json','nearby-generated.json','nearby-paris.json'):
         return req.fulfill(path=root/path)
     if direct and path=='functions/v1/nearby-places':
         body=req.request.post_data_json
@@ -99,7 +105,9 @@ with sync_playwright() as pw:
         page.goto('http://fixture.test/')
         return page
     if direct:
-        from tenerife_search import check
+        if areas: from paris_search import check_areas as check
+        elif paris: from paris_search import check
+        else: from tenerife_search import check
         check(device, rows)
         browser.close()
         raise SystemExit

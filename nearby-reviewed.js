@@ -78,7 +78,12 @@
     }
   }
 
+  const parisUrl = new URL('./nearby-paris.json?v=1', document.currentScript.src);
   function generatedSource(row) {
+    if (row.provider === 'paris_markets' && row.kind === 'market' && row.country === 'FR' &&
+        /^paris-market-\d+$/.test(row.id) &&
+        row.source === 'https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche='+row.id.slice(13))
+      return row.source;
     if (row.provider === 'openagenda' && row.kind === 'event' && typeof row.publisher === 'string' &&
         row.publisher.trim() && row.publisher.length <= 160) {
       return sourceUrl(row.source, ['openagenda.com', 'www.openagenda.com']);
@@ -217,7 +222,7 @@
         if (range && (!range.every(isDay) || range[0] > range[1])) range = undefined;
       }
       const tickets = isEvent ? sourceUrl(row.tickets, ['www.billetterie-parismusees.paris.fr']) : null;
-      const marketDays = (!generated || row.provider === 'brussels_markets') && isMarket && Array.isArray(row.marketDays) &&
+      const marketDays = (!generated || ['brussels_markets','paris_markets'].includes(row.provider)) && isMarket && Array.isArray(row.marketDays) &&
         row.marketDays.every(day => Number.isInteger(day) && day >= 1 && day <= 7)
         ? [...new Set(row.marketDays)].sort() : [];
       const outsideSchedule = isMarket && marketStatus({range, marketDays}, start, end) === 'outside';
@@ -239,6 +244,7 @@
         detailKind: generated && Object.hasOwn(detailKinds, row.provider) &&
           detailKinds[row.provider].includes(row.detailKind) ? row.detailKind : null,
         publisher: row.provider === 'openagenda' ? row.publisher : null,
+        ...(generated && row.provider === 'paris_markets' ? {marketClass:row.marketClass, schedule:row.schedule} : {}),
         ...(generated && isMarket && row.provider === 'geoapify_markets' ? {
           marketClass: row.marketClass,
           marketHours: row.marketHours,
@@ -367,6 +373,11 @@
     const hasSnapshots = ['events', 'outdoors'].includes(query.category);
     const jobs = [];
     if (query.category === 'webcams') jobs.push(load(cameraUrl, signal).then(data => select(data, query, day, true)));
+    if (query.category === 'events' && ['all','market'].includes(query.subtype) &&
+        (!query.country || query.country === 'FR') && query.center &&
+        query.distanceTo([2.3522,48.8566]) <= 13000 + query.radiusKm*1000) {
+      jobs.push(load(parisUrl, signal).then(data => select(data, query, day, true)));
+    }
     if (hasSnapshots) jobs.push(load(dataUrl, signal).then(data => select(data, query, day)));
     jobs.push((async () => {
       const live = await queryLive(query, signal);

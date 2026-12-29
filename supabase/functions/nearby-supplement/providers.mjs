@@ -241,7 +241,10 @@ function offeringCodes(provider, row) {
 }
 
 function event(provider, row, q) {
-  let name, point, source, first, last;
+  let name, point, source, first, last, dates, venue;
+  const address = (...parts) => [...new Set(parts.filter(v =>
+    typeof v === "string" && v.length <= 150 && !/[<>]/.test(v)
+  ).map(v => v.trim()).filter(Boolean))].join(", ");
   if (provider === "helsinki_events") {
     if (
       !/^helsinki:[a-z0-9]+$/.test(row.id) ||
@@ -251,6 +254,8 @@ function event(provider, row, q) {
     ) return null;
     name = row.name?.fi || row.name?.en || row.name?.sv;
     point = row.location.position.coordinates;
+    const local = field => field?.fi || field?.en || field?.sv;
+    venue = address(local(row.location.name), local(row.location.street_address));
     source = "https://tapahtumat.hel.fi/fi/tapahtumat/" + row.id;
     first = localDay(row.start_time, "Europe/Helsinki");
     last = localDay(row.end_time, "Europe/Helsinki");
@@ -261,6 +266,20 @@ function event(provider, row, q) {
     if (row.cancelled || row.canceled) return null;
     first = localDay(row.date_start, "Europe/Paris");
     last = localDay(row.date_end, "Europe/Paris");
+    venue = address(row.address_name, row.address_street);
+    // A series is not a continuous daily event. Accept explicit same-day slots only.
+    if (typeof row.occurrences === "string" && row.occurrences.trim()) {
+      const slots = new Set();
+      for (const interval of row.occurrences.split(";", 500)) {
+        const [a,b,...extra] = interval.trim().split("_");
+        if (extra.length || !(Date.parse(a) < Date.parse(b))) continue;
+        const date = localDay(a, "Europe/Paris");
+        if (date >= q.first && date <= q.last && date === localDay(b, "Europe/Paris"))
+          slots.add(date);
+      }
+      if (!slots.size) return null;
+      dates = [...slots].sort();
+    }
   } else {
     if (
       !/^[A-Z0-9]{8,32}$/.test(row.identifiant) ||
@@ -277,15 +296,15 @@ function event(provider, row, q) {
     last = row.date_fin;
   }
   if (
-    !source || !isDay(first) || first !== last || first < q.first ||
-    first > q.last
+    !source || (!dates && (!isDay(first) || first !== last || first < q.first || first > q.last))
   ) return null;
   return {
     kind: "event",
     name,
     point,
     source,
-    dates: [first],
+    dates: dates || [first],
+    ...(venue ? {address:venue} : {}),
     offerings: offeringCodes(provider, row),
     country: q.country,
   };

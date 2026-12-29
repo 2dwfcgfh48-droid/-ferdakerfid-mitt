@@ -1,4 +1,5 @@
 """Build the local Cabildo extract. Run from repo root with a fresh download directory."""
+from market_groups import areas, farmer_address
 import json
 import re
 import sys
@@ -63,9 +64,11 @@ for feature in shops['features']:
     p = feature['properties']
     kind = p['actividad_tipo']
     if kind == 'alimentacion mercado del agricultor':
-        add(feature, p['nombre'], ['events'], ['Bændamarkaður', p['referencia']])
+        add(feature, p['nombre'], ['events'], ['Bændamarkaður', p['referencia'], farmer_address(p)])
     elif kind.startswith('alimentacion ') and kind != 'alimentacion mayor':
         add(feature, p['nombre'], ['practical', 'food'], [kind.removeprefix('alimentacion ')])
+
+rows.extend(areas(shops))
 
 outdoors = dataset('equipamientos-recreativos-de-la-isla-de-tenerife')
 for feature in outdoors['features']:
