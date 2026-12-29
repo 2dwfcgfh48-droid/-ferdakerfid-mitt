@@ -1,3 +1,27 @@
+## HUG-UTIVIST-LEIDSOGN-04 · Veitur og valfrjáls síuhugmynd · 29-12-2026
+
+Heimild: Kristján: „Já settu þetta til minnis og hugmynd um leiðsagnarsíu hvort sem við notum það eða ekki“. Samþykkt að varðveita hugmyndir; ekki ákvörðun um að útfæra síu, breyta útliti, stofna reikninga eða virkja nýjar veitur.
+
+[ ] HUG-LEIDSOGN-SIA-01 · Varðveitt hugmynd: sía innan núverandi „Afþreying og útivist“ fyrir „Á eigin vegum“ og „Með leiðsögn“. Ekki ákveðið að nota hana. Ekki skipta sjálfkrafa upp flokknum eða bæta við nýjum valmyndum. Ef síðar útfært þarf að aðgreina óþekkta stöðu; vöntun leiðsagnarupplýsinga staðfestir ekki ferð án leiðsagnar. Bókanlegt jafngildir ekki með leiðsögn. Staðfesting þarf úr heimild. Skoða sömu síun í leit og Geymt til seinna og samræmi við fyrirliggjandi flæði.
+
+### Varðveittar veitutillögur og mörk
+- Waymarked Trails / OSM: merktar göngu-, hjóla- og fjallahjólaleiðir; OSM route=hiking, route=bicycle og route=mtb eru rannsóknarviðmið, ekki fullgild lesaraútfærsla. Meta leiðarlínu, heiti, lengd, leiðarauðkenni og aðgangs-/öryggisupplýsingar. Fyrirliggjandi rannsókn R1 heldur stöðu; þetta býr ekki til aðra sams konar tengingu.
+- openrouteservice: leiðarreikningur milli punkta, aðgreindur frá vali áhugaverðrar eða yfirfarinnar útivistarferðar. Kanna núverandi HeiGIT-endapunkta, lykil, ókeypis kvóta, heimildamerkingar og viðbótarvirði áður en tengt er. Ekki endursmíða núverandi leiðsögn.
+- EuroVelo: áhugaverð heimild um langar evrópskar hjólaleiðir. Tiltekið API/gagnasafn og endurnotkunarréttur óstaðfest hér.
+- Outdooractive, Komoot og Wikiloc: varðveita hugmynd um ytri tengla á leiðir. Engin staðfest heimild í þessari lotu fyrir sjálfvirkum innflutningi eða miðlaafritun.
+- Viator Affiliate API: möguleg gögn um bókanlegar ferðir, lýsingar/myndir og tengill til bókunar hjá veitunni. Krefst samstarfsreiknings og staðfests aðgangs. Ekki lofa tafarlausum gjaldfrjálsum aðgangi fyrir þetta persónulega app; opinber kynning nefnir Basic við reikningsstofnun en hjálparsíða lýsir beiðni í samstarfsgátt. Þóknun er ekki markmið eða samþykkt krafa notanda.
+- GetYourGuide: varðveita ytri tengla sem mögulega einfalda leið; API-aðgangur háður samstarfsskilyrðum og umfangi. Ekki ætla að persónulegt app fyrir tvo uppfylli þau. Innfelldar einingar og API eru ekki samþykkt útfærsla.
+
+Heimildir úr frumathugun:
+https://partnerresources.viator.com/travel-commerce/affiliate/
+https://partnerhelp.viator.com/en/articles/107-how-do-i-apply-for-full-access-to-the-affiliate-api
+https://partner.getyourguide.support/hc/en-us/articles/13981133907613-API-integration-and-requirements
+https://ask.openrouteservice.org/t/deprecating-api-openrouteservice-org-in-favour-of-api-heigit-org/7912/
+https://github.com/waymarkedtrails/waymarkedtrails-website
+
+### Tillaga að framtíðarröð, ekki ný framkvæmdarheimild
+Klára nothæf leiðagögn úr OSM/Waymarked Trails fyrst; kanna síðan einfalda ytri tengla á bókanlegar ferðir. Meta samstarfs-API aðeins ef staðfestur aðgangur og notagildi réttlæta viðhald með 0 kr. viðbótarrekstri. Nýta hverja veitu í öllum viðeigandi flokkum samkvæmt HUG-VEITUR-SAMEIGINLEGAR-01; ekki kalla á allar í hverri leit. Eldri verkefni og samþykktir haldast.
+
 ## HUG-VEITUR-EVROPA-03 · Rannsóknarminni · 29-12-2026
 
 Heimild: nýjar veitutillögur frá Kristjáni og bein beiðni „Skrá til minnis“. Tillögur og frumathugun varðveitt; ekki samþykki fyrir útfærslu, reikningsstofnun eða birtingu.
