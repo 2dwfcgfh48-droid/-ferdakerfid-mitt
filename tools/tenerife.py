@@ -51,6 +51,9 @@ def add(feature, name, categories, facts):
     geo = feature['geometry']
     if name and geo and geo['type'] == 'Point' and facts:
         lon, lat = geo['coordinates']
+        props = feature['properties']
+        if (lon, lat) != (props.get('longitud'), props.get('latitud')):
+            raise ValueError(f'Conflicting coordinates for {name}')
         if -17 < lon < -16 and 27.9 < lat < 28.7:
             rows.append([len(sources)-1, name, lon, lat, ' · '.join(facts), categories])
 
