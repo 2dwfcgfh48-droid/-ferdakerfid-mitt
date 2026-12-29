@@ -132,3 +132,6 @@ Tekur við af stöðu PR #53 fyrir dagskrár. Opinberu leiðirnar svöruðu HTTP
 | [Helsinki Linked Events](https://api.hel.fi/linkedevents/v1/event/) · Helsinki CC BY | Engin staðaskrá | H1 virk grunnleið í v16. Raunveita með staðbundnum Edge, 21 dagsett spjald, 3 vistuð og enduropnuð | Matarviðburður helst dagsettur | Íþróttaviðburður helst dagsettur | Enginn straumur | Engin föst þjónusta |
 
 Sama dagatalsleið þjónar Allt og Viðburðum. Markaðssía kallar ekki á þessar tvær veitur. Engin ný miðlanotkun eða leyfisbreyting. Nafn og gata fylgja viðburði, heimild og veituauðkenni fylgja vistun. Föst starfsemi verður ekki leidd af viðburðarstað. Prófin eiga aðeins við dagskrár og varðveislu markaða við brottfall. Tímar eru túlkaðir með Europe/Paris og Europe/Helsinki. Margra daga bil er ekki sjálfkrafa dagleg dagskrá. Ekki ályktað um næturviðburði með misvísandi dögum.
+
+### P4/H1 · birt 29.12.2026
+PR #54 sameinuð, nearby-supplement v17 ACTIVE með JWT-vörn. Allar þrjár skrár staðfestar eftir uppsetningu. Raunveituprófin að ofan eiga við staðbundinn Edge-kóða. Auðkennd leit í appinu til Parísar og Helsinki bíður aðgangs að einangraðri prófferð. Sjá birtingarskrá í CODEX-STADA.md.

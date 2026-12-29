@@ -1,3 +1,11 @@
+## Birtingarskrá · P4/H1 · 29.12.2026 kl. 13:09 UTC
+
+**Uppsetning staðfest.** [PR #54](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/54) sameinuð í main með 75e4474. Samkvæmt samþykki var aðeins nearby-supplement uppfærð úr v16 í v17. Bæði get_edge_function og list_edge_functions staðfestu ACTIVE, verify_jwt=true og EZBR SHA-256 f26f39daad067191f1c6a7f277485fdac89e841eabc46efb3e78423e92a13f29. Allar þrjár uppsettu skrárnar index.ts, handler.mjs og providers.mjs voru lesnar aftur og bornar saman bæti fyrir bæti við yfirfarinn pakka f993325 og sameinaðan kóða. Full samsvörun. Engin breyting á framenda, leyndarmálum, kvótum, gagnagrunni eða ferðum. Engin viðbótargjöld.
+
+**Raunflæði bíður aðgangs.** Engin staðfest gild próflota með einangraðri prófferð var tiltæk. Engin leit var send í gegnum appið og enginn notandi eða ferð stofnuð. Fyrri staðfesting á opinberum veitum með staðbundnum Edge-kóða er skráð hér fyrir neðan. node tests/nearby/calendar-edge.mjs stóðst aftur fyrir uppsetningu með hermdum aðgangi, kvótastoppi og brottfalli. Eftir stendur ein auðkennd leit fyrir hvora borg þegar prófaðgangur liggur fyrir.
+
+**Afturköllun.** V16 var staðfest óbreytt fyrir uppsetningu. Allar þrjár upprunaskrár voru varðveittar í /workspace/rollback/nearby-supplement-v16.tar.gz í vinnuumhverfinu og afritið borið saman við v16. Ef afturköllun verður nauðsynleg skal endursetja þessar skrár saman með verify_jwt=true og óbreyttum stillingum og sannreyna aftur með aflestri. Fyrri útgáfa main samsvarar ekki v16.
+
 ## P4/H1 · 29.12.2026 · f993325 á grunni cbb7f4e
 
 ### 1. Staðfest í uppsettri útgáfu
