@@ -1,5 +1,5 @@
 /* Shared trip collection. Search remains usable when the collection cannot be read. */
-window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, reviewedLinks, eventSources, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
+window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, registryNote, reviewedLinks, eventSources, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
  const outer=node('button','','btn'), inner=node('button','','btn small');
  outer.type=inner.type='button';
  button.after(outer);host.querySelector('.nearby-toolbar').after(inner);
@@ -110,6 +110,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
     card.classList.add('nearby-result');
     eventSections(card,details,summary,actions,p);
    }
+   registryNote?.(details,r.category,p);
    if(camera){appendCameraActions(p,details,actions);camera.body.append(actions)}
    star(card,r.category,r.item_key,p,true);list.append(card);
    if(!p.cameraAreaId&&!['windy','tfl'].includes(p.provider)&&!window.NearbyCulture?.savedFoodPicture?.(p,card,foodCredits))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card,undefined,events&&!p.subject?actions:undefined);

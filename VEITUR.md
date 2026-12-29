@@ -56,3 +56,43 @@ Báðar veitur bíða staðfests gjaldfrjáls kvóta og stöðvunar fyrir gjaldt
 Útfært á vinnugrein ce419ca. Yfirfarnar færslur og vikudagskrá fara í gegnum marketSummary í leit og safni. Sjá mælingar í CODEX-STADA.md. Virk leið staðfest með opinberum skyndiminnisfærslum. OSM-gögn lesin sérstaklega til samanburðar. Engin ný tenging í appinu. Ferskt Geoapify-hrásvar og ný iPhone-birting óstaðfest.
 
 tests/nearby/market-sample.tsv · © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Dálkurinn osm er slóð á www.openstreetmap.org. Tímar úr OSM, ekki úr skyndiminni. Endurspilun notar gildisdag prófs, aldrei sem opnunardag.
+
+## T1 · Cabildo de Tenerife · 2d8eeaa
+
+Sameiginleg staðbundin skrá í leit og Geymt til seinna. Dæmin eru áður óundirbúnar færslur úr opinberum skrám, endurspilaðar með hermdum leitarniðurstöðum. Tölurnar mæla aðeins upptalda reiti á opnu spjaldi án og með skránni. Engin handskráð viðbót. Engin staðfesting á samsvörunarhlutfalli í lifandi leit eða raun-iPhone.
+
+| Flokkur | Útfært og prófað sér í Chromium | Mældir reitir | Ólokið |
+|---|---|---|---|
+| Áhugaverðir staðir | Cañada Blanca · gestastofa og þjóðgarður | 0 → 2 | T1a |
+| Viðburðir og markaðir | La Guancha · skráður bændamarkaður og Santa Catalina | 0 → 2 | T1b |
+| Matur og drykkur | Arepera Gocharepa · 30 sæti inni og 20 á verönd. Almennt BAR ekki talið. Verslunarflokkun einnig útfærð fyrir samsvarandi stað, óprófuð í matarleit | 0 → 2 | T1c |
+| Afþreying og útivist | Cruz de Luis · áningarstaður og Corona Forestal | 0 → 2 | T1d |
+| Vefmyndavélar | Á ekki við. Enginn straumur eða sýningarréttur í skránum þremur | — | Engin tenging |
+| Hagnýtt nálægt mér | ¡A Comer! Dulceria panaderia · bakarí/sætabrauð sem ein skráð tegund | 0 → 1 | T1e |
+
+### Raunlestur, réttindi og afmörkun
+
+- [Veitingaskrá](https://datos.tenerife.es/es/datos/conjuntos-de-datos/establecimientos-de-hosteleria-y-restauracion-de-tenerife) · Servicio Administrativo de Turismo, mánaðarleg, 01.12.2026. JSON og CSVW-lýsing. 13.679 raðir með sveitarfélagi, rekstrarformi, tegund, nafni, götu, póstnúmeri og tveimur sætafjöldum. Engin staðar-ID, hnit, lýsing, matseðill, tímar, mynd eða markaðsflokkur. 4.581 röð tekin með eftir síun á númeruðu heimilisfangi og póstnúmeri. 2.963 með jákvæðum sætafjölda inni, 911 úti. Núll sleppt. Nákvæmt nafn, gata, húsnúmer og póstnúmer eftir stöðlun. Hnit leitar takmarka svæðið eingöngu.
+- [Matvöruverslanir](https://datos.tenerife.es/es/datos/conjuntos-de-datos/comercios-de-alimentacion-en-tenerife) · Servicio Técnico de Desarrollo Socioeconómico y Comercio, 31.05.2026. GeoJSON 2.229 raðir, 1.836 í útdrætti. Þrjár með actividad_tipo = alimentacion mercado del agricultor, í Buenavista del Norte, La Guancha og Los Realejos. referencia er staðartilvísun. Engin ályktun um markaðsdaga eða vörulista. Flokkun verslunar breytir ekki leitarflokki staðar.
+- [Útivist](https://datos.tenerife.es/es/datos/conjuntos-de-datos/equipamientos-recreativos-de-la-isla-de-tenerife) · Servicio Técnico de Planificación y Proyectos Forestales, 01.12.2026. GeoJSON 101 punktur. Tegund og náttúrusvæði þegar skráð. Útsýnisstaðir og gestastofur einnig í stöðum, bílastæði, áningarstaðir og gestastofur í þjónustu. Báðar hnitaskrár krefjast sama nafns og mest 20 m fráviks. Engin sameiginleg staðarauðkenni fundust. Tvíræð niðurstaða fellur út. Dagsetning er útgáfudagur gagna, engin trygging fyrir starfsemi.
+- [Skilmálar](https://datos.tenerife.es/es/terminos-de-uso) heimila ókeypis endurnotkun og áskilja heimild og uppfærsludag. Sérleyfi gagnasafns gengur framar almennu CC0. Öll þrjú merkja [CC BY](https://opendefinition.org/licenses/cc-by/) sem vísar í [4.0](https://creativecommons.org/licenses/by/4.0/) í yfirliti, án útgáfunúmers í CKAN sjálfu. Cabildo og dagsetning sýnileg, höfundardeild, breytingar, leyfi og tenglar undir ⓘ.
+- Endurnýjun með python tools/tenerife.py í nýja tóma möppu sem viðfang, yfirfara breytingar og hækka v í registryIndex. Engin tímasetning. Opinber niðurhöl án lykils eða reiknings. 0 kr. viðbótarrekstur á núverandi hýsingu. Eitt staðbundið niðurhal um 535 kB við viðeigandi Tenerife-niðurstöður, sameiginlegt í minni. Engin ný köll í Edge eða ytri API úr appinu.
+
+### T1 · bein leit í PR #52 · 1c6bb7c
+
+Þessi staða tekur við af hermdu spjaldaprófunum að ofan. Fyrst var borið saman við tests/nearby/market-sample.tsv, opinber OSM-gildi úr fyrra leitarúrtaki. Ekkert af 13 Tenerife-heitum samsvaraði þremur bændamörkuðum eftir stöðlun. **0 öruggar samsvaranir, 0 viðbótarreitir á þeim færslum.** nearby-reviewed.json og nearby-generated.json höfðu enga Tenerife-punkta. Engin sjálfstæð mæling á auðgun eldri niðurstaðna í hinum fjórum flokkum. Ekki voru tiltæk innskráð leitarsvör. Eldra próf með níu reitum staðfestir aðeins vinnslu.
+
+Í Chromium fór leit frá flísum appsins gegnum venjulegan leitar- og kortakóða með öllum staðbundnu skránum. Ytri þjónustur skiluðu tómum prófsvörum. Við 28,37° N og 16,55° V voru engar niðurstöður án Tenerife-skrár. Með skránni mældust eftirfarandi niðurstöður eftir allar síður.
+
+| Flokkur | 1 km | 5 km | Útfært og prófað í leit og safni |
+|---|---:|---:|---|
+| Áhugaverðir staðir | 0 | 1 | Gestastofa. Einnig útfært fyrir útsýnisstaði, ekkert dæmi í radíus |
+| Viðburðir og markaðir | 0 | 1 | Mercado del Agricultor de Los Realejos, bændamarkaður, Realejo Alto. Markaðssía, engin dagsett dagskrá |
+| Matur og drykkur | 3 | 48 | 43 bakarí/sætabrauðsverslanir og 5 staðir með tilbúinn mat. Vínverslun leyfð í Allt, engin í úrtaki. Engin ályktun um veitingastað, vínbar eða matargerð |
+| Afþreying og útivist | 0 | 12 | Skráð aðstaða og tengt náttúrusvæði þegar tilgreint. Ekki ályktað um aðgang eða leið |
+| Hagnýtt nálægt mér | 8 | 182 | 172 verslanir og 10 þjónustupunktar á útivistarsvæðum. Matvörusía notar eingöngu verslanir |
+| Vefmyndavélar | — | — | Enginn straumur, engin viðbótarleit |
+
+Við 5 km voru 244 birtingar, 185 ólíkir staðir eftir nafni og nákvæmum hnitum. 199 aðgreind upplýsingagildi eftir stað, þar af 187 tegundir, 11 tilvísanir í náttúrusvæði og ein staðartilvísun markaðar. Nöfn, hnit, dagsetning heimildar og endurtekningar ekki talin. Engar handskráðar viðbætur. Tölurnar mæla sjálfstæða leit, nettóaukning gagnvart lifandi veitum er óþekkt.
+
+Hnit í báðum GeoJSON-skrám stemmdu við latitud og longitud í öllum 2.229 og 101 röðum. Innflutningur stöðvast við misræmi. Bein leit notar aðeins hnitsettar raðir innan radíuss. Sama heimild, staðlað nafn og nákvæmlega sömu hnit sameina aðstöðutegundir. Milli veitna þarf ótvírætt nafn og punkt innan 20 m fyrir viðeigandi flokk. Fyrri tenging á númeruðu heimilisfangi og póstnúmeri helst fyrir hnitlausu veitingaskrána. Heimild fyrri veitu helst og Cabildo bætist við. Síðari leitarsíða getur sameinað áður birtan punkt. Sýna fleiri sækir allt að 20 staðbundna punkta í einu, án nýs þjónustukalls þegar ytri síðum er lokið.

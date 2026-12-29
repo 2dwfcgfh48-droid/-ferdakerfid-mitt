@@ -23,7 +23,7 @@ window.maplibregl={Marker:class{setLngLat(){return this}addTo(){return this}remo
 state.map={easeTo:options=>window.focusedPoint=options.center};
 window.switchFixture=trip=>{
  nearbyDiscovery.reset();state.user={id:actor};state.trip={id:trip};
- state.stops=[{id:'dest',name:'Prufuborg',latitude:60,longitude:10,country_code:'IS'}];
+ state.stops=[{id:'dest',name:'Prufuborg',latitude:window.registryPlace?.latitude??60,longitude:window.registryPlace?.longitude??10,country_code:window.registryPlace?'ES':'IS'}];
  nearbyDiscovery.contextChanged();
 };
 switchFixture('shared');
@@ -49,17 +49,38 @@ def query(actor, op):
         rows.pop(key,None)
     return {'error':None}
 
+direct=os.getenv('TENERIFE')=='search'
+if direct:
+    app=app.replace('const supabase={from(table)',"""const SUPABASE_URL=location.origin,SUPABASE_KEY='test';
+const supabase={auth:{getSession:async()=>({data:{session:{access_token:'test'}}})},from(table)""")
+    app=app.replace('Marker:class{setLngLat(){return this}addTo(){return this}remove(){}}', """Marker:class{
+      constructor({element}){this.el=element}
+      setLngLat(coords){this.coords=coords;return this}
+      addTo(){window.testPins.add(this);return this}
+      remove(){window.testPins.delete(this)}
+    }""").replace('window.maplibregl=', 'window.testPins=new Set();window.maplibregl=')
+    app=app.replace("window.registryPlace?.latitude??60","28.37").replace("window.registryPlace?.longitude??10","-16.55").replace("window.registryPlace?'ES':'IS'","'ES'")
+
 def route(req):
     u=urlsplit(req.request.url)
     if u.netloc!='fixture.test':
         return req.abort()
     path=u.path.lstrip('/')
+    if path=='nearby-tenerife.json':
+        return req.fulfill(path=root/path)
     if not path:
         return req.fulfill(content_type='text/html',body=app)
-    if path=='nearby-reviewed.js':
+    if direct and path in ('nearby-reviewed.json','nearby-generated.json'):
+        return req.fulfill(path=root/path)
+    if direct and path=='functions/v1/nearby-places':
+        body=req.request.post_data_json
+        return req.fulfill(json=dict(results=[],filter=dict(subtype=body['subtype'],cuisines=body.get('cuisines',[]))))
+    if direct and path=='functions/v1/nearby-supplement':
+        return req.fulfill(json=dict(version=1,items=[],feeds={},reviewedOn='2026-12-28'))
+    if not direct and path=='nearby-reviewed.js':
         return req.fulfill(content_type='text/javascript',body="""
 window.NearbyReviewed={today:()=>'2026-12-05',isDay:x=>!!x,
- search:async({category})=>({results:[{id:category+'-'+variant,name:'Prufa '+category,
+ search:async({category})=>({results:[window.registryPlace||{id:category+'-'+variant,name:'Prufa '+category,
  latitude:window.fixtureLat??60,longitude:10,wikidata:window.fixtureQid,kind:category==='events'?'event':'sight',source:category==='practical'?null:'https://fixture.example/source',
  dates:category==='events'?[eventDay]:undefined}]})};
 """)
@@ -77,6 +98,16 @@ with sync_playwright() as pw:
         page=ctx.new_page()
         page.goto('http://fixture.test/')
         return page
+    if direct:
+        from tenerife_search import check
+        check(device, rows)
+        browser.close()
+        raise SystemExit
+    if os.getenv('TENERIFE'):
+        from tenerife import check
+        check(device, rows)
+        browser.close()
+        raise SystemExit
     first,second=device('first'),device('second')
     def collection(p):return p.locator('.nearby-saved')
     def outer(p):return p.locator('#nearbyOpenBtn + button')
