@@ -1672,3 +1672,18 @@ Grunnur 75e4474 (#54), sami framendi og cbb7f4e (#53). Fjórar skjámyndir notan
 - Blómamarkaður í 240 og 245 m fjarlægð frá leitarmiðju. OpenStreetMap og Parísarborg gefa bæði 08:00–19:30 alla daga. Mynd með merkingunni zoetnet, CC BY 2.0, og enskur Wikipedia-útdráttur sjást á fyrra spjaldi. Á því síðara sjást vikudagar og Place Louis Lépine et Quai de la Corse.
 - Bæði heiti jólaþorpsins sjást við 417 m. Enska spjaldið sýnir 31.12.2026. Franska spjaldið er lokað. Samsvörun tímabila byggist á frumgögnunum.
 - PARIS=pairs python -Bu tests/nearby/favorites-browser.py stóðst með auknu prófi í tests/nearby/paris_pairs.py. Sömu tímar úr báðum heimildum og 31.12.2026 prófuð í leit og eftir stjörnu og enduropnun. Eitt spjald á par með báðum heimildum. Einangrað Chromium-próf sannreynir myndauðkenni og hermda lýsingu. Engin ný staðfesting lifandi myndar eða Wikipedia-texta eftir breytingu. Skjámyndirnar sýna upphaflegu tvítekninguna.
+
+## PR #56 · Pages birt · 2026-12-29T14:33:08Z
+
+Samþykkt 8a056ebbabe3a2a30a28b69d20b0c92b468fb314. Grunnur 75e4474 óbreyttur. Sameining fb8a5c0c7cfd999bdb3b4bfab5e3833e71921f2b á main hafði nákvæmlega sama skráainnihald og samþykkt útgáfa. [GitHub Pages](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52542165018) lauk með success. Aðalslóð og index.html skiluðu samþykktri síðu. Útgáfuvísanir lesnar úr birtu HTML og JavaScript. HTTP 200 og samanburður bæti fyrir bæti við 8a056eb stóðst fyrir allar skrár hér að neðan.
+
+| Birt slóð | Bæti | SHA-256 |
+|---|---:|---|
+| index.html | 1560082 | dfb50b32e5e281d49620e3a56945776eb4664497148228c7517579ed5b2778db |
+| nearby-reviewed.js?v=15.2.2.1.1.1.2.1 | 29365 | c262a5ba1a618e592493f30ccfd399a2c4fffdbd556caef0769ccbc193b85d5f |
+| nearby-favorites.js?v=6.6.1.1.1.1.1.1.1.1 | 11155 | 18205be364e6a2858dadae93ea05e9fb68bfffea7729da3e721cbe35329d514d |
+| nearby-discovery.js?v=159.23.1.10.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1 | 81264 | 6548f40dc91e36244c6ee8dffd8e81046df716717103e0f068a88e7d7bd6fac1 |
+| nearby-paris.json?v=1 | 56397 | 5c6936b9ba96d8ae34e024b60a0c1dd6ca5dc0fd09b31bc9ece5d2072881a33e |
+| nearby-tenerife.json?v=3 | 536358 | 4f0d46b55abdabc1104b09173d7a2dd5c070eae07c8005f2ee6cf1ae00f1ed95 |
+
+París 79 markaðir og Tenerife 6.521 röð. Engin gagnayfirfærsla eða skrif í eldri stjörnuvistanir eða raunferðir. Engar breytingar á Edge, lyklum eða aðgangsvörnum. Fyrri prófsönnun og afmörkuð iPhone-staðfesting halda gildi fyrir sitt umfang. Aðeins birtingin sannreynd í þessari lotu. Engin endurtekin Geoapify-greining. Staða skráð á codex/pages-56-stada án frekari birtingar.

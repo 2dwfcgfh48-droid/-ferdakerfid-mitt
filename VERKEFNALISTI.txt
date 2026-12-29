@@ -3360,3 +3360,7 @@ Markaðir á Tenerife og í Róm · ce419ca
 [x] París · 0fa4d99 á vinnugrein. Blómamarkaður 73 / OSM 152843972 og jólaþorp 127485 / 128772 sameinuð í leit og safni við staðfesta samsvörun. Afmörkuð hermipróf stóðust. Sjá CODEX-STADA.md.
 [ ] Óbirt lagfæring bíður yfirferðar. PR #55 skráir uppsetningu v17. Notandastaðfesting leitar er afmörkuð og kemur ekki í stað tæknilegrar sannprófunar ferskra P4/H1-svara.
 [x] PR #56 · Fjórar iPhone-myndir bornar saman við staðfest Parísarpör. Afmarkað hermipróf með 31.12.2026 og 08:00–19:30 alla daga stóðst í leit og safni. Engin ný notandaprófun.
+
+### PR #56 · 29.12.2026 · Pages
+[x] Parísarpör · Yfirferð, samþykki, sameining og birting lokið. Útgáfa 8a056eb birt sem fb8a5c0. Aðalslóð, þrjár útgáfumerktar JS-skrár og tvær JSON-skrár staðfestar ásamt index.html. Sjá CODEX-STADA.md. Þetta leysir af hólmi fyrri biðstöðu #56.
+Fyrri eftirstöðvar utan #56 standa áfram, þar á meðal tæknileg staðfesting ferskra P4/H1-svara. Fyrri raun-iPhone-staðfesting nær til útgáfu fyrir birtingu #56.
