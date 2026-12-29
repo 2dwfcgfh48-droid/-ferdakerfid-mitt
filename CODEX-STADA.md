@@ -1591,3 +1591,18 @@ Breytt index.html, nearby-discovery.js, tools/tenerife.py, tests/nearby/favorite
 - Varðveislupróf stóðust á vinnugrein fyrir síðustu viðbót um heimildartengil við brottfall. TENERIFE=1 python -Bu tests/nearby/favorites-browser.py, python -Bu tests/nearby/municipal-browser.py og python -Bu tests/nearby/favorites-browser.py. Eldri fimm valin spjöld eru eingöngu vinnslupróf. Fyrri staðfestingar og ólokin verk standa.
 
 Uppsetning eftir sérstöku samþykki · Birta samstætt index.html, nearby-discovery.js, nearby-favorites.js og nearby-tenerife.json á Pages. Staðfesta að JSON-skrá og útgáfumerktar JS-slóðir skili réttum skrám. Engin Edge-, lykla- eða gagnagrunnsvinna. Afturköllun með endurbirtingu fyrri staðfestu Pages-útgáfu með fyrri skriftum og án nýju JSON-skrárinnar. Vistunum ekki eytt. Engin sameining eða birting framkvæmd.
+
+## PR #52 · birt 29.12.2026 kl. 00:45 UTC
+
+Eftir samþykki Kristjáns var [PR #52](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/52) sameinað í main. Samþykkt a5bbdc6683eb1c243dc92ba1cb01035d0e521fdd og sameining b314d982eef19abaf3307a2f1d62ec87962bed31 hafa sama skráainnihald. [Pages-keyrsla 52419370992](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52419370992) lauk með success. [Aðalslóð](https://2dwfcgfh48-droid.github.io/-ferdakerfid-mitt/), index.html og útgáfumerktar slóðir sem appið notar skiluðu réttu innihaldi bæti fyrir bæti.
+
+| Skrá | Bæti | SHA-256 |
+|---|---:|---|
+| index.html | 1559831 | dc21210fe25b7b6bc080f6a2f117beb287ce9029c5b93d54253bf9189ad5fd6f |
+| nearby-discovery.js | 78654 | 4ea84cd3e791af7f3617b6aa2c26b432721a4e46507d6c5e63389079d8bbe622 |
+| nearby-favorites.js | 9903 | c2ed8945fa1851ec03ae285b75f5f75c1f874d22155d604d60cd55274a60e9ef |
+| nearby-tenerife.json?v=1 | 535121 | 460e47d7f0373b150d65a8e00c54ce5b1cea42906b87fa84d783d9c755cf503c |
+
+JSON lesið með 6.518 röðum. Fyrir sameiningu stóðust git diff --check main HEAD og node --check fyrir báðar JS-skrár. Einnig python -Bu tests/nearby/favorites-browser.py án stillingar, með TENERIFE=search og TENERIFE=1 og python -Bu tests/nearby/municipal-browser.py. Einangrað Chromium-próf staðfesti 185 aðgreinda staði og 199 upplýsingagildi við 5 km með tómum ytri prófsvörum. Tvítekningar, kortahermir, vistun, enduropnun og brottfall prófuð. Birtingarstaðfesting nær til skráanna. Nettóaukning í lifandi leit og raun-iPhone óstaðfest.
+
+T1b áfram opið hvert fyrir sig · markaðslýsingar, vöruframboð og opnunartímar. Aðrar eftirstöðvar og fyrri staðfestingar gilda áfram. Engin ný Geoapify-greining eða breyting á Edge, lyklum eða raunferðagögnum. Staðan skráð á sérstakri grein án frekari Pages-birtingar.
