@@ -3347,3 +3347,8 @@ Markaðir á Tenerife og í Róm · ce419ca
 ### PR #53 · 75a68a3
 [x] T2 · Reiknaðir miðpunktar aðeins á korti, greinilega merktir sem svæði í leit og safni. Leiðsögn varðveitt að venjulegum markaðspunkti. Prófsönnun í CODEX-STADA.md.
 [ ] Pages bíður birtingarsamþykkis. P4/H1 í Edge bíða sérstakrar raunstaðfestingar. Fyrri eftirstöðvar og staðfestingar halda gildi, þar á meðal óloknar markaðslýsingar, núverandi vöruframboð og opnunartímar Tenerife.
+
+### PR #53 · birtingarstaða 29.12.2026
+[x] Pages samþykkt og birt cbb7f4e úr a4e18f8. Aðalslóð, sex skrár og útgáfuvísanir staðfestar. Sjá CODEX-STADA.md. Tekur við af bið eftir samþykki Pages.
+[ ] P4 París og H1 Helsinki · Lifandi staðfesting viðburðatenginga ólokin. Engin Edge-uppsetning heimiluð eða framkvæmd í þessari lotu.
+[ ] Fyrri eftirstöðvar haldast, m.a. lýsingar, núverandi vöruframboð og opnunartímar markaða Tenerife og endurnýjun P1 fyrir 23.03.2027.

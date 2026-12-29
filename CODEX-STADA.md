@@ -1616,3 +1616,18 @@ Tilbúið til birtingarsamþykkis fyrir Pages. Engin önnur staðfest hindrun í
 - Endurnýtt úr yfirferð fd3195e · 79 Parísarmarkaðir, 182 vikudaga- og tímapör staðfest eftir auðkenni. 69 spjöld héldu réttum tímum við hermt brottfall viðburðakalls. Söluflokkar Tenerife frá 2018 og 2023 áfram merktir með aldri og óvissu. Núverandi vörur, lýsingar og opnunartímar áfram óstaðfest. Engin ný veiturannsókn, Geoapify-greining eða raun-iPhone-prófun.
 
 Uppsetning eftir samþykki · Birta index.html, nearby-discovery.js, nearby-favorites.js, nearby-reviewed.js, nearby-tenerife.json?v=3 og nearby-paris.json?v=1 saman á Pages. Staðfesta útgáfumerktar slóðir og bera skrárnar saman við samþykkt Git-innihald. Engin breyting á Edge, SQL, lyklum eða raunferðum. Afturköllun · Endurheimta fyrri Pages-virkni b314d98. Halda ODbL-útdrætti aðgengilegum og varðveita vistanir. Fyrir afturköllun með vistunum úr #53 þarf að tryggja svæðisvörn og heimildamerkingar í safni þar sem b314d98 þekkir ekki öll eldri svæðismerki eða Parísarveituna. Ekki endurbirta óvarða fd3195e.
+
+## PR #53 · Pages birt · 2026-12-29T12:02:50Z
+
+Samþykkt útgáfa a4e18f862905f5caa9b2ad1767442cdd612f5c2a sameinuð í main sem cbb7f4e242a5ad306dad8e1fcb3bdbc6561186f6. Git-samanburður sýndi engan mun á skráainnihaldi. [Pages-keyrsla](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52516223030) lauk með success. [Aðalslóð](https://2dwfcgfh48-droid.github.io/-ferdakerfid-mitt/) og index.html skiluðu sömu samþykktu útgáfu. Útgáfuslóðir lesnar úr birtu HTML og JavaScript. Allar sex skrár skiluðu HTTP 200, réttri efnistegund og nákvæmlega sömu bætum og samþykkt útgáfa.
+
+| Birt slóð | Bæti | SHA-256 |
+|---|---:|---|
+| index.html | 1560076 | de95a80c9af94cf0550b7640604939c50d9e8aa8d215bb16cb31b0e4adbe9b72 |
+| nearby-reviewed.js?v=15.2.2.1.1.1.2 | 25428 | 8f9f594a058eb5b086422f19a16edb818e3709b53f3a14542e96b0c6d0082a63 |
+| nearby-favorites.js?v=6.6.1.1.1.1.1.1.1 | 10019 | 3e360214d7779426f731dee08cb90aee9d91cf152912d8446af2b4dc78ecab1c |
+| nearby-discovery.js?v=159.23.1.10.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1 | 80659 | 0cfbeb20cacb600a78a3b680592a0ee3b584077d1488247f4884cede9934ea4d |
+| nearby-paris.json?v=1 | 56397 | 5c6936b9ba96d8ae34e024b60a0c1dd6ca5dc0fd09b31bc9ece5d2072881a33e |
+| nearby-tenerife.json?v=3 | 536358 | 4f0d46b55abdabc1104b09173d7a2dd5c070eae07c8005f2ee6cf1ae00f1ed95 |
+
+Báðar JSON-skrár lesnar. París 79 markaðir, Tenerife 6.521 röð. Fyrri prófsönnun gildir áfram. Aðeins birting sannreynd. Engin endurtekning á Geoapify-greiningu eða óbreyttum prófum. Edge-kóðinn fylgdi samþykktri Git-sameiningu án Edge-uppsetningar. Engum lyklum, aðgangsvörnum eða raunferðagögnum breytt. P4 og H1 bíða lifandi staðfestingar og sérstaks uppsetningarsamþykkis. Birtingarskrá og verkefnastaða á sérgrein codex/pages-53-stada til að halda main á samþykktri útgáfu.
