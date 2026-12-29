@@ -62,7 +62,7 @@ function streetKey(value){
  return registryKey(value).replace(/^c\s*\/\s*/, 'calle ').replace(/^avda\.\s*/, 'avenida ').replace(/,\s*(?=\d{1,4}[a-z]?(?:,|$))/g,' ');
 }
 function registryIndex(){
- if(!tenerifeIndex)tenerifeIndex=fetch('./nearby-tenerife.json?v=1',{signal:AbortSignal.timeout(8000)}).then(async response=>{
+ if(!tenerifeIndex)tenerifeIndex=fetch('./nearby-tenerife.json?v=3',{signal:AbortSignal.timeout(8000)}).then(async response=>{
   if(!response.ok)throw Error('registry');
   const {sources,rows}=await response.json(),names=new Map();
   if(!Array.isArray(rows)||!Array.isArray(sources)||sources.length!==3||
@@ -106,6 +106,11 @@ function registryRows(index,category,p){
 function registryId([source,name,x,y]){
  return 'tenerife:'+JSON.stringify([source,registryKey(name),x,y]);
 }
+// Old snapshots predate the explicit area flag and may contain referenceOnly:false.
+function isMarketArea(p){
+ return p.kind==='market'&&(p.marketArea===true||p.referenceOnly===true||
+  p.marketClass==='Markaðssvæði'||p.marketNote?.facts?.startsWith?.('Markaðssvæði · '));
+}
 function registryCandidates(index,key,center,options){
  const places=new Map();
  for(const row of index.points){
@@ -119,6 +124,7 @@ function registryCandidates(index,key,center,options){
   const id=registryId(row);
   if(places.has(id))continue;
   places.set(id,{id,name,latitude,longitude,country:'ES',provider:'tenerife',
+   ...(key==='events'?{marketArea:row[6]==='area',marketClass:facts.split(' · ')[0],marketNote:{facts,date:index.sources[source].date,credit:'Cabildo de Tenerife · CC BY'}}:{}),
    kind:key==='events'?'market':key, distance_m:Math.round(distance),
    source:'https://datos.tenerife.es/es/datos/conjuntos-de-datos/'+index.sources[source].slug});
  }
@@ -141,6 +147,7 @@ function registryNote(parent,category,p){
   const link=node('a','Cabildo de Tenerife ↗','btn small');
   link.href=p.source;link.rel='noopener noreferrer';link.target='_blank';
   slot.append(link);
+  if(p.marketNote?.facts)slot.append(node('p',[p.marketNote.credit,p.marketNote.date,p.marketNote.facts].join(' · '),'notice'));
  }
  parent.append(slot);
  registryIndex().then(index=>{
@@ -319,7 +326,8 @@ const marketPages=[
 ];
 // Only accept a definition of the verified subject, never a keyword in its name.
 function marketType(p,page,source){
- if(p.provider==='tenerife')return 'Bændamarkaður';
+ if(p.provider==='paris_markets'&&p.marketClass)return p.marketClass;
+ if(p.provider==='tenerife')return p.marketClass||'Bændamarkaður';
  if(page)return page.type;
  const classes={flea:'Flóamarkaður',farmers:'Bændamarkaður',food:'Matvælamarkaður',fish:'Fiskmarkaður',christmas:'Jólamarkaður'};
  if(p.provider==='geoapify_markets'&&Object.hasOwn(classes,p.marketClass))return classes[p.marketClass];
@@ -383,8 +391,13 @@ function marketSummary(p){
  const page=marketPages.find(m=>m.name===p.name&&(m.osm?
   p.provider==='geoapify_markets'&&p.source==='https://www.openstreetmap.org/'+m.osm&&p.country===m.country&&
   Math.abs(m.lat-p.latitude)<0.0004&&Math.abs(m.lon-p.longitude)<0.0004:
-  m.lat===p.latitude&&m.lon===p.longitude));
+  m.lat===p.latitude&&m.lon===p.longitude||
+  (p.provider==='paris_markets'&&p.country==='FR'&&Math.abs(m.lat-p.latitude)<1e-6&&Math.abs(m.lon-p.longitude)<1e-6)));
 
+ if(p.provider==='paris_markets'){
+  const regular=p.schedule||'';
+  return {page,regular,summary:[regular,p.address].filter(Boolean).join(' · ')};
+ }
  const useHours=page?.hours&&((page.days&&page.days===p.marketDays?.join())||
   (page.season&&page.season===p.range?.join()));
  const weekdays=[...new Set(p.marketDays||[])].map(d=>marketWeekdays[d-1]);
@@ -423,11 +436,15 @@ function marketSections(details,more,actions,p,culture){
  const note=p.provider==='geoapify_markets'&&p.marketNote;
  const original=note&&['is','en'].includes(note.lang)&&typeof note.text==='string'&&note.text.length<=245
   ?(note.lang==='en'?'Á ensku · ':'')+'OpenStreetMap · '+note.text:'';
- const goods=offeringText(p);
+ const goods=p.provider==='paris_markets'?'Parísarborg flokkar markaðinn sem '+({
+  'Matvörumarkaður':'matvörumarkað','Lífrænn matvörumarkaður':'markað með lífrænar matvörur',
+  'Blómamarkaður':'blómamarkað','Flóamarkaður':'flóamarkað','Listamarkaður':'listamarkað',
+  'Frímerkjamarkaður':'frímerkjamarkað'
+ }[p.marketClass]||'útimarkað')+'.':offeringText(p);
  const description=node('p',page?.text||goods||(original?'':'Staðfest lýsing fannst ekki.'),'nearby-market-description');
  const status=node('p','Staðfest upplýsingasíða fannst ekki.','notice');
  record.setAttribute('aria-live','polite');
- details.append(description);
+ if(p.provider!=='tenerife')details.append(description);
  if(!page&&original)details.append(node('p',original,'nearby-market-note'));
  details.append(record);
  actions.prepend(status);
@@ -439,6 +456,7 @@ function marketSections(details,more,actions,p,culture){
   status.replaceWith(link);
  }
  if(page?.url)showPage(page.url,page.lang||(page.url.includes('/en/')?'en':'fr'));
+ else if(p.provider==='paris_markets')showPage(p.source,'fr');
  else if(!page)actions.eventBackground=entity=>culture?.eventBackground?.(entity,details,{more,name:p.name,country:p.country,latitude:p.latitude,longitude:p.longitude,sourceInfo,showPage,description,hasGoods:!!goods||!!(original&&note.lang==='is'),
   classify:source=>actions.marketType(marketType(p,page,source))});
  let requested=false;
@@ -517,6 +535,10 @@ function eventSources(panel,saved=false){
   const provider=p.provider;
   if(brusselsMarket(p)){
    licensed('brussels',cameraLink('Brussels Open Data · Ville de Bruxelles/Stad Brussel',brusselsData),ccBy);
+  }else if(provider==='paris_markets'){
+   line(notice,'paris-markets',cameraLink('Ville de Paris · Marchés découverts','https://opendata.paris.fr/explore/dataset/marches-decouverts/'),
+    ' · ',cameraLink('ODbL','https://opendatacommons.org/licenses/odbl/1-0/'),' · ',
+    cameraLink('Þýddur útdráttur',new URL('./nearby-paris.json',location.href).href));
   }else if(provider==='paris_events'){
    line(notice,'paris','Gögn frá ',cameraLink('Paris Data',parisData),' · ',cameraLink('ODbL','https://opendatacommons.org/licenses/odbl/1-0/'));
   }else if(provider==='helsinki_events'){
@@ -572,6 +594,7 @@ function reviewedLinks(p,events=false){
  return publicLinks;
 }
 function directions(p,travelMode,center){
+ if(p.referenceOnly||isMarketArea(p))return null;
  const url=new URL('https://www.google.com/maps/dir/');
  url.searchParams.set('api','1');url.searchParams.set('destination',p.latitude+','+p.longitude);
  if(center)url.searchParams.set('origin',center[1]+','+center[0]);
@@ -586,7 +609,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);
  const summary=node('p','', 'nearby-summary');summary.hidden=true;host.append(summary);
- const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,registryNote,reviewedLinks,eventSources,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
+ const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,isMarketArea,registryNote,reviewedLinks,eventSources,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
  function addStar(parent,key,id,data){
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});
@@ -1025,6 +1048,8 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  function addResult(p,center,usesReviewed){
     const {card,details,overview,copy,body}=resultShell(p.name);card.dataset.nearbyResult=p.id;
     const publicKind=usesReviewed?(listingDetails[p.detailKind]||reviewedKinds[p.kind]):null;
+    const area=isMarketArea(p);
+    if(area)p.marketArea=true;
     const trailReference=usesReviewed&&['wiki_trails','swiss_trails','brest_trails'].includes(p.provider);
     const km=Number.isFinite(p.distance_m)?(p.distance_m<1000?p.distance_m+' m':(p.distance_m/1000).toLocaleString('is-IS',{maximumFractionDigits:1})+' km'):'';const meta=[km?km+' frá leitarmiðju':'',category==='events'&&p.kind==='market'?'':publicKind||kind(p),p.view].filter(Boolean).join(' · ');if(meta||p.kind==='market')copy.append(node('span',meta,'notice'));
     const source=safe(p.source)||safe(p.website);
@@ -1033,7 +1058,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
      JSON.stringify([source,p.name,days]):p.id;
     const schedule=p.kind==='market'&&p.provider!=='geoapify_markets'?marketSummary(p).summary:'';
     addStar(card,category,eventKey,{name:p.name,description:[p.kind==='market'?'':p.address,days?.join(p.dates?', ':' – '),schedule,category==='events'&&p.stale?'Eldri skráning.':''].filter(Boolean).join(' · '),
-     latitude:p.latitude,longitude:p.longitude,source,...(p.kind==='market'?{marketStop:eventStop,marketHours:p.marketHours,stale:p.stale,range:p.range,marketDays:p.marketDays,address:p.address}:{}),marketClass:p.marketClass,marketNote:p.marketNote,offerings:p.offerings?.length?p.offerings:undefined,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:trailReference});
+     latitude:p.latitude,longitude:p.longitude,source,...(p.kind==='market'?{marketStop:eventStop,marketHours:p.marketHours,stale:p.stale,range:p.range,marketDays:p.marketDays,address:p.address}:{}),marketClass:p.marketClass,marketNote:p.marketNote,offerings:p.offerings?.length?p.offerings:undefined,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:area||trailReference||!!p.referenceOnly});
     if(p.address&&category!=='events')body.append(node('p',p.address,'notice'));
     if(publicKind){
      const day=value=>value.split('-').reverse().join('.');
@@ -1045,8 +1070,9 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
      if(trailReference)body.append(node('p','Kortapunktur er tilvísun. Sjá nánar í heimildinni.','notice'));
     }
     const labels=(Array.isArray(p.cuisines)?p.cuisines:[]).map(c=>cuisineOptions.find(x=>x[0]===c)?.[1]).filter(Boolean);if(labels.length)body.append(node('p',labels.join(' · '),'notice'));
-    const actions=node('div',null,'nearby-actions');const map=node('button','Sýna á korti','btn small');map.type='button';map.onclick=()=>showPoints([p],true);actions.append(map);
-    if(!trailReference){const nav=node('a','Leiðsögn í Google Maps ↗','btn small');nav.href=directions(p,mode.value,center);nav.target='_blank';nav.rel='noopener noreferrer';actions.append(nav)}
+    const actions=node('div',null,'nearby-actions');const map=node('button',area?'Sýna markaðssvæði á korti':'Sýna á korti','btn small');map.type='button';map.onclick=()=>showPoints([p],true);actions.append(map);
+    const destination=!trailReference&&directions(p,mode.value,center);
+    if(destination){const nav=node('a','Leiðsögn í Google Maps ↗','btn small');nav.href=destination;nav.target='_blank';nav.rel='noopener noreferrer';actions.append(nav)}
     if(category==='webcams')card.classList.add('nearby-webcam-card');
     appendActions(p,details,actions,publicKind,category==='events');body.append(actions);
     if(category==='events'){

@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 // Synthetic access/cache layer. Only public municipality URLs may leave the process in live mode.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -18,6 +19,7 @@ const handler=createHandler({env:k=>env[k],now:()=>body.start ? Date.parse(body.
     return Response.json({});
   }
   assert.ok(['opendata.brussels.be','opendata.paris.fr','api.hel.fi','data.toulouse-metropole.fr','geo.brest-metropole.fr','api3.geo.admin.ch'].includes(url.hostname));
+  if(mode==='replay')return Response.json(JSON.parse(readFileSync(process.argv[4])));
   if(body.category==='outdoors'){
     if(mode==='live'){
       // Public data only. Preserve upstream HTTP errors separately from connection failures.

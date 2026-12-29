@@ -1,5 +1,5 @@
 /* Shared trip collection. Search remains usable when the collection cannot be read. */
-window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, registryNote, reviewedLinks, eventSources, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
+window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, isMarketArea, registryNote, reviewedLinks, eventSources, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
  const outer=node('button','','btn'), inner=node('button','','btn small');
  outer.type=inner.type='button';
  button.after(outer);host.querySelector('.nearby-toolbar').after(inner);
@@ -100,9 +100,10 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
    if(events)eventCredits?.add(p);
    if(!camera)for(const [label,href] of reviewedLinks(p,!!events))link(label,href);
    if(point(p)&&!(camera&&p.cameraAreaId)){
-    if(p.referenceOnly)actions.append(node('p','Punkturinn er hvorki staðfestur upphafsstaður né leiðarlína.','notice'));
-    const map=node('button',p.referenceOnly?'Sýna tilvísunarpunkt á korti':'Sýna á korti','btn small');map.onclick=()=>{dialog.close();showPoints([{...p,id:r.item_key}],true);(document.getElementById('map')||button).scrollIntoView({block:'center'})};actions.append(map);
-    if(!p.referenceOnly)link('Leiðsögn í Google Maps ↗',navigation(p));
+    const area=isMarketArea?.(p);
+    if(p.referenceOnly&&!area)actions.append(node('p','Punkturinn er hvorki staðfestur upphafsstaður né leiðarlína.','notice'));
+    const map=node('button',area?'Sýna markaðssvæði á korti':p.referenceOnly?'Sýna tilvísunarpunkt á korti':'Sýna á korti','btn small');map.onclick=()=>{dialog.close();showPoints([{...p,marketArea:area,id:r.item_key}],true);(document.getElementById('map')||button).scrollIntoView({block:'center'})};actions.append(map);
+    if(!area&&!p.referenceOnly)link('Leiðsögn í Google Maps ↗',navigation(p));
    }
    if(events){
     summary.className='nearby-result-overview';

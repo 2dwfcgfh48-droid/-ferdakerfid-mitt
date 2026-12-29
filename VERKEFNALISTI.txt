@@ -1,3 +1,18 @@
+## HUG-VEITUR-EVROPA-03 · framhald PR #51 og #52 · b9fe0d2
+
+- T2 Staðfesta nýrri viðveru og opnun hjá opnum útgefanda. CKAN package_search?q=mercado gaf ekkert, package_list sýndi m.a. heildsöluverð sem staðfestir ekki vörur einstakra markaða.
+- T3 Aðgreina núverandi tilbúna rétti frá eldri söluflokkum áður en heil markaðssvæði birtast í matarleit.
+- T4 Staðfesta dagvöruþjónustu á svæðum áður en þau teljast verslanir. Einstök skráð fyrirtæki áfram samkvæmt T1.
+- P1 Endurnýja fyrir 23.03.2027 og endurmeta ósamræmi Télégraphe.
+- P2 Matvælamarkaður staðfestir ekki máltíð eða matargerð. Vantar þjónustugögn.
+- P3 Vantar staðfestingu á dagvöruþjónustu fyrir hagnýta síu.
+- P4 Prófa endurteknar lotur með lifandi dagasíum. date_start afmarkar áfram upphaf leitar, eldri raðir geta vantað. H1 Staðfesta lifandi Helsingfors-svar í sama flæði. Báðir gáfu network_error í --sample.
+- IT1a Róm og Napólí. dati.cultura.gov.it, /sparql og cultura.gov.it/luoghi gáfu 503. [dati.gov.it](https://www.dati.gov.it/opendata/api/3/action/package_search?q=luoghi%20della%20cultura) staðfestir CC BY 4.0 og dataset-luoghiLazio.json og dataset-luoghiCampania.json undir https://dati.beniculturali.it/dataset/ en bæði niðurhöl runnu út hjá millilið. Staðfesta safnahnit og auðkenni.
+- IT1b Staðfesta aðskilda dagskrá. IT1c Leita að afmörkuðum veitingarekstri. IT1d Staðfesta aðgengi útisvæða. IT1e Greina þjónustustaði. Engir efnisreitir staðfestir í þessum fjórum flokkum.
+- B1 Barcelona CKAN agenda-diaria CC BY 4.0, JSON da9e71de-0f8e-417d-928a-56380bfd0231 HTTP 403. B2 mercats-fires-carrer CC BY 4.0, bæði JSON og CSV 403. B3 Vantar matvælaflokkun. B4 Vantar þjónustutegund og rekstrardaga.
+- O1 tourism.api.opendatahub.com/v1/ODHActivityPoi?pagesize=1 svaraði með CC0 dss færslu án GpsInfo, nafns eða tungumáls. Vantar hnitsett safnaúrtak. O2 Staðfesta dagsetta dagskrá. O3 Staðfesta veitingaflokka. O4 Staðfesta leiðarform. O5 Staðfesta þjónustukóða. Athuga LicenseInfo fyrir hverja færslu.
+- WT1 hiking.waymarkedtrails.org/api/v1/list/by_area?bbox=-16.6,28.3,-16.5,28.4 skilaði tómum results. Vantar leið og leyfismat. W1 en.wikivoyage.org/wiki/Tenerife svaraði en jákvæð örugg markaðstenging óstaðfest. Fyrri síur gilda áfram.
+
 ### Myndheimildir viðburða og markaða · 44548dc · UI-HEIMILDIR-I-01
 
 Í leit og safni opnar 22 px ⓘ í myndhorni með 44 × 44 CSS-pixla snertifleti sama upplýsingaglugga og aðrar staðbundnar heimildir. Höfundur, titill með slóð á mynd, leyfistengill og viðbótarupplýsingar eru saman. Engin endurtekning í sameiginlegum heimildum eða undir „Staður og tenglar“. Sérkröfur um staðsetningu og óþekkt fyrirmæli halda sýnilegri merkingu. Viðvörun um að mynd staðfesti ekki viðburð helst sýnileg.
@@ -3328,3 +3343,7 @@ Markaðir á Tenerife og í Róm · ce419ca
 [ ] T1b · Engin örugg samsvörun við fyrra úrtak. Markaðslýsingar vantar.
 [ ] T1b · Vöruframboð markaða vantar. Verslunarflokkur staðfestir ekki vörur markaðar.
 [ ] T1b · Opnunartíma markaða vantar. Þrjár skráningar staðfesta enga dagskrá. Íþróttadagskrá áfram ólokin.
+
+### PR #53 · 75a68a3
+[x] T2 · Reiknaðir miðpunktar aðeins á korti, greinilega merktir sem svæði í leit og safni. Leiðsögn varðveitt að venjulegum markaðspunkti. Prófsönnun í CODEX-STADA.md.
+[ ] Pages bíður birtingarsamþykkis. P4/H1 í Edge bíða sérstakrar raunstaðfestingar. Fyrri eftirstöðvar og staðfestingar halda gildi, þar á meðal óloknar markaðslýsingar, núverandi vöruframboð og opnunartímar Tenerife.

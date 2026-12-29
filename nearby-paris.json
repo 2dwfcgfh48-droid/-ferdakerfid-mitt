@@ -1,0 +1,1455 @@
+{
+  "version": 1,
+  "reviewedOn": "2026-12-23",
+  "author": "Direction de l'Attractivité et de l'Emploi - Ville de Paris",
+  "modified": "2024-04-17T14:42:04+00:00",
+  "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "items": [
+    {
+      "id": "paris-market-1",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Les Halles",
+      "longitude": 2.345735586400424,
+      "latitude": 48.86368604629697,
+      "marketDays": [
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "rue Montmartre sur la chaussée entre les rue de Turbigo et du Jour",
+      "schedule": "fim 10:00–20:00, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=1",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-10",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Aguesseau",
+      "longitude": 2.3239827321660442,
+      "latitude": 48.87025004072947,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "place de la Madeleine, sur le mail contigu à la chaussée gauche longeant l'Eglise",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=10",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-11",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Biologique Des Batignolles",
+      "longitude": 2.3232946651765247,
+      "latitude": 48.88268102556644,
+      "marketDays": [
+        6
+      ],
+      "marketClass": "Lífrænn matvörumarkaður",
+      "address": "terre-plein du boulevard des Batignolles, entre les n° 27 et 35, coté 8ème  et les n°34 et 48, coté 17ème",
+      "schedule": "lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=11",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-13",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Alibert",
+      "longitude": 2.368760820960848,
+      "latitude": 48.87197697289708,
+      "marketDays": [
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "rue Alibert coté impair entre les rues Claude Vellefaux et Bichat",
+      "schedule": "sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=13",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-14",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Bastille",
+      "longitude": 2.3700797013740202,
+      "latitude": 48.855255048945686,
+      "marketDays": [
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "terre-plein du boulevard Richard-Lenoir, entre les rues Amelot et Saint-Sabin",
+      "schedule": "fim 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=14",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-16",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Charonne",
+      "longitude": 2.394470309614572,
+      "latitude": 48.856035907753544,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "terre-plein du boulevard de Charonne entre le n° 131 du bd  et la rue Alexandre-Dumas",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=16",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-17",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Menilmontant",
+      "longitude": 2.3842380838710553,
+      "latitude": 48.86568538020412,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "terre-plein boulevard de Ménilmontant, entre les rues Panoyaux et des Cendriers",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=17",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-18",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Popincourt",
+      "longitude": 2.3703157820478076,
+      "latitude": 48.86489800617263,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "terre-plein boulevard Richard Lenoir entre les rues Oberkampf et J.P. Timbault",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=18",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-19",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Beauvau",
+      "longitude": 2.378049622346161,
+      "latitude": 48.848889119412085,
+      "marketDays": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "rue d'Aligre entre les rues Crozatier et de Charenton et sur la place d'Aligre",
+      "schedule": "þri 07:30–13:30, mið 07:30–13:30, fim 07:30–13:30, fös 07:30–13:30, lau 07:30–14:30, sun 07:30–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=19",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-2",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Saint-Honore",
+      "longitude": 2.33213949388421,
+      "latitude": 48.86689204453225,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "place du Marché Saint Honoré sur les trottoirs de la voie située coté pair",
+      "schedule": "mið 10:00–20:00, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=2",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-20",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Bercy",
+      "longitude": 2.3870680978966674,
+      "latitude": 48.835827296938604,
+      "marketDays": [
+        3,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "entre le n° 14 place Lachambeaudie et le n°11 rue Baron Leroy",
+      "schedule": "mið 10:00–20:00, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=20",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-21",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Cours De Vincennes",
+      "longitude": 2.4026828615415847,
+      "latitude": 48.84758800081864,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "terre-plein du cours de Vincennes, coté pair, entre le boulevard de Picpus et la rue du Docteur Arnold-Netter",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=21",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-22",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Ledru Rollin",
+      "longitude": 2.3704187659243154,
+      "latitude": 48.84729072928233,
+      "marketDays": [
+        4,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "avenue Ledru-Rollin, coté pair, entre les rues de Lyon et de Bercy",
+      "schedule": "fim 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=22",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-23",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Porte Doree",
+      "longitude": 2.4048589036060064,
+      "latitude": 48.836028912385416,
+      "marketDays": [
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "avenue Daumesnil coté impair entre le boulevard Poniatowski et l'avenue du Général Bizot",
+      "schedule": "fim 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=23",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-24",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Saint-Eloi",
+      "longitude": 2.3879441132333006,
+      "latitude": 48.845891900219826,
+      "marketDays": [
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "36-38, rue de Reuilly",
+      "schedule": "fim 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=24",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-25",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Alesia",
+      "longitude": 2.3419973165227037,
+      "latitude": 48.82727053690292,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "rue de la Glacière, coté pair de la rue Boutin à la rue d'Alésia, rue de la Santé, coté impair  du n° 137 à la rue d'Alésia",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=25",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-26",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Auguste Blanqui",
+      "longitude": 2.351269775395884,
+      "latitude": 48.82984533052253,
+      "marketDays": [
+        2,
+        5,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "boulevard Auguste-Blanqui, coté impair, entre la place d'Italie et la rue Barrault",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=26",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-27",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Bobillot",
+      "longitude": 2.347748300526924,
+      "latitude": 48.82310459788274,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "rue Bobillot, coté impair, entre la place de Rungis et la rue de la Colonie",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=27",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-28",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Jeanne D'Arc",
+      "longitude": 2.368254682045077,
+      "latitude": 48.82988476149131,
+      "marketDays": [
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "sur les deux plateaux de la place Jeanne D'Arc",
+      "schedule": "fim 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=28",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-29",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Maison Blanche",
+      "longitude": 2.358300984797053,
+      "latitude": 48.82232580433071,
+      "marketDays": [
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "avenue d'Italie, coté pair,sur une seule ligne entre les rues du Docteur Laurent et la Porte d'Italie",
+      "schedule": "fim 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=29",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-3",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Bourse",
+      "longitude": 2.340484702472707,
+      "latitude": 48.86910790323351,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "place de la Bourse, en vis à vis des 27 et 29 rue Vivienne",
+      "schedule": "þri 10:00–20:00, fös 10:00–20:00 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=3",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-30",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Paris Rive Gauche",
+      "longitude": 2.378172482406457,
+      "latitude": 48.83164499356743,
+      "marketDays": [
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "Rue Jean Anouilh",
+      "schedule": "fös 10:00–20:00 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=30",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-31",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Salpetriere",
+      "longitude": 2.361076462830204,
+      "latitude": 48.83929513872027,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "boulevard de l'Hôpital, du 44 au 48",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=31",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-32",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Vincent Auriol",
+      "longitude": 2.365360334239658,
+      "latitude": 48.83404287382418,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "terre-plein du boulevard Vincent-Auriol, entre le n° 64 et la rue Jeanne d'Arc",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=32",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-33",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Biologique Brancusi",
+      "longitude": 2.321004050922557,
+      "latitude": 48.837035364830804,
+      "marketDays": [
+        6
+      ],
+      "marketClass": "Lífrænn matvörumarkaður",
+      "address": "place Constantin Brancousi",
+      "schedule": "lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=33",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-34",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Brune",
+      "longitude": 2.3101482680527554,
+      "latitude": 48.82678044728073,
+      "marketDays": [
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "boulevard Brune, coté impair, entre le n° 75 et l'impasse Vandal",
+      "schedule": "fim 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=34",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-35",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Edgar Quinet",
+      "longitude": 2.32475193012508,
+      "latitude": 48.841232460077926,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "terre-plein du boulevard Edgar-Quinet entre le n° 36 et la rue du Départ",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=35",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-36",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché De La Création Edgar Quinet",
+      "longitude": 2.324910559219488,
+      "latitude": 48.84117707756641,
+      "marketDays": [
+        7
+      ],
+      "marketClass": "Listamarkaður",
+      "address": "terre-plein du boulevard Edgar-Quinet entre les n° 38 et 72",
+      "schedule": "sun 10:00–19:00 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=36",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-37",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Mouton Duvernet",
+      "longitude": 2.3270071983836784,
+      "latitude": 48.83179415413625,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "place Jacques Demy",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=37",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-38",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Aux Puces Porte De Vanves",
+      "longitude": 2.3087257598942683,
+      "latitude": 48.825304757940835,
+      "marketDays": [
+        6,
+        7
+      ],
+      "marketClass": "Flóamarkaður",
+      "address": "Avenue Marc Sangnier  et avenue Georges Lafenestre",
+      "schedule": "lau 07:00–14:00, sun 07:30–18:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=38",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-39",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Villemain",
+      "longitude": 2.317076032026818,
+      "latitude": 48.831296189544595,
+      "marketDays": [
+        3,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "avenue Villemain sur le terre-plein, entre cette avenue et la rue d'Alésia",
+      "schedule": "mið 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=39",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-4",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Baudoyer",
+      "longitude": 2.355367267786994,
+      "latitude": 48.85620613113379,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "place Baudoyer",
+      "schedule": "mið 10:00–20:00, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=4",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-40",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Cervantes",
+      "longitude": 2.310480569914218,
+      "latitude": 48.83709634748361,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "60 rue Bargue - entre la rue Bargue et la rue de la Procession",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=40",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-41",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Convention",
+      "longitude": 2.299758830217502,
+      "latitude": 48.83626487954521,
+      "marketDays": [
+        2,
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "sur les trottoirs, pair et impair, de la rue de la Convention, entre les rues Alain Chartier et de l'Abbé Groult",
+      "schedule": "þri 07:00–13:30, fim 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=41",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-42",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Grenelle",
+      "longitude": 2.2950613001431748,
+      "latitude": 48.84996689146099,
+      "marketDays": [
+        3,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "terre-plein du boulevard de Grenelle, entre la rue de Lourmel et la rue du Commerce",
+      "schedule": "mið 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=42",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-43",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Lecourbe",
+      "longitude": 2.2826365759195135,
+      "latitude": 48.83663592783859,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "rue Lecourbe, coté pair, entre les rues Vasco-de-Gama et Leblanc",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=43",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-44",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Lefebvre",
+      "longitude": 2.2941775452260074,
+      "latitude": 48.83046459158295,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "boulevard Lefebvre, coté impair, entre les rues Olivier-de-Serres et de Dantzig",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=44",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-45",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Saint-Charles",
+      "longitude": 2.282690359060358,
+      "latitude": 48.84336945614468,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "sur les trottoirs, pair et impair, de la rue Saint-Charles, entre la rue de Javel et le rond-point Saint-Charles",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=45",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-46",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Maillot-Malakoff",
+      "longitude": 2.283744269329973,
+      "latitude": 48.87638278751978,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "avenue de Malakoff, côté pair, entre le n°154 et le n°162",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=46",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-47",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Auteuil",
+      "longitude": 2.2647369230346155,
+      "latitude": 48.84806693299894,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "place Jean Lorrain",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=47",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-48",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Gros La Fontaine",
+      "longitude": 2.274892082375016,
+      "latitude": 48.85196413783998,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "du n° 31 rue Gros au n° 1 rue la Fontaine",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=48",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-49",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Point Du Jour",
+      "longitude": 2.2604913281456085,
+      "latitude": 48.838751803475056,
+      "marketDays": [
+        2,
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "avenue de Versailles, coté impair, entre les rues Le Marois et Gudin",
+      "schedule": "þri 07:00–13:30, fim 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=49",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-5",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Monge",
+      "longitude": 2.351795104163506,
+      "latitude": 48.84295705744872,
+      "marketDays": [
+        3,
+        5,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "place Monge",
+      "schedule": "mið 07:00–13:30, fös 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=5",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-50",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Porte Molitor",
+      "longitude": 2.2568881490381987,
+      "latitude": 48.84556826754434,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "sur le trottoir bordant la place de la Porte Molitor côté centre sportif en partant de l'avenue du général Sarrail avec retour sur le boulevard Murat",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=50",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-51",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché President Wilson",
+      "longitude": 2.296775803414961,
+      "latitude": 48.864915430815934,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "terre-plein de l'avenue du Président Wilson, entre la rue Debrousse et la place d'Iéna",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=51",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-52",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Berthier",
+      "longitude": 2.29821605210707,
+      "latitude": 48.88948465838647,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "boulevard de Reims le long du square A. Ulmann et du terrain de jeux de boules",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=52",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-53",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Navier",
+      "longitude": 2.3239301377957666,
+      "latitude": 48.896005837591844,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "sur la place délimitée  par les rues Navier, Lantiez et des Epinettes",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=53",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-54",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Barbes",
+      "longitude": 2.35331147629934,
+      "latitude": 48.88400683602868,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "terre-plein du boulevard de la Chapelle entre les rues de Maubeuge et Guy Patin",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=54",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-55",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Aux Puces De Clignancourt Django Reinhardt",
+      "longitude": 2.342339186498213,
+      "latitude": 48.90040538372717,
+      "marketDays": [
+        1,
+        6,
+        7
+      ],
+      "marketClass": "Flóamarkaður",
+      "address": "place Django Reinhardt - Plateau de l'avenue de la Porte de Clignancourt entre la rue Binet et la Bretelle de sortie du Périphérique et rue Jean Henri Fabre",
+      "schedule": "mán 08:00–19:30, lau 07:00–19:30, sun 07:00–19:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=55",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-56",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Ney",
+      "longitude": 2.336885999896785,
+      "latitude": 48.89846779747605,
+      "marketDays": [
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "Avenue de la Porte de Montmartre, côtés pair et impair entre les n° 2 et 14 et les n° 1 et 11",
+      "schedule": "fim 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=56",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-57",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Ordener",
+      "longitude": 2.335711946312923,
+      "latitude": 48.89378735008327,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "sur le trottoir pair  de la rue Ordener, entre les rues Montcalm et Championnet",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=57",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-58",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Ornano",
+      "longitude": 2.3480532748121163,
+      "latitude": 48.89354575788936,
+      "marketDays": [
+        2,
+        5,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "sur les trottoirs, pair et impair, du boulevard Ornano, entre les rues du Mont-Cenis et Boisnot",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=58",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-59",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Crimee Curial",
+      "longitude": 2.373083074535224,
+      "latitude": 48.894394029416844,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "rue de Crimée, coté pair, entre les n° 236 et 246",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=59",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-6",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Port-Royal",
+      "longitude": 2.34097325219649,
+      "latitude": 48.83874199609915,
+      "marketDays": [
+        2,
+        4,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "boulevard de Port Royal, le long du Val de Grâce",
+      "schedule": "þri 07:00–13:30, fim 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=6",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-61",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Place Des Fetes",
+      "longitude": 2.394488248753801,
+      "latitude": 48.87639096712199,
+      "marketDays": [
+        2,
+        5,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "sur les trottoirs de la rue Augustin Thierry et la rue Henri Rivière",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=61",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-62",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Porte Brunet",
+      "longitude": 2.3958762843652956,
+      "latitude": 48.88340511752622,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "sur les trottoirs, pair et impair, de l'avenue de la Porte Brunet, entre les boulevards Sérurier et d'Algérie",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=62",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-63",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Belgrand",
+      "longitude": 2.4020082766789725,
+      "latitude": 48.86527476573172,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "rue Belgrand, coté impair entre la rue de la Chine et la place Edith-Piaf, sur les trottoirs, pair et impair, de la rue de la Chine et place Edith Piaf",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=63",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-64",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Davout",
+      "longitude": 2.4106193157149365,
+      "latitude": 48.854906932891275,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "bd Davout entre l'av de la Porte de Montreuil et la rue Mendelsshon et rue Mendelsshon entre le n°2 et le n°6",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=64",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-65",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Mortier",
+      "longitude": 2.409155771723277,
+      "latitude": 48.86891751426607,
+      "marketDays": [
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "boulevard Mortier, coté pair, entre le n° 60 et le 82",
+      "schedule": "fim 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=65",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-66",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Aux Puces Porte De Montreuil",
+      "longitude": 2.4147243005942998,
+      "latitude": 48.855926200172256,
+      "marketDays": [
+        1,
+        6,
+        7
+      ],
+      "marketClass": "Flóamarkaður",
+      "address": "Sur le Plateau avenue du Professeur André Lemierre entre la place de la Porte de Montreuil et Bagnolet",
+      "schedule": "mán 08:00–18:30, lau 08:00–18:30, sun 08:00–18:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=66",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-67",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Pyrenees",
+      "longitude": 2.3931055030057915,
+      "latitude": 48.871090330266426,
+      "marketDays": [
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "sur les trottoirs, pair et impair, de la rue des Pyrénées, entre les rues de l'Ermitage et de Ménilmontant",
+      "schedule": "fim 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=67",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-68",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Reunion",
+      "longitude": 2.400773774724668,
+      "latitude": 48.85565632970486,
+      "marketDays": [
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "place de la Réunion, et sur la place formée par l'intersection des rues A. Dumas et de Terre neuve",
+      "schedule": "fim 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=68",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-7",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Raspail",
+      "longitude": 2.3275419428881516,
+      "latitude": 48.84905405462154,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "terre-plein du boulevard entre les rues de Rennes et du Cherche Midi",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=7",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-70",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Belleville",
+      "longitude": 2.379954680448841,
+      "latitude": 48.86949182827366,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "terre-pleins du boulevard de Belleville",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=70",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-71",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Daumesnil",
+      "longitude": 2.392416818445938,
+      "latitude": 48.83927122553278,
+      "marketDays": [
+        2,
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "sur les trottoirs pair et impair du boulevard de Reuilly, entre la rue de Charenton et la place Félix-Eboué",
+      "schedule": "þri 07:00–13:30, fös 07:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=71",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-73",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Aux Fleurs Reine Élizabeth II",
+      "longitude": 2.3476582634978183,
+      "latitude": 48.855479362453735,
+      "marketDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "marketClass": "Blómamarkaður",
+      "address": "Place Louis Lépine et Quai de la Corse",
+      "schedule": "mán 08:00–19:30, þri 08:00–19:30, mið 08:00–19:30, fim 08:00–19:30, fös 08:00–19:30, lau 08:00–19:30, sun 08:00–19:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=73",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-74",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Jean Jaures",
+      "longitude": 2.3899562785906046,
+      "latitude": 48.88808338488646,
+      "marketDays": [
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "avenue Jean-Jaurès, sur le terre_plein, coté impair, entre la rue Adoilphe Mille et le n° 195",
+      "schedule": "fim 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=74",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-75",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Jourdan",
+      "longitude": 2.3279584012545964,
+      "latitude": 48.822528014462044,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "bd Jourdan coté impair entre les rues Henri Barboux et Monticelli",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=75",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-76",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Aux Fleurs Madeleine",
+      "longitude": 2.325170427937149,
+      "latitude": 48.87024757239494,
+      "marketDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "marketClass": "Blómamarkaður",
+      "address": "Place de la Madeleine sur le mail à droite de l'église au débouché du boulevard de la Madeleine",
+      "schedule": "mán 08:00–20:30, þri 08:00–20:30, mið 08:00–20:30, fim 08:00–20:30, fös 08:00–20:30, lau 08:00–20:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=76",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-77",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Maubert",
+      "longitude": 2.3485175717202202,
+      "latitude": 48.84988642369248,
+      "marketDays": [
+        2,
+        4,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "place Maubert",
+      "schedule": "þri 07:00–13:30, fim 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=77",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-78",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Aux Fleurs Ternes",
+      "longitude": 2.298167002574666,
+      "latitude": 48.878107531400865,
+      "marketDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "marketClass": "Blómamarkaður",
+      "address": "Place des Ternes",
+      "schedule": "mán 09:00–21:00, þri 09:00–21:00, mið 09:00–21:00, fim 09:00–21:00, fös 09:00–21:00, lau 09:00–21:00, sun 09:00–21:00 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=78",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-8",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Biologique Raspail",
+      "longitude": 2.3275419428881516,
+      "latitude": 48.84905405462154,
+      "marketDays": [
+        7
+      ],
+      "marketClass": "Lífrænn matvörumarkaður",
+      "address": "terre-plein du boulevard entre les rues de Rennes et du Cherche Midi",
+      "schedule": "sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=8",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-80",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Villette",
+      "longitude": 2.374312041404774,
+      "latitude": 48.87438781272081,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "terre-plein du boulevard  de la Villette, entre les n°s 27 et 41",
+      "schedule": "mið 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=80",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-81",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Saint Didier",
+      "longitude": 2.2838518635897493,
+      "latitude": 48.86730621526614,
+      "marketDays": [
+        2,
+        4,
+        5,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "Rue Mesnil",
+      "schedule": "þri 08:00–13:30, fim 08:00–13:30, fös 08:00–13:30, lau 08:00–13:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=81",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-82",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Aux Timbres",
+      "longitude": 2.3138139325901768,
+      "latitude": 48.86919050245046,
+      "marketDays": [
+        4,
+        6,
+        7
+      ],
+      "marketClass": "Frímerkjamarkaður",
+      "address": "Angle des avenues Marigny et Gabriel et contre allée de l'avenue Gabriel",
+      "schedule": "fim 09:00–19:00, lau 09:00–19:00, sun 09:00–19:00 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=82",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-84",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Biologique Place Du Père Chaillet",
+      "longitude": 2.379197882571309,
+      "latitude": 48.85705261560531,
+      "marketDays": [
+        3,
+        6
+      ],
+      "marketClass": "Lífrænn matvörumarkaður",
+      "address": "Place du Père Chaillet",
+      "schedule": "mið 10:00–20:00, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=84",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-85",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Joinville",
+      "longitude": 2.3801699001522567,
+      "latitude": 48.8895817851467,
+      "marketDays": [
+        4,
+        7
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "Place de Joinville et face au n°1 rue de joinville",
+      "schedule": "fim 07:00–13:30, sun 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=85",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-86",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Anvers",
+      "longitude": 2.344715444791916,
+      "latitude": 48.88199263751722,
+      "marketDays": [
+        5
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "Place d'Anvers côté square, du 2 à 10 et Av de trudaine du 15 au17",
+      "schedule": "fös 10:00–20:00 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=86",
+      "validUntil": "2027-03-23"
+    },
+    {
+      "id": "paris-market-9",
+      "provider": "paris_markets",
+      "kind": "market",
+      "country": "FR",
+      "name": "Marché Saxe-Breteuil",
+      "longitude": 2.3099428467304537,
+      "latitude": 48.848359309981504,
+      "marketDays": [
+        4,
+        6
+      ],
+      "marketClass": "Matvörumarkaður",
+      "address": "terre-plein de l'avenue de Saxe entre le n°17et la place de Breteuil",
+      "schedule": "fim 07:00–13:30, lau 07:00–14:30 · Skrá Parísarborgar unnin 2026-12-23. Athugið frávik fyrir heimsókn.",
+      "source": "https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=9",
+      "validUntil": "2027-03-23"
+    }
+  ]
+}
