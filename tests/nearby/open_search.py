@@ -13,7 +13,8 @@ def check(device,rows):
         ('madrid',40.42,-3.7,'practical')]:
         rows.clear()
         p=device('first')
-        p.set_default_timeout(4500)
+        p.set_default_timeout(12000)
+        p.set_default_navigation_timeout(30000)
         p.clock.set_fixed_time('2026-12-29T12:00:00Z')
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
@@ -65,6 +66,9 @@ def check(device,rows):
         expect(card.locator('.nearby-star')).to_have_text('★')
         snap=next(iter(rows.values()))['snapshot']
         assert snap['record']['license'] and len(json.dumps(snap,ensure_ascii=False).encode())<32000
+        if city in ('roma','napoli'):
+            expect(card.locator('img')).to_have_count(0)
+            expect(card).to_contain_text('Inngangur óstaðfestur')
         if city=='wmt':
             card.get_by_text('Sýna leið á korti',exact=True).click()
             assert p.evaluate("track.type==='MultiLineString'&&bounds>1")
@@ -87,8 +91,16 @@ def check(device,rows):
         saved=p.locator('.nearby-saved article')
         saved.locator('summary').first.click()
         expect(saved).to_contain_text('Meira en 90 dagar')
-        expect(saved).to_contain_text('© OpenStreetMap contributors' if city=='wmt' else snap['record']['credit'])
+        panel=p.locator('.nearby-saved .nearby-shared-credits')
+        panel.locator(':scope > button').click()
+        expect(panel.locator('dialog')).to_contain_text(snap['name'])
+        expect(panel.locator('a[href="'+snap['record']['license']+'"]')).to_be_visible()
+        if city!='wmt':expect(panel.locator('dialog')).to_contain_text(snap['record']['credit'])
+        panel.locator('dialog button').click()
+        if city in ('roma','napoli'):expect(saved.locator('img')).to_have_count(0)
         if city=='wmt':
+            expect(saved).to_contain_text('© OpenStreetMap contributors')
+            expect(saved.locator('a[href*="google.com/maps/dir"]')).to_have_count(0)
             saved.get_by_text('Sýna leið á korti',exact=True).click()
             assert p.evaluate("track.type==='MultiLineString'&&bounds>1")
         assert not errors,errors

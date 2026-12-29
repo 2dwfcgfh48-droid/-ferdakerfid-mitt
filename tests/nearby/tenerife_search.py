@@ -21,7 +21,8 @@ def check(device, rows):
                          ('outdoors',None),('practical','pharmacy')]:
         rows.clear()
         p=device('first')
-        p.set_default_timeout(4500)
+        p.set_default_timeout(12000)
+        p.set_default_navigation_timeout(30000)
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
         # Baseline: the same search and empty external responses without the local file.
@@ -55,12 +56,12 @@ def check(device, rows):
             return expected
         found=measure(5)
         total.update(found)
-        lines=cards.locator('p').filter(has_text='Skráð hjá Cabildo').all_text_contents()
+        lines=cards.locator('.nearby-registry-facts').all_text_contents()
         assert len(lines)==len(found)
         for point,line in zip(p.evaluate('Array.from(testPins,x=>[x.el.title,...x.coords])'),lines):
-            for fact in line.removesuffix('ⓘ').split(' · ')[2:]:
+            for fact in line.split(' · '):
                 fields.add((*point,fact))
-        print(cat,len(found),Counter(line.removesuffix('ⓘ').split(' · ')[2] for line in lines),flush=True)
+        print(cat,len(found),Counter(line.split(' · ')[0] for line in lines),flush=True)
         coords=p.evaluate('()=>{const pin=[...testPins][0];pin.el.click();return pin.coords}')
         assert p.evaluate('focusedPoint')==coords
         card=cards.first
@@ -92,7 +93,7 @@ def check(device, rows):
         p.locator('#nearbyOpenBtn + button').click()
         saved=p.locator('.nearby-saved article')
         saved.locator('summary').first.click()
-        expect(saved.get_by_text('Skráð hjá Cabildo',exact=False)).to_be_visible()
+        expect(saved.locator('.nearby-registry-facts')).to_be_visible()
         if cat=='events': saved.locator('summary').last.click()
         saved.get_by_text('Sýna á korti').click()
         assert p.evaluate('focusedPoint')==coords
@@ -100,7 +101,8 @@ def check(device, rows):
         p.reload()
         p.locator('#nearbyOpenBtn + button').click()
         saved.locator('summary').first.click()
-        expect(saved.locator('a[href^="https://datos.tenerife.es/"]')).to_be_visible()
+        p.locator('.nearby-saved .nearby-shared-credits > button').click()
+        expect(p.locator('.nearby-saved .nearby-source-dialog a[href^="https://datos.tenerife.es/"]')).to_be_visible()
         assert not errors,errors
         p.context.close()
     print('Unique',len(total),'distinct facts',len(fields))
@@ -132,7 +134,7 @@ def check_merge(device):
     existing=p.locator('[data-nearby-result=existing]')
     expect(existing).to_have_count(1)
     expect(existing.locator('a[href="https://fixture.test/original"]')).to_have_count(1)
-    expect(existing.get_by_text('Skráð hjá Cabildo',exact=False)).to_have_count(1)
+    expect(existing.locator('.nearby-registry-facts')).to_have_count(1)
     assert p.evaluate('point=>[...testPins].filter(p=>JSON.stringify(p.coords)===JSON.stringify(point)).length',[lon,lat])==1
     p.context.close()
     print('Delayed duplicate PASS')

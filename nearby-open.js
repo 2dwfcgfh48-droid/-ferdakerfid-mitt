@@ -168,14 +168,16 @@
     wrap.append(details);
    }
   }
+  if(r.provider==='mic')text('Hnit menningarstaðar. Inngangur óstaðfestur.');
   if(r.provider==='wmt'){
-   const osm=text('');
-   osm.append(link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'));
+   text('').append(link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'),
+    ' · ',link('Waymarked Trails · ODbL',r.source));
   }
-  const credit=text('');
-  credit.append(link(r.provider==='wmt'?'Waymarked Trails · ODbL':r.credit,r.source),' · '+(r.updated||r.date)+' ',info('Um skráningu · '+r.name,dialog=>{
-   dialog.append(node('p',r.id+' · '+(r.provider==='madrid'?'Skrá uppfærð ':'Sótt ')+r.date+'. Útdráttur og staðfærð flokkun.'));
-   if(r.provider==='mic')dialog.append(node('p','DBUnico.'+r.id.slice(4)+' · Hnit menningarstaðar, ekki staðfestur inngangur.'));
+  text((r.updated||r.provider==='madrid'?'Skrá uppfærð ':'Sótt ')+(r.updated||r.date));
+  wrap.append(info(r.text?'Gögn og texti':'Leiðargögn',dialog=>{
+   if(r.provider!=='wmt')dialog.append(link(r.credit,r.source));
+   const id=r.provider==='mic'?'DBUnico.'+r.id.slice(4):r.id;
+   dialog.append(node('p',id+' · Útdráttur og staðfærð flokkun.'));
    dialog.append(link('Leyfi ↗',r.license));
    if(r.provider==='wmt')dialog.append(' · ',link('Leiðargögn',new URL('./nearby-wmt.json',location.href).href));
   }));

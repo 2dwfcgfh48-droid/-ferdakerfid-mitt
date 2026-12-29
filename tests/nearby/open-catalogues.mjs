@@ -63,3 +63,17 @@ assert.ok((await run(madrid,'events','market','2027-06-13')).every(p=>!p.marketD
 assert.equal(calls.length,5);
 console.log('Madrid',markets.length,'product categories',food.reduce((sum,p)=>sum+p.record.products.length,0));
 console.log('PASS area, category, country, season, dates, deduplication, route geometry, caching');
+
+// Exercise the production navigation guard independently of the provider flag.
+const app=readFileSync(new URL('../../nearby-discovery.js',import.meta.url),'utf8');
+const guard=app.slice(app.indexOf('function isReference('),app.indexOf('function mount('));
+const directions=Function('isMarketArea',guard+';return directions;')(()=>false);
+for(const kind of ['walking_trail','bicycle_trail']){
+  const trail={kind,referenceOnly:false,longitude:12.48,latitude:41.9};
+  for(const provider of [undefined,'wmt','wiki_trails','swiss_trails','brest_trails']){
+    assert.equal(directions({...trail,provider},'walking'),null);
+  }
+  assert.equal(directions({...trail,record:{provider:'wmt'}},'walking'),null);
+  assert.ok(directions({...trail,record:{provider:'odh'}},'walking'));
+}
+console.log('PASS no directions to unconfirmed trailheads in legacy records');

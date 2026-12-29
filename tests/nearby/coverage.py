@@ -145,9 +145,9 @@ with sync_playwright() as pw:
                 photo=card.locator('img.nearby-place-photo').count()
                 if photo and not card.locator('.nearby-photo-credit').count():
                     panel=page.locator(view+' .nearby-photo-sources').filter(has_text=row['name'])
-                    panel.locator(':scope > summary').click()
+                    panel.locator(':scope > button').click()
                     assert panel.locator('li.nearby-photo-credit a').count()>=2
-                    panel.locator(':scope > summary').click()
+                    page.keyboard.press('Escape')
                 print('RESULT',row['name'],view,photo,card.inner_text().replace('\n',' ')[:220],flush=True)
                 if view=='#panel':card.locator('.nearby-star').click()
             if view=='#panel':page.locator('#open + button').click()

@@ -347,3 +347,16 @@ article.nearby-event-card.nearby-result:has(>.nearby-photo-frame){
 
 .nearby-destination-context.nearby-star-card{padding-inline-end:48px}
 .nearby-photo-sources .nearby-photo-credit{overflow-wrap:anywhere}
+
+/* One source control for the current result set, including the saved collection. */
+.nearby-shared-credits:not([hidden]){display:flex;justify-content:flex-end;width:100%}
+.nearby-source-dialog{box-sizing:border-box;width:min(34rem,94vw);max-height:82dvh;padding:0 1rem 1rem;background:var(--bg,#12232e);color:inherit;border:1px solid var(--line);border-radius:12px;overflow:auto;overflow-wrap:anywhere}
+.nearby-source-dialog::backdrop{background:#0009}
+.nearby-source-header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;position:sticky;top:0;background:var(--bg,#12232e);padding:.5rem 0;z-index:1}
+.nearby-source-header button{min-width:44px;min-height:44px}
+.nearby-source-dialog section{border-top:1px solid var(--line);padding:.5rem 0}
+.nearby-source-dialog section h4{margin:.3rem 0}
+.nearby-source-dialog section .btn{white-space:normal;margin:.25rem}
+.nearby-results article :is(.nearby-culture-source,.nearby-food-history-sources,.nearby-list-credits),
+.nearby-saved article :is(.nearby-culture-source,.nearby-food-history-sources,.nearby-list-credits){display:none}
+.nearby-source-entry>strong{display:block;margin:.55rem 0 .2rem}

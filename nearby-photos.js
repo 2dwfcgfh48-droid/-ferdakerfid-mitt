@@ -141,7 +141,7 @@ function metadata(data,file){
  return {file,eventInfo,byline:requested?byline:null,bylineRequest:requested?text(m.Permission.value):null,listCredit,unportedCredit,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links,license,licenseUrl:url.href};
 }
 let localCreditId=0;
-function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
+function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage=false}){
  const cache=new Map(),cooldowns=new Map();let queue=[],running=false,epoch=0,active=null,lastCall=0,notice=null,depictionSearches=0,identitySearches=0;
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);const job=jobs.get(e.target);if(job){jobs.delete(e.target);queue.push(job)}}pump()},{rootMargin:'120px'}):null;
  // Measure only the two closed headers. Expanded text must never resize a photo.
@@ -313,10 +313,10 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
     for(const heading of card.querySelectorAll(':scope > details > summary'))eventSizes?.observe(heading);
    }
    const event=card.classList.contains('nearby-event-card');
-   const compact=event&&photo.eventInfo;
-   const shared=fill&&addCredit&&(event?photo.eventInfo:sightPhoto
+   const compact=photo.eventInfo;
+   const shared=fill&&addCredit&&(photo.eventInfo||(!event&&(sightPhoto
     ? photo.unportedCredit||((photo.license==='CC BY-SA 4.0'||photo.license==='CC BY 4.0')&&photo.listCredit)
-    : photo.license==='CC BY-SA 4.0'&&photo.details.length===0);
+    : photo.license==='CC BY-SA 4.0'&&photo.details.length===0)));
    const credit=document.createElement(shared?'li':'details');credit.className='notice nearby-photo-credit';
    if(shared){const name=document.createElement('strong');name.textContent=place.name;credit.append(name);const preview=image.cloneNode();preview.className='nearby-credit-preview';credit.append(preview)}
    const attribution=document.createElement(shared?'p':'summary');
@@ -373,13 +373,18 @@ function mount({host,addCredit,thumbnailWidth=240,allowSecondaryImage=false}){
     if(reference.entity)referenceTarget.eventBackground?.(reference.entity);
     if(reference.article&&place.kind!=='market')add(reference.article,referenceTarget).className='btn small';
     for(const fact of reference.facts){
-     const line=document.createElement('p');line.className='notice';add(fact,line);
+     const line=document.createElement('p');line.className='notice';
+     if(sourceInfo){
+      line.textContent=fact.label;
+      line.append(sourceInfo('Wikidata',entry=>add(fact,entry)));
+     }else add(fact,line);
      referenceTarget.before(line);
     }
     for(const note of [...reference.reviewed,...reference.heritage]){
      const line=document.createElement('p');line.className='notice';line.textContent=note.text;
      for(const source of note.sources){
-      line.append(document.createTextNode(' '));add(source,line);
+      if(sourceInfo)line.append(sourceInfo('Textaheimild',entry=>add(source,entry)));
+      else{line.append(document.createTextNode(' '));add(source,line)}
      }
      referenceTarget.before(line);
     }

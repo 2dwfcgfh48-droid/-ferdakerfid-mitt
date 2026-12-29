@@ -1,5 +1,5 @@
 /* Shared trip collection. Search remains usable when the collection cannot be read. */
-window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, isMarketArea, registryNote, sourceInfo, distanceMeters, reviewedLinks, eventSources, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
+window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, isMarketArea, isReference, registryNote, sourceInfo, addPlaceSource, distanceMeters, reviewedLinks, eventSources, sourcesPanel, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
  const outer=node('button','','btn'), inner=node('button','','btn small');
  outer.type=inner.type='button';
  button.after(outer);host.querySelector('.nearby-toolbar').after(inner);
@@ -12,9 +12,9 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
  message.setAttribute('role','status');dialog.append(title,close,filter,message,list);document.body.append(dialog);
  const webcamCredit=windyCredit();webcamCredit.hidden=true;list.before(webcamCredit);
  const tflNotice=tflCredit();tflNotice.hidden=true;list.before(tflNotice);
- const foodCredits=window.NearbyCulture?.photoList?.();if(foodCredits)list.before(foodCredits);
- const eventCredits=foodCredits&&eventSources?.(foodCredits,true);
- const photos=window.NearbyPhotos?.mount({host:dialog,addCredit:foodCredits?entry=>{foodCredits.querySelector('ul').append(entry);foodCredits.hidden=false}:undefined});
+ const foodCredits=sourcesPanel();list.before(foodCredits);
+ const eventCredits=eventSources(foodCredits,[list],true);
+ const photos=window.NearbyPhotos?.mount({host:dialog,addCredit:eventCredits.addCredit,sourceInfo});
  let rows=new Map(), scope='', version=0, ready=false, loadId=0, error='';
  const pending=new Set(), stars=new WeakMap();
  const key=r=>JSON.stringify([r.category,r.item_key]);
@@ -86,7 +86,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
   for(const b of [outer,inner])b.textContent='⭐ Geymt til seinna ('+(ready?visible.size:'…')+')';
   for(const b of host.querySelectorAll('.nearby-star')){const r=stars.get(b);if(r)paintStar(b,r)}
   if(!dialog.open)return;
-  webcamCredit.hidden=true;tflNotice.hidden=true;photos?.reset();list.replaceChildren();eventCredits?.reset();if(foodCredits){foodCredits.querySelector('ul').replaceChildren();foodCredits.hidden=true;foodCredits.open=false}message.textContent=error||(!ready?'Sæki safnið…':'');
+  webcamCredit.hidden=true;tflNotice.hidden=true;photos?.reset();list.replaceChildren();eventCredits.reset();message.textContent=error||(!ready?'Sæki safnið…':'');
   for(const r of visible.values()){
    if(filter.value&&filter.value!==r.category)continue;
    if(r.snapshot.provider==='tfl')tflNotice.hidden=false;
@@ -98,7 +98,9 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
    }
    const camera=r.category==='webcams' && resultShell?.(p.name);
    const card=camera?camera.card:node('article'),details=camera?camera.details:node('details');
-   const summary=camera?camera.overview:node('summary',p.name);
+   card.dataset.creditName=p.name;
+   if(p.facility)card.dataset.facility=p.facility;
+   const summary=camera?camera.overview:node('summary',[p.name,p.facility].filter(Boolean).join(' · '));
    const meta=node('p',[p.record&&p.provider===p.record.provider?p.record.label:'',p.destination,categories.find(c=>c[0]===r.category)?.[2]].filter(Boolean).join(' · '),'notice');
    const events=r.category==='events'&&eventSections;
    const actions=camera||events?node('div',null,'nearby-actions'):details;
@@ -112,17 +114,19 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
    if(events&&p.subject){
     details.append(node('p','Menningarfróðleikur · ekki dagskrá','notice'));
     if(p.original)details.append(node('strong','Á ensku'));
-    if(p.license)link('Wikipedia · CC BY-SA',p.license);
+    if(safe(p.license))details.append(sourceInfo('Textaheimild',entry=>{
+     const a=node('a','Wikipedia · CC BY-SA');a.href=safe(p.license);a.target='_blank';a.rel='noopener noreferrer';entry.append(a);
+    }));
    }
    if(p.description&&!(events&&p.kind==='market'&&!p.subject))(camera?camera.body:details).append(node('p',p.description));
    function link(label,url){const href=safe(url);if(!href)return;const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}
    if(events)eventCredits?.add(p);
    if(!camera)for(const [label,href] of reviewedLinks(p,!!events))link(label,href);
    if(point(p)&&!(camera&&p.cameraAreaId)){
-    const area=isMarketArea?.(p);
-    if(p.referenceOnly&&!area&&!p.record?.lines)actions.append(node('p','Punkturinn er hvorki staðfestur upphafsstaður né leiðarlína.','notice'));
-    const map=node('button',area?'Sýna markaðssvæði á korti':p.record?.lines?'Sýna leið á korti':p.referenceOnly?'Sýna tilvísunarpunkt á korti':'Sýna á korti','btn small');map.onclick=()=>{dialog.close();showPoints([{...p,marketArea:area,id:r.item_key}],true);(document.getElementById('map')||button).scrollIntoView({block:'center'})};actions.append(map);
-    if(!area&&!p.referenceOnly)link('Leiðsögn í Google Maps ↗',navigation(p));
+    const area=isMarketArea?.(p),reference=isReference(p);
+    if(reference&&!area&&!p.record?.lines)actions.append(node('p','Punkturinn er hvorki staðfestur upphafsstaður né leiðarlína.','notice'));
+    const map=node('button',area?'Sýna markaðssvæði á korti':p.record?.lines?'Sýna leið á korti':reference?'Sýna tilvísunarpunkt á korti':'Sýna á korti','btn small');map.onclick=()=>{dialog.close();showPoints([{...p,marketArea:area,id:r.item_key}],true);(document.getElementById('map')||button).scrollIntoView({block:'center'})};actions.append(map);
+    if(!area&&!reference)link('Leiðsögn í Google Maps ↗',navigation(p));
    }
    if(events){
     summary.className='nearby-result-overview';
@@ -131,10 +135,11 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
     eventSections(card,details,summary,actions,p);
    }
    window.NearbyOpen?.saved(details,r.category,p,node,sourceInfo,distanceMeters);
+   addPlaceSource(card,p);
    registryNote?.(details,r.category,p);
    if(camera){appendCameraActions(p,details,actions);camera.body.append(actions)}
    star(card,r.category,r.item_key,p,true);list.append(card);
-   if(!p.record?.lines&&!p.cameraAreaId&&!['windy','tfl'].includes(p.provider)&&!window.NearbyCulture?.savedFoodPicture?.(p,card,foodCredits))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card,undefined,events&&!p.subject?actions:undefined);
+   if(!p.record?.lines&&p.record?.provider!=='mic'&&!p.cameraAreaId&&!['windy','tfl'].includes(p.provider)&&!window.NearbyCulture?.savedFoodPicture?.(p,card,foodCredits))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card,undefined,events&&!p.subject?actions:undefined);
   }
   if(ready&&!list.children.length&&!error)message.textContent='Engin geymd atriði í þessu vali.';
  }

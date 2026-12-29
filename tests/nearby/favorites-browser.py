@@ -52,7 +52,7 @@ def query(actor, op):
 areas=os.getenv('TENERIFE')=='areas'
 market_point=os.getenv('TENERIFE')=='point'
 paris=os.getenv('PARIS') in ('search','pairs')
-catalogue=os.getenv("OPEN_DATA") in ("search","merge")
+catalogue=os.getenv("OPEN_DATA") in ("search","merge","sources")
 direct=catalogue or areas or market_point or paris or os.getenv('TENERIFE')=='search'
 if direct:
     app=app.replace('const supabase={from(table)',"""const SUPABASE_URL=location.origin,SUPABASE_KEY='test';
@@ -121,7 +121,8 @@ with sync_playwright() as pw:
         page.goto('http://fixture.test/')
         return page
     if direct:
-        if os.getenv("OPEN_DATA")=="merge": from open_search import check_enrichment as check
+        if os.getenv("OPEN_DATA")=="sources": from shared_sources import check
+        elif os.getenv("OPEN_DATA")=="merge": from open_search import check_enrichment as check
         elif catalogue: from open_search import check
         elif areas: from paris_search import check_areas as check
         elif market_point: from paris_search import check_point as check
@@ -286,10 +287,10 @@ with sync_playwright() as pw:
     dishes=collection(culture)
     expect(dishes.locator('article')).to_have_count(2)
     expect(dishes.locator('article img').first).to_be_visible()
-    dishes.get_by_label('Myndheimildir',exact=True).click()
-    expect(dishes.locator('.nearby-list-credits li')).to_have_count(2)
-    expect(dishes.locator('.nearby-list-credits')).to_contain_text('Kos88')
-    dishes.get_by_label('Myndheimildir',exact=True).click()
+    dishes.get_by_label('Heimildir og leyfi',exact=True).click()
+    expect(dishes.locator('.nearby-shared-credits li')).to_have_count(2)
+    expect(dishes.locator('.nearby-shared-credits')).to_contain_text('Kos88')
+    culture.keyboard.press('Escape')
     saved=dishes.locator('article').first
     assert abs(saved.locator('img').bounding_box()['height']-saved.bounding_box()['height'])<=2
     expect(saved.locator('.nearby-star')).to_have_css('color','rgb(255, 220, 66)')
@@ -379,9 +380,9 @@ with sync_playwright() as pw:
         icon=credit.locator('span')
         assert icon.evaluate("e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor]")==['rgb(255, 255, 255)','rgb(16, 24, 32)']
         credit.focus();credit.press('Enter')
-        assert credit.evaluate('e=>e.parentElement.open')
-        assert credit.evaluate("e=>getComputedStyle(e).outlineStyle")=='solid'
-        credit.press('Space')
+        expect(sources.locator('dialog')).to_be_visible()
+        expect(sources.locator('dialog button')).to_be_focused()
+        layout.keyboard.press('Escape')
         credit.click()
         assert not card.locator('.nearby-result-overview').evaluate('e=>e.parentElement.open')
         expect(card.locator('.nearby-star')).to_have_text('☆')
@@ -390,7 +391,7 @@ with sync_playwright() as pw:
         expect(card.locator('.nearby-event-photo-info')).to_have_count(0)
         expect(plain.locator('.nearby-event-photo-info')).to_have_count(0)
         for expanded in (True,False):
-            if not expanded:credit.click()
+            if not expanded:layout.keyboard.press('Escape')
             box,pic=card.bounding_box(),image.bounding_box()
             assert abs(pic['x']-box['x'])<=1 and abs(pic['y']-box['y'])<=1
             assert abs(pic['y']+pic['height']-card.locator('.nearby-event-more summary').evaluate('e=>e.getBoundingClientRect().bottom'))<=2 and pic['width']>=80
@@ -407,7 +408,7 @@ with sync_playwright() as pw:
                 layout.evaluate("s=>document.documentElement.style.fontSize=s+'%'",scale)
                 layout.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
                 panel=collection(layout).locator(':scope > .nearby-photo-sources') if in_collection else sources
-                info=panel.locator(':scope > summary')
+                info=panel.locator(':scope > button')
                 expect(item).not_to_contain_text('Mynd: Prufuhöfundur')
                 assert min(info.bounding_box()[k] for k in ('width','height'))>=44
                 assert info.bounding_box()['y'] < item.bounding_box()['y']
@@ -419,7 +420,7 @@ with sync_playwright() as pw:
                 for url in (license,source):
                     expect(entry.locator(f'a[href="{url}"]')).to_have_count(1)
                 assert panel.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
-                if scale==100:info.click()
+                if scale==100:panel.locator('dialog button').click()
                 else:layout.keyboard.press('Escape')
                 expect(entry).to_be_hidden()
                 item.evaluate("""async c=>{
@@ -466,7 +467,7 @@ with sync_playwright() as pw:
         expect(sources.locator('li a[href="'+source.replace('Fixture.png',file)+'"]')).to_have_count(1)
     back(layout)
     expect(credit).to_be_hidden()
-    credit=sources.get_by_label('Myndheimildir',exact=True)
+    credit=sources.get_by_label('Heimildir og leyfi',exact=True)
     sight_title='Menningarsögusafnið við torgið'
     entity['labels']['is']['value']=sight_title
     sight_fixture="t=>{NearbyReviewed.search=async()=>({results:[{id:'hall',name:t,kind:'sight',provider:'geoapify_sights',latitude:60,longitude:10,wikidata:'Q40'},{id:'square',name:'Gamla torgið',kind:'sight',latitude:60.1,longitude:10}]})}"
@@ -499,8 +500,8 @@ with sync_playwright() as pw:
         expect(sources.get_by_text('Mynd: Prufuhöfundur',exact=False)).to_be_visible()
         expect(sources.locator('a[href="'+license+'"]')).to_be_visible()
         expect(sources.locator('a[href="'+source+'"]').first).to_be_visible()
-        info.press('Space');overview.press('Enter')
-        assert overview.evaluate('e=>e.parentElement.open') and not info.evaluate('e=>e.parentElement.open')
+        layout.keyboard.press('Escape');overview.press('Enter')
+        assert overview.evaluate('e=>e.parentElement.open') and not sources.locator('dialog').is_visible()
         overview.press('Enter');star.click();expect(star).to_have_text('☆')
         if width==393 and os.environ.get('NEARBY_CARD_SCREENSHOT'):
             layout.locator('.nearby-results').screenshot(path=Path(os.environ['NEARBY_CARD_SCREENSHOT']).with_name('uppgotva-stadur-393.png'))
@@ -558,7 +559,8 @@ with sync_playwright() as pw:
             after=picture.bounding_box()
             assert (before['width'],before['height'])==(after['width'],after['height'])
             if local: print(f"Local credit at {width}px: {after['width']:.1f} × {after['height']:.1f}px before and after")
-            disclosure.click()
+            if local:disclosure.click()
+            else:layout.keyboard.press('Escape')
     source='https://commons.wikimedia.org/wiki/File:Lake_on_the_Mountain.JPG'
     entity['claims']['P18']=claim('Lake on the Mountain.JPG')
     entity['labels']['is']['value']='Lake on the Mountain'
@@ -594,6 +596,7 @@ with sync_playwright() as pw:
                 saved.locator('select').select_option('events')
                 expect(saved.locator('.nearby-local-credit-body')).to_have_count(0)
                 saved.get_by_text('Loka',exact=True).click()
+        if garibaldi=='lake':layout.keyboard.press('Escape')
         back(layout);expect(layout.locator('.nearby-results > .nearby-local-credit-body')).to_have_count(0)
     garibaldi=False
     source='https://commons.wikimedia.org/wiki/File:Fixture.png'

@@ -104,11 +104,10 @@ def check_areas(device,rows):
         saved=p.locator('.nearby-saved article')
         verify_area(saved,3)
         saved.first.locator('summary').first.click()
-        if not outage:
-            saved.first.get_by_label('Um skrá Cabildo de Tenerife').click()
-        expect(saved.first).to_contain_text('CC BY')
-        if not outage:
-            saved.first.locator('dialog button').click()
+        panel=p.locator('.nearby-saved .nearby-shared-credits')
+        panel.locator(':scope > button').click()
+        expect(panel.locator('dialog')).to_contain_text('CC BY')
+        panel.locator('dialog button').click()
         expect(saved.first).to_contain_text('fiskur')
         saved.first.locator('summary').last.click()
         saved.first.get_by_text('Sýna markaðssvæði á korti',exact=True).click()
