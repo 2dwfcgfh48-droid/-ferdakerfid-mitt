@@ -121,3 +121,14 @@ Staða þessara gagnaleiða. Númer merkja ólokið verk í VERKEFNALISTI. Strik
 
 ### T2 · leiðsögn · PR #53 · 75a68a3
 Útfært og prófað í Viðburðum og mörkuðum. Reiknuð svæði eru kortatilvísanir með sýnilegri svæðismerkingu. Engin leiðsögn úr leit eða Geymt til seinna, einnig við enduropnun eldri vistana án gagnaskrár. Venjulegur markaðspunktur í Los Realejos hélt leiðsögn. Engin breyting á öðrum veitum eða flokkum. Pages tilbúið til samþykkis, P4/H1 í Edge bíða áfram. Sjá CODEX-STADA.md fyrir próf og uppsetningu.
+
+## P4/H1 · 29.12.2026 · Edge-pakki f993325 til samþykkis
+
+Tekur við af stöðu PR #53 fyrir dagskrár. Opinberu leiðirnar svöruðu HTTP 200 án lykils. Ekki þarf nýjan reikning eða stillingu til að lesa þær. Bein auðkennd prófun uppsettrar Edge-þjónustu er ólokin. Sjá CODEX-STADA.md um v16, samanburð, uppsetningu og endurheimt.
+
+| Veita | Áhugaverðir | Viðburðir og markaðir | Matur | Útivist | Vélar | Hagnýtt |
+|---|---|---|---|---|---|---|
+| [Que faire à Paris](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/) · Paris Data ODbL | Engin staðaskrá | P4 virk grunnleið í v16. Raunveita með staðbundnum Edge, 25 dagsett spjöld, 3 vistuð og enduropnuð | Enginn fastur matseðill eða staður | Engin föst leið | Enginn straumur | Engin föst þjónusta |
+| [Helsinki Linked Events](https://api.hel.fi/linkedevents/v1/event/) · Helsinki CC BY | Engin staðaskrá | H1 virk grunnleið í v16. Raunveita með staðbundnum Edge, 21 dagsett spjald, 3 vistuð og enduropnuð | Matarviðburður helst dagsettur | Íþróttaviðburður helst dagsettur | Enginn straumur | Engin föst þjónusta |
+
+Sama dagatalsleið þjónar Allt og Viðburðum. Markaðssía kallar ekki á þessar tvær veitur. Engin ný miðlanotkun eða leyfisbreyting. Nafn og gata fylgja viðburði, heimild og veituauðkenni fylgja vistun. Föst starfsemi verður ekki leidd af viðburðarstað. Prófin eiga aðeins við dagskrár og varðveislu markaða við brottfall. Tímar eru túlkaðir með Europe/Paris og Europe/Helsinki. Margra daga bil er ekki sjálfkrafa dagleg dagskrá. Ekki ályktað um næturviðburði með misvísandi dögum.

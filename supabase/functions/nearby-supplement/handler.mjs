@@ -158,7 +158,12 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
     } catch {
       return { status: "network_error", items: [] };
     }
-    const cached = Array.isArray(claim?.items) ? claim.items : [];
+    // Never return diagnostics, including on stale fallback.
+    const cached = Array.isArray(claim?.items) ? claim.items.map(item => {
+      if (!item?.marketProbe) return item;
+      const { marketProbe, ...visible } = item;
+      return visible;
+    }) : [];
     const stale = () => cached.map((item) => ({ ...item, stale: true }));
     if (claim?.status !== "fetch") {
       return {
@@ -271,15 +276,23 @@ export function createHandler({ env, fetcher = fetch, now = Date.now }) {
     const paris = results.filter((_,i) => searches[i].provider === "paris_events");
     const items = results.flatMap((r,i) => searches[i].provider === "paris_events" ? [] : r.items);
     // Keep the nearest results within each date window, sharing 25 slots across windows.
-    let picked = 0;
-    for (let rank = 0; rank < 25 && picked < 25; rank++) {
+    const picked = new Map();
+    for (let rank = 0; rank < 25; rank++) {
       for (const window of paris) {
-        if (window.items[rank] && picked < 25) {
-          items.push(window.items[rank]);
-          picked++;
+        const item = window.items[rank];
+        if (!item) continue;
+        // One series can appear in all three windows. Keep its later dates
+        // even after filling the 25 slots, without mutating cached rows.
+        const key = JSON.stringify([item.source,item.name,item.latitude,item.longitude,item.stale === true]);
+        const prior = picked.get(key);
+        if (prior) {
+          prior.dates = [...new Set([...prior.dates, ...item.dates])].sort();
+        } else if (picked.size < 25) {
+          picked.set(key, {...item});
         }
       }
     }
+    items.push(...picked.values());
     return json({
       version: 1,
       reviewedOn: q.today,

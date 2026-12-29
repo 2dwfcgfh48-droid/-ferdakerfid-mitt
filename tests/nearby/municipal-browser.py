@@ -11,8 +11,9 @@ from playwright.sync_api import sync_playwright, expect
 here = Path(__file__).resolve().parent
 trip = '00000000-0000-4000-8000-000000000001'
 first, last = '2026-12-13', '2026-12-20'
-replay='--replay' in sys.argv
-sample='--sample' in sys.argv or replay
+calendar=sys.argv[1:2]==['--calendar']
+replay='--replay' in sys.argv or (calendar and len(sys.argv)==5)
+sample='--sample' in sys.argv or replay or calendar
 live = sample or sys.argv[1:2] in (['--live'], ['--live-paris'])
 cases = [('Paris','saturated'),('Paris','fixture'),('Bruxelles','fixture'),('Paris','empty'),('Paris','error')]
 if live:
@@ -56,16 +57,19 @@ for(let e=$('nearbyOpenBtn');e;e=e.parentElement){e.classList.remove('hidden');e
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
     for city, mode in cases:
-        if replay:
+        if calendar:
+            first=last=date.fromisoformat(sys.argv[2]).isoformat()
+            mode='replay' if replay else 'calendar'
+        elif replay:
             mode='replay'
             first,last=('2026-12-29','2027-01-05') if city=='Paris' else ('2027-02-01','2027-02-07')
         page = browser.new_page(viewport={'width':393,'height':852})
-        if (replay or not live) and not outdoors:
+        if (calendar or replay or not live) and not outdoors:
             page.clock.set_fixed_time(first+'T12:00:00Z')
         loc = {'Paris':"'Paris',48.86,2.35,'FR'",'Bruxelles':"'Bruxelles',50.85,4.35,'BE'",
                "Brest":"'Brest',48.39,-4.49,'FR'","Luzern":"'Luzern',47.05,8.31,'CH'",
                'Helsinki':"'Helsinki',60.17,24.94,'FI'",'Toulouse':"'Toulouse',43.60,1.44,'FR'"}[city]
-        if replay and city=='Helsinki':loc="'Helsinki',60.20,24.88,'FI'"
+        if replay and not calendar and city=='Helsinki':loc="'Helsinki',60.20,24.88,'FI'"
         responses=[]
         script = (here/'device.js').read_text().replace("'Napólí',40.8518,14.2681,'IT'",loc).replace(
             "tripId:'device-fixture'",f"tripId:'{trip}',startDay:'{first}',endDay:'{last}'").replace(
@@ -79,7 +83,7 @@ with sync_playwright() as pw:
         script=script.replace("if (url.origin !== location.origin)", "if(url.hostname==='opendata.brussels.be')return wikiFetch(target,options); if (url.origin !== location.origin)")
         def route(req):
             u=urlsplit(req.request.url)
-            if sample and not replay and (u.hostname in ('opendata.brussels.be','www.wikidata.org','commons.wikimedia.org','upload.wikimedia.org') or u.hostname.endswith('.wikipedia.org')):
+            if sample and not replay and not calendar and (u.hostname in ('opendata.brussels.be','www.wikidata.org','commons.wikimedia.org','upload.wikimedia.org') or u.hostname.endswith('.wikipedia.org')):
                 return req.continue_()
             if u.hostname=='opendata.brussels.be':
                 assert u.path=='/api/explore/v2.1/catalog/datasets/marches-alimentaires-region-bruxelloise/records'
@@ -98,7 +102,11 @@ with sync_playwright() as pw:
                 body=req.request.post_data
                 if not outdoors:
                     assert (json.loads(body)['start'],json.loads(body)['end'])==(first,last)
-                data=subprocess.check_output(['node',str(here/'municipal-edge.mjs'),mode,body]+([sys.argv[2 if city=="Paris" else 3]] if replay else []))
+                if calendar:
+                    assert not responses and json.loads(body)['radius_km']==5
+                args=['node',str(here/'municipal-edge.mjs'),mode,body]
+                if replay: args.append(sys.argv[-2 if city=='Paris' else -1])
+                data=subprocess.check_output(args)
                 responses.append(json.loads(data))
                 return req.fulfill(content_type='application/json',body=data)
             if not name:
@@ -119,7 +127,7 @@ with sync_playwright() as pw:
         page.goto('https://fixture.invalid/fresh/')
         page.locator('#nearbyOpenBtn' if outdoors else '#open').click()
         page.locator('[data-nearby-category=outdoors]' if outdoors else '[data-nearby-category=events]').click()
-        if (replay or not live) and not outdoors:
+        if not calendar and (replay or not live) and not outdoors:
             page.locator('.nearby-filters').get_by_role('button',name='Markaðir' if city=='Bruxelles' else 'Viðburðir',exact=True).click()
         cards=page.locator('[data-nearby-result]')
         status=page.locator('.nearby-result-bar [role=status]')
@@ -152,6 +160,11 @@ with sync_playwright() as pw:
             print(city,first,last,data['feeds'],cards.count(),status.inner_text())
             print('Returned dates:',sorted({day for row in data['items'] for day in row.get('dates',[])}))
             if sample:
+                if calendar:
+                    assert len(responses)==1 and cards.count()>0, data['feeds']
+                    assert len({r['source'] for r in data['items']})==len(data['items'])
+                    assert all(r['kind']=='event' and r['dates']==[first] for r in data['items'])
+                    print('Edge',len(data['items']),'addresses',sum(bool(r.get('address')) for r in data['items']))
                 if replay: assert cards.count()>0
                 selected=[]
                 for i in range(min(3,cards.count())):
@@ -173,7 +186,7 @@ with sync_playwright() as pw:
                             saved=page.locator('.nearby-saved .nearby-event-card')
                             expect(saved).to_have_count(len(selected))
                             for card in saved.all():card.locator('.nearby-result-overview').click()
-                        if replay:
+                        if replay or calendar:
                             for i,row in enumerate(selected):
                                 assert row['address']
                                 target=page.locator('.nearby-saved') if view=='saved' else cards.nth(i)
