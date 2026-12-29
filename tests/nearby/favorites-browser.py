@@ -51,7 +51,7 @@ def query(actor, op):
 
 areas=os.getenv('TENERIFE')=='areas'
 market_point=os.getenv('TENERIFE')=='point'
-paris=os.getenv('PARIS')=='search'
+paris=os.getenv('PARIS') in ('search','pairs')
 direct=areas or market_point or paris or os.getenv('TENERIFE')=='search'
 if direct:
     app=app.replace('const supabase={from(table)',"""const SUPABASE_URL=location.origin,SUPABASE_KEY='test';
@@ -108,6 +108,7 @@ with sync_playwright() as pw:
     if direct:
         if areas: from paris_search import check_areas as check
         elif market_point: from paris_search import check_point as check
+        elif os.getenv('PARIS')=='pairs': from paris_pairs import check
         elif paris: from paris_search import check
         else: from tenerife_search import check
         check(device, rows)

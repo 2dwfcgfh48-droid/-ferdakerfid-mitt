@@ -20,18 +20,24 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
  const key=r=>JSON.stringify([r.category,r.item_key]);
  // Search cards have always stored a boolean referenceOnly. Culture cards do not:
  // a Wikidata subject in an article is not a saved place.
+ const parisGroups=new Map();
  const legacyPlaces=new Map(), providerPlaces=new Map();
  function placeKey(category,p){
   if(category==='events'||category==='webcams'||p.referenceOnly!==false||!point(p)||
      typeof p.wikidata!=='string'||!/^Q[1-9][0-9]{0,14}$/.test(p.wikidata))return null;
   return JSON.stringify(['place',p.wikidata,p.latitude,p.longitude]);
  }
- function logicalKey(r){return key({category:r.category,item_key:placeKey(r.category,r.snapshot)||r.item_key})}
+ function parisKey(r){
+  return r.category==='events' && window.NearbyReviewed?.parisKey?.(r.snapshot,r.item_key);
+ }
+ function logicalKey(r){return parisKey(r)||key({category:r.category,item_key:placeKey(r.category,r.snapshot)||r.item_key})}
  function providerKey(r){
   const p=r.snapshot;
   return JSON.stringify([r.category,p.providerId||r.item_key,p.latitude,p.longitude]);
  }
  function savedRow(r){
+  const group=parisGroups.get(parisKey(r));
+  if(group)return group[0];
   const direct=rows.get(key(r))||legacyPlaces.get(key(r));
   if(direct||r.snapshot.referenceOnly!==false)return direct;
   const byProvider=providerPlaces.get(providerKey(r));
@@ -58,17 +64,30 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
   const own=identity();b.onclick=()=>{if(own===identity())toggle(r)};
  }
  function paint(){
-  legacyPlaces.clear();providerPlaces.clear();
+  legacyPlaces.clear();providerPlaces.clear();parisGroups.clear();
+  const visible=new Map();
+  for(const row of rows.values()){
+   const pair=parisKey(row);
+   if(!pair){visible.set(key(row),row);continue}
+   const group=parisGroups.get(pair)||[];
+   group.push(row);parisGroups.set(pair,group);
+   const first=visible.get(pair);
+   if(!first)visible.set(pair,row);
+   else if(first.snapshot.source!==row.snapshot.source){
+    const snapshot=window.NearbyReviewed.combineParis(first.snapshot,row.snapshot);
+    visible.set(pair,{...group.find(x=>x.snapshot.source===snapshot.source),snapshot});
+   }
+  }
   for(const row of rows.values()){
    if(row.snapshot.referenceOnly===false)providerPlaces.set(providerKey(row),row);
    const id=placeKey(row.category,row.snapshot);
    if(id&&id!==row.item_key)legacyPlaces.set(key({category:row.category,item_key:id}),row);
   }
-  for(const b of [outer,inner])b.textContent='⭐ Geymt til seinna ('+(ready?rows.size:'…')+')';
+  for(const b of [outer,inner])b.textContent='⭐ Geymt til seinna ('+(ready?visible.size:'…')+')';
   for(const b of host.querySelectorAll('.nearby-star')){const r=stars.get(b);if(r)paintStar(b,r)}
   if(!dialog.open)return;
   webcamCredit.hidden=true;tflNotice.hidden=true;photos?.reset();list.replaceChildren();eventCredits?.reset();if(foodCredits){foodCredits.querySelector('ul').replaceChildren();foodCredits.hidden=true;foodCredits.open=false}message.textContent=error||(!ready?'Sæki safnið…':'');
-  for(const r of rows.values()){
+  for(const r of visible.values()){
    if(filter.value&&filter.value!==r.category)continue;
    if(r.snapshot.provider==='tfl')tflNotice.hidden=false;
    if(r.snapshot.provider==='windy')webcamCredit.hidden=false;
@@ -134,13 +153,21 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
   if(!ready||pending.has(k)||!trip)return;
   const previous=savedRow(r),remove=!!previous;
   pending.add(k);loadId++;
-  if(remove)rows.delete(key(previous));else rows.set(key(r),r);
+  // Keep original storage keys. Only an explicit unstar removes the underlying saves.
+  const originals=remove?(parisGroups.get(parisKey(r))||[previous]):[];
+  if(remove)for(const entry of originals)rows.delete(key(entry));
+  else rows.set(key(r),r);
   paint();
-  try{await store.set(trip,previous||r,remove);
+  let removed=0;
+  try{
+   if(remove){
+    for(const entry of originals){await store.set(trip,entry,true);removed++}
+   }else await store.set(trip,r,false);
    if(own!==version||scope!==identity())return;
    error='';
   }catch{if(own!==version||scope!==identity())return;
-   if(previous)rows.set(key(previous),previous);else rows.delete(key(r));
+   if(previous)for(const entry of originals.slice(removed))rows.set(key(entry),entry);
+   else rows.delete(key(r));
    error='Ekki tókst að breyta safninu. Reyndu aftur.';if(!dialog.open)dialog.showModal()}
   finally{if(own===version){pending.delete(k);paint()}}
  }
