@@ -3321,3 +3321,10 @@ Markaðir á Tenerife og í Róm · ce419ca
 [ ] T1c Matur · Mæla raunverulegt hlutfall með götu, númeri og póstnúmeri. Prófa verslunarundirleið sér í matarleit. Vantar gögn um rétti.
 [ ] T1d Útivist · Staðfesta samsvörun raunpunkta. Skrá aðstöðu staðfestir ekki upphaf leiðar, lokanir eða öryggi.
 [ ] T1e Hagnýtt · Prófa útivistaraðstöðu sér í þjónustuleit. centros-medicos-farmacias-y-servicios-sanitarios-en-tenerife (325 apótek) og oficinas-de-informacion-turistica-de-tenerife (36 skrifstofur) þarfnast staðfestingar á ferskleika einstakra þjónustureita og flokkasamsvörun.
+
+## T1 · PR #52 · bein leit 1c6bb7c
+[x] T1a–e · Bein leit úr báðum hnitaskrám í fimm flokkum, vistun, kort og enduropnun. Verslunarleið í matarleit og útivistaraðstaða í þjónustuleit prófuð. Sjá VEITUR.md fyrir mælingar.
+[ ] T1a, T1c, T1d, T1e · Nettófjöldi nýrra staða og auðgun eldri niðurstaðna í lifandi leit ómæld vegna skorts á fyrirliggjandi óháðum leitarsvörum. Fyrri viðbótarsöfn og sérpróf utan úrtaks haldast opin.
+[ ] T1b · Engin örugg samsvörun við fyrra úrtak. Markaðslýsingar vantar.
+[ ] T1b · Vöruframboð markaða vantar. Verslunarflokkur staðfestir ekki vörur markaðar.
+[ ] T1b · Opnunartíma markaða vantar. Þrjár skráningar staðfesta enga dagskrá. Íþróttadagskrá áfram ólokin.

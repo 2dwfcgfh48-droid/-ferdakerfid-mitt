@@ -77,3 +77,22 @@ Sameiginleg staðbundin skrá í leit og Geymt til seinna. Dæmin eru áður óu
 - [Útivist](https://datos.tenerife.es/es/datos/conjuntos-de-datos/equipamientos-recreativos-de-la-isla-de-tenerife) · Servicio Técnico de Planificación y Proyectos Forestales, 01.12.2026. GeoJSON 101 punktur. Tegund og náttúrusvæði þegar skráð. Útsýnisstaðir og gestastofur einnig í stöðum, bílastæði, áningarstaðir og gestastofur í þjónustu. Báðar hnitaskrár krefjast sama nafns og mest 20 m fráviks. Engin sameiginleg staðarauðkenni fundust. Tvíræð niðurstaða fellur út. Dagsetning er útgáfudagur gagna, engin trygging fyrir starfsemi.
 - [Skilmálar](https://datos.tenerife.es/es/terminos-de-uso) heimila ókeypis endurnotkun og áskilja heimild og uppfærsludag. Sérleyfi gagnasafns gengur framar almennu CC0. Öll þrjú merkja [CC BY](https://opendefinition.org/licenses/cc-by/) sem vísar í [4.0](https://creativecommons.org/licenses/by/4.0/) í yfirliti, án útgáfunúmers í CKAN sjálfu. Cabildo og dagsetning sýnileg, höfundardeild, breytingar, leyfi og tenglar undir ⓘ.
 - Endurnýjun með python tools/tenerife.py í nýja tóma möppu sem viðfang, yfirfara breytingar og hækka v í registryIndex. Engin tímasetning. Opinber niðurhöl án lykils eða reiknings. 0 kr. viðbótarrekstur á núverandi hýsingu. Eitt staðbundið niðurhal um 535 kB við viðeigandi Tenerife-niðurstöður, sameiginlegt í minni. Engin ný köll í Edge eða ytri API úr appinu.
+
+### T1 · bein leit í PR #52 · 1c6bb7c
+
+Þessi staða tekur við af hermdu spjaldaprófunum að ofan. Fyrst var borið saman við tests/nearby/market-sample.tsv, opinber OSM-gildi úr fyrra leitarúrtaki. Ekkert af 13 Tenerife-heitum samsvaraði þremur bændamörkuðum eftir stöðlun. **0 öruggar samsvaranir, 0 viðbótarreitir á þeim færslum.** nearby-reviewed.json og nearby-generated.json höfðu enga Tenerife-punkta. Engin sjálfstæð mæling á auðgun eldri niðurstaðna í hinum fjórum flokkum. Ekki voru tiltæk innskráð leitarsvör. Eldra próf með níu reitum staðfestir aðeins vinnslu.
+
+Í Chromium fór leit frá flísum appsins gegnum venjulegan leitar- og kortakóða með öllum staðbundnu skránum. Ytri þjónustur skiluðu tómum prófsvörum. Við 28,37° N og 16,55° V voru engar niðurstöður án Tenerife-skrár. Með skránni mældust eftirfarandi niðurstöður eftir allar síður.
+
+| Flokkur | 1 km | 5 km | Útfært og prófað í leit og safni |
+|---|---:|---:|---|
+| Áhugaverðir staðir | 0 | 1 | Gestastofa. Einnig útfært fyrir útsýnisstaði, ekkert dæmi í radíus |
+| Viðburðir og markaðir | 0 | 1 | Mercado del Agricultor de Los Realejos, bændamarkaður, Realejo Alto. Markaðssía, engin dagsett dagskrá |
+| Matur og drykkur | 3 | 48 | 43 bakarí/sætabrauðsverslanir og 5 staðir með tilbúinn mat. Vínverslun leyfð í Allt, engin í úrtaki. Engin ályktun um veitingastað, vínbar eða matargerð |
+| Afþreying og útivist | 0 | 12 | Skráð aðstaða og tengt náttúrusvæði þegar tilgreint. Ekki ályktað um aðgang eða leið |
+| Hagnýtt nálægt mér | 8 | 182 | 172 verslanir og 10 þjónustupunktar á útivistarsvæðum. Matvörusía notar eingöngu verslanir |
+| Vefmyndavélar | — | — | Enginn straumur, engin viðbótarleit |
+
+Við 5 km voru 244 birtingar, 185 ólíkir staðir eftir nafni og nákvæmum hnitum. 199 aðgreind upplýsingagildi eftir stað, þar af 187 tegundir, 11 tilvísanir í náttúrusvæði og ein staðartilvísun markaðar. Nöfn, hnit, dagsetning heimildar og endurtekningar ekki talin. Engar handskráðar viðbætur. Tölurnar mæla sjálfstæða leit, nettóaukning gagnvart lifandi veitum er óþekkt.
+
+Hnit í báðum GeoJSON-skrám stemmdu við latitud og longitud í öllum 2.229 og 101 röðum. Innflutningur stöðvast við misræmi. Bein leit notar aðeins hnitsettar raðir innan radíuss. Sama heimild, staðlað nafn og nákvæmlega sömu hnit sameina aðstöðutegundir. Milli veitna þarf ótvírætt nafn og punkt innan 20 m fyrir viðeigandi flokk. Fyrri tenging á númeruðu heimilisfangi og póstnúmeri helst fyrir hnitlausu veitingaskrána. Heimild fyrri veitu helst og Cabildo bætist við. Síðari leitarsíða getur sameinað áður birtan punkt. Sýna fleiri sækir allt að 20 staðbundna punkta í einu, án nýs þjónustukalls þegar ytri síðum er lokið.
