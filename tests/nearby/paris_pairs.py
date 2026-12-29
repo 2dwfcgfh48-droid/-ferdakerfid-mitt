@@ -25,7 +25,9 @@ def check(device,rows):
     p=device('first')
     p.set_default_timeout(4000)
     p.clock.set_fixed_time('2026-12-29T12:00:00Z')
-    live=[events[1],dict(osm,marketNote=dict(lang='is',text='Lýsing úr prófi')),events[0]]
+    # Hours visible on the supplied iPhone screenshots; the photo adapter remains offline.
+    hours={'shifts':[{'weekdays':list(range(1,8)),'from':'08:00','to':'19:30'}]}
+    live=[events[1],dict(osm,marketHours=hours,marketNote=dict(lang='is',text='Lýsing úr prófi')),events[0]]
     p.route('**/functions/v1/nearby-supplement',lambda r:r.fulfill(json=dict(
         version=1,reviewedOn='2026-12-29',feeds={},items=[dict(i,validUntil='2026-12-30') for i in live])))
     # Monitor the exact photo identity passed to the existing loader without external network requests.
@@ -46,7 +48,8 @@ def check(device,rows):
         expect(flower).to_have_count(1)
         expect(village).to_have_count(1)
         expect(flower).to_have_attribute('data-photo','Q3289836')
-        expect(flower).to_contain_text('08:00–19:30')
+        expect(flower).to_contain_text('Venjulega alla daga kl. 08:00–19:30.')
+        expect(flower).to_contain_text(city['schedule'])
         expect(flower).to_contain_text('Lýsing úr prófi')
         for card,items in [(flower,[osm,city]),(village,events)]:
             for i in items:
@@ -82,6 +85,22 @@ def check(device,rows):
         card.locator('.nearby-star').click()
         expect(card.locator('.nearby-star')).to_have_text('☆')
     assert not rows
+    # The English card in the screenshot shows 31 December. Both source calendars include it.
+    live[0]=dict(events[1],dates=['2026-12-31'])
+    live[2]=dict(events[0],dates=['2026-12-31'])
+    search()
+    for field in ('last','first'):
+        getattr(p.locator('#nearbyPanel input[type=date]'),field).evaluate(
+            "e=>{e.value='2026-12-31';e.dispatchEvent(new Event('change'))}")
+        p.wait_for_function("!document.querySelector('#nearbyPanel').hasAttribute('aria-busy')")
+    flower,village=verify(cards)
+    expect(village).to_contain_text('31.12.2026')
+    for card in (flower,village):
+        card.locator('.nearby-star').click()
+        expect(card.locator('.nearby-star')).to_have_text('★')
+    _,saved_village=collection()
+    expect(saved_village).to_contain_text('2026-12-31')
+    live[2]=events[0]
     for change in [dict(latitude=48.859),dict(source='https://www.paris.fr/evenements/other-128772')]:
         live[0]=dict(events[1],**change)
         search()

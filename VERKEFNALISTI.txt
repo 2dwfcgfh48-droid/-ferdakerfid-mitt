@@ -3359,3 +3359,4 @@ Markaðir á Tenerife og í Róm · ce419ca
 [x] Notandi staðfesti leit í Helsinki og París, stjörnuvistun og „Sýna á korti“ á birtri útgáfu PR #53. Prófið ekki endurtekið.
 [x] París · 0fa4d99 á vinnugrein. Blómamarkaður 73 / OSM 152843972 og jólaþorp 127485 / 128772 sameinuð í leit og safni við staðfesta samsvörun. Afmörkuð hermipróf stóðust. Sjá CODEX-STADA.md.
 [ ] Óbirt lagfæring bíður yfirferðar. PR #55 skráir uppsetningu v17. Notandastaðfesting leitar er afmörkuð og kemur ekki í stað tæknilegrar sannprófunar ferskra P4/H1-svara.
+[x] PR #56 · Fjórar iPhone-myndir bornar saman við staðfest Parísarpör. Afmarkað hermipróf með 31.12.2026 og 08:00–19:30 alla daga stóðst í leit og safni. Engin ný notandaprófun.
