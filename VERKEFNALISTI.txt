@@ -3343,3 +3343,7 @@ Markaðir á Tenerife og í Róm · ce419ca
 [ ] T1b · Engin örugg samsvörun við fyrra úrtak. Markaðslýsingar vantar.
 [ ] T1b · Vöruframboð markaða vantar. Verslunarflokkur staðfestir ekki vörur markaðar.
 [ ] T1b · Opnunartíma markaða vantar. Þrjár skráningar staðfesta enga dagskrá. Íþróttadagskrá áfram ólokin.
+
+### PR #53 · 75a68a3
+[x] T2 · Reiknaðir miðpunktar aðeins á korti, greinilega merktir sem svæði í leit og safni. Leiðsögn varðveitt að venjulegum markaðspunkti. Prófsönnun í CODEX-STADA.md.
+[ ] Pages bíður birtingarsamþykkis. P4/H1 í Edge bíða sérstakrar raunstaðfestingar. Fyrri eftirstöðvar og staðfestingar halda gildi, þar á meðal óloknar markaðslýsingar, núverandi vöruframboð og opnunartímar Tenerife.
