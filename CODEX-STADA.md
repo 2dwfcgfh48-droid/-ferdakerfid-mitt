@@ -1,3 +1,40 @@
+## P4/H1 · 29.12.2026 · f993325 á grunni cbb7f4e
+
+### 1. Staðfest í uppsettri útgáfu
+
+PR #53 er sameinuð og framendi birtur samkvæmt notanda. Tveir aflestrar með Supabase get_edge_function sýndu sama nearby-supplement v16, ACTIVE, verify_jwt=true. EZBR SHA-256 b9a3c16eadc50a90c52a1549079f1c9e4fd28602c20926bf6982d77dec3c9ca9. index.ts samsvarar GitHub. handler.mjs og providers.mjs voru borin saman við niðurhalaðan kóða. V16 velur þegar báðar borgir, sannreynir notanda og ferð, notar skyndiminni, kvóta og allt að þrjá Parísarglugga. V16 vantar staðarlínur beggja borga og Parísarvinnslu occurrences úr PR #53. Engin ný veitulyklastilling fannst nauðsynleg. Samantekt úr skyndiminni sýndi engar varðveittar færslur frá þessum tveimur veitum við athugun. Almenn Edge-köll staðfesta enga tiltekna borg.
+
+### 2. Raunveitur, endurspilun og hermipróf
+
+15.01.2027, 5 km, París 48.86/2.35 og Helsinki 60.17/24.94. Edge leitar í 6 km vegna námundunar, appið síar í 5 km. Chromium-flís, staðbundinn Edge-kóði, hermt auðkenni, ferð, gagnagrunnur og geymsla. Opinber HTTPS-köll með curl í prófmillilagi, 3,8 sekúndur og 1 MB. Hrá veitugögn ekki vistuð í Git. Prófið staðfestir ekki tengingu frá hýstu Supabase-umhverfi.
+
+| Mæling | París | Helsinki |
+|---|---:|---:|
+| Sóttur v16-kóði, staðbundin endurspilun fyrir 5 km | 9 | 22 |
+| Þar af staðarlínur | 0 | 0 |
+| Nýr Edge-kóði, raunveita, fyrir lokasíu | 25 | 25 |
+| Spjöld innan 5 km | 25 | 21 |
+| Þar af með staðarlínu | 25 | 21 |
+| Vistuð og enduropnuð með staðarlínu | 3 | 3 |
+
+París notar sitt hvora opinberu fyrirspurnina fyrir v16 og tillögu. 4 heimildir sameiginlegar, 4 eldri utan 25 næstu og ein með öfugum tímum. 13 af 25 eru sýningar úr lotum sem hófust fyrir leitardag. Munur +16 spjöld í úrtaki. Helsinki notar sama svar fyrir báðar útgáfur. Allar 21 staðbundnu færslurnar héldust. Einn netviðburður féll út vegna helsinki:internet sem fékk borgarmiðjuhnit. Þetta mælir viðburði, ekki nýja fasta staði.
+
+Keyrt frá rót. Allt eftirfarandi stóðst.
+- python -Bu tests/nearby/municipal-browser.py --calendar 2027-01-15 með einu opinberu kalli í hvorri borg. Sama skipun með tveimur JSON-slóðum í lokin endurspilaði sömu niðurstöður. --replay FR FI endurnýtti eldri svör PR #53, 6 Parísarspjöld og 1 Helsinki-spjald. Án viðfanga stóðust mettun, tómt svar, brottfall, París og Brussel.
+- node tests/nearby/calendar-compare.mjs V16 FR16 FRNEW FI með slóðum á providers.mjs v16 og opinber svör. SHA-256 FR16 cedb23894248eb7746aca77460798270f1b556af8c1bc9d595d9689ccae01814, FRNEW b8176e9985d3cd255a9268129733664095e3ea839be7906388df4deb95efd958 og FI edb86eb37e0960993fde44fb8038da15c1930e1276d4a64f7129a1a9c39db855. Lifandi gögn breytast.
+- node tests/nearby/calendar-edge.mjs prófaði m.a. 401/403, 30 daga mörk, kvótastopp, öfug hnit, rangar dagsetningar, þrjá glugga, langa lotu, tvítekningar og varðveislu markaða í báðum borgum við 503, tómt svar og kvótastopp. Einnig node fyrir event-fields.mjs, events.mjs, municipal-fixtures.mjs og products.mjs í sömu möppu.
+- PARIS=search python -Bu tests/nearby/favorites-browser.py sýndi áfram 69 markaði með kortapunktum í vikuleit. Eldri brottfallspróf PR #53 endurnýtt. Ekkert nýtt raun-iPhone próf.
+
+### 3. Tilbúið til samþykkis, ekkert birt
+
+1. Staðfesta óbreytta v16 og varðveita frumskrár hennar fyrir afturköllun. Ef útgáfa hefur breyst skal bera saman fyrst. GitHub main er ekki nákvæm endurheimt v16.
+2. Eftir samþykki setja aðeins upp supabase/functions/nearby-supplement úr f993325 með index.ts, handler.mjs og providers.mjs saman. Halda verify_jwt=true, umhverfisbreytum, CORS, ferðaaðgangi og kvótum óbreyttum. V16 hreinsun greiningarreita úr eldri skyndiminni varðveitt. Engin greining virkjuð. Engar SQL-, Pages- eða lykilbreytingar. Viðbótarrekstur 0 kr.
+3. Sannreyna virka útgáfu, skrár og JWT-vörn eftir uppsetningu. Nota ferska leit þegar prófaðgangur liggur fyrir. Eldri viðburðasvör geta haldist fersk í 30 mínútur og varasvör í tvær klukkustundir. Ekki tæma skyndiminni. Við afturför endursetja allar þrjár varðveittar v16 skrár með sömu vörnum. Engin eyðing vistana.
+
+### 4. Hindranir og mörk
+
+Engin staðfest gild app-próflota með einangraðri prófferð tiltæk. Stjórnunaraðgangur Supabase er ekki innskráning í ferð. Engin auðkennd framleiðsluleit, stofnun ferðar eða notanda. Endanleg sönnun frá uppsettri útgáfu bíður samþykkis og prófaðgangs. Allt að 100 valdar línur á Parísarglugga innan sömu kallamarka. Stórir gluggar geta mettast, t.d. 644 samsvaranir 15.–25.01.2027, aðeins 100 sóttar. Helsinki sækir áfram mest 50 línur. Báðar leiðir skila mest 25 viðburðum hvor. Engin fullyrðing um tæmandi dagskrá.
+
 ## Markaðir og dagskrá · b9fe0d2 · grunnur b314d98 · 29.12.2026
 
 **Birtingarmat**. Til yfirferðar. Ekkert sameinað eða birt. Pages þarf index.html, nearby-discovery.js, nearby-reviewed.js, nearby-tenerife.json og nearby-paris.json saman. Edge nearby-supplement/providers.mjs sér, eftir samþykki og lifandi staðfestingu. Engin SQL-breyting, tímasetning, lyklar eða nýr kostnaður. Endurheimta fyrri Pages og Edge óháð hvor annarri. Halda vistunum og ODbL útdrætti aðgengilegum. Eldri viðmót þekkja ekki nýja Parísarveitumerkingu. Staðfesta merkingar á eldri vistunum við afturköllun.

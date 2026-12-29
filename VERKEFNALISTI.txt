@@ -3347,3 +3347,10 @@ Markaðir á Tenerife og í Róm · ce419ca
 ### PR #53 · 75a68a3
 [x] T2 · Reiknaðir miðpunktar aðeins á korti, greinilega merktir sem svæði í leit og safni. Leiðsögn varðveitt að venjulegum markaðspunkti. Prófsönnun í CODEX-STADA.md.
 [ ] Pages bíður birtingarsamþykkis. P4/H1 í Edge bíða sérstakrar raunstaðfestingar. Fyrri eftirstöðvar og staðfestingar halda gildi, þar á meðal óloknar markaðslýsingar, núverandi vöruframboð og opnunartímar Tenerife.
+
+### P4 og H1 · 29.12.2026 · f993325 tekur við af rannsóknarliðum PR #53
+
+[x] P4 París staðfest opinber fyrirspurn og leit með staðbundnum Edge. Dagsettar sýningar úr eldri lotum, langar dagskrár, samruni milli glugga, dagsetning og staðarlína í leit og safni.
+[x] H1 Helsinki staðfest opinber fyrirspurn og leit með staðbundnum Edge. Netstaður útilokaður, dagsetning og staðarlína í leit og safni.
+[ ] P4 Uppsetning bíður samþykkis. Staðfesta síðan eina Parísarleit í gildri auðkenndri próflotu með einangraðri prófferð og fersku svari. Fylgjast með 100 lína hámarki á hvern glugga.
+[ ] H1 Sama uppsetning. Staðfesta síðan eina Helsinki-leit með sömu aðgangsskilyrðum. Hvorki tiltæk app-próflota né auðkennd einangruð prófferð fannst. Ekki stofna aðgang eða ferð. Engin tímasetning.
