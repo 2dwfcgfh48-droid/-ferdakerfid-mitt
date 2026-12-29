@@ -402,6 +402,11 @@ function marketSummary(p){
   (page.season&&page.season===p.range?.join()));
  const weekdays=[...new Set(p.marketDays||[])].map(d=>marketWeekdays[d-1]);
  const weekly=p.provider==='geoapify_markets'&&!p.stale?weeklySummary(p.marketHours):'';
+ if(p.citySchedule){
+  const regular=[p.citySchedule,weekly&&'OpenStreetMap · '+weekly].filter(Boolean).join(' · ');
+  const summary=[...new Set([regular,p.address,p.description].filter(Boolean).flatMap(v=>v.split(' · ')))].join(' · ');
+  return {page,regular,summary};
+ }
  const regular=page?.schedule||weekly||(useHours?page.hours:weekdays.length?
   'Venjuleg markaðsdagskrá: '+weekdays.join(', ')+'. Sjá frávik hjá markaðinum.':'');
  return {page,regular,summary:[regular,p.address].filter(Boolean).join(' · ')};
@@ -533,6 +538,7 @@ function eventSources(panel,saved=false){
  function add(p){
   if(p.subject)return;
   const provider=p.provider;
+  if(provider==='geoapify_markets'&&p.alternateSource)add({provider:'paris_markets'});
   if(brusselsMarket(p)){
    licensed('brussels',cameraLink('Brussels Open Data · Ville de Bruxelles/Stad Brussel',brusselsData),ccBy);
   }else if(provider==='paris_markets'){
@@ -562,6 +568,7 @@ function reviewedLinks(p,events=false){
  if(p.provider==='tenerife')return [];
  if(events&&!p.subject){
   const links=[['Opinberir miðar ↗',p.tickets]];
+  if(p.alternateSource)links.push([p.kind==='market'?'Markaðsskrá Parísarborgar ↗':'Upplýsingar um viðburð ↗ · Á ensku',p.alternateSource]);
   if(p.kind==='market'&&p.provider==='geoapify_markets'&&/^https:\/\/www\.openstreetmap\.org\/(?:node|way|relation)\/[1-9]\d*$/.test(p.source)){
    links.push(['Færsla í OpenStreetMap ↗',p.source]);
   }
@@ -1058,7 +1065,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
      JSON.stringify([source,p.name,days]):p.id;
     const schedule=p.kind==='market'&&p.provider!=='geoapify_markets'?marketSummary(p).summary:'';
     addStar(card,category,eventKey,{name:p.name,description:[p.kind==='market'?'':p.address,days?.join(p.dates?', ':' – '),schedule,category==='events'&&p.stale?'Eldri skráning.':''].filter(Boolean).join(' · '),
-     latitude:p.latitude,longitude:p.longitude,source,...(p.kind==='market'?{marketStop:eventStop,marketHours:p.marketHours,stale:p.stale,range:p.range,marketDays:p.marketDays,address:p.address}:{}),marketClass:p.marketClass,marketNote:p.marketNote,offerings:p.offerings?.length?p.offerings:undefined,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:area||trailReference||!!p.referenceOnly});
+     latitude:p.latitude,longitude:p.longitude,source,...(p.kind==='market'?{marketStop:eventStop,marketHours:p.marketHours,stale:p.stale,range:p.range,marketDays:p.marketDays,address:p.address}:{}),marketClass:p.marketClass,marketNote:p.marketNote,editionDays:p.editionDays,alternateSource:p.alternateSource,citySchedule:p.citySchedule,offerings:p.offerings?.length?p.offerings:undefined,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:area||trailReference||!!p.referenceOnly});
     if(p.address&&category!=='events')body.append(node('p',p.address,'notice'));
     if(publicKind){
      const day=value=>value.split('-').reverse().join('.');

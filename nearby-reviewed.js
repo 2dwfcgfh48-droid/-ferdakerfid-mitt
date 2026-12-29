@@ -230,6 +230,7 @@
       results.push({
         id: 'reviewed-' + row.id, name: row.name.trim(), address: row.address,
         latitude: row.latitude, longitude: row.longitude, kind: row.kind, country: row.country, source, tickets,
+        ...(isEvent && [villageFR,villageEN].includes(source) ? {editionDays:row.dates} : {}),
         dates, range, marketDays, outsideSchedule, lengthKm: Number.isFinite(row.lengthKm) && row.lengthKm > 0 ? row.lengthKm : null,
         distance, provider: generated ? row.provider : null, stale: row.stale === true,
         still: row.provider === 'digitraffic' && /^https:\/\/weathercam\.digitraffic\.fi\/C[0-9]{7}\.jpg$/.test(row.still) ? row.still :
@@ -342,7 +343,61 @@
         Math.abs(row.longitude-match[3]) < 0.0004) return match[0];
   }
 
+  // Reviewed source pairs only. Paris 127485 links to 128772 as "Read in english".
+  // Both published the same 31 slots. Never infer identity from a translated title.
+  const flowersOSM = 'https://www.openstreetmap.org/way/152843972';
+  const flowersCity = 'https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche=73';
+  const villageFR = 'https://www.paris.fr/evenements/venez-visiter-le-village-de-noel-sur-le-parvis-de-l-hotel-de-ville-127485';
+  const villageEN = 'https://www.paris.fr/evenements/come-visit-the-christmas-village-on-the-plaza-in-front-of-city-hall-128772';
+  const parisSources = new Set([flowersOSM, flowersCity, villageFR, villageEN]);
+  function parisKey(p, savedKey) {
+    if (p.country !== 'FR' || p.subject || p.range || !parisSources.has(p.source)) return;
+    const near = (lat,lon) => Number.isFinite(p.latitude) && Number.isFinite(p.longitude) &&
+      Math.abs(p.latitude-lat)<0.00001 && Math.abs(p.longitude-lon)<0.00001;
+    if (p.kind === 'market') {
+      if (p.wikidata && p.wikidata !== 'Q3289836') return;
+      if (p.source === flowersOSM && p.provider === 'geoapify_markets' && near(48.8554293,2.3476533) &&
+          p.name === 'Marché aux fleurs Reine-Elizabeth-II') return 'flowers-73';
+      if (p.source === flowersCity && p.provider === 'paris_markets' && near(48.8554794,2.3476583) &&
+          p.name === 'Marché Aux Fleurs Reine Élizabeth II') return 'flowers-73';
+      return;
+    }
+    if (p.kind !== 'event' || p.provider !== 'paris_events' || ![villageFR,villageEN].includes(p.source) ||
+        !near(48.856687,2.351572)) return;
+    let dates = p.dates;
+    if (savedKey) {
+      try {
+        const [source,name,days] = JSON.parse(savedKey);
+        if (source !== p.source || name !== p.name) return;
+        dates = days;
+      } catch { return; }
+    }
+    const valid = d => isDay(d) && d >= '2026-12-04' && d <= '2027-01-03';
+    if (!Array.isArray(dates) || !dates.length || !dates.every(valid)) return;
+    const edition = p.editionDays || dates;
+    if (!Array.isArray(edition) || !edition.length || !edition.every(valid)) return;
+    return 'village-127485/'+[...dates].sort().join(',')+'/'+[...edition].sort().join(',');
+  }
+
+  function combineParis(a,b) {
+    const primary = [flowersOSM,villageFR].includes(a.source) ? a : b;
+    const other = primary === a ? b : a;
+    return {...primary, alternateSource:other.source,
+      wikidata:primary.wikidata || other.wikidata, still:primary.still || other.still,
+      address:primary.address || other.address, tickets:primary.tickets || other.tickets,
+      offerings:[...new Set([primary.offerings,other.offerings].filter(Array.isArray).flat())],
+      description:[...new Set([primary.description,other.description].filter(Boolean))].join(' · '),
+      ...(primary.kind === 'market' ? {citySchedule:other.schedule || other.description || primary.citySchedule,
+        marketDays:other.marketDays, outsideSchedule:other.outsideSchedule} : {})};
+  }
+
   function sameListing(first, second) {
+    if (parisSources.has(first.source) || parisSources.has(second.source)) {
+      return first.source === second.source && first.latitude === second.latitude &&
+        first.longitude === second.longitude && first.kind === second.kind &&
+        JSON.stringify(first.range) === JSON.stringify(second.range) &&
+        JSON.stringify(first.dates) === JSON.stringify(second.dates);
+    }
     if (first.kind !== second.kind) return false;
     if (first.dates || second.dates) {
       return first.source === second.source && first.name === second.name &&
@@ -402,6 +457,14 @@
     const results = [];
     for (const catalog of available) {
       for (const row of catalog.results) {
+        const pair = parisKey(row);
+        const match = !pair ? -1 : results.findIndex(existing => existing.source !== row.source &&
+          !existing.alternateSource && parisKey(existing) === pair);
+        if (match >= 0) {
+          results[match] = combineParis(results[match],row);
+          continue;
+        }
+        if (pair && results.some(p => p.alternateSource === row.source && parisKey(p) === pair)) continue;
         const duplicate = results.findIndex(existing => sameListing(existing, row));
         if (duplicate === -1) results.push(row);
         else if (row.kind === 'market' && reviewedMarket(row) && reviewedMarket(results[duplicate]) &&
@@ -445,5 +508,5 @@
       retryable: missing || available.some(catalog => catalog.retryable)};
   }
 
-  window.NearbyReviewed = {search, isDay, today, marketStatus, marketRange};
+  window.NearbyReviewed = {search, isDay, today, marketStatus, marketRange, parisKey, combineParis};
 })();
