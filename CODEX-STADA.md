@@ -1,3 +1,18 @@
+## Markaðir og dagskrá · b9fe0d2 · grunnur b314d98 · 29.12.2026
+
+**Birtingarmat**. Til yfirferðar. Ekkert sameinað eða birt. Pages þarf index.html, nearby-discovery.js, nearby-reviewed.js, nearby-tenerife.json og nearby-paris.json saman. Edge nearby-supplement/providers.mjs sér, eftir samþykki og lifandi staðfestingu. Engin SQL-breyting, tímasetning, lyklar eða nýr kostnaður. Endurheimta fyrri Pages og Edge óháð hvor annarri. Halda vistunum og ODbL útdrætti aðgengilegum. Eldri viðmót þekkja ekki nýja Parísarveitumerkingu. Staðfesta merkingar á eldri vistunum við afturköllun.
+
+**Raunlestur og staðbundin leit**. Opnar skrár sóttar beint, útdrættir byggðir með tools/{paris_markets,market_groups,tenerife}.py (Tenerife uppfært úr GeoJSON verslana með óbreyttum öðrum skrám). Chromium, raunveruleg flís og kortakóði, hermt gagnageymsluviðmót og tóm ytri leit. Engin mæling á nettóaukningu með öllum lifandi veitum.
+
+- PARIS=search python -B tests/nearby/favorites-browser.py, 48.8566, 2.3522, 5 km. 29.12.2026 0→22. Til 04.01.2027 1→69, +68. Á 69 spjöldum eru tegund, vikudagar og klukkustundir, hver reitur talinn einu sinni á stað. Bastille áður með tíma og vörur, áfram eitt spjald og eldri lýsing. 404, kort, viðburðasía, vistun, enduropnun, ODbL, útrunnin skrá og breidd vistaðs spjalds við 320×568, 393×852 og 852×393, 100/150%, stóðust.
+- TENERIFE=areas sama skipun, 28.47, -16.28, 5 km. 0→3 markaðssvæði með 3 heimilisföngum og 22 flokkunargildum (7+7+8) úr eldri söluskrá. Engir nýir staðfestir inngangar eða tímar. Vistun og enduropnun með 429 stóðust. TENERIFE=search sama skipun, 28.37, -16.55. Fimm flokkar, 185 ólíkir staðir áfram, 199→200 gildi, eitt heimilisfang til viðbótar í leit. Þrjú bændamarkaðsheimilisföng alls í skránni. 1/5 km, síur og síðbúin tvítekning stóðust. Prófanir í tests/nearby/{paris_search,tenerife_search}.py.
+
+**Viðburðir**. Beint --sample í municipal-browser.py gaf network_error. Opinber GET svör fengust sérstaklega frá opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=25 og api.hel.fi/linkedevents/v1/event/?include=location&data_source=helsinki. Hrá svör ekki endurbirt. Endurspilun sannar vinnslu eftir móttöku, ekki að lifandi dagasía skili sömu röðum.
+
+- node tests/nearby/event-fields.mjs OLD PARIS HELSINKI með algildum slóðum á providers.mjs úr grunni og svörin. 5 km París 29.12–05.01 0→6 viðburðir, 15 viðburðardagar og 6 staðarlínur. Helsinki 01.–28.02.2027 2→2, staðarlínur 0→2.
+- python -B tests/nearby/municipal-browser.py --replay PARIS HELSINKI með sömu JSON skrám gegnum municipal-edge.mjs, staðbundinn Edge-kóða og flís. París 6 spjöld eftir samruna, fyrstu 3 vistuð. Helsinki 01.–07.02 eitt spjald, vistað. Staðarlínur í leit og safni stóðust.
+- Hermipróf stóðust með sömu Python-skipun án viðfanga (mettun, tómt svar, villa, Brussel) og node tests/nearby/ fyrir hverja skrá events.mjs, products.mjs, municipal-fixtures.mjs og event-fields.mjs. Rangar dagsetningar, fjarlægð og aflýsing prófuð. Engin raun-iPhone staðfesting eða próf á raunferðum. Engin beiðni um endurpróf óbreyttra flæða.
+
 ## Myndheimildir og markaðir · ce419ca
 
 Grunnur ae18a0f. Ný iPhone-athugun og skjáskot staðfesta að færslur finnast á Tenerife og í Róm. Notandi staðfesti ekki efnisgæði eða nýtt viðmót.

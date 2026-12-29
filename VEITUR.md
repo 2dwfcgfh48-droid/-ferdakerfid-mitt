@@ -96,3 +96,25 @@ Sameiginleg staðbundin skrá í leit og Geymt til seinna. Dæmin eru áður óu
 Við 5 km voru 244 birtingar, 185 ólíkir staðir eftir nafni og nákvæmum hnitum. 199 aðgreind upplýsingagildi eftir stað, þar af 187 tegundir, 11 tilvísanir í náttúrusvæði og ein staðartilvísun markaðar. Nöfn, hnit, dagsetning heimildar og endurtekningar ekki talin. Engar handskráðar viðbætur. Tölurnar mæla sjálfstæða leit, nettóaukning gagnvart lifandi veitum er óþekkt.
 
 Hnit í báðum GeoJSON-skrám stemmdu við latitud og longitud í öllum 2.229 og 101 röðum. Innflutningur stöðvast við misræmi. Bein leit notar aðeins hnitsettar raðir innan radíuss. Sama heimild, staðlað nafn og nákvæmlega sömu hnit sameina aðstöðutegundir. Milli veitna þarf ótvírætt nafn og punkt innan 20 m fyrir viðeigandi flokk. Fyrri tenging á númeruðu heimilisfangi og póstnúmeri helst fyrir hnitlausu veitingaskrána. Heimild fyrri veitu helst og Cabildo bætist við. Síðari leitarsíða getur sameinað áður birtan punkt. Sýna fleiri sækir allt að 20 staðbundna punkta í einu, án nýs þjónustukalls þegar ytri síðum er lokið.
+
+## HUG-03/04 · b9fe0d2 · 29.12.2026
+
+Staða þessara gagnaleiða. Númer merkja ólokið verk í VERKEFNALISTI. Strik merkir að lesin gögn staðfesta ekki viðkomandi efni. Engar myndir eða straumar fluttir.
+
+| Veita | Áhugaverðir | Viðburðir og markaðir | Matur | Útivist | Vélar | Hagnýtt |
+|---|---|---|---|---|---|---|
+| Cabildo | T1 endurprófað | T2 svæði og heimilisföng, leit og safn | T1 endurprófað, T3 | T1 endurprófað | – | T1 endurprófað, T4 |
+| Paris Data marchés découverts | – | P1 leit og safn prófað | P2 | – | – | P3 |
+| Que faire à Paris | – | P4 lotur og staðsetning endurspiluð í leit og safni | – | – | – | – |
+| Helsinki Linked Events | – | H1 staðsetning endurspiluð í leit og safni | – | – | – | – |
+| MiC Lazio/Campania | IT1a | IT1b | IT1c | IT1d | – | IT1e |
+| Barcelona agenda-diaria / mercats-fires-carrer | – | B1, B2 | B3 | – | – | B4 |
+| Open Data Hub ODHActivityPoi | O1 | O2 | O3 | O4 | – | O5 |
+| Waymarked Trails | – | – | – | WT1 | – | – |
+| Wikivoyage | See óbreytt | W1 Buy ólokið | Eat/Drink óbreytt | Do óbreytt | – | Cope óbreytt |
+
+**T2**. Sama CC BY skrá og T1. tools/market_groups.py hópar eftir referencia án Lc-básnúmers, krefst eins sveitarfélags, póstnúmers og götu með sömu númeraskráningu, minnst fimm ólíkra staðsetninga og þriggja afmarkaðra söluflokka. Hámarksfrávik frá reiknuðum miðpunkti 65 m. 10, 59 og 132 punktar mynda þrjú svæði. Slíkur punktur er hvorki inngangur né stakur bás. Aldur einstakra færslna skiptir máli þrátt fyrir útgáfudag skrár. Engir tímar ályktaðir. [Turismo Tenerife](https://www.webtenerife.com/aviso-legal/) bannar dreifingu efnis í kaflanum Reproducción de contenidos. Enginn texti þaðan tekinn.
+
+**P1**. [Ville de Paris, Direction de l’Attractivité et de l’Emploi](https://opendata.paris.fr/explore/dataset/marches-decouverts/) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Sjálfstæður þýddur og síaður gagnagrunnur nearby-paris.json er afhentur undir sama leyfi. Tengill á útdrátt og merking við leit og safn. Lýsigögn modified 17.04.2024, data_processed 23.12.2026. Vinnsludagur staðfestir ekki rekstur. 90 daga birtingarmörk til 23.03.2027. Endurbyggja handvirkt með tools/paris_markets.py samkvæmt inngangi þess og hækka v í parisUrl. Ein staðbundin skrá innan leitarsvæðis, eingöngu fyrir allt eða markaði. 80 línur, 79 notaðar, id_marche 69 sleppt vegna ósamræmis. Sex tegundir. Ferðadagur síar eftir venjulegum vikudögum. Frídagar og tímabundnar lokanir óstaðfestar.
+
+**P4/H1**. [Paris Data](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/) ODbL og [Helsinki](https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta) CC BY. Sömu leyfismerkingar, kvótar, dagagluggar og skyndiminni. Nýtum eingöngu staðarheiti og götu ásamt skýrum dagsetningum. Dagsett dagskrá stofnar enga fasta matsölustaði, þjónustu, útivistarleiðir eða menningarstaði.
