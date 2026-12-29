@@ -19,6 +19,13 @@ const handler=createHandler({env:k=>env[k],now:()=>body.start ? Date.parse(body.
     return Response.json({});
   }
   assert.ok(['opendata.brussels.be','opendata.paris.fr','api.hel.fi','data.toulouse-metropole.fr','geo.brest-metropole.fr','api3.geo.admin.ch'].includes(url.hostname));
+  if(mode==='calendar'){
+    assert.ok(['opendata.paris.fr','api.hel.fi'].includes(url.hostname));
+    // Proxy-aware public transport only. Never forward the fixture's request headers.
+    const raw=execFileSync('curl',['--silent','--show-error','--compressed','--max-time','3.8',
+      '--max-filesize','1000000','--write-out','\n%{http_code}',url.href],{maxBuffer:1000005});
+    return new Response(raw.subarray(0,-4),{status:Number(raw.subarray(-3).toString())});
+  }
   if(mode==='replay')return Response.json(JSON.parse(readFileSync(process.argv[4])));
   if(body.category==='outdoors'){
     if(mode==='live'){

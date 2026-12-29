@@ -142,13 +142,20 @@ export function endpoint(provider, q) {
     });
   }
   if (provider === "paris_events") {
+    // Include dated performances of series that started before this window.
+    // Bounds come from the handler (at most eleven days per Paris window).
+    const slots = [];
+    for (let date = q.first; date <= q.last; date = daysAfter(date, 1)) {
+      slots.push(`occurrences like '${date}T*'`);
+    }
     return ods(paris, "que-faire-a-paris-", {
-      limit: "25",
-      order_by: "date_start asc",
+      select: "url,title,lat_lon,address_name,address_street,date_start,date_end,occurrences,qfap_tags,universe_tags",
+      limit: "100",
+      order_by: "date_start desc,id",
       timezone: "Europe/Paris",
-      where: `date_start >= date'${q.first}' AND date_start < date'${
+      where: `(date_start >= date'${q.first}' AND date_start < date'${
         daysAfter(q.last, 1)
-      }'`,
+      }') OR (date_start < date'${q.first}' AND date_end >= date'${q.first}' AND (${slots.join(" OR ")}))`,
     });
   }
   if (provider === "toulouse_events") {
@@ -191,19 +198,20 @@ export function endpoint(provider, q) {
   });
 }
 
+const dayFormats = new Map();
 function localDay(value, zone) {
   if (typeof value !== "string" || !/(?:Z|[+-]\d\d:\d\d)$/.test(value)) {
     return "";
   }
   const d = new Date(value);
   if (!Number.isFinite(d.valueOf())) return "";
-  const parts = new Intl.DateTimeFormat("en", {
+  if (!dayFormats.has(zone)) dayFormats.set(zone, new Intl.DateTimeFormat("en", {
     timeZone: zone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  })
-    .formatToParts(d);
+  }));
+  const parts = dayFormats.get(zone).formatToParts(d);
   return ["year", "month", "day"].map((k) =>
     parts.find((p) => p.type === k)?.value
   ).join("-");
@@ -249,7 +257,10 @@ function event(provider, row, q) {
     if (
       !/^helsinki:[a-z0-9]+$/.test(row.id) ||
       row.event_status !== "EventScheduled" ||
-      row.deleted || row.super_event_type ||
+      row.deleted || row.super_event_type || row.location?.deleted ||
+      // Linked Events geocodes this virtual venue to central Helsinki.
+      row.location?.id === "helsinki:internet" ||
+      !(Date.parse(row.start_time) < Date.parse(row.end_time)) ||
       row.location?.position?.type !== "Point"
     ) return null;
     name = row.name?.fi || row.name?.en || row.name?.sv;
@@ -270,11 +281,18 @@ function event(provider, row, q) {
     // A series is not a continuous daily event. Accept explicit same-day slots only.
     if (typeof row.occurrences === "string" && row.occurrences.trim()) {
       const slots = new Set();
-      for (const interval of row.occurrences.split(";", 500)) {
-        const [a,b,...extra] = interval.trim().split("_");
-        if (extra.length || !(Date.parse(a) < Date.parse(b))) continue;
+      // The response is byte-bounded. A single long series can have thousands
+      // of slots, so skip out-of-window dates before parsing timestamps.
+      for (const raw of row.occurrences.split(";")) {
+        const interval = raw.trim();
+        const dateKey = interval.slice(0,10);
+        if (dateKey < q.first || dateKey > q.last || slots.has(dateKey)) continue;
+        const [a,b,...extra] = interval.split("_");
+        if (!b || extra.length ||
+            !isDay(a.slice(0,10)) || !isDay(b.slice(0,10)) ||
+            !(Date.parse(a) < Date.parse(b))) continue;
         const date = localDay(a, "Europe/Paris");
-        if (date >= q.first && date <= q.last && date === localDay(b, "Europe/Paris"))
+        if (date === a.slice(0,10) && date === localDay(b, "Europe/Paris"))
           slots.add(date);
       }
       if (!slots.size) return null;
