@@ -3354,3 +3354,8 @@ Markaðir á Tenerife og í Róm · ce419ca
 [x] H1 Helsinki staðfest opinber fyrirspurn og leit með staðbundnum Edge. Netstaður útilokaður, dagsetning og staðarlína í leit og safni.
 [ ] P4 Uppsetning bíður samþykkis. Staðfesta síðan eina Parísarleit í gildri auðkenndri próflotu með einangraðri prófferð og fersku svari. Fylgjast með 100 lína hámarki á hvern glugga.
 [ ] H1 Sama uppsetning. Staðfesta síðan eina Helsinki-leit með sömu aðgangsskilyrðum. Hvorki tiltæk app-próflota né auðkennd einangruð prófferð fannst. Ekki stofna aðgang eða ferð. Engin tímasetning.
+
+### P4/H1 · birting 29.12.2026 · tekur við af f993325
+[x] PR #54 sameinuð og nearby-supplement v17 sett upp. Skrár, virk staða og JWT staðfest eftir uppsetningu.
+[ ] P4 Ein auðkennd Parísarleit í appinu með einangraðri prófferð þegar aðgangur liggur fyrir.
+[ ] H1 Ein auðkennd Helsinki-leit með sömu skilyrðum. Engin ný ferð eða notandi.
