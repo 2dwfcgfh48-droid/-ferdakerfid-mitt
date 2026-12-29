@@ -153,3 +153,20 @@ nearby-open.js velur eina skrá eftir stað, landi, flokki og síum. Sömu gögn
 **MD1–3** · [Ayuntamiento de Madrid, Mercados municipales](https://datos.madrid.es/egob/catalogo/200967-0-mercados.json), [skilmálar CC BY 4.0](https://datos.madrid.es/pages/condiciones-de-uso), skrá 28.12.2026. 45 borgarmarkaðir með spænska lýsingu og tíma. Sérákvæði um bása og árstíðir varðveitt í texta. Aðeins fjórar einfaldar heilar vikulýsingar stýra dagasíu. Að minnsta kosti tvær skýrar tegundir matvörubása í 15 lýsingum styðja matar- og dagvöruleit. Engin veitinga- eða matargerðarsía. Byggja þessar þrjár skrár saman úr vistuðum svörum.
 
     python tools/open_routes.py 2026-12-29 wmt/ mercados.json 2026-12-28 Bolzano1.json Bolzano2.json Merano.json
+
+### PR #57 · UI-HEIMILDIR-I-01 · c331fac
+
+Sameiginlegur gluggi er í virkri niðurstöðusýn og safni. Heimildir fylgja spjaldi þegar niðurstöður bætast við eða breytast. Myndheimildir bera heiti færslu og heimildir texta og gagna eru tengdar heiti færslu eða nafngreindum lista hjá útgefanda. Ef einungis skyldumerking eða aðgerð á við er enginn tómur hnappur.
+
+| Flokkur | Prófuð færsla | Leit | Geymt til seinna |
+|---|---|---|---|
+| Áhugaverðir staðir | Telesforo Bravo | Stóðst | Stóðst |
+| Viðburðir og markaðir | Mercado del Agricultor de Los Realejos | Stóðst | Stóðst |
+| Matur og drykkur | Panaderia La Espiga II | Stóðst | Stóðst |
+| Afþreying og útivist | Las Lajas | Stóðst, fjórar tegundir | Stóðst, ein vistuð færsla |
+| Vefmyndavélar | Trieste · Piazza Unità | Stóðst | Stóðst |
+| Hagnýtt nálægt mér | Supermercado de la Carne | Stóðst | Stóðst |
+
+Hver röð var prófuð í þremur skjástærðum og tveimur leturstærðum. Taflan lýsir viðmóti með endurspiluðum gögnum. Hún staðfestir hvorki lifandi þjónustu né allar færslur viðkomandi veitu.
+
+[CC BY 4.0 §3(a)(2)](https://creativecommons.org/licenses/by/4.0/legalcode.en#s3a2), [CC BY-SA 4.0 §3(a)(2)](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en#s3a2) og [CC BY-SA 3.0 §4(c)](https://creativecommons.org/licenses/by-sa/3.0/legalcode) styðja aðgengilega nafngift eftir miðli og samhengi. Heimild, leyfi og vinnslulýsing eru einum smelli frá listanum. Sjá fyrri skilmálayfirferð í CODEX-STADA.md og MYNDAVELAVEITUR.md. Sérstök fyrirmæli um myndmerkingu sem ekki hefur verið staðfest að megi færa haldast við myndina. Sýnilegar merkingar OpenStreetMap, Waymarked Trails, Parísar, Geoapify, Windy, TfL og Fintraffic haldast. Ekki er flutt inn mynd frá MiC og sjálfvirk myndaleit á MiC-færslum er óvirk. Aldur, óvissa um inngang, opnun, upphaf og færð sjást á spjöldum.

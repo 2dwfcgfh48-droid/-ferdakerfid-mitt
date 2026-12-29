@@ -1,3 +1,9 @@
+## PR #57 · 29.12.2026 · c331fac · Bíður samþykkis
+
+- UI-HEIMILDIR-I-01. Sameiginlegur hnappur kominn í leit og safn. Sex flokkar prófaðir hvorum megin í Chromium, sjá VEITUR.md. Eftir samþykki þarf að staðfesta virka framendaútgáfu og skrár á Pages.
+- TfL. Eldra frávik í tfl-browser.py við 320 × 568. Skoða sérstaklega 263 px kyrrmynd miðað við 266 px prófviðmið ef samþykkt verður að endurmeta myndastærð. Sama mæling í fb8a5c0. Halda viðmiðinu og samþykktu útliti óbreyttum í þessari lotu.
+- IT1a, O4 og WT1 halda mörkunum hér að neðan. Óstaðfestir myndréttir, óþekkt upphaf og óþekkt færð heimila enga frekari birtingu þessara atriða.
+
 ## HUG-VEITUR-EVROPA-03 · framhald PR #51 og #52 · b9fe0d2
 
 - T2 Staðfesta nýrri viðveru og opnun hjá opnum útgefanda. CKAN package_search?q=mercado gaf ekkert, package_list sýndi m.a. heildsöluverð sem staðfestir ekki vörur einstakra markaða.

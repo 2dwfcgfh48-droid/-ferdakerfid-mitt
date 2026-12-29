@@ -1,3 +1,22 @@
+## PR #57 · 29.12.2026 · Birtingarmat · c331fac á grunni fb8a5c0
+
+**Tilbúið til samþykkis fyrir framenda.** Engin sameining eða birting. Gögn og mælingar 1d61087 hér á eftir eiga áfram við. Breytingin færir heimildir í sameiginlegan glugga og skýrir tegundir við Las Lajas. Engir nýir staðir taldir vegna þeirrar breytingar. Engin breyting á Edge, Pages í rekstri, SQL, bókunum, raunferðum, lyklum, JWT, kvótum eða tímasetningum. Viðbótarrekstur 0 kr.
+
+**UI-HEIMILDIR-I-01.** Eitt 22 px ⓘ á 44 × 44 px hnappi hægra megin ofan við niðurstöður þegar bakgrunnsheimildir eru tiltækar. „Heimildir og leyfi“ opnar glugga. „Loka heimildum“ og Escape skila fókus. Nöfn og tegundir greina samnefndar færslur. Fjórar færslur Cabildo heita Las Lajas. Hnit og skráðar tegundir aðgreina bílastæði, útivistarsvæði, tjaldsvæði og hjólhýsasvæði. Parque Natural de Corona Forestal er áfram á spjaldinu. Fyrri notandastaðfestingar standa óbreyttar. Engin ný notandastaðfesting eða próf á raun-iPhone.
+
+**Breyttar skrár.** index.html og nearby-discovery.{js,css}, nearby-favorites.js, nearby-open.js og nearby-photos.js. Prófin í tests/nearby breyttust í shared_sources.py, favorites-browser.py, coverage.py, open_search.py, open-catalogues.mjs, tenerife.py, tenerife_search.py, paris_search.py, municipal-browser.py, saved-trail-browser.py, windy-browser.py og tfl-browser.py. Sjá einnig VEITUR.md og VERKEFNALISTI.txt.
+
+**Prófsönnun.** Skipanir miðast við rót verkefnis. Vafrapróf eru í Chromium með einangruðum ferðum og stýrðum svörum. Prófanir á gögnum endurspila varðveittar skrár. Engin ný beiðni til framleiðsluveitu.
+
+- OPEN_DATA=sources python -Bu tests/nearby/favorites-browser.py staðfesti alla sex flokka í leit og safni. 393 × 852, 852 × 393 og 320 × 568 við 100% og 150%. Samtals 72 samsetningar. Mæld hægri brún, staðsetning fyrir ofan spjald, snertiflötur, heiti, efni, yfirflæði, lokun og fókus. Fjögur aðskilin Las Lajas-spjöld í útivist.
+- Sama Python-próf án umhverfisbreytu staðfesti myndir, höfundarmerkingar, stjörnur, tvo viðskiptavini og ferðaskipti. OPEN_DATA=search staðfesti tíu tilvik, heimildir eftir 429, enga mynd á prófuðum MiC-spjöldum og 5 km mælingarnar að neðan. TENERIFE=search staðfesti 185 ólíka staði, 200 efnisatriði og seinkaða tvítekningu. TENERIFE=1 og TENERIFE=areas staðfestu samsvörun og þrjú markaðssvæði. Endurhleðsla í samhliða prófum fór fyrst yfir 4,5 sekúndur. Endurkeyrsla með lengri bið í prófhugbúnaði stóðst.
+- PARIS=pairs og python -Bu tests/nearby/municipal-browser.py staðfestu samsettar færslur, síur, pinna, merkimiða og villusvör. Síðarnefnda prófið með --calendar 2027-01-15 og vistuðum Parísar- og Helsinki-svörum skilaði 25 og 21 niðurstöðu. Þetta eru endurspilanir.
+- node tests/nearby/open-catalogues.mjs, python -Bu tests/nearby/saved-trail-browser.py og python -Bu tests/nearby/open_map.py DIR með MapLibre 6.11.2 staðfestu m.a. að eldri leiðarpunktar verði ekki leiðsagnarmarkmið og að línan teiknist og hverfi. Ekkert lagt að jöfnu milli línu, staðfests upphafs og núverandi færðar.
+- python -Bu tests/nearby/windy-browser.py staðfesti sýnilega Windy-merkingu, Skyline og Fintraffic í hermiprófi. USGS-flæðið stóðst sérstaklega með python -Bu tests/nearby/tfl-browser.py --usgs.
+- **Þekkt frávik.** Óstytt tfl-browser.py stöðvast í 320 × 568 við 263 px myndbreidd í stað minnst 266 px. Sama niðurstaða í óbreyttu fb8a5c0 og PR #57. Fyrstu fjórar mælingar í sömu röð voru 343 × 281, 436 × 357, 347 × 284 og 263 × 215. Hvorki myndstærð né viðmið var breytt. Frávikið er óháð staðsetningu heimildahnappsins. Fullt TfL-próf er ekki grænt.
+
+**Birting og afturköllun.** Bíða samþykkis. Birta síðan allan samstæðan framenda með útgáfumerkjum og fimm JSON-skrám eins og lýst er neðar. Sannreyna virka útgáfu, staðbundnar skrár, einn heimildahnapp við Las Lajas og vistun með enduropnun. Engin Edge-uppsetning. Ef heimildir vantar eða óstaðfest leið býður leiðsögn skal stöðva birtingu eða endurbirta fb8a5c0 í heild án breytinga á vistuðum gögnum.
+
 ## 29.12.2026 · Menningarstaðir, leiðir og markaðir · 1d61087 á fb8a5c0
 
 Til yfirferðar á codex/culture-routes. Óbirt. Óbreyttar fyrri notandastaðfestingar á leit í París og Helsinki, stjörnum og „Sýna á korti“ eru varðveittar neðar ásamt samanburði PR #56. Engin ný staðfesting á iPhone.
