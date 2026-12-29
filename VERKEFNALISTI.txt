@@ -1,3 +1,41 @@
+## HUG-VEITUR-EVROPA-03 · Rannsóknarminni · 29-12-2026
+
+Heimild: nýjar veitutillögur frá Kristjáni og bein beiðni „Skrá til minnis“. Tillögur og frumathugun varðveitt; ekki samþykki fyrir útfærslu, reikningsstofnun eða birtingu.
+
+### Gagnaveitur til skoðunar
+[ ] IT1 · Ítalska menningarráðuneytið: dati.beniculturali.it, núverandi leið dati.cultura.gov.it og tengd CulturaItalia-gögn. Opinber ráðuneytissíða staðfestir Linked Open Data um menningarstaði, skjalasöfn, bókasöfn og menningarminjar. Skoða raunreiti, aðgang, ferskleika, réttindi og þekju Rómar/Napólí fyrst; viðburðir eru ekki staðfestir með tilvist menningarstaðaskrár. Beta-merking eldri vefs er ekki staðfest hér.
+Heimild: https://cultura.gov.it/index.php/dati-della-cultura
+
+[ ] DE1 · German Tourism Knowledge Graph / Open Data Germany: þýsk ferðamálagögn. Opinberar síður staðfesta API og umsókn um API-lykil. Ekki virkt hjá okkur samkvæmt þessari rannsókn; kostnaður, kvótar, réttindi og raunþekja óstaðfest. Ekki senda umsókn eða skilaboð án heimildar.
+Heimildir: https://open-data-germany.org/en/retrieve-open-data/ og https://open-data-germany.org/en/ask-the-multibot-discover-tourism-open-data-through-dialogue/
+
+[ ] ODH1 · Open Data Hub, Suður-Týról: opinber skjöl staðfesta REST/JSON og gögn um staði, afþreyingu, veitingastaði/bari, viðburði og fleira. Dæmi um svið: lýsing, heimilisfang, tengiliðir, myndtilvísun, árstíð, GPS og flokkar. Afmörkuð landfræðileg þekja, ekki öll Ítalía. Skoða LicenseInfo/endurnotkun og miðlaréttindi á hverju gagnasviði; myndaslóð er ekki ein og sér leyfi. Óútfært og raunþekja í appi ómæld.
+Heimildir: https://docs.opendatahub.com/ og https://docs.opendatahub.com/domains-and-datasets/ og https://docs.opendatahub.com/use-data/content-api/reference/
+
+[ ] BCN1 · Opinber dagskrá Barcelona: agenda-cultural og agenda-diaria. Tilvist staðfest í opinberri spænskri gagnaskrá. Skoða endapunkta, lifandi reiti, dagsetningar, aflýsingar, leyfi og uppfærslur. Ekki nota óopinbera milliliði sem sönnun um API borgarinnar.
+Heimild: https://datos.gob.es/es/catalogo/l01080193-agenda-cultural-de-la-ciudad-de-barcelona
+Gagnagátt: https://opendata-ajuntament.barcelona.cat/
+
+### Fyrirliggjandi leiðir — ekki endursmíða
+- DATAtourisme er þegar skráð D1–D5, en aðgangur og raunvirkni ólokin samkvæmt VEITUR.md. Ný tillaga fellir ekki niður fyrri hindranir.
+- Helsinki Linked Events og París Que faire à Paris hafa þegar komið við sögu í verkefninu og fyrri prófum. Sannreyna núverandi kóða og prófsönnun áður en umfang er ákveðið. Ekki fullyrða nýja heildarþekju. Helsinki-mynd getur borið takmarkað „event only“ leyfi.
+Heimildir: https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta og https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/
+
+### Leitargáttir — ekki tilbúnar ferðaveitur
+- data.europa.eu: evrópsk leitargátt.
+- datos.gob.es: spænsk landsgátt.
+- dati.gov.it: ítölsk landsgátt.
+- data.gov.hr: króatísk landsgátt. Fullyrðing tillögunnar um að ekkert sértækt viðmót hafi fundist staðfestir ekki að ekkert sé til.
+- data.gov.gr: grísk landsgátt. Opinber frétt data.europa.eu staðfestir endurnýjun, yfir 22.000 gagnasöfn og API/magnniðurhal. Fjöldinn staðfestir ekki ferðagagnaþekju. Skoða menningar-/ferðagagnasöfn sérstaklega.
+Heimild: https://data.europa.eu/en/news-events/news/greece-relaunches-its-national-open-data-portal
+
+### Sameiginleg regla og tillaga að röð
+- OSM er áfram grunnleið fyrir staði þar sem það á við; staðbundnar veitur bæta sértæku efni. Þessi rannsókn er ekki ákvörðun um endursmíði núverandi grunns.
+- Meta hverja veitu fyrir alla sex flokka og nýta í öllum viðeigandi. Veitusértækur lesari getur verið nauðsynlegur en staðatenging, skyndiminni, heimildir og birting skulu samnýtt. Ekki smíða sex ótengdar tengingar eða kalla á allar veitur í hverri leit.
+- Tillaga: ljúka birtingarmati PR #52 fyrst, síðan kanna IT1 vegna Rómar/Napólí. DE1, ODH1 og BCN1 eru rannsóknarhugmyndir, ekki samþykkt samhliða framkvæmd.
+- Markaðslýsingar, vöruframboð og opnunartímar halda sjálfstæðri ólokinni stöðu. Menningarstaðir og almennur efnisauki loka ekki því verkefni.
+- Varðveita 0 kr. rekstur, raunferðir og fyrri staðfestingar. Engin sameining eða framleiðslubirting með þessari skráningu.
+
 ## HUG-VEITUR-RANNSOKN-02 · Minni og næsta tillaga · 28-12-2026
 
 Heimild: Kristján bað „Skráðu þetta allt til minnis. Hvað gerum við næst“. Skráningarheimild, ekki samþykki fyrir nýrri framleiðslutengingu. Aðeins verkefnisskrá breytt; eldri verk og samþykktir halda gildi.
