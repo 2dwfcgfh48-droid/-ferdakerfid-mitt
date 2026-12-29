@@ -40,4 +40,4 @@ def areas(shops):
         address = street + (' '+number if number and number!='0' else '') + ', '+str(postal)
         year = max(p['fecha_actualizacion'][:4] for p in vendors)
         facts = f'Markaðssvæði · {address} · Reiknaður miðpunktur sölustaða. Síðasta uppfærsla þeirra {year}. Þá skráð eftir tegund sölustaða: '+', '.join(types)+'. Núverandi framboð og opnun óstaðfest.'
-        yield [1,name,x,y,facts,['events']]
+        yield [1,name,x,y,facts,['events'],'area']

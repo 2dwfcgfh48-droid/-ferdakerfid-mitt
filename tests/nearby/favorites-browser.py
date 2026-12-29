@@ -50,8 +50,9 @@ def query(actor, op):
     return {'error':None}
 
 areas=os.getenv('TENERIFE')=='areas'
+market_point=os.getenv('TENERIFE')=='point'
 paris=os.getenv('PARIS')=='search'
-direct=areas or paris or os.getenv('TENERIFE')=='search'
+direct=areas or market_point or paris or os.getenv('TENERIFE')=='search'
 if direct:
     app=app.replace('const supabase={from(table)',"""const SUPABASE_URL=location.origin,SUPABASE_KEY='test';
 const supabase={auth:{getSession:async()=>({data:{session:{access_token:'test'}}})},from(table)""")
@@ -106,6 +107,7 @@ with sync_playwright() as pw:
         return page
     if direct:
         if areas: from paris_search import check_areas as check
+        elif market_point: from paris_search import check_point as check
         elif paris: from paris_search import check
         else: from tenerife_search import check
         check(device, rows)

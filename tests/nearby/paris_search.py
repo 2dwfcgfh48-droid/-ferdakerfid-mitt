@@ -83,13 +83,67 @@ def check_areas(device,rows):
         assert cards.count()==p.evaluate('testPins.size')==(0 if empty else 3)
     assert cards.filter(has_text='Reiknaður miðpunktur').count()==3
     assert cards.filter(has_text='Bændamarkaður').count()==0
-    cards.first.locator('.nearby-star').click()
-    expect(cards.first.locator('.nearby-star')).to_have_text('★')
+    def verify_area(group,count):
+        expect(group).to_have_count(count)
+        expect(group.locator('a[href*="maps/dir"]')).to_have_count(0)
+        expect(group.get_by_text('Sýna markaðssvæði á korti',exact=True)).to_have_count(count)
+        expect(group.get_by_text('Núverandi framboð og opnun óstaðfest.',exact=False)).to_have_count(count)
+    def verify_pins(count):
+        assert p.evaluate('''n=>testPins.size===n && [...testPins].every(({el})=>
+            el.textContent==='Svæði' && el.title.includes('ekki staðfestur inngangur') &&
+            el.getAttribute('aria-label')===el.title)''',count)
+    verify_area(cards,3)
+    verify_pins(3)
+    for card in cards.all():
+        card.locator('.nearby-star').click()
+        expect(card.locator('.nearby-star')).to_have_text('★')
+    assert len(rows)==3 and all(r['snapshot']['referenceOnly'] for r in rows.values())
+    def reopen(outage=False):
+        p.reload()
+        p.locator('#nearbyOpenBtn + button').click()
+        saved=p.locator('.nearby-saved article')
+        verify_area(saved,3)
+        saved.first.locator('summary').first.click()
+        if not outage:
+            saved.first.get_by_label('Um skrá Cabildo de Tenerife').click()
+        expect(saved.first).to_contain_text('CC BY')
+        if not outage:
+            saved.first.locator('dialog button').click()
+        expect(saved.first).to_contain_text('fiskur')
+        saved.first.locator('summary').last.click()
+        saved.first.get_by_text('Sýna markaðssvæði á korti',exact=True).click()
+        verify_pins(1)
+        assert p.evaluate('focusedPoint')==p.evaluate('[...testPins][0].coords')
+    reopen()
+    # Snapshots created before the fix carried a false referenceOnly value.
+    for r in rows.values():
+        r['snapshot']['referenceOnly']=False
     p.route('**/nearby-tenerife.json*',lambda r:r.fulfill(status=429))
+    reopen(outage=True)
+    assert not any(r['snapshot']['referenceOnly'] for r in rows.values())
+    print('PASS 3 areas, map only, saved and legacy snapshots during outage')
+
+
+def check_point(device,rows):
+    """TENERIFE=point. A registry point retains its original navigation destination."""
+    from urllib.parse import urlsplit,parse_qs
+    p=device('first')
+    p.set_default_timeout(4500)
+    p.locator('#nearbyOpenBtn').click()
+    p.locator('[data-nearby-category=events]').click()
+    card=p.locator('[data-nearby-result]').filter(has_text='Mercado del Agricultor de Los Realejos')
+    expect(card).to_have_count(1)
+    coords=p.evaluate('[...testPins][0].coords')
+    def verify(group):
+        link=group.locator('a[href*="maps/dir"]')
+        expect(link).to_have_count(1)
+        target=parse_qs(urlsplit(link.get_attribute('href')).query)['destination'][0]
+        assert list(map(float,target.split(',')))==coords[::-1]
+        expect(group.get_by_text('Sýna á korti',exact=True)).to_have_count(1)
+    verify(card)
+    card.locator('.nearby-star').click()
+    expect(card.locator('.nearby-star')).to_have_text('★')
     p.reload()
     p.locator('#nearbyOpenBtn + button').click()
-    saved=p.locator('.nearby-saved article')
-    saved.locator('summary').first.click()
-    expect(saved).to_contain_text('CC BY')
-    expect(saved).to_contain_text('fiskur')
-    print('PASS Tenerife 3 areas, saved snapshot during outage')
+    verify(p.locator('.nearby-saved article'))
+    print('PASS point navigation, search and saved')
