@@ -53,6 +53,60 @@ function sourceInfo(label,populate){
  };
  wrap.append(button);return wrap;
 }
+// One local extract for search and saved cards. Never send the user's location.
+let tenerifeIndex;
+function registryKey(value){
+ return String(value||'').normalize('NFC').trim().toLocaleLowerCase('es').replace(/\s+/g,' ');
+}
+function streetKey(value){
+ return registryKey(value).replace(/^c\s*\/\s*/, 'calle ').replace(/^avda\.\s*/, 'avenida ').replace(/,\s*(?=\d{1,4}[a-z]?(?:,|$))/g,' ');
+}
+function registryIndex(){
+ if(!tenerifeIndex)tenerifeIndex=fetch('./nearby-tenerife.json?v=1').then(async response=>{
+  if(!response.ok)throw Error('registry');
+  const {sources,rows}=await response.json(),names=new Map();
+  for(const row of rows){
+   const key=registryKey(row[1]);
+   if(!names.has(key))names.set(key,[]);
+   names.get(key).push(row);
+  }
+  return {sources,names};
+ }).catch(()=>{tenerifeIndex=null;return null});
+ return tenerifeIndex;
+}
+function registryMatch(row,category,p){
+ const [source,,x,y,,categories]=row;
+ if(source!==0)return categories.includes(category)&&distanceMeters(point(p),[x,y])<=20;
+ if(category!=='food')return false;
+ // Saved food descriptions contain the original address. Never match a street without its number and postcode.
+ const address=streetKey(p.address||p.description);
+ const [street,...rest]=address.split(/\s*,\s*/);
+ return street===streetKey(x)&&rest.some(part=>part.split(' ')[0]===y);
+}
+function registryNote(parent,category,p){
+ const location=point(p);
+ if(!location||location[0]<=-17||location[0]>=-16||location[1]<=27.9||location[1]>=28.7||
+    (p.country&&String(p.country).toUpperCase()!=='ES')||category==='webcams'||p.subject||
+    (category==='events'&&p.kind!=='market'))return;
+ const slot=node('div');
+ parent.append(slot);
+ registryIndex().then(index=>{
+  if(!slot.isConnected||!index)return;
+  const rows=index.names.get(registryKey(p.name))||[];
+  const matches=rows.filter(row=>registryMatch(row,category,p));
+  if(matches.length!==1)return;
+  const [id,,,,facts]=matches[0],source=index.sources[id];
+  const line=node('p','Skráð hjá Cabildo de Tenerife · '+source.date+' · '+facts,'notice');
+  line.append(sourceInfo('Um skrá Cabildo de Tenerife',dialog=>{
+   dialog.append(node('p',source.author+' · Cabildo de Tenerife. Útdráttur og þýðing reita. Skráning staðfestir ekki núverandi opnun.'));
+   for(const [label,url] of [['Gagnasafn','https://datos.tenerife.es/es/datos/conjuntos-de-datos/'+source.slug],
+     ['CC BY','https://www.opendefinition.org/licenses/cc-by'],['Skilmálar','https://datos.tenerife.es/es/terminos-de-uso']]){
+    const link=node('a',label,'btn small');link.href=url;link.target='_blank';link.rel='noopener noreferrer';dialog.append(link);
+   }
+  }));
+  slot.append(line);
+ }).catch(()=>slot.remove());
+}
 function cameraInfo(provider){
  const [name,url]=cameraProviders[provider];
  return sourceInfo('Um heimild · '+name,dialog=>{
@@ -477,7 +531,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);
  const summary=node('p','', 'nearby-summary');summary.hidden=true;host.append(summary);
- const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,reviewedLinks,eventSources,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
+ const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,registryNote,reviewedLinks,eventSources,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
  function addStar(parent,key,id,data){
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});
@@ -887,6 +941,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
      if(p.address&&p.kind!=='market')actions.prepend(node('p',p.address,'notice'));
      eventSections(card,details,overview,actions,p);
     }
+    registryNote(category==='events'?details:body,category,p);
     list.append(card);
     if(usesReviewed&&['webcams','outdoors','practical'].includes(category)&&p.source){
      window.NearbyCulture?.reviewedNotes?.(null,category,p.country,p)?.then(notes=>{
