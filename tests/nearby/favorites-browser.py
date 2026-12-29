@@ -52,7 +52,8 @@ def query(actor, op):
 areas=os.getenv('TENERIFE')=='areas'
 market_point=os.getenv('TENERIFE')=='point'
 paris=os.getenv('PARIS') in ('search','pairs')
-direct=areas or market_point or paris or os.getenv('TENERIFE')=='search'
+catalogue=os.getenv("OPEN_DATA") in ("search","merge")
+direct=catalogue or areas or market_point or paris or os.getenv('TENERIFE')=='search'
 if direct:
     app=app.replace('const supabase={from(table)',"""const SUPABASE_URL=location.origin,SUPABASE_KEY='test';
 const supabase={auth:{getSession:async()=>({data:{session:{access_token:'test'}}})},from(table)""")
@@ -68,11 +69,25 @@ if areas:
     app=app.replace("latitude:28.37","latitude:28.47").replace("longitude:-16.55","longitude:-16.28")
 if paris:
     app=app.replace("latitude:28.37","latitude:48.8566").replace("longitude:-16.55","longitude:2.3522").replace("'ES'","'FR'")
+if catalogue:
+    app=app.replace("latitude:28.37,longitude:-16.55,country_code:'ES'",'...window.testStop')
+    app=app.replace("switchFixture('shared');","""
+    window.testStop={latitude:41.9,longitude:12.48,country_code:'IT'};
+    maplibregl.LngLatBounds=class{points=[];extend(pt){this.points.push(pt)}};
+    Object.assign(state.map,{
+      isStyleLoaded:()=>true,addSource:(id,s)=>window.track=s.data.geometry,
+      getSource:()=>window.track,removeSource:()=>window.track=null,
+      addLayer:l=>window.layer=l,getLayer:()=>window.layer,removeLayer:()=>window.layer=null,
+      fitBounds:bounds=>window.bounds=bounds.points.length
+    });
+    switchFixture('shared');""")
 def route(req):
     u=urlsplit(req.request.url)
     if u.netloc!='fixture.test':
         return req.abort()
     path=u.path.lstrip('/')
+    if catalogue and path in ['nearby-'+name+'.json' for name in ['roma','napoli','madrid','wmt','odh']]:
+        return req.fulfill(path=root/path)
     if path=='nearby-tenerife.json':
         return req.fulfill(path=root/path)
     if not path:
@@ -106,7 +121,9 @@ with sync_playwright() as pw:
         page.goto('http://fixture.test/')
         return page
     if direct:
-        if areas: from paris_search import check_areas as check
+        if os.getenv("OPEN_DATA")=="merge": from open_search import check_enrichment as check
+        elif catalogue: from open_search import check
+        elif areas: from paris_search import check_areas as check
         elif market_point: from paris_search import check_point as check
         elif os.getenv('PARIS')=='pairs': from paris_pairs import check
         elif paris: from paris_search import check

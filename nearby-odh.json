@@ -1,0 +1,487 @@
+{
+ "provider": "odh",
+ "date": "2026-12-29",
+ "credit": "Open Data Hub · CC0",
+ "rows": [
+  {
+   "id": "odh-smgpoi0032dabfce523fada2d37c0bda7c3f34",
+   "name": "Merano High Mountain Trail - 2nd stage: From the Texelbahn mountain station through the Gorge of 1,000 Steps to Katharinaberg/Senales Valley",
+   "x": 11.045499801635742,
+   "y": 46.68429946899414,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-01-28"
+  },
+  {
+   "id": "odh-smgpoi092e1443de064999f17e49fda46a1f1d",
+   "name": "Merano High Mountain Trail – from Hochmuth to Giggelberg",
+   "x": 11.131699562072754,
+   "y": 46.70240020751953,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-04-11"
+  },
+  {
+   "id": "odh-smgpoi0b24349b886446632a6082daa65f4ab4",
+   "name": "Castelfeder – Bolzano – Valle Isarco",
+   "x": 11.2052001953125,
+   "y": 46.243900299072266,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "odh-smgpoi0c74727af96e0579fdf4041b5ee30f56",
+   "name": "Enjoyable mountain hut hike on Merano 2000 in summer",
+   "x": 11.255900382995605,
+   "y": 46.6776008605957,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-11-13"
+  },
+  {
+   "id": "odh-smgpoi11d47bb9f5d606c5ab34b523e749a447",
+   "name": "Castelfeder – Merano - Val Venosta",
+   "x": 11.208700180053711,
+   "y": 46.2411994934082,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-11-17"
+  },
+  {
+   "id": "odh-smgpoi171a035d354bf9b02002b89be4f884fe",
+   "name": "Trail Stage Suggestion Merano High Mountain Trail 4: From Eishof Farm to Pfelders",
+   "x": 10.969900131225586,
+   "y": 46.75230026245117,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-12-17"
+  },
+  {
+   "id": "odh-smgpoi1788fc8d32bae535222620997c182702",
+   "name": "On the Merano High Mountain Trail West to the historic farms of the Partschins",
+   "x": 11.047800064086914,
+   "y": 46.68470001220703,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-02-20"
+  },
+  {
+   "id": "odh-smgpoi1b4829197f08312233eb0e97423e2b63",
+   "name": "Tour Trauttmansdorff Castle - Meran",
+   "x": 11.183699607849121,
+   "y": 46.66130065917969,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "odh-smgpoi1c2dba0b78ef49a593233a1d446efa41",
+   "name": "Brennero-Bolzano Bicycle Route",
+   "x": 11.498100280761719,
+   "y": 47.00790023803711,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-10-31"
+  },
+  {
+   "id": "odh-smgpoi21f99b5378533f3bacffeb44ed3e9ec7",
+   "name": "Merano High Mountain Trail: From Monte S. Caterina to Unterstell",
+   "x": 10.934399604797363,
+   "y": 46.68880081176758,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "odh-smgpoi3ad0274de6789a0d292c5563add44654",
+   "name": "Tour Schenna - Bolzano",
+   "x": 11.187199592590332,
+   "y": 46.690101623535156,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "odh-smgpoi40a5908916562053501de092ff66d271",
+   "name": "Kratzbergersee Lake on Meran 2000",
+   "x": 11.255499839782715,
+   "y": 46.677101135253906,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-11-13"
+  },
+  {
+   "id": "odh-smgpoi40e066133c1d3391b742f853f9687083",
+   "name": "Graveltour Schenna - Meran and environs",
+   "x": 11.187199592590332,
+   "y": 46.690101623535156,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-08-13"
+  },
+  {
+   "id": "odh-smgpoi48b0459feff2ea35be59c2553e3a4ce7",
+   "name": "Tour Schenna - Meran",
+   "x": 11.187199592590332,
+   "y": 46.690101623535156,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "odh-smgpoi48e624cfe2904f32e645cb0d88db68fc",
+   "name": "Snowshoe tour Deutschnofen | Nova Pontente - Kohlern | Colle and Bozen | Bolzano",
+   "x": 11.425399780273438,
+   "y": 46.414100646972656,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "winter",
+   "updated": "2026-12-23"
+  },
+  {
+   "id": "odh-smgpoi53fa6dfb65752aefac08952ea2f998db",
+   "name": "Merano High Mountain Trail: Hiking through the 1.000 scales-canyon",
+   "x": 11.064399719238281,
+   "y": 46.679298400878906,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-08-07"
+  },
+  {
+   "id": "odh-smgpoi57f0fa0f1990d4615b355dde7d651408",
+   "name": "On the Merano High Mountain Trail n° 24 to the Waterfall of Partschins",
+   "x": 11.047699928283691,
+   "y": 46.684600830078125,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-01-22"
+  },
+  {
+   "id": "odh-smgpoi68b053c9d30c42c57683144e677e42e9",
+   "name": "Val d’Adige cycling track Algund - Bozen",
+   "x": 11.117500305175781,
+   "y": 46.679901123046875,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-02-16"
+  },
+  {
+   "id": "odh-smgpoi6f8de909f8007c9d9c6d3ee4a1c463ca",
+   "name": "Bolzano Bike Experience",
+   "x": 11.3548002243042,
+   "y": 46.49810028076172,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "odh-smgpoi7aa8d511d887edc8106a4eb78bf0e4d1",
+   "name": "From the Merano High Mountain Trail to the Waterfall Alpine Trail",
+   "x": 11.047599792480469,
+   "y": 46.684600830078125,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-01-21"
+  },
+  {
+   "id": "odh-smgpoi7f52b3123ffaae95918d9dd67fba4332",
+   "name": "Bad Ratzes-Schlernbödele-Schlernhaus",
+   "x": 11.583999633789062,
+   "y": 46.53329849243164,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "odh-smgpoi7fc767e63ee4dbdb563a0ae3efbda1ca",
+   "name": "Suggested stage of the Merano High Mountain Trail 5: from Pfelders to Matatz",
+   "x": 11.090299606323242,
+   "y": 46.79570007324219,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-08-18"
+  },
+  {
+   "id": "odh-smgpoi93b58ecc7ed7dc806487935963f7291b",
+   "name": "Meran High Mountain Road from Leiter Alm hut",
+   "x": 11.108699798583984,
+   "y": 46.70479965209961,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "odh-smgpoi98b18bbf6fe68fa8e0b3c27c5444a5ce",
+   "name": "Compatsch - Schlernhaus - Tierser Alpl - Compatsch",
+   "x": 11.617600440979004,
+   "y": 46.54010009765625,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "odh-smgpoi9c430357b9d247b2cc8741e1309dd66e",
+   "name": "Day Trip to Merano/Meran",
+   "x": 11.337200164794922,
+   "y": 46.427101135253906,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2025-12-17"
+  },
+  {
+   "id": "odh-smgpoia6d270327ff5ef13a95bd549aef9d92a",
+   "name": "From Marlengo to Bolzano on the Etschradroute Cycle Track",
+   "x": 11.141200065612793,
+   "y": 46.65489959716797,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "odh-smgpoia6e06c8d5b5512f2835d1da0c3538537",
+   "name": "Via Claudia Augusta, Merano-Salorno",
+   "x": 11.140899658203125,
+   "y": 46.65409851074219,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "odh-smgpoia8c812b71cd30d556e1d03ae92a7839e",
+   "name": "Long-distance hiking E5: from Kohlern | Colle and Bozen | Bolzano",
+   "x": 11.425100326538086,
+   "y": 46.41469955444336,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-08-25"
+  },
+  {
+   "id": "odh-smgpoia8d3c143c94dc603631e9a08acec2552",
+   "name": "Eisacktal Valley Bike Route: Brenner - Bozen",
+   "x": 11.503199577331543,
+   "y": 47.000099182128906,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-11-09"
+  },
+  {
+   "id": "odh-smgpoib085b0015a4df4236bcb70ff01c45d26",
+   "name": "Via Claudia Augusta, Bolzano-Salorno, along the Adige/Etsch river",
+   "x": 11.299300193786621,
+   "y": 46.48419952392578,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-12-15"
+  },
+  {
+   "id": "odh-smgpoib3e833c9baf6faf8fa93a7f85ea42d5c",
+   "name": "Circular hike along the Otto Gurschler Trail to Merano 2000",
+   "x": 11.255499839782715,
+   "y": 46.677101135253906,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-11-23"
+  },
+  {
+   "id": "odh-smgpoib73654ab542dd5007e5386bbc86052d0",
+   "name": "On the Merano High Mountain Trail: from Giggelberg to Unterstell",
+   "x": 11.046099662780762,
+   "y": 46.68450164794922,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "odh-smgpoica660e38762fee3c14ab6218ccbaa19d",
+   "name": "Bolzano to Meran: Etsch Valley Cycling Delight",
+   "x": 11.354700088500977,
+   "y": 46.49789810180664,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "odh-smgpoicac9165e4d552b511165f2aa4418b9b3",
+   "name": "Alpine Hut Hike at Meran 2000 in summer",
+   "x": 11.240799903869629,
+   "y": 46.66569900512695,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-12-09"
+  },
+  {
+   "id": "odh-smgpoicb19f09c0068dd0e32de10ec144859de",
+   "name": "Taseralm mountain hut to Merano 2000 via the \"Oswaldscharte\"",
+   "x": 11.222200393676758,
+   "y": 46.70500183105469,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-11-12"
+  },
+  {
+   "id": "odh-smgpoicb75e105f83e7956789095819ac0532c",
+   "name": "Ora - Bolzano",
+   "x": 11.298199653625488,
+   "y": 46.347999572753906,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-12-22"
+  },
+  {
+   "id": "odh-smgpoicde1787c2fcc3f3606ee522d73bd0bab",
+   "name": "Sunrise hike on the Merano High Mountain Trail to the “Hohe Wiege” viewpoint",
+   "x": 11.054200172424316,
+   "y": 46.692100524902344,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-02-13"
+  },
+  {
+   "id": "odh-smgpoid2b73ece5baef09436b532a40ca62e09",
+   "name": "Winter Hike at Meran 2000",
+   "x": 11.25570011138916,
+   "y": 46.67729949951172,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "winter",
+   "updated": "2026-12-09"
+  },
+  {
+   "id": "odh-smgpoid8125be774c0edbbcb4ca5ef716a2e4a",
+   "name": "Hiking to the earth piramids near Oberbozen",
+   "x": 11.405099868774414,
+   "y": 46.52830123901367,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-08-27"
+  },
+  {
+   "id": "odh-smgpoidf9f857198c0867f9110a67eb0959939",
+   "name": "Cycling Adige route - stage Rabland/Rablà - Bozen/Bolzano",
+   "x": 11.061300277709961,
+   "y": 46.670101165771484,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-11-11"
+  },
+  {
+   "id": "odh-smgpoie2bd061ca1ee4c7fabe6db2e09ab1ab6",
+   "name": "Merano High Mountain Trail No. 24 – from the Texelbahn mountain station via Hohe Wiege & Hochganghaus to Partschins",
+   "x": 11.04699993133545,
+   "y": 46.68450164794922,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-01-28"
+  },
+  {
+   "id": "odh-smgpoie86c932f5efaead20bbb4df6b18fd308",
+   "name": "San Genesio - Cologna - Bolzano",
+   "x": 11.326199531555176,
+   "y": 46.535701751708984,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-08-29"
+  },
+  {
+   "id": "odh-smgpoif376cacbbf2d6fc2702c4a9a299181d1",
+   "name": "Meraner Höhenweg high alpine trail: Giggelberg – Nasereit refuge – Hochganghaus refuge – Leiter Alm mountain hut",
+   "x": 11.04699993133545,
+   "y": 46.68439865112305,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "odh-smgpoif41d819cb3f245a7be249581922a9f68",
+   "name": "Etsch Bike Route from Meran/Merano to Bozen/Bolzano",
+   "x": 11.150400161743164,
+   "y": 46.672698974609375,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-09-23"
+  },
+  {
+   "id": "odh-smgpoif47783c399011a95b1d49dae914be8ab",
+   "name": "Short Trip from Laives/Leifers to Bolzano/Bozen",
+   "x": 11.337200164794922,
+   "y": 46.427101135253906,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2025-12-17"
+  },
+  {
+   "id": "odh-smgpoif6028b5ed8688d709a99fba6e2c68fcf",
+   "name": "European Long-Distance Trail E5, Meran 2000 to Jenesien",
+   "x": 11.282099723815918,
+   "y": 46.68330001831055,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-11-13"
+  },
+  {
+   "id": "odh-smgpoif67e3c20e93e89d604b3c1757203427b",
+   "name": "Via Claudia Augusta Part 1: From Reschensee Lake to Merano",
+   "x": 10.50529956817627,
+   "y": 46.847999572753906,
+   "language": "en",
+   "label": "Hjólaleið",
+   "season": "summer",
+   "updated": "2026-12-29"
+  },
+  {
+   "id": "odh-smgpoifa61289e0af39de90ace57ad1646c4cc",
+   "name": "Hike to Kohlern | Colle di Bolzano and Bozen | Bolzano",
+   "x": 11.425000190734863,
+   "y": 46.415000915527344,
+   "language": "en",
+   "label": "Gönguleið",
+   "season": "summer",
+   "updated": "2026-08-25"
+  }
+ ]
+}

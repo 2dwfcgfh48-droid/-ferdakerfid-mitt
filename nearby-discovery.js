@@ -427,6 +427,7 @@ function offeringText(p){
  return (market?'Skráð vöruúrval samkvæmt OpenStreetMap: ':'Efni samkvæmt viðburðaskrá: ')+words.join(', ')+'.';
 }
 function marketSections(details,more,actions,p,culture){
+ if(p.provider==='madrid')return;
  const {page,regular,summary}=marketSummary(p);
  const municipal=brusselsMarket(p);
  const label=node('span',marketType(p,page),'nearby-market-type');
@@ -565,6 +566,7 @@ function eventSources(panel,saved=false){
  return {add,reset};
 }
 function reviewedLinks(p,events=false){
+ if(p.record&&p.provider===p.record.provider)return [];
  if(p.provider==='tenerife')return [];
  if(events&&!p.subject){
   const links=[['Opinberir miðar ↗',p.tickets]];
@@ -616,7 +618,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);
  const summary=node('p','', 'nearby-summary');summary.hidden=true;host.append(summary);
- const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,isMarketArea,registryNote,reviewedLinks,eventSources,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
+ const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,isMarketArea,registryNote,sourceInfo,distanceMeters,reviewedLinks,eventSources,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
  function addStar(parent,key,id,data){
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});
@@ -789,14 +791,14 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  function syncCulture(key=category){const ctx=context(),stop=select.value==='gps'?null:(ctx.stops||[]).find(s=>s.id===select.value);culture?.show(key,stop,JSON.stringify([ctx.owner,ctx.tripId]))}
  function home(message){const previous=category;category=null;subtype='all';cuisines=[];cuisineInputs.forEach(x=>x.checked=false);cuisinePanel.open=false;invalidate();view(null);status.textContent=message||'Veldu flokk til að leita í nágrenninu.';return buttons.find(b=>b.dataset.nearbyCategory===previous)}
  let closeCamera=null;
- function invalidate(){localQueue=[];localIndex=null;areaSources.replaceChildren();closeCamera?.();photos?.reset();creditList.replaceChildren();eventCredits.reset();credits.open=false;credits.hidden=true;version++;controller?.abort();controller=null;busy=false;nextOffset=null;retry=false;more.hidden=true;more.disabled=false;more.textContent='Sýna fleiri';syncMore();results=[];list.replaceChildren();clearPoints();windyAttr.hidden=true;tflAttr.hidden=true;attr.hidden=true;host.removeAttribute('aria-busy')}
+ function invalidate(){localQueue=[];openPlaces=[];localIndex=null;areaSources.replaceChildren();closeCamera?.();photos?.reset();creditList.replaceChildren();eventCredits.reset();credits.open=false;credits.hidden=true;version++;controller?.abort();controller=null;busy=false;nextOffset=null;retry=false;more.hidden=true;more.disabled=false;more.textContent='Sýna fleiri';syncMore();results=[];list.replaceChildren();clearPoints();windyAttr.hidden=true;tflAttr.hidden=true;attr.hidden=true;host.removeAttribute('aria-busy')}
  function refresh(){const ctx=context();lastStopId=ctx.stopId;manualCenter=false;const stops=ctx.stops||[];select.replaceChildren();for(const s of stops){const o=node('option',s.label||s.name);o.value=s.id;o.disabled=!point(s);select.append(o)}
   if(gps){const o=node('option','Núverandi staðsetning');o.value='gps';select.append(o);select.value='gps'}else if(stops.some(s=>s.id===ctx.stopId))select.value=ctx.stopId;else{const first=stops.find(s=>point(s));if(first)select.value=first.id}
   contextKey=JSON.stringify([ctx.owner,ctx.tripId,stops.map(s=>[s.id,s.latitude,s.longitude])]);describe();status.textContent=stops.some(point)||gps?'Veldu flokk til að leita í nágrenninu.':'Veldu staðsetningu áfangastaðar eða notaðu núverandi staðsetningu.';
  }
  function change(){if(category)search(category);else invalidate()}
  function kind(p){if(category==='food'){if(hasCategory(p,'catering.cafe'))return 'Kaffihús';if(hasCategory(p,'catering.restaurant'))return 'Veitingastaður';if(hasCategory(p,'catering.bar')||hasCategory(p,'catering.pub'))return subtype==='wine'?'Vínbar':'Bar'}if(subtype!=='all')return filters[category]?.find(x=>x[0]===subtype)?.[1]||'';return ''}
- let localQueue=[],localIndex=null;
+ let localQueue=[],openPlaces=[],localIndex=null;
  function appendLocal(center){
   let first;
   for(const p of localQueue.splice(0,20)){
@@ -811,12 +813,21 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   // A later provider page may identify a place already displayed from the registry.
   const merged=new Set();
   for(const place of incoming){
+   if(openPlaces.length){
+    const match=window.NearbyOpen.matching(openPlaces,place,distanceMeters);
+    if(match){
+     place.record=match.record;
+     if(match.referenceOnly)place.referenceOnly=true;
+     merged.add(match.id);
+    }
+   }
+   if(!localIndex)continue;
    const matches=registryRows(localIndex,key,place);
    if(matches.length&&matches[0][0]!==0)merged.add(registryId(matches[0]));
   }
   if(!merged.size)return;
   localQueue=localQueue.filter(p=>!merged.has(p.id));
-  results=results.filter(p=>p.provider!=='tenerife'||!merged.has(p.id));
+  results=results.filter(p=>!merged.has(p.id));
   for(const card of [...list.children]){
    if(merged.has(card.dataset.nearbyResult))card.remove();
   }
@@ -880,6 +891,9 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
    let data;
    const eligible=!append&&registryArea(key,center,publicQuery.country,expected);
    const local=eligible?registryIndex():null;
+   const extra=!append&&window.NearbyOpen?.search(key,center,publicQuery.country,expected,distanceMeters,
+    key==='events'?publicQuery.start:stop.start_date||ctx.startDay,
+    key==='events'?publicQuery.end:stop.end_date||ctx.endDay);
 
    try{
     if(usesReviewed) data=await reviewed.search(publicQuery,current.signal);
@@ -901,12 +915,13 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
      if(originalError)throw originalError;
     }
    }catch(error){
-    if(!eligible||current.signal.aborted&&!timedOut)throw error;
+    if((!eligible&&!extra)||current.signal.aborted&&!timedOut)throw error;
     data={error:'Ekki tókst að sækja staði. Prófaðu aftur síðar.'};
    }
-   const index=await local;
+   const [index,additional]=await Promise.all([local,extra]);
    if(own!==version||!opened)return;
-   const candidates=index?registryCandidates(index,key,center,expected):[];
+   const candidates=index?registryCandidates(index,key,center,expected):additional||[];
+   if(extra&&!additional&&data)data={...data,partial:true};
    if(candidates.length&&(data?.unavailable||data?.error||timedOut)){
     timedOut=false;
     data={results:[],partial:true};usesReviewed=true;
@@ -930,8 +945,8 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
     const p={...place,id,name:place.name.trim(),distance_m:Math.round(distance)};
     seen.add(id);incoming.push(p);
    }
-   if(index){localIndex=index;localQueue=candidates}
-   if(localIndex)mergeLocal(key,incoming);
+   if(index||additional){localIndex=index;openPlaces=additional||[];localQueue=candidates}
+   if(localIndex||openPlaces.length)mergeLocal(key,incoming);
    for(const p of incoming){
     results.push(p);const card=addResult(p,center,usesReviewed);if(!firstNew)firstNew=card;
    }
@@ -940,7 +955,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
     const firstLocal=appendLocal(center);
     firstNew??=firstLocal;
    }
-   showPoints(results,false);attr.hidden=(!!usesReviewed||results.length>0&&results.every(p=>p.provider==='tenerife'))&&!results.some(p=>p.provider?.startsWith('geoapify_'));
+   showPoints(results,false);attr.hidden=(!!usesReviewed||results.length>0&&results.every(p=>p.provider==='tenerife'||p.record?.provider===p.provider&&p.record))&&!results.some(p=>p.provider?.startsWith('geoapify_'));
    if(usesReviewed){
     tflAttr.hidden=!results.some(p=>p.provider==='tfl');
     windyAttr.hidden=!results.some(p=>p.provider==='windy');
@@ -963,6 +978,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
    status.textContent='Sóttir staðir: '+results.length+'. Heildarfjöldi óþekktur.';
    if(!results.length&&!append&&!page?.has_more)status.textContent=rejected?'Engir gildir staðir bárust úr leitinni.':'Engir staðir fundust í þessari leit.';
    if(page?.capped)status.textContent+=' Hámarki þessarar leitar er náð. Minnkaðu radíus eða veldu undirflokk til að þrengja leitina.';
+   if(extra&&!additional)status.textContent+=' Ekki tókst að lesa viðbótarskrá.';
    status.textContent+=' Listinn er ekki tæmandi.';
    if(key==='practical')status.textContent+=' Farangursgeymsla og hjólaviðgerðir bíða gagnatengingar.';
    if(append&&more.hidden)(firstNew?.querySelector('summary')||status).focus({preventScroll:true});
@@ -1057,14 +1073,14 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
     const publicKind=usesReviewed?(listingDetails[p.detailKind]||reviewedKinds[p.kind]):null;
     const area=isMarketArea(p);
     if(area)p.marketArea=true;
-    const trailReference=usesReviewed&&['wiki_trails','swiss_trails','brest_trails'].includes(p.provider);
-    const km=Number.isFinite(p.distance_m)?(p.distance_m<1000?p.distance_m+' m':(p.distance_m/1000).toLocaleString('is-IS',{maximumFractionDigits:1})+' km'):'';const meta=[km?km+' frá leitarmiðju':'',category==='events'&&p.kind==='market'?'':publicKind||kind(p),p.view].filter(Boolean).join(' · ');if(meta||p.kind==='market')copy.append(node('span',meta,'notice'));
+    const trailReference=p.referenceOnly===true||usesReviewed&&['wiki_trails','swiss_trails','brest_trails'].includes(p.provider);
+    const km=Number.isFinite(p.distance_m)?(p.distance_m<1000?p.distance_m+' m':(p.distance_m/1000).toLocaleString('is-IS',{maximumFractionDigits:1})+' km'):'';const meta=[km?km+' frá leitarmiðju':'',(p.provider===p.record?.provider&&p.record?.label)||(category==='events'&&p.kind==='market'?'':publicKind||kind(p)),p.view].filter(Boolean).join(' · ');if(meta||p.kind==='market')copy.append(node('span',meta,'notice'));
     const source=safe(p.source)||safe(p.website);
     const days=Array.isArray(p.dates)&&p.dates.length?[...p.dates].sort():p.range;
     const eventKey=category==='events'&&source&&Array.isArray(days)&&days.length?
      JSON.stringify([source,p.name,days]):p.id;
     const schedule=p.kind==='market'&&p.provider!=='geoapify_markets'?marketSummary(p).summary:'';
-    addStar(card,category,eventKey,{name:p.name,description:[p.kind==='market'?'':p.address,days?.join(p.dates?', ':' – '),schedule,category==='events'&&p.stale?'Eldri skráning.':''].filter(Boolean).join(' · '),
+    addStar(card,category,eventKey,{name:p.name,record:p.record,description:[p.kind==='market'?'':p.address,days?.join(p.dates?', ':' – '),schedule,category==='events'&&p.stale?'Eldri skráning.':''].filter(Boolean).join(' · '),
      latitude:p.latitude,longitude:p.longitude,source,...(p.kind==='market'?{marketStop:eventStop,marketHours:p.marketHours,stale:p.stale,range:p.range,marketDays:p.marketDays,address:p.address}:{}),marketClass:p.marketClass,marketNote:p.marketNote,editionDays:p.editionDays,alternateSource:p.alternateSource,citySchedule:p.citySchedule,offerings:p.offerings?.length?p.offerings:undefined,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:area||trailReference||!!p.referenceOnly});
     if(p.address&&category!=='events')body.append(node('p',p.address,'notice'));
     if(publicKind){
@@ -1074,10 +1090,10 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
      if(p.kind==='walking'&&p.lengthKm)body.append(node('p','Leiðarlengd: '+p.lengthKm.toLocaleString('is-IS')+' km.','notice'));
      if(p.stale)body.append(node('p','Eldri skráning. Ekki tókst að uppfæra hana.','notice'));
      if(p.kind==='webcam'&&p.listsLive)body.append(node('p','Veitan skráir lifandi spilara.','notice'));
-     if(trailReference)body.append(node('p','Kortapunktur er tilvísun. Sjá nánar í heimildinni.','notice'));
+     if(trailReference&&!p.record)body.append(node('p','Kortapunktur er tilvísun. Sjá nánar í heimildinni.','notice'));
     }
     const labels=(Array.isArray(p.cuisines)?p.cuisines:[]).map(c=>cuisineOptions.find(x=>x[0]===c)?.[1]).filter(Boolean);if(labels.length)body.append(node('p',labels.join(' · '),'notice'));
-    const actions=node('div',null,'nearby-actions');const map=node('button',area?'Sýna markaðssvæði á korti':'Sýna á korti','btn small');map.type='button';map.onclick=()=>showPoints([p],true);actions.append(map);
+    const actions=node('div',null,'nearby-actions');const map=node('button',area?'Sýna markaðssvæði á korti':p.record?.lines?'Sýna leið á korti':'Sýna á korti','btn small');map.type='button';map.onclick=()=>showPoints([p],true);actions.append(map);
     const destination=!trailReference&&directions(p,mode.value,center);
     if(destination){const nav=node('a','Leiðsögn í Google Maps ↗','btn small');nav.href=destination;nav.target='_blank';nav.rel='noopener noreferrer';actions.append(nav)}
     if(category==='webcams')card.classList.add('nearby-webcam-card');
@@ -1087,6 +1103,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
      if(p.address&&p.kind!=='market')actions.prepend(node('p',p.address,'notice'));
      eventSections(card,details,overview,actions,p);
     }
+    if(p.record)window.NearbyOpen?.render(category==='events'?details:body,p,node,sourceInfo);
     registryNote(category==='events'?details:body,category,p);
     list.append(card);
     if(usesReviewed&&['webcams','outdoors','practical'].includes(category)&&p.source){
@@ -1102,7 +1119,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
       }
      }).catch(()=>{});
     }
-    if(!['windy','tfl'].includes(p.provider))photos?.watch({...p,lookup:true,knowledgeCategory:category},overview,card,undefined,actions);return card;
+    if(!p.record?.lines&&!['windy','tfl'].includes(p.provider))photos?.watch({...p,lookup:true,knowledgeCategory:category},overview,card,undefined,actions);return card;
  }
  function reset(){culture?.reset();opened=false;gps=null;home();host.hidden=true;button.setAttribute('aria-expanded','false')}
  function open(){favorites?.refresh();opened=true;host.hidden=false;button.setAttribute('aria-expanded','true');refresh();view(null);close.focus({preventScroll:true})}

@@ -901,8 +901,9 @@ body .spotlight-hotel-compact.review-warning-card{padding:14px}
 <script src="./nearby-food-data.js?v=170"></script>
 <script src="./nearby-culture.js?v=177.4.1.1.1.1.1.1.1.1.1.1"></script>
 <script src="./nearby-reviewed.js?v=15.2.2.1.1.1.2.1"></script>
-<script src="./nearby-favorites.js?v=6.6.1.1.1.1.1.1.1.1"></script>
-<script src="./nearby-discovery.js?v=159.23.1.10.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1"></script>
+<script src="./nearby-open.js?v=1"></script>
+<script src="./nearby-favorites.js?v=6.6.1.1.1.1.1.1.1.1.1"></script>
+<script src="./nearby-discovery.js?v=159.23.1.10.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1"></script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.117.2';
 import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.11.2/dist/maplibre-gl.mjs';
@@ -5568,7 +5569,42 @@ let nearbyDiscovery=null,nearbyContextStopId=null;
 function setupNearbyDiscovery(){
  if(!window.NearbyDiscovery||!$('nearbyPanel'))return;
  let pins=[];
- const clear=()=>{pins.forEach(pin=>pin.remove());pins=[]};
+ const trackId='nearby-selected-track';
+ let trackMap,pendingTrack;
+ function clearTrack(){
+  if(pendingTrack){
+   pendingTrack.map.off('idle',pendingTrack.ready);
+   pendingTrack=null;
+  }
+  if(trackMap?.getLayer(trackId))trackMap.removeLayer(trackId);
+  if(trackMap?.getSource(trackId))trackMap.removeSource(trackId);
+  trackMap=null;
+ }
+ function focusPlace(map,p){
+  clearTrack();
+  if(p.record?.provider==='wmt'&&map.isStyleLoaded&&!map.isStyleLoaded()){
+   const ready=()=>{pendingTrack=null;focusPlace(map,p)};
+   pendingTrack={map,ready};
+   map.once('idle',ready);
+   return;
+  }
+  if(p.record?.provider==='wmt'&&map.isStyleLoaded?.()){
+   try{
+    const coordinates=window.NearbyOpen.geometry(p.record);
+    if(coordinates.length){
+     const bounds=new maplibregl.LngLatBounds();
+     for(const line of coordinates)for(const pt of line)bounds.extend(pt);
+     trackMap=map;
+     map.addSource(trackId,{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'MultiLineString',coordinates}}});
+     map.addLayer({id:trackId,type:'line',source:trackId,paint:{'line-color':'#c02c61','line-width':4,'line-opacity':0.9}});
+     map.fitBounds(bounds,{padding:36,maxZoom:16,retainPadding:false});
+     return;
+    }
+   }catch{clearTrack()}
+  }
+  map.easeTo({center:[p.longitude,p.latitude],zoom:15});
+ }
+ const clear=()=>{clearTrack();pins.forEach(pin=>pin.remove());pins=[]};
  nearbyDiscovery=window.NearbyDiscovery.mount({host:$('nearbyPanel'),button:$('nearbyOpenBtn'),
   context:()=>({owner:state.user?.id,tripId:state.trip?.id,startDay:state.trip?.start_date,endDay:state.trip?.end_date,stopId:nearbyContextStopId,stops:state.stops.map(s=>({...s,label:(s.country_code?flag(s.country_code)+' ':'')+s.name}))}),
   store:{
@@ -5603,7 +5639,7 @@ function setupNearbyDiscovery(){
     el.textContent='Svæði';el.style.width='auto';el.style.padding='0 8px';el.style.borderRadius='18px';
     el.title='Markaðssvæði · '+p.name+' · Reiknaður miðpunktur, ekki staðfestur inngangur';
   }else{el.textContent='🧭';el.title=p.name}
-  el.setAttribute('aria-label',el.title);const pin=new maplibregl.Marker({element:el}).setLngLat([p.longitude,p.latitude]).addTo(map);el.onclick=()=>{map.easeTo({center:[p.longitude,p.latitude],zoom:15});nearbyDiscovery?.selectResult(p.id)};pins.push(pin)}if(focus&&places[0])map.easeTo({center:[places[0].longitude,places[0].latitude],zoom:15})}
+  el.setAttribute('aria-label',el.title);const pin=new maplibregl.Marker({element:el}).setLngLat([p.longitude,p.latitude]).addTo(map);el.onclick=()=>{focusPlace(map,p);nearbyDiscovery?.selectResult(p.id)};pins.push(pin)}if(focus&&places[0])focusPlace(map,places[0])}
  });
 }
 setupNearbyDiscovery();

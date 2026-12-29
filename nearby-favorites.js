@@ -1,5 +1,5 @@
 /* Shared trip collection. Search remains usable when the collection cannot be read. */
-window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, isMarketArea, registryNote, reviewedLinks, eventSources, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
+window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, isMarketArea, registryNote, sourceInfo, distanceMeters, reviewedLinks, eventSources, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
  const outer=node('button','','btn'), inner=node('button','','btn small');
  outer.type=inner.type='button';
  button.after(outer);host.querySelector('.nearby-toolbar').after(inner);
@@ -99,7 +99,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
    const camera=r.category==='webcams' && resultShell?.(p.name);
    const card=camera?camera.card:node('article'),details=camera?camera.details:node('details');
    const summary=camera?camera.overview:node('summary',p.name);
-   const meta=node('p',[p.destination,categories.find(c=>c[0]===r.category)?.[2]].filter(Boolean).join(' · '),'notice');
+   const meta=node('p',[p.record&&p.provider===p.record.provider?p.record.label:'',p.destination,categories.find(c=>c[0]===r.category)?.[2]].filter(Boolean).join(' · '),'notice');
    const events=r.category==='events'&&eventSections;
    const actions=camera||events?node('div',null,'nearby-actions'):details;
    if(camera){card.classList.add('nearby-webcam-card');camera.copy.append(meta)}
@@ -120,8 +120,8 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
    if(!camera)for(const [label,href] of reviewedLinks(p,!!events))link(label,href);
    if(point(p)&&!(camera&&p.cameraAreaId)){
     const area=isMarketArea?.(p);
-    if(p.referenceOnly&&!area)actions.append(node('p','Punkturinn er hvorki staðfestur upphafsstaður né leiðarlína.','notice'));
-    const map=node('button',area?'Sýna markaðssvæði á korti':p.referenceOnly?'Sýna tilvísunarpunkt á korti':'Sýna á korti','btn small');map.onclick=()=>{dialog.close();showPoints([{...p,marketArea:area,id:r.item_key}],true);(document.getElementById('map')||button).scrollIntoView({block:'center'})};actions.append(map);
+    if(p.referenceOnly&&!area&&!p.record?.lines)actions.append(node('p','Punkturinn er hvorki staðfestur upphafsstaður né leiðarlína.','notice'));
+    const map=node('button',area?'Sýna markaðssvæði á korti':p.record?.lines?'Sýna leið á korti':p.referenceOnly?'Sýna tilvísunarpunkt á korti':'Sýna á korti','btn small');map.onclick=()=>{dialog.close();showPoints([{...p,marketArea:area,id:r.item_key}],true);(document.getElementById('map')||button).scrollIntoView({block:'center'})};actions.append(map);
     if(!area&&!p.referenceOnly)link('Leiðsögn í Google Maps ↗',navigation(p));
    }
    if(events){
@@ -130,10 +130,11 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
     card.classList.add('nearby-result');
     eventSections(card,details,summary,actions,p);
    }
+   window.NearbyOpen?.saved(details,r.category,p,node,sourceInfo,distanceMeters);
    registryNote?.(details,r.category,p);
    if(camera){appendCameraActions(p,details,actions);camera.body.append(actions)}
    star(card,r.category,r.item_key,p,true);list.append(card);
-   if(!p.cameraAreaId&&!['windy','tfl'].includes(p.provider)&&!window.NearbyCulture?.savedFoodPicture?.(p,card,foodCredits))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card,undefined,events&&!p.subject?actions:undefined);
+   if(!p.record?.lines&&!p.cameraAreaId&&!['windy','tfl'].includes(p.provider)&&!window.NearbyCulture?.savedFoodPicture?.(p,card,foodCredits))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card,undefined,events&&!p.subject?actions:undefined);
   }
   if(ready&&!list.children.length&&!error)message.textContent='Engin geymd atriði í þessu vali.';
  }
