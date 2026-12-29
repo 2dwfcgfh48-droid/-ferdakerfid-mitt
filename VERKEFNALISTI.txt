@@ -3313,3 +3313,11 @@ Markaðir á Tenerife og í Róm · ce419ca
 [x] Aðgreina vikuopnun og starfstímabil, yfirfara samnefni og endurspila gögn í leit og safni. Sjá CODEX-STADA.md.
 [ ] Eftir samþykkta birtingu mæla ferskt svar án varðveislu lykla eða ferðagagna. Staðfesta hlutfall weeklyHours fyrir og eftir síun og útkljá misræmi um opnunartíma ef skýrari heimildir fást.
 [ ] Raun-iPhone eftir birtingu · ⓘ fyrir ofan efsta spjaldið, heiti myndheimilda, stjörnur, tímar og samanburður við skjáskot. Eldri vistunum ekki breytt.
+
+## T1 · framhald HUG-VEITUR-RANNSOKN-02 í PR #51 · 2d8eeaa
+[x] Þrjár skrár Cabildo í sameiginlegum lesara, fimm sérpróf. Fyrri staðfestingar og ólokin verk haldast. Geoapify-greining þriggja staða lokið samkvæmt #51, engin endurtekning.
+[ ] T1a Staðir · Meta centros-educativos-y-culturales-en-tenerife (75 safna-/listasalar í GeoJSON) og bienes-de-interes-cultural-de-tenerife (2024). Vantar staðfest tengsl við minjar og nýtt efni umfram almenna tegund.
+[ ] T1b Markaðir · Staðfesta samsvörun lifandi leitar. Vantar lýsingu, vöruúrval og tíma. Íþróttadagskrá agenda-de-eventos-deportivos-en-tenerife 27.12.2026 þarfnast sérprófs á dagsetningu, stað og tvítekningum.
+[ ] T1c Matur · Mæla raunverulegt hlutfall með götu, númeri og póstnúmeri. Prófa verslunarundirleið sér í matarleit. Vantar gögn um rétti.
+[ ] T1d Útivist · Staðfesta samsvörun raunpunkta. Skrá aðstöðu staðfestir ekki upphaf leiðar, lokanir eða öryggi.
+[ ] T1e Hagnýtt · Prófa útivistaraðstöðu sér í þjónustuleit. centros-medicos-farmacias-y-servicios-sanitarios-en-tenerife (325 apótek) og oficinas-de-informacion-turistica-de-tenerife (36 skrifstofur) þarfnast staðfestingar á ferskleika einstakra þjónustureita og flokkasamsvörun.
