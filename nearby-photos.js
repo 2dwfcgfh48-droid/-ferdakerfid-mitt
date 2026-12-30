@@ -18,6 +18,8 @@ const marketTypes=new Map([['Q18658261','Blómamarkaður'],['Q1188480','Fiskmark
 const expectedTypes={market:['Q132510',...marketTypes.keys()],event:['Q1656682','Q132241','Q18608583'],webcam:['Q29576']};
 function matches(place,e){
  if(!qid(place.wikidata)||e?.id!==place.wikidata||e.type!=='item')return false;
+ if(['events','food'].includes(place.knowledgeCategory)&&
+    values(e,'P31').some(t=>['Q79007','Q34442','Q83620','Q515','Q23442','Q2074737'].includes(t?.id)))return false;
  const names=[...Object.values(e.labels||{}),...Object.values(e.aliases||{}).flat()].map(x=>folded(x?.value));
  if(folded(place.name).length<2||!names.includes(folded(place.name)))return false;
  return nearby(e,place,250);
@@ -161,7 +163,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   if([site,endpoint].some(key=>Date.now()<(cooldowns.get(key)||0)))throw Error('cooldown');lastCall=Date.now();
   const headers=u.pathname==='/w/api.php'?{'Api-User-Agent':AGENT}:undefined;
   const timeout=setTimeout(()=>active?.abort(),25000);
-  try{const r=await fetch(u.href,{signal,credentials:'omit',referrerPolicy:'no-referrer',headers});
+  try{const r=await fetch(u.href,{signal,cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer',headers});
    if(r.status===429||r.status===503){const raw=r.headers.get('Retry-After'),seconds=Number(raw),date=Date.parse(raw);cooldowns.set(site,Date.now()+Math.min(3600000,Math.max(60000,Number.isFinite(seconds)&&seconds>0?seconds*1000:Number.isFinite(date)?date-Date.now():60000)));throw Error('cooldown')}
    if(!r.ok)throw Error('provider');
    const reader=r.body?.getReader();if(!reader)throw Error('empty');let size=0;const parts=[];
@@ -189,12 +191,8 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   const entity=media.entities?.[id];
   if(entity?.id!==id||entity.type!=='mediainfo')return null;
   const depicts=values(entity,'P180').map(value=>value?.id).filter(qid);
-  if(depicts.includes(place.wikidata)||(!requireDepiction&&!depicts.length))return photo;
-  // An overview may depict landmarks inside the verified city. Never use this on listing cards.
-  if(!place.overview||requireDepiction||depicts.length!==1)return null;
-  const landmark=await record(depicts[0],{props:'claims'},signal);
-  return landmark?.id===depicts[0]&&landmark.type==='item'&&nearby(landmark,place,5000)&&
-   values(landmark,'P131').some(value=>value?.id===place.wikidata)?photo:null;
+  if(place.overview&&/\b(street|road|calle|avenida|rue|strasse|via)\b/i.test(file.replaceAll('_',' ')))return null;
+  return depicts.includes(place.wikidata)||(!requireDepiction&&!place.overview&&!depicts.length)?photo:null;
  }
  async function resolvePlace(place,signal){
   identitySearches++;
@@ -225,7 +223,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   return verified;
  }
  async function load(place,signal,knownEntity,showReference){
-  const key=JSON.stringify([place.wikidata,place.name,place.latitude,place.longitude,place.knowledgeCategory,place.kind,place.source,place.overview,place.subject,Boolean(showReference)]),saved=cache.get(key);
+  const key=JSON.stringify([2,place.country,place.wikidata,place.name,place.latitude,place.longitude,place.knowledgeCategory,place.kind,place.source,place.overview,place.subject,Boolean(showReference)]),saved=cache.get(key);
   if(saved&&saved.until>Date.now()){if(saved.reference)showReference?.(saved.reference);return saved.value}
   const props=showReference?{props:'labels|aliases|descriptions|claims|sitelinks',sitefilter:'iswiki|enwiki'}:{props:'labels|aliases|claims'};
   const discovered=!qid(place.wikidata);
@@ -233,7 +231,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   const entity=knownEntity||(discovered?await resolvePlace(place,signal):await record(place.wikidata,props,signal));
   let photo=null,reference=null;
   if(discovered&&entity)place={...place,wikidata:entity.id};
-  if(entity&&(place.subject||matches(place,entity))){
+  if(entity&&entity.id===place.wikidata&&(place.subject||matches(place,entity))){
    if(place.knowledgeCategory==='events'&&!place.subject&&
       expectedTypes[place.kind]&&!values(entity,'P31').some(type=>expectedTypes[place.kind]?.includes(type?.id)))return null;
    if(showReference){
@@ -256,7 +254,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
    const primary=multiple?files.slice(0,3):files.length===1?files:[];
    if(!multiple&&primary.length&&(allowSecondaryImage||place.knowledgeCategory==='events')&&normal.length===1&&normal[0]!==files[0])primary.push(normal[0]);
    for(const file of primary){
-    photo=await checkedPhoto(file,place,multiple||discovered||Boolean(place.subject),signal);
+    photo=await checkedPhoto(file,place,multiple||discovered||Boolean(place.subject)||['food','events'].includes(place.knowledgeCategory),signal);
     if(photo)break;
    }
    // A free lead image on the exact linked article is another candidate.
@@ -289,6 +287,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   const {overview,card,own,place}=job;if(own!==epoch||!overview.isConnected||host.hidden)return;
   const image=new Image();image.className='nearby-place-photo';image.width=104;image.height=78;image.alt='';image.decoding='async';image.referrerPolicy='no-referrer';
   image.onload=()=>{if(own!==epoch||!overview.isConnected||host.hidden)return;const frame=document.createElement('span');frame.className='nearby-photo-frame';frame.append(image);
+   if(place.overview){const caption=document.createElement('small');caption.textContent='Yfirlitsmynd · '+place.name;overview.append(caption)}
    const result=card.classList.contains('nearby-result')||(host.classList.contains('nearby-saved')&&typeof place.referenceOnly==='boolean');
    const owner=card.closest('.nearby-star-card');
    const fill=result||!!owner;

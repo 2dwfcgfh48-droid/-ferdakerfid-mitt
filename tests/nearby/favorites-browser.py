@@ -53,7 +53,7 @@ areas=os.getenv('TENERIFE')=='areas'
 market_point=os.getenv('TENERIFE')=='point'
 paris=os.getenv('PARIS') in ('search','pairs')
 catalogue=os.getenv("OPEN_DATA") in ("search","merge","sources","astroni")
-direct=catalogue or areas or market_point or paris or os.getenv('TENERIFE')=='search'
+direct=catalogue or areas or market_point or paris or os.getenv('TENERIFE') in ('search','adeje')
 if direct:
     app=app.replace('const supabase={from(table)',"""const SUPABASE_URL=location.origin,SUPABASE_KEY='test';
 const supabase={auth:{getSession:async()=>({data:{session:{access_token:'test'}}})},from(table)""")
@@ -65,6 +65,8 @@ const supabase={auth:{getSession:async()=>({data:{session:{access_token:'test'}}
     }""").replace('window.maplibregl=', 'window.testPins=new Set();window.maplibregl=')
     app=app.replace("window.registryPlace?.latitude??60","28.37").replace("window.registryPlace?.longitude??10","-16.55").replace("window.registryPlace?'ES':'IS'","'ES'")
 
+if os.getenv('TENERIFE')=='adeje':
+    app=app.replace('latitude:28.37','latitude:28.122').replace('longitude:-16.55','longitude:-16.726')
 if areas:
     app=app.replace("latitude:28.37","latitude:28.47").replace("longitude:-16.55","longitude:-16.28")
 if paris:
@@ -129,6 +131,7 @@ with sync_playwright() as pw:
         elif market_point: from paris_search import check_point as check
         elif os.getenv('PARIS')=='pairs': from paris_pairs import check
         elif paris: from paris_search import check
+        elif os.getenv('TENERIFE')=='adeje': from adeje_search import check
         else: from tenerife_search import check
         check(device, rows)
         browser.close()

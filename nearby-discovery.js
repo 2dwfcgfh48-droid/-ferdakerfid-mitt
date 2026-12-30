@@ -133,7 +133,7 @@ function streetKey(value){
  return registryKey(value).replace(/^c\s*\/\s*/, 'calle ').replace(/^avda\.\s*/, 'avenida ').replace(/,\s*(?=\d{1,4}[a-z]?(?:,|$))/g,' ');
 }
 function registryIndex(){
- if(!tenerifeIndex)tenerifeIndex=fetch('./nearby-tenerife.json?v=3',{signal:AbortSignal.timeout(8000)}).then(async response=>{
+ if(!tenerifeIndex)tenerifeIndex=fetch('./nearby-tenerife.json?v=4',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(async response=>{
   if(!response.ok)throw Error('registry');
   const {sources,rows}=await response.json(),names=new Map();
   if(!Array.isArray(rows)||!Array.isArray(sources)||sources.length!==3||
@@ -235,7 +235,7 @@ function registryNote(parent,category,p){
    card.dataset.facility=type;
    card.querySelector('summary')?.append(node('span',' · '+type,'notice'));
   }
-  const line=node('p',facts,'notice nearby-registry-facts');
+  const line=node('p',(Date.now()-Date.parse(source.date)>90*86400000?'Eldri gögn · '+source.date+' · ':'')+facts,'notice nearby-registry-facts');
   line.append(sourceInfo('Um skrá Cabildo de Tenerife',dialog=>{
    dialog.append(node('p',source.author+' · Cabildo de Tenerife · '+source.date+'. Útdráttur og þýðing reita. Skráning staðfestir ekki núverandi opnun.'));
    for(const [label,url] of [['Gagnasafn','https://datos.tenerife.es/es/datos/conjuntos-de-datos/'+source.slug],
@@ -717,7 +717,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   const section=node('div');
   const sites=await window.NearbyOpen?.search(cat,center,code,options,distanceMeters);
   const island=registryArea(cat,center,code,options)?await registryIndex():null;
-  const rows=[...(sites||[]),...(island?registryCandidates(island,cat,center,options):[])];
+  const rows=[...(sites||[]),...(island?registryCandidates(island,cat,center,options):[])].filter(site=>cat!=='outdoors'||site.facility!=='Bílastæði');
   if(cat==='events'&&window.NearbyReviewed?.regional){
    const start=window.NearbyReviewed.today(),end=new Date(Date.parse(start)+30*86400000).toISOString().slice(0,10);
    const calendar=await window.NearbyReviewed.regional({...options,category:cat,country:code,center,start,end,
