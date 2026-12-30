@@ -1,3 +1,40 @@
+## HUG-VEITUR-MATUR-MYNDIR-05 · Rannsókn 30.12.2026
+
+Heimild: Kristján samþykkti „Já skráðu þetta til minnis og rannsökum“. Heimild til rannsóknar og skráningar, ekki framleiðslubirtingar eða reikningsstofnunar. Rannsókn opinberra frumheimilda; engin breyting á appkóða, raunferðum, lyklum eða uppsetningu.
+
+### EA1 · eAmbrosia — fyrsti rannsóknarforgangur
+Opinber skrá ESB um landfræðilegar upprunamerkingar matvæla, víns og sterkra drykkja. Hentar helst Smakkaðu áfangastaðinn, einnig öðrum viðeigandi menningar-/svæðisköflum þegar gögn styðja það.
+- API-handbók lesin: https://webgate.ec.europa.eu/eambrosia-api/ (útgáfumerki 2.5.10, 26.11.2026).
+- Listi: /api/geographical-indications. Styður modifiedOnFrom og modifiedOnTo á ISO UTC-formi. Þetta gefur mögulega stigvaxandi endurnýjun, ekki prófaða appvirkni.
+- Stök færsla: /api/v2/geographical-indications/{giIdentifier}; óútgáfumerkt slóð notar nú v2. Viðhengi: /api/v1/attachments/{attachmentId}.
+- Opinbert dæmi PDO-FR-A0147 opnað með leitartóli sem JSON, en enginn lesanlegur gagnatexti fékkst. Beint v2-sýniskall var óaðgengilegt með sama tóli. Þetta er takmörkun þessa prófs, ekki staðfest bilun veitunnar eða krafa um lykil.
+- Aðgangs-/kvótamörk, JSON-raunreitir, CORS og nákvæm endurnotkunarskilyrði eAmbrosia/viðhengja enn óstaðfest. Almenn endurnotkunarstefna framkvæmdastjórnar heimilar almennt eigið ESB-efni með CC BY 4.0 nema annað sé tekið fram, en staðfestir ekki sjálfkrafa rétt á öllum viðhengjum, merkjum eða efni þriðja aðila.
+- Ekki telja umsókn jafngilda skráðri/verndaðri vöru. Athuga stöðu skráningar og vöruflokk.
+- Upprunasvæði er ekki sjálfkrafa borg eða punktur í nálægðarleit. Tengja eftir skilgreindu svæði og heimild. Ekki fullyrða að vara sé á matseðli eða til sölu hjá tilteknum stað.
+[ ] Næst: lesa lítið raunúrtak með heimiluðu HTTP-verkfæri, prófa heiti, stöðu, land/svæði, skjalaheimildir og breytingardag. Meta réttmæta tengingu við Tenerife/Kampaníu og einn áður óundirbúinn áfangastað án handskráðra staðapara.
+Heimildir: https://agriculture.ec.europa.eu/farming/geographical-indications-and-quality-schemes/geographical-indications-registers_en og https://interoperable-europe.ec.europa.eu/licence/europa-legal-notice
+
+### OV1 · Openverse — möguleg varaleið eftir Commons
+Opinber skjöl staðfesta myndaleit og lýsigögn: id, titill, creator, frum-/höfundarslóð, miðilsslóð, leyfi/útgáfa/leyfisslóð, provider/source og stærðir. Ekki sjálfstæð sönnun um rétta staðarmynd eða réttindi.
+- https://api.openverse.org/v1/ lýsir takmörkuðum óauðkenndum aðgangi og OAuth fyrir aukinn aðgang. Nákvæmur gildandi tölulegur kvóti var ekki staðfestur; ekki áætla hann.
+- Lítið nafnaleitarkall /v1/images/?q=Vesuvius&page_size=2 var óaðgengilegt í leitartólinu. Engin mynd eða leyfi sannreynt og enginn framleiðsluaðgangur staðfestur.
+- Skilmálar krefjast sjálfstæðrar staðfestingar réttinda í frumheimild, virðingar fyrir kvótum, banna skrap og framhjáhlaup. Þjónustan tryggir ekki leyfislýsigögn.
+- Við API-notkun skal sýnilega tilgreina að Openverse sé notað en ekki ábyrgðaraðili/vottunaraðili appsins. Meta nákvæma framsetningu áður en tenging er virkjuð; ekki fela slíka kröfu sjálfkrafa undir ⓘ.
+- Skilmálar áskilja mögulega framtíðargjaldtöku vegna viðskipta-/þungar notkunar. Ekki lofa ótakmörkuðum eða varanlega ókeypis rekstri. Engin greiðsla/áskrift heimiluð.
+[ ] Næst: afmarkað próf á myndvöntun úr fyrirliggjandi dæmum; kanna hvort niðurstöður bæti einhverju við Commons, fjarlægja sömu frumskrár, sannreyna stað og leyfi. Nota sameiginlegan myndalesara/heimildaglugga fyrir alla viðeigandi flokka; engin mynd telst staðfest eingöngu vegna leitarorðs.
+Heimildir: https://docs.openverse.org/terms_of_service.html og https://docs.openverse.org/api/reference/authentication_and_throttling.html og https://api.openverse.org/v1/
+
+### MAP1 · Mapillary — lægri forgangur
+Götumyndir gætu nýst við aðkomu/umhverfi í stöðum, útivist og hagnýtri þjónustu. Ekki vefmyndavél, lifandi straumur eða sönnun um núverandi inngang.
+- Opinber FAQ segir þjónustuna ókeypis; opinber SDK-skjöl staðfesta aðgangstákn fyrir API. Engin tákn/reikningar stofnuð eða raunleit framkvæmd.
+- Opinber myndaleyfissíða nefnir CC BY-SA og nafngift með mynd- og höfundartengli. Sannreyna nákvæma leyfisútgáfu, notkunarskilmála og merkingarkröfur fyrir útfærslu.
+[ ] Kanna aðeins þegar aðkomumyndir hafa skýrt notagildi og heimilaður aðgangur er fyrir hendi.
+Heimildir: https://help.mapillary.com/hc/en-us/articles/8348198426396-Mapillary-FAQ og https://help.mapillary.com/hc/en-us/articles/115001770409-CC-BY-SA-license-for-open-data og https://mapillary.github.io/mapillary-python-sdk/docs/mapillary.models.client/
+
+### Aðrar tillögur og framhald
+Wikipedia/Wikidata, OSM historic=*, Commons, Wikivoyage og Europeana þegar þekkt í verkefninu. TasteAtlas eingöngu varðveitt sem mögulegur ytri tengill; engin innflutningsheimild eða opið API staðfest.
+Rannsóknir EA1 og OV1 skulu nýtast næstu efnislotu án þess að tefja sjálfstætt tilbúinn hluta PR #61. Nýta hverja veitu í öllum viðeigandi flokkum samkvæmt HUG-VEITUR-SAMEIGINLEGAR-01. Engin ný útlitsendursmíði, engar tímasettar framleiðslukeyrslur. Fyrri verkefni og samþykktir halda gildi.
+
 ## 30.12.2026 · UI-HEIMILDIR-I-01 · dd39f6d · Óbirt
 
 - Raun-iPhone 4b928e4. Notandi staðfestir aðeins ⓘ yfir lista og óteygða Vesúvíus-mynd í þessari yfirferð. Heildarútlit og kortaflæði ekki staðfest með því.
