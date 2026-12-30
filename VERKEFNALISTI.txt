@@ -1,4 +1,4 @@
-## 30.12.2026 · PR #64 í bið · b7de42d
+## 30.12.2026 · PR #64 · Pages endurræst, bíður keyrsluvélar · b7de42d
 
 - [ ] Staðfesta Pages og útgáfuvísanir á 29 slóðum. Sjá CODEX-STADA.md.
 - [ ] Ný raun-iPhone-staðfesting á endurnýjun og viðbótum í leit og safni.

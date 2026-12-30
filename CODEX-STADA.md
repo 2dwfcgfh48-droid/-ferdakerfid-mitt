@@ -2,7 +2,11 @@
 
 [PR #64](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/64) sameinað kl. 17:42:45 UTC. Grunnur fa44416, kóði 9722819. Í 928efe5 breyttust aðeins CODEX-STADA.md, VERKEFNALISTI.txt og GAEDAPROF.md. Engar óyfirfarnar viðbætur. Sameining b7de42d1aa63b08d32d4975e18968215a7c47831 og samþykkt 928efe5ea909721d94e9fa913c1241355cf93547 hafa sama skráatré.
 
-[Pages-keyrsla 52805136130](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52805136130) bíður úthlutunar keyrsluvélar. Fyrsta skoðun á Pages sýndi eldri framenda og HTTP 404 fyrir nearby-origins.json?v=2. Birting óstaðfest. Eftir dreifingu þarf að bera saman appslóð, index.html, sw.js, átta tilvísanir hér að neðan og 18 JSON-skrár við samþykktu útgáfuna.
+[Pages-keyrsla 52805136130, tilraun 2](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52805136130/attempts/2). Fyrri tilraun beið í rúma klukkustund án keyrsluvélar. Beiðni um nýja Pages-byggingu fékk HTTP 403 (Resource not accessible by integration). GitHub Actions samþykkti endurræsingu á sama b7de42d kl. 18:48:27 UTC eftir að fyrri bið var stöðvuð. Engin ný sameining eða breyting á kóða.
+
+Kl. 18:52 UTC beið [build 163491825803](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52805136130/job/163491825803) enn eftir ubuntu-latest. GitHub skilaði queued, runner_name=null, engum keyrðum skrefum, engri villuskýringu og engri samþykkisbeiðni. Ástæða þess að vél fæst ekki er ótilgreind.
+
+Appslóð og index.html skiluðu HTTP 200, bæti fyrir bæti eins og fa44416. Allar átta tilvísanir fylgdu þeirri útgáfu. Sex af átta þurfa að breytast fyrir #64. nearby-origins.json?v=2 skilaði HTTP 404. Eftir dreifingu þarf að staðfesta 28 skrár á 29 slóðum, þ.m.t. eftirfarandi væntanlegar tilvísanir.
 
 - `nearby-discovery.css?v=187.2.1.1.1.1.1.1.1.1`
 - `nearby-photos.js?v=175.1.2.1.1.1.1.1.1.1.1.1.1.1.2.1`
