@@ -1,3 +1,17 @@
+## 30.12.2026 · PR #59 birt á GitHub Pages · c4fa994
+
+[PR #59](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/59) sameinað eftir samþykki á grunni 4b928e4. Greinin innihélt birtingarskrá 0806e0a úr #58, kóða dd39f6d og skráningu 3afb7db. Eftir kóðabreytingu breyttust aðeins CODEX-STADA.md, VEITUR.md og VERKEFNALISTI.txt. Engar viðbætur eftir samþykki. Sameining c4fa9947ec1003f8113b4e3fd29eb27b482558b2 og 3afb7db834aeb3166333b31654272ca23ce19b43 hafa sama skráatré.
+
+[Pages-keyrsla 52649661084](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52649661084) tókst. Pages skráði built kl. 00:53:41 UTC. [Appslóð](https://2dwfcgfh48-droid.github.io/-ferdakerfid-mitt/), index.html, sw.js og allar átta útgáfumerktar Uppgötva-skrár samkvæmt birtu HTML skiluðu HTTP 200. Allar 10 skrár á 11 slóðum voru bæti fyrir bæti eins og samþykkt útgáfa. Nýjar tilvísanir í index.html voru þessar.
+
+- `nearby-discovery.css?v=187.2.1.1.1.1.1.1.1`
+- `nearby-photos.js?v=175.1.2.1.1.1.1.1.1.1.1.1.1.1`
+- `nearby-culture.js?v=177.4.1.1.1.1.1.1.1.1.1.1.1.1`
+
+Fyrri prófsönnun og leyfisstoð í VEITUR.md gilda áfram. Engar breytingar á gagnaskrám, staðartexta, leiðarviðvörunum, vistunarsniði, eldri stjörnum, raunferðum, Edge, lyklum eða aðgangsvörnum. Afturköllun ef þörf krefur er fyrri framendi 4b928e4 í heild.
+
+**Óstaðfest á raun-iPhone** þar til notandi hefur skoðað c4fa994. Afmörkuð staðfesting á ⓘ og myndhlutföllum Vesúvíusar tilheyrir 4b928e4 og nær ekki til nýju birtingarinnar eða kortaflæðis.
+
 ## 30.12.2026 · UI-HEIMILDIR-I-01 · dd39f6d · Vinnugrein
 
 **Afmörkuð staðfesting notanda á raun-iPhone, birt 4b928e4.** Sameiginlegt ⓘ er fyrir ofan listann og mynd Vesúvíusar teygist ekki. Staðfestingin nær ekki til alls útlits eða kortaflæðis. Notandi lýsti sérkafla með „Own work“ og skráartitli og dökkbláum tenglum við Astroni og í heimildaglugga. Nýju myndskrárnar voru ekki aðgengilegar í þessari lotu. Ekki er fullyrt hvaða Commons-skrá eða leyfi sást á símanum.
