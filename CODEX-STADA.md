@@ -1,3 +1,27 @@
+## 30.12.2026 · PR #61 birt á GitHub Pages · fa44416
+
+[PR #61](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/61) sameinað eftir samþykki. Grunnur c4fa994, kóði og gögn 96f50d8. Aðeins verkefnisskrár breyttust í 7c79f43. Engar viðbætur eftir samþykki. Sameining fa4441653dd9b620d4c7760fd39a3e1e029e2796 og samþykkt 7c79f432c07da01794bc4dfbfa02ea20c5d8d61c hafa sama skráatré.
+
+[Pages-keyrsla 52744850105](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52744850105) tókst. Pages skráði built kl. 11:56:52 UTC. [Appslóðin](https://2dwfcgfh48-droid.github.io/-ferdakerfid-mitt/), index.html, sw.js, átta útgáfumerktar skrár samkvæmt birtu HTML og fimm gagnaskrár samkvæmt birtum skriftum skiluðu HTTP 200. Allar 15 skrár á 16 slóðum samsvöruðu samþykktu útgáfunni bæti fyrir bæti. JSON lesið án villu.
+
+- `nearby-discovery.css?v=187.2.1.1.1.1.1.1.1`
+- `nearby-photos.js?v=175.1.2.1.1.1.1.1.1.1.1.1.1.1`
+- `nearby-food-data.js?v=170`
+- `nearby-culture.js?v=177.4.1.1.1.1.1.1.1.1.1.1.1.1.2.1`
+- `nearby-reviewed.js?v=15.2.2.1.1.1.2.1.2.1`
+- `nearby-open.js?v=1.1.2`
+- `nearby-favorites.js?v=6.6.1.1.1.1.1.1.1.1.1.1.2`
+- `nearby-discovery.js?v=159.23.1.10.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.2`
+- `nearby-heritage.json?v=1`
+- `nearby-teide-routes.json?v=1`
+- `nearby-hub.json?v=1`
+- `nearby-hub-events.json?v=20261230.2`
+- `nearby-bretagne-events.json?v=20261230.2`
+
+**Dagskrár.** OpenAgenda Bretagne 20 og Open Data Hub 11. Allar giltu við birtingu til og með 31.12.2026. Frá 01.01.2027 þarf nýja sókn og yfirferð til áframhaldandi birtingar þeirra í leit. Engin tímasett keyrsla virkjuð.
+
+Fyrri prófsönnun stendur innan síns umfangs. Engin ný raun-iPhone-staðfesting eða prófun á varanlegri vistun í rekstri. Engin Edge-uppsetning eða breyting á lyklum, gagnagrunni, raunferðum eða eldri stjörnum. Afturköllun er samstæður framendi c4fa994 án eyðingar gagna. Eldri framendi kann ekki að endurhlaða nýja guide-lykla.
+
 ## 30.12.2026 · PR #61 · 96f50d8 · Tilbúið til samþykkis til og með 31.12.2026
 
 [Sjá endanlegan pakka, réttindi, próf, birtingu og afturköllun](SJALFVIRKT-EFNI.md#birtingarmat-pr-61--30122026). Endurnýjuð dagskrá, 20 + 11. Breytt nearby-bretagne-events.json, nearby-reviewed.js, nearby-culture.js og index.html. Hub-skráin endurbyggð og óbreytt. tests/nearby/release61.py stóðst. Eftir gildistíma þarf nýja sókn og yfirferð. Áfram óbirt. Eldri staðfestingar standa, þar á meðal birtingarskrá #59 í PR #60.

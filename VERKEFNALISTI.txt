@@ -1,3 +1,10 @@
+## 30.12.2026 · PR #61 birt · fa44416
+
+- [x] Pages, 15 skrár, útgáfuvísanir og gildistími staðfest. Sjá CODEX-STADA.md.
+- [ ] O2 · Fyrir áframhaldandi birtingu dagskráa frá 01.01.2027 þarf að sækja ný gögn frá OpenAgenda Bretagne og Open Data Hub og yfirfara útgáfuna. Ekki framlengja eldri gögn.
+- [ ] Raun-iPhone og varanleg vistun nýrra færslna í rekstri óstaðfest. Eldri afmarkaðar staðfestingar gilda áfram.
+- [ ] Europeana og beint DATAtourisme API áfram aðgangshindruð. Staðbundnar hefðir, myndréttindi, upprunasögur, matseðlar, leiðarupphaf og aðgengi áfram samkvæmt sundurliðun að neðan.
+
 ## 30.12.2026 · Eftir 2c36fc6 · Ítarleg niðurstaða í SJALFVIRKT-EFNI.md
 
 - [ ] U1/U3 · Staðfesta einstaka innganga, aðgengi og leiðir. WHC-punktar staðfesta aðeins nálægð.
