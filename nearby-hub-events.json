@@ -1,0 +1,210 @@
+{
+ "version": 1,
+ "reviewedOn": "2026-12-30",
+ "items": [
+  {
+   "id": "odh-c96af1bc06114b8b993083506cb662af",
+   "name": "Year 1363 – Wine culture of the oldest winemaking family in the city of Bolzano.",
+   "kind": "event",
+   "provider": "odh_events",
+   "source": "https://tourism.api.opendatahub.com/v1/Event/C96AF1BC06114B8B993083506CB662AF",
+   "latitude": 46.50559997558594,
+   "longitude": 11.33650016784668,
+   "country": "IT",
+   "dates": [
+    "2027-01-08"
+   ],
+   "validUntil": "2026-12-31"
+  },
+  {
+   "id": "odh-8794bbd0df694286a033e7a25b9e87e8",
+   "name": "Bolzano Old Town",
+   "kind": "event",
+   "provider": "odh_events",
+   "source": "https://tourism.api.opendatahub.com/v1/Event/8794BBD0DF694286A033E7A25B9E87E8",
+   "latitude": 46.4994010925293,
+   "longitude": 11.354999542236328,
+   "country": "IT",
+   "dates": [
+    "2027-01-03"
+   ],
+   "validUntil": "2026-12-31"
+  },
+  {
+   "id": "odh-2c1eee4b73204830a368d1b5a8f7d6e2",
+   "name": "Bolzano Old Town",
+   "kind": "event",
+   "provider": "odh_events",
+   "source": "https://tourism.api.opendatahub.com/v1/Event/2C1EEE4B73204830A368D1B5A8F7D6E2",
+   "latitude": 46.4994010925293,
+   "longitude": 11.354999542236328,
+   "country": "IT",
+   "dates": [
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-05",
+    "2027-01-09",
+    "2027-01-16",
+    "2027-01-23"
+   ],
+   "validUntil": "2026-12-31"
+  },
+  {
+   "id": "odh-5e51bbee4b4c4d7bb36356d21e302bc7",
+   "name": "Bolzano Old Town",
+   "kind": "event",
+   "provider": "odh_events",
+   "source": "https://tourism.api.opendatahub.com/v1/Event/5E51BBEE4B4C4D7BB36356D21E302BC7",
+   "latitude": 46.4994010925293,
+   "longitude": 11.354999542236328,
+   "country": "IT",
+   "dates": [
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-05",
+    "2027-01-09",
+    "2027-01-16",
+    "2027-01-23"
+   ],
+   "validUntil": "2026-12-31"
+  },
+  {
+   "id": "odh-082a9785a16f4090b1d227539a667633",
+   "name": "Merchants' Marks and Shop Signs in Bolzano from the 16th to the 20th Century",
+   "kind": "event",
+   "provider": "odh_events",
+   "source": "https://tourism.api.opendatahub.com/v1/Event/082A9785A16F4090B1D227539A667633",
+   "latitude": 46.49919891357422,
+   "longitude": 11.35420036315918,
+   "country": "IT",
+   "dates": [
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-07",
+    "2027-01-08",
+    "2027-01-09",
+    "2027-01-11",
+    "2027-01-12",
+    "2027-01-13",
+    "2027-01-14",
+    "2027-01-15",
+    "2027-01-16",
+    "2027-01-18",
+    "2027-01-19",
+    "2027-01-20",
+    "2027-01-21",
+    "2027-01-22",
+    "2027-01-23",
+    "2027-01-25",
+    "2027-01-26",
+    "2027-01-27",
+    "2027-01-28",
+    "2027-01-29"
+   ],
+   "validUntil": "2026-12-31"
+  },
+  {
+   "id": "odh-c3349dd1d76f4de28542d02c248f5c1f",
+   "name": "Concert and Opera Season 2026/27 Haydn Foundation – Bolzano/Bozen",
+   "kind": "event",
+   "provider": "odh_events",
+   "source": "https://tourism.api.opendatahub.com/v1/Event/C3349DD1D76F4DE28542D02C248F5C1F",
+   "latitude": 46.49549865722656,
+   "longitude": 11.353699684143066,
+   "country": "IT",
+   "dates": [
+    "2027-01-02",
+    "2027-01-12"
+   ],
+   "validUntil": "2026-12-31"
+  },
+  {
+   "id": "odh-0bf9ea4bcd404c13b2ca57b30ff1e24f",
+   "name": "Light Show for the 35th Bolzano Christmas Market",
+   "kind": "event",
+   "provider": "odh_events",
+   "source": "https://tourism.api.opendatahub.com/v1/Event/0BF9EA4BCD404C13B2CA57B30FF1E24F",
+   "latitude": 46.49853515625,
+   "longitude": 11.354727745056152,
+   "country": "IT",
+   "dates": [
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06"
+   ],
+   "validUntil": "2026-12-31"
+  },
+  {
+   "id": "odh-31b809d491b04f61baab2a43bade4d57",
+   "name": "Teatro Stabile Bolzano - R. OSA – 10 Exercises for New Virtuosities",
+   "kind": "event",
+   "provider": "odh_events",
+   "source": "https://tourism.api.opendatahub.com/v1/Event/31B809D491B04F61BAAB2A43BADE4D57",
+   "latitude": 46.49549865722656,
+   "longitude": 11.353899955749512,
+   "country": "IT",
+   "dates": [
+    "2027-01-28"
+   ],
+   "validUntil": "2026-12-31"
+  },
+  {
+   "id": "odh-e54354acf34e4359b4684a8906c43185",
+   "name": "Teatro Stabile di Bolzano: \"AUTORITRATTO\"",
+   "kind": "event",
+   "provider": "odh_events",
+   "source": "https://tourism.api.opendatahub.com/v1/Event/E54354ACF34E4359B4684A8906C43185",
+   "latitude": 46.897300720214844,
+   "longitude": 11.433899879455566,
+   "country": "IT",
+   "dates": [
+    "2027-01-20"
+   ],
+   "validUntil": "2026-12-31"
+  },
+  {
+   "id": "odh-ee84697f880644f5b85fc1976a6edfb8",
+   "name": "Christmas Market of Bolzano 2026/27",
+   "kind": "event",
+   "provider": "odh_events",
+   "source": "https://tourism.api.opendatahub.com/v1/Event/EE84697F880644F5B85FC1976A6EDFB8",
+   "latitude": 46.498199462890625,
+   "longitude": 11.354700088500977,
+   "country": "IT",
+   "dates": [
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06"
+   ],
+   "validUntil": "2026-12-31"
+  },
+  {
+   "id": "odh-f84bd1fdb0fe47509e5593e13321c3aa",
+   "name": "Year 1363 – Wine culture of the oldest winemaking family in the city of Bolzano.",
+   "kind": "event",
+   "provider": "odh_events",
+   "source": "https://tourism.api.opendatahub.com/v1/Event/F84BD1FDB0FE47509E5593E13321C3AA",
+   "latitude": 46.50559997558594,
+   "longitude": 11.33650016784668,
+   "country": "IT",
+   "dates": [
+    "2027-01-07"
+   ],
+   "validUntil": "2026-12-31"
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 /* Shared trip collection. Search remains usable when the collection cannot be read. */
-window.NearbyFavorites = { mount({host, button, context, store, categories, showPoints, node, safe, point, isMarketArea, isReference, registryNote, sourceInfo, addPlaceSource, distanceMeters, reviewedLinks, eventSources, sourcesPanel, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
+window.NearbyFavorites = { mount({reopen, host, button, context, store, categories, showPoints, node, safe, point, isMarketArea, isReference, registryNote, sourceInfo, addPlaceSource, distanceMeters, reviewedLinks, eventSources, sourcesPanel, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
  const outer=node('button','','btn'), inner=node('button','','btn small');
  outer.type=inner.type='button';
  button.after(outer);host.querySelector('.nearby-toolbar').after(inner);
@@ -106,7 +106,7 @@ window.NearbyFavorites = { mount({host, button, context, store, categories, show
    const actions=camera||events?node('div',null,'nearby-actions'):details;
    if(camera){card.classList.add('nearby-webcam-card');camera.copy.append(meta)}
    else {details.append(summary);card.append(details,meta)}
-   if(window.NearbyCulture?.savedContext?.(details,r.category,r.item_key)){
+   if((reopen||window.NearbyCulture?.savedContext)?.(details,r.category,r.item_key)){
     if(events)details.append(node('p','Menningarfróðleikur · ekki dagskrá','notice'));
     star(card,r.category,r.item_key,p,true);list.append(card);
     continue;

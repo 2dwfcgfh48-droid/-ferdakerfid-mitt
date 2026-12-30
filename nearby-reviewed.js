@@ -84,6 +84,8 @@
         /^paris-market-\d+$/.test(row.id) &&
         row.source === 'https://opendata.paris.fr/explore/dataset/marches-decouverts/table/?refine.id_marche='+row.id.slice(13))
       return row.source;
+    if (row.provider === 'odh_events' && row.country === 'IT' && row.kind === 'event' &&
+        /^odh-[a-f0-9]{32}$/.test(row.id) && row.source === 'https://tourism.api.opendatahub.com/v1/Event/'+row.id.slice(4).toUpperCase()) return row.source;
     if (row.provider === 'openagenda' && row.kind === 'event' && typeof row.publisher === 'string' &&
         row.publisher.trim() && row.publisher.length <= 160) {
       return sourceUrl(row.source, ['openagenda.com', 'www.openagenda.com']);
@@ -423,10 +425,29 @@
       Math.abs(first.longitude - second.longitude) < tolerance;
   }
 
+  const regionalBase=new URL('.',document.currentScript.src);
+  const editions=new Map();
+  function regional(query) {
+    if(query.category!=='events'||query.subtype==='market'||!query.center)return null;
+    const [x,y]=query.center;
+    const file=query.country==='FR'&&x>-5.7&&x<-0.8&&y>46.8&&y<49.1?'bretagne':
+      query.country==='IT'&&x>10&&x<12.9&&y>46&&y<47.4?'hub':null;
+    if(!file)return null;
+    const now=Date.now();
+    if(!(editions.get(file)?.until>now)){
+      const url=new URL('nearby-'+file+'-events.json',regionalBase);
+      const job=load(url,AbortSignal.timeout(8000)).catch(error=>{editions.delete(file);throw error});
+      editions.set(file,{job,until:now+3600000});
+    }
+    return editions.get(file).job.then(data=>select(data,query,today(),true));
+  }
+
   async function search(query, signal) {
     const day = today();
     const hasSnapshots = ['events', 'outdoors'].includes(query.category);
     const jobs = [];
+    const calendar=regional(query);
+    if(calendar)jobs.push(calendar);
     if (query.category === 'webcams') jobs.push(load(cameraUrl, signal).then(data => select(data, query, day, true)));
     if (query.category === 'events' && ['all','market'].includes(query.subtype) &&
         (!query.country || query.country === 'FR') && query.center &&
@@ -508,5 +529,5 @@
       retryable: missing || available.some(catalog => catalog.retryable)};
   }
 
-  window.NearbyReviewed = {search, isDay, today, marketStatus, marketRange, parisKey, combineParis};
+  window.NearbyReviewed = {regional,search, isDay, today, marketStatus, marketRange, parisKey, combineParis};
 })();

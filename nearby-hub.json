@@ -1,0 +1,332 @@
+{
+ "provider": "hub",
+ "date": "2026-12-30",
+ "credit": "Open Data Hub · CC0",
+ "rows": [
+  {
+   "id": "hub-smgpoi4a05cd306b374e675800f89c51934bcd",
+   "name": "Outdoor swimming pool",
+   "x": 11.344499588012695,
+   "y": 46.49209976196289,
+   "labels": {
+    "sights": null,
+    "practical": null,
+    "food": null,
+    "outdoors": "Útisundlaug"
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoif857ab57112b059e5031fd3c4124ee11",
+   "name": "Bus stop Bozen Busbahnhof/Bolzano Autostazione",
+   "x": 11.361200332641602,
+   "y": 46.49829864501953,
+   "labels": {
+    "sights": null,
+    "practical": "Strætóstopp",
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoi4487c5975d419be8c0cd6f60e391865e",
+   "name": "Bus stop Bozen Longonstraße/Bolzano Via Longon",
+   "x": 11.342300415039062,
+   "y": 46.50120162963867,
+   "labels": {
+    "sights": null,
+    "practical": "Strætóstopp",
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoi5ff73f67844b51ce697e7c62617ebac8",
+   "name": "Bus stop Terlan School direction Bozen",
+   "x": 11.249699592590332,
+   "y": 46.529300689697266,
+   "labels": {
+    "sights": null,
+    "practical": "Strætóstopp",
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoi3c8085798657930255ba54406419a5c9",
+   "name": "Bolzano's promenades",
+   "x": 11.346500396728516,
+   "y": 46.5010986328125,
+   "labels": {
+    "sights": null,
+    "practical": null,
+    "food": null,
+    "outdoors": "Útsýnisstaður"
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoi88ef65e5c727a12f9809233f4c8f1465",
+   "name": "Free WI-FI | Sportzone Boznerstr. Lana",
+   "x": 11.173700332641602,
+   "y": 46.60820007324219,
+   "labels": {
+    "sights": null,
+    "practical": "Þráðlaust net",
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoia4e6d3a8a3d348a8df24106daa665c3f",
+   "name": "Free University of Bozen/Bolzano - Brixen",
+   "x": 11.653599739074707,
+   "y": 46.7150993347168,
+   "labels": {
+    "sights": null,
+    "practical": "Bókasafn",
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoi60023873d12745bdb1a8ad8a8bc08625",
+   "name": "Tourist Information Bolzano Bozen",
+   "x": 11.354999542236328,
+   "y": 46.495601654052734,
+   "labels": {
+    "sights": null,
+    "practical": "Upplýsingaskrifstofa",
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoi43f3c3db4f5f407191d593bc2f770552",
+   "name": "Winery Bolzano Bozen",
+   "x": 11.334500312805176,
+   "y": 46.50239944458008,
+   "labels": {
+    "sights": null,
+    "practical": null,
+    "food": "Víngerð",
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoia9c2b6c13d28da8b5b3de550cfedf1c2",
+   "name": "Winery Bozen",
+   "x": 11.312100410461426,
+   "y": 46.501800537109375,
+   "labels": {
+    "sights": null,
+    "practical": null,
+    "food": "Víngerð",
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoie394289b282fb9cd70c83efc2cae501b",
+   "name": "Playground along the along the bicycle path Kaltern-Eppan-Bozen/Caldaro-Appiano-Bolzano",
+   "x": 11.253399848937988,
+   "y": 46.42179870605469,
+   "labels": {
+    "sights": null,
+    "practical": null,
+    "food": null,
+    "outdoors": "Leikvöllur"
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoi3d8c2d6ce86eecc7b8fa50d1069343ae",
+   "name": "Charging station for electric vehicles in Neumarkt/Egna, Boznerstr.",
+   "x": 11.273500442504883,
+   "y": 46.31589889526367,
+   "labels": {
+    "sights": null,
+    "practical": "Hleðslustöð",
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-09-01"
+  },
+  {
+   "id": "hub-smgpoi3ece850f5f895b62b9dcc54709c9f461",
+   "name": "Minigolf Bolzano",
+   "x": 11.350899696350098,
+   "y": 46.509498596191406,
+   "labels": {
+    "sights": null,
+    "practical": null,
+    "food": null,
+    "outdoors": "Leikvöllur"
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoic78f86d76c6eec7b62648cd6d3bbc2d5",
+   "name": "Parapharamcy Oberbozen",
+   "x": 11.403400421142578,
+   "y": 46.52870178222656,
+   "labels": {
+    "sights": null,
+    "practical": "Apótek",
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoif8cfe63156904ceb0ba25f3b89ec1637",
+   "name": "Parking lot Boznerstraße, Neumarkt",
+   "x": 11.273099899291992,
+   "y": 46.315799713134766,
+   "labels": {
+    "sights": null,
+    "practical": "Bílastæði",
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-10-27"
+  },
+  {
+   "id": "hub-smgpoif98ba730905c41d681e410202e83ddd4",
+   "name": "Carpark P7 Lana - Via Bolzano",
+   "x": 11.167200088500977,
+   "y": 46.61029815673828,
+   "labels": {
+    "sights": null,
+    "practical": "Bílastæði",
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoid9064cd1610f9b3757df01649c68bd69",
+   "name": "Parish Church of Blessed Henry of Bolzano",
+   "x": 11.350799560546875,
+   "y": 46.45830154418945,
+   "labels": {
+    "sights": "Kirkja eða klaustur",
+    "practical": null,
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoidc53f6620e3e5d6e0c5c3dd0cf4c7371",
+   "name": "Swimming pool Oberbozen",
+   "x": 11.407699584960938,
+   "y": 46.52690124511719,
+   "labels": {
+    "sights": null,
+    "practical": null,
+    "food": null,
+    "outdoors": "Útisundlaug"
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoi6ace23a3aee1e21fc86b1d6600f7e1e1",
+   "name": "Monument to Victory in Bolzano/Bozen",
+   "x": 11.345000267028809,
+   "y": 46.5004997253418,
+   "labels": {
+    "sights": "Safn",
+    "practical": null,
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoi43a198bd88b3a6394447b2e6612f54bd",
+   "name": "Civic Gallery Bolzano Bozen",
+   "x": 11.351699829101562,
+   "y": 46.49769973754883,
+   "labels": {
+    "sights": "Safn",
+    "practical": null,
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoi808f23590eed48b5805d0e4ec670ea8c",
+   "name": "Bolzano/Bozen Municipal Museum",
+   "x": 11.348999977111816,
+   "y": 46.49980163574219,
+   "labels": {
+    "sights": "Safn",
+    "practical": null,
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoi7fbd7215838d4f278bb787a2874aa985",
+   "name": "Town gate \"Bolzano Gate\"",
+   "x": 11.164600372314453,
+   "y": 46.6702995300293,
+   "labels": {
+    "sights": "Kastali eða virki",
+    "practical": null,
+    "food": null,
+    "outdoors": null
+   },
+   "updated": "2026-08-15"
+  },
+  {
+   "id": "hub-smgpoibab4138921b7c05ae007fbd1ec0923b6",
+   "name": "La Vecchia Bolzano",
+   "x": 11.353266716003418,
+   "y": 46.497798919677734,
+   "labels": {
+    "sights": null,
+    "practical": null,
+    "food": "Veitingastaður",
+    "outdoors": null
+   },
+   "updated": "2026-12-03"
+  },
+  {
+   "id": "hub-smgpoide39dd50811e6ce67f6f2b87cc51fc85",
+   "name": "Rifugio Bolzano/ Schlernhaus",
+   "x": 11.57470417022705,
+   "y": 46.50736999511719,
+   "labels": {
+    "sights": null,
+    "practical": null,
+    "food": "Veitingastaður",
+    "outdoors": null
+   },
+   "updated": "2026-08-14"
+  },
+  {
+   "id": "hub-smgpoice50f5fe0c8f11d5a785005004f7d473",
+   "name": "Sportbar Hölle Oberbozen",
+   "x": 11.402790069580078,
+   "y": 46.52943420410156,
+   "labels": {
+    "sights": null,
+    "practical": null,
+    "food": "Bar, kaffihús eða bístró",
+    "outdoors": null
+   },
+   "updated": "2026-09-18"
+  }
+ ]
+}

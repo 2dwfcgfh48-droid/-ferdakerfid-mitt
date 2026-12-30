@@ -85,11 +85,12 @@ def starts(paths):
                        season=seasons.pop(),updated=r['LastChange'][:10])
 
 
-def lines(parts):
+def lines(parts,bounds=(11.8,40.4,15,42.6)):
+    west,south,east,north=bounds
     for part in parts:
         if part['route_type']=='split':
-            yield from lines(part['forward'])
-            yield from lines(part['backward'])
+            yield from lines(part['forward'],bounds)
+            yield from lines(part['backward'],bounds)
             continue
         if part['route_type']!='linear':
             raise ValueError('nested relation')
@@ -101,7 +102,7 @@ def lines(parts):
             for x,y in geom['coordinates']:
                 lon = math.degrees(x/6378137)
                 lat = math.degrees(math.atan(math.sinh(y/6378137)))
-                if not (11.8<lon<15 and 40.4<lat<42.6):
+                if not (west<lon<east and south<lat<north):
                     raise ValueError('outside region')
                 line.append((round(lon*1e5),round(lat*1e5)))
             yield line
@@ -123,7 +124,7 @@ def pack(line):
     return ''.join(result)
 
 
-def trails(directory):
+def trails(directory,bounds=(11.8,40.4,15,42.6)):
     for file in sorted(Path(directory).iterdir()):
         if not file.name.isdigit():
             continue
@@ -138,7 +139,7 @@ def trails(directory):
         if not 0<route['length']<=60000:
             continue
         try:
-            geometry = [pack(line) for line in lines(route['main'])]
+            geometry = [pack(line) for line in lines(route['main'],bounds)]
         except ValueError as error:
             print(file.name,error)
             continue
