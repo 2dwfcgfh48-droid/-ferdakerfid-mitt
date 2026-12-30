@@ -1,8 +1,25 @@
+## 30.12.2026 · PR #64 sameinað · Pages #371 á a4c4775
+
+- [ ] Staðfesta Pages og útgáfuvísanir á 29 slóðum. Sjá CODEX-STADA.md.
+- [ ] Ný raun-iPhone-staðfesting á endurnýjun og viðbótum í leit og safni.
+- [ ] O2 · Fyrir áframhaldandi birtingu dagskráa frá 01.01.2027 þarf að sækja ný gögn frá OpenAgenda Bretagne og Open Data Hub og yfirfara útgáfuna. Ekki framlengja eldri gögn.
+
+HUG-03/04 · 30.12.2026 · PR #64 · 9722819
+
+Endurnýja fróðleik og Sækja meira í fimm fróðleiksflokkum og vistuðum ferðafróðleik. Endurnýja leit í sex flokkum. Einangruð viðbótarpróf stóðust. Skrár, próf og afturköllun í GAEDAPROF.md. Engin birting eða ný raun-iPhone-staðfesting.
+
+HUG-03/04 · 30.12.2026 · 92bd512 · GAEDAPROF.md
+Sameinað í #64 · efnisval, útgáfa 2, eAmbrosia-heiti, samanburður skráa og 25 endurspilanir.
+[ ] Upplifun: Openverse eftir Commons ef aðgangur og frumleyfi fást. Mapillary þarf tákn.
+[ ] Matur: eAmbrosia þarf staðfest svæðismörk fyrir staðhæfingar um svæði. Openverse 403. Engar nýjar matseðilsheimildir.
+[ ] Menning: staðbundnar hefðir Adeje óstaðfestar. Europeana og DATAtourisme vantar lykla. Openverse 403. Endurmeta Bretagne-úrtak fyrir næstu dagskrárútgáfu.
+[ ] Kynning: Adeje vantar enska Wikivoyage-tengingu. Openverse 403. Frekari samanburður á myndefni þarf raunmynd.
+[ ] Hagnýtt: staðbundin ferðaráð Adeje vantar utan skráa. Openverse 403 ef myndir einstakra þjónustustaða koma til greina.
+[ ] Allir inngangar: staðfesta á raunverulegu tæki. Tímasetning bíður sérstakrar heimildar.
+
 ## 30.12.2026 · PR #61 birt · fa44416
 
 - [x] Pages, 15 skrár, útgáfuvísanir og gildistími staðfest. Sjá CODEX-STADA.md.
-- [ ] O2 · Fyrir áframhaldandi birtingu dagskráa frá 01.01.2027 þarf að sækja ný gögn frá OpenAgenda Bretagne og Open Data Hub og yfirfara útgáfuna. Ekki framlengja eldri gögn.
-- [ ] Raun-iPhone og varanleg vistun nýrra færslna í rekstri óstaðfest. Eldri afmarkaðar staðfestingar gilda áfram.
 - [ ] Europeana og beint DATAtourisme API áfram aðgangshindruð. Staðbundnar hefðir, myndréttindi, upprunasögur, matseðlar, leiðarupphaf og aðgengi áfram samkvæmt sundurliðun að neðan.
 
 ## 30.12.2026 · Eftir 2c36fc6 · Ítarleg niðurstaða í SJALFVIRKT-EFNI.md
@@ -15,7 +32,7 @@
 - [ ] HUG-FROD-02-FRAMBOD-01 · Dagsett frumheimild hvers sölustaðar. Ekki nota ferðahandbók sem matseðil.
 - [ ] OpenAgenda O1 · UID og útflutningur staðfest fyrir Bretagne. Meta framhaldssíður og afleysingu eldra útflutningsviðmóts.
 - [ ] Open Data Hub O1/O3/O5 · Staðfesta þjónustusíur utan Allt, opnun og frekari landsvæði.
-- [x] O2 · Báðar dagskrár endursóttar 30.12.2026. Endurnýja aftur ef birting fer fram eftir 31.12.2026.
+- [x] O2 · Báðar dagskrár endursóttar 30.12.2026. Sjá næstu endurnýjun efst.
 - [ ] O4 og WT1 · Vantar ODH-línur og staðfestan upphafspunkt Waymarked. Tenerife hefur nú fjórar línur.
 - [ ] E1–E4 og D1–D5 · Europeana og beint DATAtourisme API aðgangshindruð. B1–B4, IT1b–d, P2–3, P4/H1 og T3–4 áfram samkvæmt eldri sundurliðun.
 - [ ] Raun-iPhone og varanleg vistun nýrra færslna óstaðfest. Eldri staðfestingar óbreyttar.

@@ -529,5 +529,5 @@
       retryable: missing || available.some(catalog => catalog.retryable)};
   }
 
-  window.NearbyReviewed = {regional,search, isDay, today, marketStatus, marketRange, parisKey, combineParis};
+  window.NearbyReviewed = {refreshEditions(){editions.clear()},regional,search, isDay, today, marketStatus, marketRange, parisKey, combineParis};
 })();

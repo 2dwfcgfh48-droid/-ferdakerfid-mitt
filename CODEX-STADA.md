@@ -1,3 +1,42 @@
+## 30.12.2026 · PR #64 samþykkt og sameinað · Pages #371
+
+[Keyrsla #371](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52835520158) hófst við sameiningu PR #65 kl. 20:39 UTC. Í a4c4775 breyttust aðeins CODEX-STADA.md og VERKEFNALISTI.txt frá samþykktu 928efe5. #370 var stöðvuð. Kl. 21:38 UTC beið #371 enn eftir ubuntu-latest. Engin skref hafin eða samþykki í bið. [GitHub](https://stspg.io/8nth7qgx66br) greindi frá töfum við úthlutun véla vegna uppsafnaðra atburða og vinnur að úrbótum. Keyrslan hélt sæti sínu í röðinni.
+
+Kl. 21:38 UTC var appslóðin enn eins og index.html í fa44416. nearby-origins.json?v=2 skilaði HTTP 404. Staðfesta þarf 28 skrár á 29 slóðum eftir dreifingu.
+
+[PR #64](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/64) sameinað kl. 17:42:45 UTC. Grunnur fa44416, kóði 9722819. Í 928efe5 breyttust aðeins CODEX-STADA.md, VERKEFNALISTI.txt og GAEDAPROF.md. Engar óyfirfarnar viðbætur. Sameining b7de42d1aa63b08d32d4975e18968215a7c47831 og samþykkt 928efe5ea909721d94e9fa913c1241355cf93547 hafa sama skráatré.
+
+### Fyrri athuganir á #370 úr PR #65
+
+[Þriðja tilraun](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52805136130/attempts/3) hófst kl. 20:31:51 UTC á óbreyttu b7de42d eftir rúmlega 100 mínútna bið í annarri tilraun. Kl. 20:35 UTC var build 163551683856 enn í bið eftir ubuntu-latest, án úthlutaðrar vélar, skrefa, villuskýrslu eða samþykkisbeiðni. [Tilkynning GitHub](https://stspg.io/8nth7qgx66br) fjallar um eigin keyrsluvélar notenda og stærri vélar. Tengsl við þessa bið eru óstaðfest.
+
+Appslóð og index.html staðfest aftur kl. 20:35 UTC. Bæði svör voru eins og fa44416 með átta eldri tilvísunum. nearby-origins.json?v=2 skilaði HTTP 404. Birting #64 óstaðfest.
+
+[Pages-keyrsla 52805136130, tilraun 2](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52805136130/attempts/2). Fyrri tilraun beið í rúma klukkustund án keyrsluvélar. Beiðni um nýja Pages-byggingu fékk HTTP 403 (Resource not accessible by integration). GitHub Actions samþykkti endurræsingu á sama b7de42d kl. 18:48:27 UTC eftir að fyrri bið var stöðvuð. Engin ný sameining eða breyting á kóða.
+
+Kl. 18:52 UTC beið [build 163491825803](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52805136130/job/163491825803) enn eftir ubuntu-latest. GitHub skilaði queued, runner_name=null, engum keyrðum skrefum, engri villuskýringu og engri samþykkisbeiðni. Ástæða þess að vél fæst ekki er ótilgreind.
+
+Appslóð og index.html skiluðu HTTP 200, bæti fyrir bæti eins og fa44416. Allar átta tilvísanir fylgdu þeirri útgáfu. Sex af átta þurfa að breytast fyrir #64. nearby-origins.json?v=2 skilaði HTTP 404. Eftirfarandi tilvísanir tilheyra samþykktum pakka.
+
+- `nearby-discovery.css?v=187.2.1.1.1.1.1.1.1.1`
+- `nearby-photos.js?v=175.1.2.1.1.1.1.1.1.1.1.1.1.1.2.1`
+- `nearby-food-data.js?v=170`
+- `nearby-culture.js?v=177.4.1.1.1.1.1.1.1.1.1.1.1.1.2.1.2.1`
+- `nearby-reviewed.js?v=15.2.2.1.1.1.2.1.2.1.1`
+- `nearby-open.js?v=1.1.2.2.1`
+- `nearby-favorites.js?v=6.6.1.1.1.1.1.1.1.1.1.1.2`
+- `nearby-discovery.js?v=159.23.1.10.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.2.2.1`
+
+Dagskrár Bretagne og Hub með v=20261230.2 gilda til og með 31.12.2026. Áður en þær verða aftur virkar eftir þann dag þarf ný gögn og yfirferð. Engar tímasettar keyrslur virkjaðar. Engin Edge-, lykla- eða gagnagrunnsaðgerð. Stjörnur, athugasemdir, handvirkar breytingar og raunferðir ósnertar. Fyrri próf endurnýtt. Ný raun-iPhone-staðfesting ólokin. Fyrri staðfestingar og opin verk haldast. Birtingarskrá #61 fylgir hér á eftir. Afturköllun samkvæmt GAEDAPROF.md með framenda úr fa44416.
+
+## 30.12.2026 · PR #64 · Endurnýjun og meira efni · 9722819
+
+Endurnýja fróðleik og Sækja meira í fimm fróðleiksflokkum og vistuðum ferðafróðleik. Endurnýja leit í sex flokkum. Einangruð viðbótarpróf stóðust. Skrár, próf og afturköllun í GAEDAPROF.md. Samþykkt í #64. Ný raun-iPhone-staðfesting ólokin.
+
+## 30.12.2026 · Gæðasíun og upprunaskrá · 92bd512
+
+Grunnur fa44416 staðfestur við Pages. Breytt index.html, nearby-culture.js, nearby-discovery.js, nearby-open.js, nearby-photos.js, nearby-origins.json, tools og tests/nearby. [Mælingar, skipanir, fyrirvarar og afturköllun](GAEDAPROF.md). 25 endurspilanir í Chromium. Engin ný notandastaðfesting.
+
 ## 30.12.2026 · PR #61 birt á GitHub Pages · fa44416
 
 [PR #61](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/61) sameinað eftir samþykki. Grunnur c4fa994, kóði og gögn 96f50d8. Aðeins verkefnisskrár breyttust í 7c79f43. Engar viðbætur eftir samþykki. Sameining fa4441653dd9b620d4c7760fd39a3e1e029e2796 og samþykkt 7c79f432c07da01794bc4dfbfa02ea20c5d8d61c hafa sama skráatré.
@@ -22,9 +61,9 @@
 
 Fyrri prófsönnun stendur innan síns umfangs. Engin ný raun-iPhone-staðfesting eða prófun á varanlegri vistun í rekstri. Engin Edge-uppsetning eða breyting á lyklum, gagnagrunni, raunferðum eða eldri stjörnum. Afturköllun er samstæður framendi c4fa994 án eyðingar gagna. Eldri framendi kann ekki að endurhlaða nýja guide-lykla.
 
-## 30.12.2026 · PR #61 · 96f50d8 · Tilbúið til samþykkis til og með 31.12.2026
+## 30.12.2026 · PR #61 · 96f50d8 · Pakkinn sem birtist í fa44416
 
-[Sjá endanlegan pakka, réttindi, próf, birtingu og afturköllun](SJALFVIRKT-EFNI.md#birtingarmat-pr-61--30122026). Endurnýjuð dagskrá, 20 + 11. Breytt nearby-bretagne-events.json, nearby-reviewed.js, nearby-culture.js og index.html. Hub-skráin endurbyggð og óbreytt. tests/nearby/release61.py stóðst. Eftir gildistíma þarf nýja sókn og yfirferð. Áfram óbirt. Eldri staðfestingar standa, þar á meðal birtingarskrá #59 í PR #60.
+[Sjá endanlegan pakka, réttindi, próf, birtingu og afturköllun](SJALFVIRKT-EFNI.md#birtingarmat-pr-61--30122026). Endurnýjuð dagskrá, 20 + 11. Breytt nearby-bretagne-events.json, nearby-reviewed.js, nearby-culture.js og index.html. Hub-skráin endurbyggð og óbreytt. tests/nearby/release61.py stóðst. Eftir gildistíma þarf nýja sókn og yfirferð. Eldri staðfestingar standa, þar á meðal birtingarskrá #59 í PR #60.
 
 ## 30.12.2026 · Sjálfvirkur fróðleikur · 2c36fc6 · Til yfirferðar
 

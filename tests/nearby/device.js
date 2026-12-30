@@ -51,7 +51,7 @@
         if (location) {
           const {name,latitude,longitude} = location.stop;
           entities[id] = {id,type:'item',labels:{is:{value:name}},
-            claims:{P17:wikiClaim({id:location.country}),
+            claims:{P31:wikiClaim({id:"Q515"}),P17:wikiClaim({id:location.country}),
               P625:wikiClaim({latitude,longitude,globe:'http://www.wikidata.org/entity/Q2'})}};
         } else if (['Q38','Q35'].includes(id)) {
           entities[id] = {id,type:'item',claims:{P297:wikiClaim(id==='Q38'?'IT':'DK')}};
