@@ -1,3 +1,7 @@
+## 30.12.2026 · PR #61 · Lokamat 96f50d8
+
+[Sjá leyfisstaðfestingu og gildismörk](SJALFVIRKT-EFNI.md#birtingarmat-pr-61--30122026). CC BY-SA 4.0 staðfest á báðum UNESCO-söfnum og Wikivoyage. OpenAgenda Bretagne og Open Data Hub endursótt, gildistími til 31.12.2026. Europeana og beint DATAtourisme API áfram aðgangshindruð. OpenAgenda veitir engan beinan DATAtourisme-aðgang.
+
 ## 30.12.2026 · Fimm inngangar · 2c36fc6
 
 Þessi staða á vinnugrein uppfærir eldri töflur. Engin ný framleiðslubirting. Sjá [samanburð, próf og afturköllun](SJALFVIRKT-EFNI.md). Bein sókn merkir keyrslukóða. Útdráttur merkir staðbundna skrá sem smíðuð er úr raunveitu. Eldri Edge-staða er úr CODEX-STADA.md, ekki ný staðfesting á framleiðslu.
