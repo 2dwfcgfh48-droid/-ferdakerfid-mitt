@@ -373,7 +373,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   watchSubject(entity,title,card,kind){
    if(entity?.type==='item'&&qid(entity.id))watch({wikidata:entity.id,name:title,subject:true,kind},card,card,entity);
   },
-  reset(){epoch++;active?.abort();queue=[];jobs=new WeakMap();observer?.disconnect();eventSizes?.disconnect();notice?.remove();notice=null;identitySearches=0;depictionSearches=0}
+  reset(refresh=false){if(refresh)cache.clear();epoch++;active?.abort();queue=[];jobs=new WeakMap();observer?.disconnect();eventSizes?.disconnect();notice?.remove();notice=null;if(!refresh){identitySearches=0;depictionSearches=0}}
  };
 }
 window.NearbyPhotos={mount,historicalFacts};

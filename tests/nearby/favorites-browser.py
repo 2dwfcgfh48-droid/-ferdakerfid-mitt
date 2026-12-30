@@ -381,7 +381,7 @@ with sync_playwright() as pw:
         bar=layout.locator('.nearby-result-bar')
         sources=bar.locator('.nearby-photo-sources')
         credit=sources.get_by_label('Heimildir og leyfi',exact=True)
-        more=bar.get_by_role('button',name='Sýna fleiri')
+        more=bar.get_by_role('button',name='Sækja meira')
         mb=more.bounding_box()
         target=credit.bounding_box()
         assert target['width']>=44 and target['height']>=44

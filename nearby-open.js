@@ -209,5 +209,5 @@
    if(match)render(parent,{...p,record:match.record},node,info);
   }).catch(()=>{});
  }
- window.NearbyOpen={search,matching,render,saved,geometry};
+ window.NearbyOpen={refresh(){cache.clear()},search,matching,render,saved,geometry};
 })();
