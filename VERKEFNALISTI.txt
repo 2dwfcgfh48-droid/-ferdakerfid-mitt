@@ -1,3 +1,8 @@
+## 30.12.2026 · PR #59 birt · c4fa994
+
+- Pages-birting og útgáfuvísanir staðfestar. Sjá CODEX-STADA.md.
+- Nýtt útlit myndheimilda og tengla á raun-iPhone bíður skoðunar notanda. Eldri afmarkaðar staðfestingar og ólokin verk standa áfram.
+
 ## 30.12.2026 · UI-HEIMILDIR-I-01 · dd39f6d · Óbirt
 
 - Raun-iPhone 4b928e4. Notandi staðfestir aðeins ⓘ yfir lista og óteygða Vesúvíus-mynd í þessari yfirferð. Heildarútlit og kortaflæði ekki staðfest með því.
