@@ -1,3 +1,10 @@
+## 30.12.2026 · 92bd512 · [Próf og aðferð](GAEDAPROF.md)
+
+- Wikidata og Wikivoyage í öllum fimm. Endurspilun fimm staða, þar af fjórir með leiðarbók. Nýtt efnisval í útivist, mat og menningu. Get in, Talk og Respect í hagnýtu. Wikipedia-greinar ekki endurprófaðar lifandi. Commons P180 og yfirlitsmerking í kynningu, hert myndefni matar og menningar. Hermipróf, ekki sjónræn vottun allra mynda.
+- UNESCO WHC í kynningu, útivist og menningu. ICH í kynningu, menningu og mat. Endursótt og matarsía prófuð. Cabildo í öllum fimm, aldur sýnilegur og bílastæði tekin úr sjálfvirkum útivistartillögum. OpenAgenda, Hub og Teide samanburður í yfirferðarmöppu.
+- [eAmbrosia](https://webgate.ec.europa.eu/eambrosia-api/) í mat, sama skrá í safni og leit. Tvær síður, hámark 2.000 á síðu, engin sókn notanda til ESB nema smellt á heimild. Eingöngu skráðar staðreyndir, land og heilt staðarheiti í vöruheiti. Mörk svæða óstaðfest. [Almenn endurnotkun framkvæmdastjórnar](https://commission.europa.eu/legal-notice_en), CC BY 4.0, stytt úrval og íslensk flokkun í ⓘ. Engin viðhengi, merki, persónuupplýsingar eða myndir.
+- Openverse myndaleit fyrir papas arrugadas HTTP 403. Engin virk varaleið í neinum inngangi. Skilyrði #62 um sýnilega merkingu, frumleyfi og efnisstaðfestingu halda gildi. Mapillary þarf tákn. Europeana og bein DATAtourisme-sókn áfram án nauðsynlegra lykla.
+
 ## 30.12.2026 · PR #61 · Lokamat 96f50d8
 
 [Sjá leyfisstaðfestingu og gildismörk](SJALFVIRKT-EFNI.md#birtingarmat-pr-61--30122026). CC BY-SA 4.0 staðfest á báðum UNESCO-söfnum og Wikivoyage. OpenAgenda Bretagne og Open Data Hub endursótt, gildistími til 31.12.2026. Europeana og beint DATAtourisme API áfram aðgangshindruð. OpenAgenda veitir engan beinan DATAtourisme-aðgang.

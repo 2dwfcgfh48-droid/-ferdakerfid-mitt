@@ -1,3 +1,12 @@
+HUG-03/04 · 30.12.2026 · 92bd512 · GAEDAPROF.md
+Lokið í grein: efnisval, útgáfa 2, eAmbrosia-heiti, samanburður skráa og 25 endurspilanir. Bíður samþykkis.
+[ ] Upplifun: Openverse eftir Commons ef aðgangur og frumleyfi fást. Mapillary þarf tákn.
+[ ] Matur: eAmbrosia þarf staðfest svæðismörk fyrir staðhæfingar um svæði. Openverse 403. Engar nýjar matseðilsheimildir.
+[ ] Menning: staðbundnar hefðir Adeje óstaðfestar. Europeana og DATAtourisme vantar lykla. Openverse 403. Endurmeta Bretagne-úrtak fyrir næstu dagskrárútgáfu.
+[ ] Kynning: Adeje vantar enska Wikivoyage-tengingu. Openverse 403. Frekari samanburður á myndefni þarf raunmynd.
+[ ] Hagnýtt: staðbundin ferðaráð Adeje vantar utan skráa. Openverse 403 ef myndir einstakra þjónustustaða koma til greina.
+[ ] Allir inngangar: staðfesta á raunverulegu tæki. Tímasetning og birting bíða sérstakrar heimildar.
+
 ## 30.12.2026 · Eftir 2c36fc6 · Ítarleg niðurstaða í SJALFVIRKT-EFNI.md
 
 - [ ] U1/U3 · Staðfesta einstaka innganga, aðgengi og leiðir. WHC-punktar staðfesta aðeins nálægð.
