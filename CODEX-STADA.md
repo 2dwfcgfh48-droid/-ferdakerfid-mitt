@@ -1,3 +1,17 @@
+## 30.12.2026 · UI-HEIMILDIR-I-01 · dd39f6d · Vinnugrein
+
+**Afmörkuð staðfesting notanda á raun-iPhone, birt 4b928e4.** Sameiginlegt ⓘ er fyrir ofan listann og mynd Vesúvíusar teygist ekki. Staðfestingin nær ekki til alls útlits eða kortaflæðis. Notandi lýsti sérkafla með „Own work“ og skráartitli og dökkbláum tenglum við Astroni og í heimildaglugga. Nýju myndskrárnar voru ekki aðgengilegar í þessari lotu. Ekki er fullyrt hvaða Commons-skrá eða leyfi sást á símanum.
+
+**Frávik og breyting.** Í 4b928e4 gat staðlað CC-leyfi fallið utan sérreglu fyrir ákveðna flokka og yfirlitsmynd fékk engan sameiginlegan glugga. nearby-photos.js notar nú sama heimildaferli í öllum sex flokkum óháð tegund spjalds. nearby-culture.js tengir yfirlitsmyndir, líka matarfróðleik, við sömu gerð glugga. Myndhöfundur, frumslóð, titill, leyfistengill, smámyndamerking og viðbótarupplýsingar varðveitast. Enginn aukafellikafli í appinu. nearby-discovery.css notar --blue (#67aaff í dökku þema) og undirstrikun á venjulegum tenglum í spjöldum og gluggum. index.html uppfærir þessar þrjár útgáfuvísanir. Leiðartexti, varúðarmerkingar, vistunarsnið og gögn óbreytt.
+
+**Próf með einangruðum gögnum í Chromium.** Skipanir miðast við tests/nearby.
+- CONTEXT_CARDS=1 python -Bu naples-food.py með context_cards.py. Raunverulegur lesari Commons-lýsigagna með tilbúnum CC BY-SA 3.0 svörum. Yfirlit, Vesúvíus, undirlistar, fróðleikur og enduropnun í safni. Enginn sérkafli, „Own work“ og skráartitill í ⓘ. Skoðað við 393 × 852, 852 × 393 og 320 × 568, 100% og 150%.
+- PHOTO_SOURCES=1 python -Bu naples-food.py með photo_sources.py. Yfirlit matar, lokun og fókus, tíu CC-samsetningar, sérfyrirmæli og höfnun takmarkaðrar myndar.
+- OPEN_DATA=astroni python -Bu favorites-browser.py með astroni_links.py. Astroni úr nearby-wmt.json, leit og enduropnun úr safni. Reiknaður litur tengla rgb(103, 170, 255) á spjaldi og í glugga. Viðvörun um óstaðfest upphaf og færð sýnileg á báðum stöðum.
+- Afmarkaður myndahluti favorites-browser.py stóðst með hermdum Commons-svörum, einnig við sérkröfu um nafngift, óljósa skilmála, síun safns og óstutt landbundið leyfi. node --check á báðum breyttum JS-skrám og git diff --check stóðust. Engin ný raunveitu-, korta- eða raun-iPhone-staðfesting á vinnugrein.
+
+**Staða.** Engin sameining eða birting. Fyrri staðfestingar og ólokin verk haldast. Sjá leyfisstoð í VEITUR.md. Aðeins eftir samþykki má birta breyttu framendaskrárnar saman. Afturköllun er fyrri framendi 4b928e4.
+
 ## 30.12.2026 · PR #57 birt á GitHub Pages
 
 [PR #57](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/57) sameinað eftir samþykki. Grunnur fb8a5c0, kóði 17a57ec, einungis CODEX-STADA.md og VERKEFNALISTI.txt bættust við í 0b928b9. Engar síðari breytingar. Sameining 4b928e46ea7e3e133348be66cf8519e5b967eb51 hefur nákvæmlega sama skráatré og 0b928b99037e5ccf600228a59d38ceb679a41947. [Pages-keyrsla 52645666558](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52645666558) tókst. Pages skráði built kl. 00:26:50 UTC.

@@ -1,3 +1,8 @@
+## 30.12.2026 · UI-HEIMILDIR-I-01 · dd39f6d · Óbirt
+
+- Raun-iPhone 4b928e4. Notandi staðfestir aðeins ⓘ yfir lista og óteygða Vesúvíus-mynd í þessari yfirferð. Heildarútlit og kortaflæði ekki staðfest með því.
+- Sameiginlegar myndheimildir og Astroni-tenglar lagfærð og prófuð á grein. Sjá CODEX-STADA.md og VEITUR.md. Ný útfærsla bíður yfirferðar. Eldri staðfestingar og ólokin verk standa.
+
 ## 30.12.2026 · PR #57 sameinað og birt · 4b928e4
 
 - Pages og allar 15 skrár staðfestar. Sjá CODEX-STADA.md. Eldri bið eftir birtingarsamþykki #57 er lokið.
