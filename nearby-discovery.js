@@ -604,7 +604,7 @@ function eventSources(panel,roots,saved=false){
   seen.add(key);
   if(!licences.has(url)){
    const providers=document.createElement('span');
-   const licence=url===ccBy?'CC BY 4.0':'Licence Ouverte 2.0';
+   const licence=url.includes('/zero/')?'CC0':url===ccBy?'CC BY 4.0':'Licence Ouverte 2.0';
    line(data,url,providers,' · ',cameraLink(licence,url),' · Síað úrtak.');
    licences.set(url,providers);
   }
@@ -625,6 +625,8 @@ function eventSources(panel,roots,saved=false){
     cameraLink('Þýddur útdráttur',new URL('./nearby-paris.json',location.href).href));
   }else if(provider==='paris_events'){
    line(notice,'paris','Gögn frá ',cameraLink('Paris Data',parisData),' · ',cameraLink('ODbL','https://opendatacommons.org/licenses/odbl/1-0/'));
+  }else if(provider==='odh_events'){
+   licensed('odh_events','Open Data Hub','https://creativecommons.org/publicdomain/zero/1.0/',p.name);
   }else if(provider==='helsinki_events'){
    licensed('helsinki',cameraLink('Helsinki · Linked Events','https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta'),ccBy,p.name);
   }else if(provider==='toulouse_events'||provider==='openagenda'){
@@ -702,12 +704,41 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);
  const summary=node('p','', 'nearby-summary');summary.hidden=true;host.append(summary);
- const favorites=store&&window.NearbyFavorites?.mount({host,button,context,store,categories,showPoints,node,safe,point,isMarketArea,isReference,registryNote,sourceInfo,addPlaceSource,distanceMeters,reviewedLinks,eventSources,sourcesPanel,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
+ const favorites=store&&window.NearbyFavorites?.mount({reopen:(...args)=>culture?.reopen?.(...args),host,button,context,store,categories,showPoints,node,safe,point,isMarketArea,isReference,registryNote,sourceInfo,addPlaceSource,distanceMeters,reviewedLinks,eventSources,sourcesPanel,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
  function addStar(parent,key,id,data){
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});
  }
- const culture=window.NearbyCulture?.mount({host,addStar,eventSections,sourcesPanel,observeSources});
+ // Context uses the public city centre, never the device location.
+ async function localContext(cat,position,code){
+  if(!position||!code)return;
+  const center=[position.longitude,position.latitude];
+  const options={subtype:'all',cuisines:[],radiusKm:10};
+  const section=node('div');
+  const sites=await window.NearbyOpen?.search(cat,center,code,options,distanceMeters);
+  const island=registryArea(cat,center,code,options)?await registryIndex():null;
+  const rows=[...(sites||[]),...(island?registryCandidates(island,cat,center,options):[])];
+  if(cat==='events'&&window.NearbyReviewed?.regional){
+   const start=window.NearbyReviewed.today(),end=new Date(Date.parse(start)+30*86400000).toISOString().slice(0,10);
+   const calendar=await window.NearbyReviewed.regional({...options,category:cat,country:code,center,start,end,
+    distanceTo:point=>distanceMeters(center,point)})?.catch(()=>null);
+   for(const event of calendar?.results.slice(0,3)||[]){
+    const hub=event.provider==='odh_events';
+    section.append(node('strong',event.name),node('p','Skráðir dagar næstu 30 daga innan 10 km · '+event.dates.join(', ')),
+     sourceInfo('Dagskrá',info=>info.append(cameraLink(hub?'Open Data Hub':event.publisher,event.source),' · ',
+      cameraLink(hub?'CC0':'Licence Ouverte 2.0',hub?'https://creativecommons.org/publicdomain/zero/1.0/':openLicence))));
+   }
+  }
+  if(!rows.length)return section.childElementCount?section:null;
+  section.append(node('p','Úr opnum skrám innan 10 km frá miðju áfangastaðar · opnun óstaðfest','notice'));
+  for(const site of rows.slice(0,2)){
+   section.append(node('strong',[site.name,site.record?.label||site.facility].filter(Boolean).join(' · ')));
+   if(site.record)window.NearbyOpen.render(section,site,node,sourceInfo);
+   else registryNote(section,cat,site);
+  }
+  return section;
+ }
+ const culture=window.NearbyCulture?.mount({host,addStar,eventSections,sourcesPanel,observeSources,localContext});
  const radiusSlot=node('div',null,'nearby-category-radius');radiusSlot.hidden=true;host.append(radiusSlot);
  const filterBox=node('div',null,'nearby-filters');filterBox.hidden=true;filterBox.setAttribute('role','group');filterBox.setAttribute('aria-label','Flokkasíur');host.append(filterBox);
  const dates=node('div',null,'nearby-context nearby-dates');
@@ -1000,7 +1031,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
    }
    const [index,additional]=await Promise.all([local,extra]);
    if(own!==version||!opened)return;
-   const candidates=index?registryCandidates(index,key,center,expected):additional||[];
+   const candidates=index?[...(additional||[]),...registryCandidates(index,key,center,expected)]:additional||[];
    if(extra&&!additional&&data)data={...data,partial:true};
    if(candidates.length&&(data?.unavailable||data?.error||timedOut)){
     timedOut=false;

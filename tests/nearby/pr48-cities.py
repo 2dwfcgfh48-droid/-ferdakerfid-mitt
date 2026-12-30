@@ -109,51 +109,52 @@ def point(card):
     card.get_by_text('Sýna á korti',exact=True).click()
     expect(page.locator('#points')).to_have_text('Valinn kortapunktur: 1 · Prufa '+cat)
 
-with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
-    for name,qid,cc,country,lat,lon,rev,ref,dish in cities:
-        tradition=next(row['text'] for row in json.loads((root/'nearby-unesco.json').read_text()) if row['ref']==ref)
-        for cat in anchors:
-            print(name,cat,flush=True)
-            page=browser.new_page(viewport=dict(width=393,height=852))
-            page.set_default_timeout(4000)
-            page.route('**/*',route)
-            page.goto('http://fixture.test/')
-            page.evaluate('''()=>{
-              window.openedLinks=[];
-              document.addEventListener('click',e=>{
-                const a=e.target.closest('a');
-                if(a){e.preventDefault();openedLinks.push(a.href)}
-              },true);
-            }''')
-            page.locator('#open').click()
-            page.locator('[data-nearby-category='+cat+']').click()
-            page.locator('.nearby-culture > summary').click()
-            body=page.locator('.nearby-culture-body')
-            expect(body.locator('a[href*="en.wikivoyage.org/"]').first).to_be_visible()
-            if cat=='sights':
-                body.locator('.nearby-culture-section > summary').filter(has_text='Saga og menning').click()
-            if cat=='food' and dish:
-                expect(body.get_by_text(dish,exact=False).first).to_be_visible()
-                body.locator('.nearby-food-detail > summary').first.click()
-            check(body)
-            for article in body.locator('article.nearby-star-card').all():
-                if article.locator('a[href*="en.wikivoyage.org/"],a[href*="ich.unesco.org/"]').count():
-                    assert not article.locator('img,a[href*="maps/dir/"]').count()
-                    article.locator(':scope > .nearby-star').click()
-            card=page.locator('[data-nearby-result=point]')
-            card.locator('.nearby-star').click()
-            point(card)
-            page.locator('#open + button').click()
-            dialog=page.locator('.nearby-saved')
-            expect(dialog).to_be_visible()
-            dialog.get_by_text('Loka',exact=True).click()
-            page.locator('#open + button').click()
-            for summary in dialog.locator('article > details:first-child > summary').all():
-                if 'Prufa' not in summary.inner_text():summary.click()
-            check(dialog)
-            assert dialog.locator('a[href*="maps/dir/"]').count()==1
-            point(dialog.locator('article').filter(has_text='Prufa '+cat))
-            page.close()
-    browser.close()
-print('PASS 15 city/category pairs')
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
+        for name,qid,cc,country,lat,lon,rev,ref,dish in cities:
+            tradition=next(row['text'] for row in json.loads((root/'nearby-unesco.json').read_text()) if row['ref']==ref)
+            for cat in anchors:
+                print(name,cat,flush=True)
+                page=browser.new_page(viewport=dict(width=393,height=852))
+                page.set_default_timeout(4000)
+                page.route('**/*',route)
+                page.goto('http://fixture.test/')
+                page.evaluate('''()=>{
+                  window.openedLinks=[];
+                  document.addEventListener('click',e=>{
+                    const a=e.target.closest('a');
+                    if(a){e.preventDefault();openedLinks.push(a.href)}
+                  },true);
+                }''')
+                page.locator('#open').click()
+                page.locator('[data-nearby-category='+cat+']').click()
+                page.locator('.nearby-culture > summary').click()
+                body=page.locator('.nearby-culture-body')
+                expect(body.locator('a[href*="en.wikivoyage.org/"]').first).to_be_visible()
+                if cat=='sights':
+                    body.locator('.nearby-culture-section > summary').filter(has_text='Saga og menning').click()
+                if cat=='food' and dish:
+                    expect(body.get_by_text(dish,exact=False).first).to_be_visible()
+                    body.locator('.nearby-food-detail > summary').first.click()
+                check(body)
+                for article in body.locator('article.nearby-star-card').all():
+                    if article.locator('a[href*="en.wikivoyage.org/"],a[href*="ich.unesco.org/"]').count():
+                        assert not article.locator('img,a[href*="maps/dir/"]').count()
+                        article.locator(':scope > .nearby-star').click()
+                card=page.locator('[data-nearby-result=point]')
+                card.locator('.nearby-star').click()
+                point(card)
+                page.locator('#open + button').click()
+                dialog=page.locator('.nearby-saved')
+                expect(dialog).to_be_visible()
+                dialog.get_by_text('Loka',exact=True).click()
+                page.locator('#open + button').click()
+                for summary in dialog.locator('article > details:first-child > summary').all():
+                    if 'Prufa' not in summary.inner_text():summary.click()
+                check(dialog)
+                assert dialog.locator('a[href*="maps/dir/"]').count()==1
+                point(dialog.locator('article').filter(has_text='Prufa '+cat))
+                page.close()
+        browser.close()
+    print('PASS 15 city/category pairs')

@@ -1,3 +1,18 @@
+## 30.12.2026 · Eftir 2c36fc6 · Ítarleg niðurstaða í SJALFVIRKT-EFNI.md
+
+- [ ] U1/U3 · Staðfesta einstaka innganga, aðgengi og leiðir. WHC-punktar staðfesta aðeins nálægð.
+- [ ] U2 · Finna staðbundna stoð fyrir ICH-mat og drykk, án þess að færa landsskráningu sjálfkrafa á borg.
+- [ ] W1 · Nýtt Buy-úrval staðfestir ekki tengingu við stakan markað. Prófa slíka tengingu sérstaklega.
+- [ ] HUG-SAGA-ALL-01 · Sannreyna sögu fleiri upplifana og einstakra hátíða. W-grein staðfestir ekki dagskrá.
+- [ ] HUG-FROD-02-SAGA-01 · Uppruni hvers réttar og drykkjar með viðeigandi heimilli mynd.
+- [ ] HUG-FROD-02-FRAMBOD-01 · Dagsett frumheimild hvers sölustaðar. Ekki nota ferðahandbók sem matseðil.
+- [ ] OpenAgenda O1 · UID og útflutningur staðfest fyrir Bretagne. Meta framhaldssíður og afleysingu eldra útflutningsviðmóts.
+- [ ] Open Data Hub O1/O3/O5 · Staðfesta þjónustusíur utan Allt, opnun og frekari landsvæði.
+- [x] O2 · Báðar dagskrár endursóttar 30.12.2026. Endurnýja aftur ef birting fer fram eftir 31.12.2026.
+- [ ] O4 og WT1 · Vantar ODH-línur og staðfestan upphafspunkt Waymarked. Tenerife hefur nú fjórar línur.
+- [ ] E1–E4 og D1–D5 · Europeana og beint DATAtourisme API aðgangshindruð. B1–B4, IT1b–d, P2–3, P4/H1 og T3–4 áfram samkvæmt eldri sundurliðun.
+- [ ] Raun-iPhone og varanleg vistun nýrra færslna óstaðfest. Eldri staðfestingar óbreyttar.
+
 ## 30.12.2026 · UI-HEIMILDIR-I-01 · dd39f6d · Óbirt
 
 - Raun-iPhone 4b928e4. Notandi staðfestir aðeins ⓘ yfir lista og óteygða Vesúvíus-mynd í þessari yfirferð. Heildarútlit og kortaflæði ekki staðfest með því.

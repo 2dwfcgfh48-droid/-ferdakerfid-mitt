@@ -4,6 +4,8 @@
  const cache=new Map();
  const cc='https://creativecommons.org/licenses/by/4.0/';
  const catalogues=[
+  ['teide-routes','wmt','ES',[-17,27.9,-16,28.7]],
+  ['hub','hub','IT',[10.3,46.2,12.6,47.2]],
   ['roma','mic','IT',[12.2,41.65,12.8,42.1]],
   ['napoli','mic','IT',[14.1,40.77,14.4,40.95]],
   ['wmt','wmt','IT',[11.8,40.4,15,42.6]],
@@ -11,6 +13,7 @@
   ['madrid','madrid','ES',[-3.9,40.3,-3.5,40.6]]
  ];
  function applies(provider,key,filter){
+  if(provider==='hub')return ['food','practical','sights','outdoors'].includes(key)&&filter==='all';
   if(provider==='mic')return key==='sights'||(key==='practical'&&filter==='all');
   if(provider==='madrid')return (key==='events'&&['market','all'].includes(filter))||
    (key==='food'&&filter==='all')||(key==='practical'&&['all','groceries'].includes(filter));
@@ -44,7 +47,7 @@
    const points=[];
    while(i<encoded.length){
     x+=delta();y+=delta();
-    if(x<1180000||x>1500000||y<4040000||y>4260000)throw Error('coordinate');
+    if(!(x>=1180000&&x<=1500000&&y>=4040000&&y<=4260000)&&!(x>=-1700000&&x<=-1600000&&y>=2790000&&y<=2870000))throw Error('coordinate');
     points.push([x/1e5,y/1e5]);
    }
    if(points.length<2)throw Error('segment');
@@ -69,7 +72,7 @@
   const id=row.id.split('-')[1];
   if(provider==='mic')return 'https://www.dati.gov.it/opendata/api/3/action/package_show?id=f43f148b-01fb-406d-8337-b92f8dbb6543';
   if(provider==='madrid')return 'https://datos.madrid.es/dataset/200967-0-mercados';
-  if(provider==='odh')return 'https://tourism.api.opendatahub.com/v1/ODHActivityPoi/'+id;
+  if(provider==='odh'||provider==='hub')return 'https://tourism.api.opendatahub.com/v1/ODHActivityPoi/'+id;
   return 'https://www.openstreetmap.org/relation/'+id;
  }
  function seasonMatches(row,start,end){
@@ -86,16 +89,21 @@
  function search(key,center,country,options,distance,start,end){
   if(options.cuisines.length)return null;
   const [x,y]=center;
-  const dataset=catalogues.find(([,provider,code,[w,s,e,n]])=>
+  const datasets=catalogues.filter(([,provider,code,[w,s,e,n]])=>
    (!country||country===code)&&applies(provider,key,options.subtype)&&
    x>=w-.3&&x<=e+.3&&y>=s-.19&&y<=n+.19);
-  if(!dataset)return null;
+  if(!datasets.length)return null;
+  if(datasets.length===1)return lookup(datasets[0]);
+  return Promise.all(datasets.map(lookup)).then(groups=>groups.every(g=>!g)?null:
+   groups.flatMap(g=>g||[]).sort((a,b)=>a.distance_m-b.distance_m));
+  function lookup(dataset){
   const [file,provider,code,[w,s,e,n]]=dataset;
   return load(file,provider).then(data=>{
    if(!data)return null;
    const results=[],seen=new Set();
    for(const row of data.rows){
     if(!row?.name||!row.id?.startsWith(provider+'-')||seen.has(row.id))continue;
+    if(provider==='hub'&&!row.labels?.[key])continue;
     if(provider==='mic'&&key==='practical'&&row.filter!=='library')continue;
     if(provider==='madrid'){
      if(key!=='events'&&!row.products?.length)continue;
@@ -103,9 +111,9 @@
     }
     if(key==='sights'&&options.subtype!=='all'&&row.filter!==options.subtype)continue;
     if(!seasonMatches(row,start,end))continue;
-    const record={...row,provider,credit:data.credit,date:data.date,source:source(row,provider),
+    const record={...row,provider,...(provider==='hub'?{label:row.labels[key]}:{}),credit:data.credit,date:data.date,retrieved:data.retrieved===true,source:source(row,provider),
      license:provider==='wmt'?'https://opendatacommons.org/licenses/odbl/1-0/':
-      provider==='odh'?'https://creativecommons.org/publicdomain/zero/1.0/':cc};
+      ['odh','hub'].includes(provider)?'https://creativecommons.org/publicdomain/zero/1.0/':cc};
     let position;
     try{position=provider==='wmt'?nearest(record,center,distance):[row.x,row.y]}catch{continue}
     if(!position)continue;
@@ -116,10 +124,11 @@
     seen.add(row.id);
     results.push({id:row.id,name:row.name,provider,country:code,longitude,latitude,distance_m:Math.round(d),
      source:record.source,record,marketDays:row.days,referenceOnly:provider==='wmt',
-     kind:key==='events'?'market':key==='outdoors'?(row.label==='Hjólaleið'?'bicycle_trail':'walking_trail'):'sight'});
+     kind:provider==='hub'?(key==='sights'?'sight':key):key==='events'?'market':key==='outdoors'?(row.label==='Hjólaleið'?'bicycle_trail':'walking_trail'):'sight'});
    }
    return results.sort((a,b)=>a.distance_m-b.distance_m||a.id.localeCompare(b.id));
   });
+ }
  }
  function matching(places,p,distance){
   const norm=v=>String(v||'').normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ');
@@ -135,7 +144,7 @@
  }
  function render(parent,p,node,info){
   const r=p.record;
-  if(!r||!['mic','madrid','wmt','odh'].includes(r.provider))return;
+  if(!r||!['mic','madrid','wmt','odh','hub'].includes(r.provider))return;
   const link=(label,url)=>{
    const a=node('a',label);
    if(/^https:\/\//.test(url)){a.href=url;a.rel='noopener noreferrer';a.target='_blank'}
@@ -149,7 +158,9 @@
   }
   if(r.address&&r.address!==p.address&&r.address!==p.description)text(r.address);
   if(r.products?.length)text('Vöruflokkar í lýsingu borgarinnar: '+r.products.join(', ')+'.');
-  if(r.provider==='wmt'){
+  if(r.provider==='hub'){
+   text('Skráning hjá Open Data Hub · heiti úr enskri skrá. Opnun og framboð óstaðfest.');
+  }else if(r.provider==='wmt'){
    text('Leiðarlengd: '+(r.metres/1000).toLocaleString('is-IS',{maximumFractionDigits:2})+' km.');
    text('Punkturinn sýnir næsta hluta leiðarinnar. Upphaf og færð eru óstaðfest. Bil geta verið í línunni.');
   }else if(r.provider==='odh'){
@@ -173,13 +184,13 @@
    text('').append(link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'),
     ' · ',link('Waymarked Trails · ODbL',r.source));
   }
-  text((r.updated||r.provider==='madrid'?'Skrá uppfærð ':'Sótt ')+(r.updated||r.date));
+  text((r.updated||r.provider==='madrid'&&!r.retrieved?'Skrá uppfærð ':'Sótt ')+(r.updated||r.date));
   wrap.append(info(r.text?'Gögn og texti':'Leiðargögn',dialog=>{
    if(r.provider!=='wmt')dialog.append(link(r.credit,r.source));
    const id=r.provider==='mic'?'DBUnico.'+r.id.slice(4):r.id;
    dialog.append(node('p',id+' · Útdráttur og staðfærð flokkun.'));
    dialog.append(link('Leyfi ↗',r.license));
-   if(r.provider==='wmt')dialog.append(' · ',link('Leiðargögn',new URL('./nearby-wmt.json',location.href).href));
+   if(r.provider==='wmt')dialog.append(' · ',link('Leiðargögn',new URL(p.country==='ES'?'./nearby-teide-routes.json':'./nearby-wmt.json',location.href).href));
   }));
   wrap.style.overflowWrap='anywhere';
   parent.append(wrap);

@@ -1,3 +1,37 @@
+## 30.12.2026 · PR #61 · Lokamat 96f50d8
+
+[Sjá leyfisstaðfestingu og gildismörk](SJALFVIRKT-EFNI.md#birtingarmat-pr-61--30122026). CC BY-SA 4.0 staðfest á báðum UNESCO-söfnum og Wikivoyage. OpenAgenda Bretagne og Open Data Hub endursótt, gildistími til 31.12.2026. Europeana og beint DATAtourisme API áfram aðgangshindruð. OpenAgenda veitir engan beinan DATAtourisme-aðgang.
+
+## 30.12.2026 · Fimm inngangar · 2c36fc6
+
+Þessi staða á vinnugrein uppfærir eldri töflur. Engin ný framleiðslubirting. Sjá [samanburð, próf og afturköllun](SJALFVIRKT-EFNI.md). Bein sókn merkir keyrslukóða. Útdráttur merkir staðbundna skrá sem smíðuð er úr raunveitu. Eldri Edge-staða er úr CODEX-STADA.md, ekki ný staðfesting á framleiðslu.
+
+| Veita | Tenging og raunpróf í þessari lotu | Notkun og takmörk |
+|---|---|---|
+| Wikidata og Wikipedia | Bein sókn, raunlesin auðkenni og greinar, endurspilað í Chromium | Auðkenni, land og hnit í öllum fimm. Íslensk grein fyrst í kynningu, menningu, mat og útivist. Eldri tengdar greinar, þýðingar og yfirfarinn banki áfram. Ekki allir undirkaflar tiltækir. |
+| Wikivoyage | Ný bein sókn við opnun, rightsinfo og action=parse, sama borgarauðkenni og útgáfa í ⓘ. CC BY-SA 4.0. Allir fimm prófaðir | Understand og See fyrir kynningu, Do og See fyrir upplifanir, menningarval úr Do, See og Buy, Eat og Drink fyrir mat, Get around, Cope, Stay safe og Connect fyrir ráð. Enskur texti úr greininni. Fjórir eldri tenglapakkar og valfrjáls W1 markaðsleit eru sérleiðir. |
+| Wikimedia Commons | Bein eldri myndaleit. Þrjár raunfærslur í leyfisprófi | Engar myndir fluttar úr HTML eða opnum skrám. Myndréttindi og tenging við myndefni fara í gegnum nearby-photos.js. |
+| UNESCO WHC001 | Sjálfvirkur útdráttur, 1.270 af 1.273. [Gögn](https://data.unesco.org/explore/dataset/whc001/) | Kynning og upplifanir, einnig menning nema hrein náttúra. Land og a.m.k. einn skráður punktur innan 15 km. Fjölpunktur heimilar ekki fullyrðingu um inngang eða aðgengi. |
+| UNESCO ICH001 | Sjálfvirkur útdráttur, 860 af 903. [Gögn](https://data.unesco.org/explore/dataset/ich001/) | Kynning, menning og sérval matarhefða eftir ensku heiti. Aðeins RL og USL. Land merkt sérstaklega, engin borgarfullyrðing. Ártal er skráningarár. Fimm þýddar borgarfærslur í nearby-unesco.json áfram handvaldar. Báðir UNESCO-útdrættir eru styttir textar undir [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). |
+| OpenAgenda | Staðbundið úrtak. [DataTourisme - Région Bretagne](https://openagenda.com/fr/datatourisme-region-bretagne), UID 5038375, Licence Ouverte 2.0, 20 færslur úr einni síðu events.json | Viðburðir og menning, staðbundnir dagar Europe/Paris, staðfest permalink sömu færslu. Eldra útflutningsviðmót, ekki tæmandi. Breytir ekki NEARBY_OPENAGENDA. |
+| DATAtourisme | Bretagne óbeint um OpenAgenda. Beint API óvirkt | D1–D5 þurfa lykil og heimilan kvóta. Ekkert leyfi ályktað fyrir annað efni. |
+| Europeana | Engin tenging í appinu | E1–E4 vantar API- og verkefnislykil, kvóta og réttindi hvers verks. |
+| Open Data Hub | Staðbundin CC0-úrtök með LicenseInfo úr Poi, Gastronomy, Event og Activity | Suður-Týról. 5 áhugaverðir, 5 matarstaðir, 5 útivistarstaðir og 10 hagnýtir, auk 48 leiðaupphafa og 11 dagsettra viðburða. Sömu gögn í leit og fróðleik. Ekki matseðlar eða leiðarlínur. |
+| Waymarked Trails og OSM | Staðbundnar ODbL-línur. 25 áður á Ítalíu, 4 nýjar á [Tenerife](nearby-teide-routes.json) með EPSG:3857 | Útivist og upplifanir. Prófað í safni við Los Realejos. Aðskildir línuhlutar, engin fullyrðing um upphaf, öryggi eða leiðsögn. |
+| Cabildo de Tenerife | 6.521 færslur endurbyggðar í prófunarmöppu | Staðbundin skrá í fimm flokkum og nú einnig í fróðleik þar sem passar. Markaðssvæði staðfestir ekki veitingar eða opnun. |
+| MiC Luoghi della cultura | Staðbundið. Endurbygging Róm 181 og Napólí 50 | Kynning og hagnýtt, söfn og bókasöfn. Engin dagskrá, veitingar, staðfestur gönguaðgangur eða almenn myndheimild. |
+| Madrid Mercados | Staðbundið, 45 endurbyggðir | Markaðir, vöruflokkar, hagnýtt. Sérstök opnun og framboð óstaðfest. |
+| Paris Data marchés | Staðbundið, 79 endurbyggðir, ósamræmi í nr. 69 | Markaðsleit. P2 og P3 vantar aðgreinda máltíða- og þjónustuflokkun. |
+| Que faire à Paris og Helsinki Linked Events | Eldri bein Edge-leið í dagskrárleit | Nýrri lotumeðhöndlun bíður Edge-birtingar samkvæmt fyrri stöðu. Ekki endurbirt. |
+| Toulouse Métropole, Brussels Open Data, Brest Métropole og swisstopo | Eldri lesarar í nearby-supplement/providers.mjs fyrir viðburði, markaði og leiðir | Engin ný staðfesting á lifandi svörum. Ekki almennar frásagnarheimildir. Vínarvatn og wiki_trails eru einnig til sem innflutningsleiðir. Lesari einn staðfestir ekki ferska skrá. |
+| Barcelona agenda-diaria og mercats-fires-carrer | Enginn virkur innflutningur | Fyrri HTTP 403 á JSON og CSV. Vantar staðfesta matvælaflokkun, þjónustu og rekstrardaga. |
+| Geoapify og OSM/Overpass | Fyrri staðaleit óbreytt. Engin ný greining | Fyrri Overpass 406 og álag. OSM í Waymarked er sérstök gagnaleið. |
+| OpenTripMap og Ticketmaster Discovery | Engin ný staðfest virk tenging | Vantar staðfestan lykil og heimilan rekstur fyrir þessa notkun. |
+| openrouteservice og EuroVelo | Ótengt | Leiðarreikningur þarf heimilan aðgang og staðfestir ekki frásögn. EuroVelo vantar staðfestan gagnastraum og endurnotkunarrétt. |
+| Outdooractive, Komoot, Wikiloc, Tripadvisor, Viator og GetYourGuide | Hugmyndir eða ytri tenglar | Vantar staðfest endurbirtingarleyfi og aðgang án samnings eða kostnaðar. Engin sköfun. |
+| data.europa.eu, datos.gob.es, dati.gov.it, data.gov.hr og data.gov.gr | Leitargáttir | Aðeins afmörkuð ítölsk MiC-skrá í þessari tengingu. Gátt veitir ekki sameiginlegt leyfi eða staðlaða ferðaskrá. |
+| Windy, TfL, Digitraffic og aðrar myndavélaveitur | Sjá MYNDAVELAVEITUR.md | Utan innganganna fimm. Engin ný mynd- eða straumnotkun. |
+
 # Uppgötva · veitur eftir flokkum
 
 HUG-VEITUR-SAMEIGINLEGAR-01. Fyrri taflan afmarkar kóðann. Seinni taflan greinir prófaðar birtingar frá lestri raunheimilda og staðfestingu á tæki. Ólokið merkir óvirkt í appinu. Verkefnisnúmer vísa í VERKEFNALISTI.txt.

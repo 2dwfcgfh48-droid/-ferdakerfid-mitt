@@ -1,3 +1,13 @@
+## 30.12.2026 · PR #61 · 96f50d8 · Tilbúið til samþykkis til og með 31.12.2026
+
+[Sjá endanlegan pakka, réttindi, próf, birtingu og afturköllun](SJALFVIRKT-EFNI.md#birtingarmat-pr-61--30122026). Endurnýjuð dagskrá, 20 + 11. Breytt nearby-bretagne-events.json, nearby-reviewed.js, nearby-culture.js og index.html. Hub-skráin endurbyggð og óbreytt. tests/nearby/release61.py stóðst. Eftir gildistíma þarf nýja sókn og yfirferð. Áfram óbirt. Eldri staðfestingar standa, þar á meðal birtingarskrá #59 í PR #60.
+
+## 30.12.2026 · Sjálfvirkur fróðleikur · 2c36fc6 · Til yfirferðar
+
+Grunnur c4fa994 og rannsóknarminni PR #51. index.html, nearby-culture, nearby-discovery, nearby-open, nearby-reviewed og nearby-favorites tengja saman fimm innganga. Nýjar skrár fyrir UNESCO, OpenAgenda, Open Data Hub og Waymarked Trails. Verkfæri í tools og próf í tests/nearby. [Skipanir, birtingarmat og afturköllun](SJALFVIRKT-EFNI.md), [staða hverrar veitu](VEITUR.md).
+
+Chromium 15/15 á þremur nýjum stöðum, myndaleyfispróf, fjögur villutilvik og fjögur svæðispróf í safni. Raungögn endurspiluð með einangraðri ferð. Óstaðfest á raun-iPhone. Sjá lokamat 96f50d8 að ofan. Engin breyting á framleiðslu eða fyrri staðfestingum.
+
 ## 30.12.2026 · UI-HEIMILDIR-I-01 · dd39f6d · Vinnugrein
 
 **Afmörkuð staðfesting notanda á raun-iPhone, birt 4b928e4.** Sameiginlegt ⓘ er fyrir ofan listann og mynd Vesúvíusar teygist ekki. Staðfestingin nær ekki til alls útlits eða kortaflæðis. Notandi lýsti sérkafla með „Own work“ og skráartitli og dökkbláum tenglum við Astroni og í heimildaglugga. Nýju myndskrárnar voru ekki aðgengilegar í þessari lotu. Ekki er fullyrt hvaða Commons-skrá eða leyfi sást á símanum.
