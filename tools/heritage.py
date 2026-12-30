@@ -3,6 +3,7 @@ import datetime
 import html
 import json
 import re
+import sys
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -68,6 +69,9 @@ if __name__ == '__main__':
             raise ValueError('Review removed records or older export')
         print(d,len(data[d]['rows']))
     data['checked'] = datetime.date.today().isoformat()
+    if len(sys.argv)>1:
+        TARGET=Path(sys.argv[1])
+        if TARGET.exists():raise FileExistsError(TARGET)
     temp = TARGET.with_suffix('.tmp')
     temp.write_text(json.dumps(data, ensure_ascii=False, separators=(',',':')))
     temp.replace(TARGET)

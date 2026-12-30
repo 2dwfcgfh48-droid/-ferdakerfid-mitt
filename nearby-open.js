@@ -20,7 +20,7 @@
   return key==='outdoors'&&filter==='all';
  }
  function load(file,provider){
-  if(!cache.has(file))cache.set(file,fetch('./nearby-'+file+'.json?v=1',{
+  if(!cache.has(file))cache.set(file,fetch('./nearby-'+file+'.json?v=2',{cache:'no-cache',
    credentials:'omit',signal:AbortSignal.timeout(8000),redirect:'error'
   }).then(async response=>{
    if(!response.ok)throw Error('unavailable');
@@ -209,5 +209,5 @@
    if(match)render(parent,{...p,record:match.record},node,info);
   }).catch(()=>{});
  }
- window.NearbyOpen={search,matching,render,saved,geometry};
+ window.NearbyOpen={refresh(){cache.clear()},search,matching,render,saved,geometry};
 })();

@@ -376,3 +376,8 @@ article.nearby-event-card.nearby-result:has(>.nearby-photo-frame){
 :is(.nearby-discovery,.nearby-saved,.nearby-source-dialog) a:any-link:not(.btn,.nearby-food-picture,.nearby-food-copy h5 a){
  color:var(--blue,#67aaff);text-decoration:underline;overflow-wrap:anywhere;
 }
+
+.nearby-reading-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;padding:.45rem 0}
+.nearby-culture>.nearby-reading-actions{padding-inline:.75rem}
+.nearby-reading-actions button,.nearby-result-bar>button{min-height:44px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.nearby-reading-actions .notice{flex:1 0 100%}

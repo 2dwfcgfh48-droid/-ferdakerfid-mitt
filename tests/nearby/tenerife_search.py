@@ -59,7 +59,7 @@ def check(device, rows):
         lines=cards.locator('.nearby-registry-facts').all_text_contents()
         assert len(lines)==len(found)
         for point,line in zip(p.evaluate('Array.from(testPins,x=>[x.el.title,...x.coords])'),lines):
-            for fact in line.split(' · '):
+            for fact in line.split(' · ',2)[-1].split(' · ') if line.startswith('Eldri gögn · ') else line.split(' · '):
                 fields.add((*point,fact))
         print(cat,len(found),Counter(line.split(' · ')[0] for line in lines),flush=True)
         coords=p.evaluate('()=>{const pin=[...testPins][0];pin.el.click();return pin.coords}')

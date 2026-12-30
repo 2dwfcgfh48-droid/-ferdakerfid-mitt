@@ -1,3 +1,11 @@
+## 30.12.2026 · PR #64 · Endurnýjun og meira efni · 9722819
+
+Endurnýja fróðleik og Sækja meira í fimm fróðleiksflokkum og vistuðum ferðafróðleik. Endurnýja leit í sex flokkum. Einangruð viðbótarpróf stóðust. Skrár, próf og afturköllun í GAEDAPROF.md. Bíður samþykkis. Engin birting eða ný raun-iPhone-staðfesting.
+
+## 30.12.2026 · Gæðasíun og upprunaskrá · 92bd512
+
+Grunnur fa44416 staðfestur við Pages. Breytt index.html, nearby-culture.js, nearby-discovery.js, nearby-open.js, nearby-photos.js, nearby-origins.json, tools og tests/nearby. [Mælingar, skipanir, fyrirvarar og afturköllun](GAEDAPROF.md). 25 endurspilanir í Chromium. Engin dreifing eða notandastaðfesting.
+
 ## 30.12.2026 · PR #61 · 96f50d8 · Tilbúið til samþykkis til og með 31.12.2026
 
 [Sjá endanlegan pakka, réttindi, próf, birtingu og afturköllun](SJALFVIRKT-EFNI.md#birtingarmat-pr-61--30122026). Endurnýjuð dagskrá, 20 + 11. Breytt nearby-bretagne-events.json, nearby-reviewed.js, nearby-culture.js og index.html. Hub-skráin endurbyggð og óbreytt. tests/nearby/release61.py stóðst. Eftir gildistíma þarf nýja sókn og yfirferð. Áfram óbirt. Eldri staðfestingar standa, þar á meðal birtingarskrá #59 í PR #60.
