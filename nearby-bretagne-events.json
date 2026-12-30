@@ -111,22 +111,6 @@
    "validUntil": "2026-12-31"
   },
   {
-   "id": "openagenda-41960937",
-   "name": "Marché traditionnel de Sainte-Marine",
-   "kind": "event",
-   "provider": "openagenda",
-   "source": "https://openagenda.com/agendas/5038375/events/41960937",
-   "publisher": "DataTourisme - Région Bretagne",
-   "latitude": 47.87442,
-   "longitude": -4.12254,
-   "country": "FR",
-   "dates": [
-    "2026-12-30",
-    "2026-12-31"
-   ],
-   "validUntil": "2026-12-31"
-  },
-  {
    "id": "openagenda-26732441",
    "name": "Végétalisation cour de l'école St Pierre St Paul Erdeven",
    "kind": "event",
@@ -435,66 +419,6 @@
    "validUntil": "2026-12-31"
   },
   {
-   "id": "openagenda-46831856",
-   "name": "Atelier kréa'quarelle",
-   "kind": "event",
-   "provider": "openagenda",
-   "source": "https://openagenda.com/agendas/5038375/events/46831856",
-   "publisher": "DataTourisme - Région Bretagne",
-   "latitude": 48.654102,
-   "longitude": -2.836192,
-   "country": "FR",
-   "dates": [
-    "2026-12-30"
-   ],
-   "validUntil": "2026-12-31"
-  },
-  {
-   "id": "openagenda-81880446",
-   "name": "Cycle \"Philosophie du yoga\"",
-   "kind": "event",
-   "provider": "openagenda",
-   "source": "https://openagenda.com/agendas/5038375/events/81880446",
-   "publisher": "DataTourisme - Région Bretagne",
-   "latitude": 47.63616,
-   "longitude": -2.12542,
-   "country": "FR",
-   "dates": [
-    "2026-12-30",
-    "2026-12-31",
-    "2027-01-01",
-    "2027-01-02",
-    "2027-01-03",
-    "2027-01-04",
-    "2027-01-05",
-    "2027-01-06",
-    "2027-01-07",
-    "2027-01-08",
-    "2027-01-09",
-    "2027-01-10",
-    "2027-01-11",
-    "2027-01-12",
-    "2027-01-13",
-    "2027-01-14",
-    "2027-01-15",
-    "2027-01-16",
-    "2027-01-17",
-    "2027-01-18",
-    "2027-01-19",
-    "2027-01-20",
-    "2027-01-21",
-    "2027-01-22",
-    "2027-01-23",
-    "2027-01-24",
-    "2027-01-25",
-    "2027-01-26",
-    "2027-01-27",
-    "2027-01-28",
-    "2027-01-29"
-   ],
-   "validUntil": "2026-12-31"
-  },
-  {
    "id": "openagenda-41062005",
    "name": "Exposition WARHOL",
    "kind": "event",
@@ -535,14 +459,74 @@
    "validUntil": "2026-12-31"
   },
   {
-   "id": "openagenda-99367510",
-   "name": "La Bretagne qui est toujours avec toi - Peinture de Solomon Rossine",
+   "id": "openagenda-68914106",
+   "name": "Exposition : \" Biodiversité fabulatoire \"",
    "kind": "event",
    "provider": "openagenda",
-   "source": "https://openagenda.com/agendas/5038375/events/99367510",
+   "source": "https://openagenda.com/agendas/5038375/events/68914106",
    "publisher": "DataTourisme - Région Bretagne",
-   "latitude": 48.73103,
-   "longitude": -3.455024,
+   "latitude": 48.57603,
+   "longitude": -3.82431,
+   "country": "FR",
+   "dates": [
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06",
+    "2027-01-07",
+    "2027-01-08",
+    "2027-01-09"
+   ],
+   "validUntil": "2026-12-31"
+  },
+  {
+   "id": "openagenda-84592302",
+   "name": "Exposition Galerie Winston - Bernard Buffet",
+   "kind": "event",
+   "provider": "openagenda",
+   "source": "https://openagenda.com/agendas/5038375/events/84592302",
+   "publisher": "DataTourisme - Région Bretagne",
+   "latitude": 48.634212,
+   "longitude": -2.052974,
+   "country": "FR",
+   "dates": [
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03"
+   ],
+   "validUntil": "2026-12-31"
+  },
+  {
+   "id": "openagenda-60789033",
+   "name": "Ouverture de l'église Notre-Dame du Juch",
+   "kind": "event",
+   "provider": "openagenda",
+   "source": "https://openagenda.com/agendas/5038375/events/60789033",
+   "publisher": "DataTourisme - Région Bretagne",
+   "latitude": 48.066383,
+   "longitude": -4.255713,
+   "country": "FR",
+   "dates": [
+    "2026-12-30",
+    "2026-12-31"
+   ],
+   "validUntil": "2026-12-31"
+  },
+  {
+   "id": "openagenda-14935445",
+   "name": "Accueils d'enfants à la Forest Cool",
+   "kind": "event",
+   "provider": "openagenda",
+   "source": "https://openagenda.com/agendas/5038375/events/14935445",
+   "publisher": "DataTourisme - Région Bretagne",
+   "latitude": 48.032866,
+   "longitude": -4.591871,
    "country": "FR",
    "dates": [
     "2026-12-30",
@@ -562,7 +546,20 @@
     "2027-01-13",
     "2027-01-14",
     "2027-01-15",
-    "2027-01-16"
+    "2027-01-16",
+    "2027-01-17",
+    "2027-01-18",
+    "2027-01-19",
+    "2027-01-20",
+    "2027-01-21",
+    "2027-01-22",
+    "2027-01-23",
+    "2027-01-24",
+    "2027-01-25",
+    "2027-01-26",
+    "2027-01-27",
+    "2027-01-28",
+    "2027-01-29"
    ],
    "validUntil": "2026-12-31"
   }

@@ -435,7 +435,7 @@
     if(!file)return null;
     const now=Date.now();
     if(!(editions.get(file)?.until>now)){
-      const url=new URL('nearby-'+file+'-events.json',regionalBase);
+      const url=new URL('nearby-'+file+'-events.json?v=20261230.2',regionalBase);
       const job=load(url,AbortSignal.timeout(8000)).catch(error=>{editions.delete(file);throw error});
       editions.set(file,{job,until:now+3600000});
     }

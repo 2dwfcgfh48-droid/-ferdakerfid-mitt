@@ -399,12 +399,12 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
   return cache(items,id,value);
  }
  async function countryMatches(entity,code,signal){
-  const ids=values(entity,'P17').map(x=>x?.id).filter(qid);if(!ids.length||ids.length>5)return false;
+  const ids=values(entity,'P17').map(x=>x?.id);if(!ids.length||ids.length>5||!ids.every(qid))return false;
   for(const id of new Set(ids))if(get(countries,id)===undefined){
    const record=await entityRecord(id,signal);
    cache(countries,id,values(record,'P297').filter(v=>typeof v==='string'));
   }
-  const codes=ids.flatMap(id=>get(countries,id)||[]);return codes.includes(code)&&codes.every(c=>c===code);
+  return ids.every(id=>{const codes=get(countries,id);return codes?.length&&codes.every(c=>c===code)});
  }
  async function entityRecord(id,signal){
   try{return await entity(id,signal)}catch(error){
@@ -1318,15 +1318,18 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
   if(saved)return saved;
   if(guideRequests>=10)throw Error('guide budget');
   guideRequests++;
+  let result;
   try{
    await verifyRights(signal);
-   const result=await api('en.wikivoyage.org',{action:'parse',page,prop:'text|properties|revid'},signal);
-   return cache(journeys,e.id,extractJourney(result.parse,e.id));
+   result=await api('en.wikivoyage.org',{action:'parse',page,prop:'text|properties|revid'},signal);
   }catch(error){
    const old=journeys.get(e.id);
    if(!signal.aborted&&old&&Date.now()-old.until<86400000)return {...old.value,stale:true};
    throw error;
   }
+  // A response for another city invalidates the old entry, even during an outage later.
+  journeys.delete(e.id);
+  return cache(journeys,e.id,extractJourney(result.parse,e.id));
  }
  function credit(parent,name,url){
   const info=node('template');
@@ -1375,7 +1378,7 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
   const url='https://en.wikivoyage.org/w/index.php?oldid='+data.revision;
   parent.append(node('p','Wikivoyage · Á ensku · '+(data.stale?'Eldri gögn · ':'')+'Sótt '+data.checked,'notice'));
   if(['events','food','practical'].includes(cat))parent.append(node('p','Lýsing úr ferðahandbók. Staðfestu dagsetningar, verð og framboð fyrir ferð.','notice'));
-  if(cat==='food')parent.append(node('p','Staðalýsingar eru úr ferðahandbók. Framboð einstakra rétta og drykkja er óstaðfest nema frumheimild fylgi.','notice'));
+  if(cat==='food')parent.append(node('p','Frásagnir af uppruna rétta og drykkja eru óstaðfestar. Ferðahandbókin staðfestir ekki matseðil eða núverandi framboð.','notice'));
   for(const r of selected)addEnglish(parent,labels[r.section]+(r.name?' · '+r.name:''),r.text);
   credit(parent,'Wikivoyage · útgáfa '+data.revision,url);
  }
