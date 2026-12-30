@@ -27,9 +27,10 @@ def check(device, rows):
             for width,height in [(393,852),(852,393),(320,568)]:
                 p.set_viewport_size(dict(width=width,height=height))
                 assert card.evaluate('el=>el.scrollWidth<=el.clientWidth+1'),cat
-            card.get_by_label('Um skrá Cabildo de Tenerife').first.click()
-            expect(card.locator('dialog a')).to_have_count(3)
-            card.locator('dialog button').click()
+            panel=p.locator('.nearby-shared-credits:visible').last
+            panel.locator(':scope > button').click()
+            expect(panel.locator('dialog section').first.locator('a')).to_have_count(3)
+            panel.locator('dialog button').click()
         verify(card)
         card.locator('.nearby-star').click()
         expect(card.locator('.nearby-star')).to_have_text('★')
@@ -51,7 +52,7 @@ def check(device, rows):
             wrong=reopen()
         assert response.value.body()
         wrong.locator('summary').first.click()
-        expect(wrong.get_by_text('Skráð hjá',exact=False)).to_have_count(0)
+        expect(wrong.locator('.nearby-registry-facts')).to_have_count(0)
         snapshot.update(original)
         p.route('**/nearby-tenerife.json*',lambda r:r.fulfill(status=429))
         p.reload()
@@ -59,7 +60,7 @@ def check(device, rows):
         saved.locator('summary').first.click()
         if cat=="events": saved.locator("summary").last.click()
         expect(saved.get_by_text('Sýna á korti')).to_be_visible()
-        expect(saved.get_by_text('Skráð hjá',exact=False)).to_have_count(0)
+        expect(saved.locator('.nearby-registry-facts')).to_have_count(0)
         for fact in facts:
             assert fact not in saved.inner_text()
         p.context.close()

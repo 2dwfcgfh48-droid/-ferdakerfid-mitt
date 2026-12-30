@@ -1,3 +1,14 @@
+## PR #57 · 30.12.2026 · 17a57ec · Bíður yfirferðar, engin birting
+
+- UI-SPJALD-FYRIRMYND-01 og UI-HEIMILDIR-I-01. Samræming nær til leitar, fróðleikskafla, undirlista og Geymt til seinna. Sjá töflu í CODEX-STADA.md, 72 samsetningar, 288 útlitsmælingar og sérpróf á Napólí.
+- Næst þarf nýtt samþykki fyrir sameiningu og birtingu. Taka nearby-culture.js með í framendapakkanum. Eftir birtingu þarf að staðfesta virkar skrár og útgáfuvísanir. Engin ný staðfesting á raun-iPhone. Fyrri staðfestingar, óloknar veitur og eldra TfL-frávik haldast.
+
+## PR #57 · 29.12.2026 · c331fac · Bíður samþykkis
+
+- UI-HEIMILDIR-I-01. Sameiginlegur hnappur kominn í leit og safn. Sex flokkar prófaðir hvorum megin í Chromium, sjá VEITUR.md. Eftir samþykki þarf að staðfesta virka framendaútgáfu og skrár á Pages.
+- TfL. Eldra frávik í tfl-browser.py við 320 × 568. Skoða sérstaklega 263 px kyrrmynd miðað við 266 px prófviðmið ef samþykkt verður að endurmeta myndastærð. Sama mæling í fb8a5c0. Halda viðmiðinu og samþykktu útliti óbreyttum í þessari lotu.
+- IT1a, O4 og WT1 halda mörkunum hér að neðan. Óstaðfestir myndréttir, óþekkt upphaf og óþekkt færð heimila enga frekari birtingu þessara atriða.
+
 ## HUG-VEITUR-EVROPA-03 · framhald PR #51 og #52 · b9fe0d2
 
 - T2 Staðfesta nýrri viðveru og opnun hjá opnum útgefanda. CKAN package_search?q=mercado gaf ekkert, package_list sýndi m.a. heildsöluverð sem staðfestir ekki vörur einstakra markaða.
@@ -7,11 +18,22 @@
 - P2 Matvælamarkaður staðfestir ekki máltíð eða matargerð. Vantar þjónustugögn.
 - P3 Vantar staðfestingu á dagvöruþjónustu fyrir hagnýta síu.
 - P4 Prófa endurteknar lotur með lifandi dagasíum. date_start afmarkar áfram upphaf leitar, eldri raðir geta vantað. H1 Staðfesta lifandi Helsingfors-svar í sama flæði. Báðir gáfu network_error í --sample.
-- IT1a Róm og Napólí. dati.cultura.gov.it, /sparql og cultura.gov.it/luoghi gáfu 503. [dati.gov.it](https://www.dati.gov.it/opendata/api/3/action/package_search?q=luoghi%20della%20cultura) staðfestir CC BY 4.0 og dataset-luoghiLazio.json og dataset-luoghiCampania.json undir https://dati.beniculturali.it/dataset/ en bæði niðurhöl runnu út hjá millilið. Staðfesta safnahnit og auðkenni.
-- IT1b Staðfesta aðskilda dagskrá. IT1c Leita að afmörkuðum veitingarekstri. IT1d Staðfesta aðgengi útisvæða. IT1e Greina þjónustustaði. Engir efnisreitir staðfestir í þessum fjórum flokkum.
+- IT1a Róm og Napólí komin í leit og safn úr TTL og RDF. Staðfesta rétt hvers ljósmyndara og nýrri breytingadag hvers staðar áður en myndum eða fullyrðingum um núverandi opnun er bætt við.
+- IT1b Engin dagsett dagskrá í stofnanaskránni. Finna sérstaka viðburðaskrá.
+- IT1c Enginn aðgreindur matsölurekstur staðfestur í gögnunum.
+- IT1d Staðfesta almennan útivistaraðgang að sögulegum görðum áður en þeir fara í útivist.
+- IT1e Bókasöfn komin í Hagnýtt. Staðfesta afgreiðslu skjalasafna fyrir almenning.
+- MD1 Greina sértíma og árstíðir áður en fleiri en fjórir markaðir fá vikudagasíu.
+- MD2 Fleiri vöruflokkar bíða ótvíræðra lýsinga á sölu. Básar eru ekki sjálfstæðir markaðir.
+- MD3 Staðfesta dagvöru í öðrum mörkuðum áður en þeir fá dagvörusíu.
 - B1 Barcelona CKAN agenda-diaria CC BY 4.0, JSON da9e71de-0f8e-417d-928a-56380bfd0231 HTTP 403. B2 mercats-fires-carrer CC BY 4.0, bæði JSON og CSV 403. B3 Vantar matvælaflokkun. B4 Vantar þjónustutegund og rekstrardaga.
-- O1 tourism.api.opendatahub.com/v1/ODHActivityPoi?pagesize=1 svaraði með CC0 dss færslu án GpsInfo, nafns eða tungumáls. Vantar hnitsett safnaúrtak. O2 Staðfesta dagsetta dagskrá. O3 Staðfesta veitingaflokka. O4 Staðfesta leiðarform. O5 Staðfesta þjónustukóða. Athuga LicenseInfo fyrir hverja færslu.
-- WT1 hiking.waymarkedtrails.org/api/v1/list/by_area?bbox=-16.6,28.3,-16.5,28.4 skilaði tómum results. Vantar leið og leyfismat. W1 en.wikivoyage.org/wiki/Tenerife svaraði en jákvæð örugg markaðstenging óstaðfest. Fyrri síur gilda áfram.
+- O1 tourism.api.opendatahub.com/v1/ODHActivityPoi?pagesize=1 svaraði með CC0 dss færslu án GpsInfo, nafns eða tungumáls. Vantar hnitsett safnaúrtak.
+- O2 Staðfesta dagsetta dagskrá utan Activity.
+- O3 Staðfesta veitingaflokka utan leiðaskrár.
+- O4 Upphaf útivistarleiða komið í leit og safn. Staðfesta línur og lengdir sem vantar í Activity.
+- O5 Staðfesta þjónustukóða. Athuga LicenseInfo fyrir hverja færslu.
+- WT1 Línur og lengdir komnar í Róm og við Napólí. Staðfesta upphafspunkta og afla EPSG:3857 úrtaks fyrir Tenerife. Fyrri leit í gráðum staðfesti ekki gagnaskort.
+- W1 en.wikivoyage.org/wiki/Tenerife svaraði en jákvæð örugg markaðstenging óstaðfest. Fyrri síur gilda áfram.
 
 ### Myndheimildir viðburða og markaða · 44548dc · UI-HEIMILDIR-I-01
 

@@ -107,10 +107,11 @@ Staða þessara gagnaleiða. Númer merkja ólokið verk í VERKEFNALISTI. Strik
 | Paris Data marchés découverts | – | P1 leit og safn prófað | P2 | – | – | P3 |
 | Que faire à Paris | – | P4 lotur og staðsetning endurspiluð í leit og safni | – | – | – | – |
 | Helsinki Linked Events | – | H1 staðsetning endurspiluð í leit og safni | – | – | – | – |
-| MiC Lazio/Campania | IT1a | IT1b | IT1c | IT1d | – | IT1e |
+| MiC Lazio/Campania | IT1a söfn og minjar ✓ | IT1b | IT1c | IT1d | – | IT1e bókasöfn ✓ |
 | Barcelona agenda-diaria / mercats-fires-carrer | – | B1, B2 | B3 | – | – | B4 |
-| Open Data Hub ODHActivityPoi | O1 | O2 | O3 | O4 | – | O5 |
-| Waymarked Trails | – | – | – | WT1 | – | – |
+| Open Data Hub ODHActivityPoi | O1 | O2 | O3 | O4 upphaf ✓ | – | O5 |
+| Waymarked Trails | – | – | – | WT1 línur og lengdir ✓ | – | – |
+| Ayuntamiento de Madrid | – | MD1 markaðir ✓ | MD2 vöruflokkar ✓ | – | – | MD3 dagvara ✓ |
 | Wikivoyage | See óbreytt | W1 Buy ólokið | Eat/Drink óbreytt | Do óbreytt | – | Cope óbreytt |
 
 **T2**. Sama CC BY skrá og T1. tools/market_groups.py hópar eftir referencia án Lc-básnúmers, krefst eins sveitarfélags, póstnúmers og götu með sömu númeraskráningu, minnst fimm ólíkra staðsetninga og þriggja afmarkaðra söluflokka. Hámarksfrávik frá reiknuðum miðpunkti 65 m. 10, 59 og 132 punktar mynda þrjú svæði. Slíkur punktur er hvorki inngangur né stakur bás. Aldur einstakra færslna skiptir máli þrátt fyrir útgáfudag skrár. Engir tímar ályktaðir. [Turismo Tenerife](https://www.webtenerife.com/aviso-legal/) bannar dreifingu efnis í kaflanum Reproducción de contenidos. Enginn texti þaðan tekinn.
@@ -132,3 +133,40 @@ Tekur við af stöðu PR #53 fyrir dagskrár. Opinberu leiðirnar svöruðu HTTP
 | [Helsinki Linked Events](https://api.hel.fi/linkedevents/v1/event/) · Helsinki CC BY | Engin staðaskrá | H1 virk grunnleið í v16. Raunveita með staðbundnum Edge, 21 dagsett spjald, 3 vistuð og enduropnuð | Matarviðburður helst dagsettur | Íþróttaviðburður helst dagsettur | Enginn straumur | Engin föst þjónusta |
 
 Sama dagatalsleið þjónar Allt og Viðburðum. Markaðssía kallar ekki á þessar tvær veitur. Engin ný miðlanotkun eða leyfisbreyting. Nafn og gata fylgja viðburði, heimild og veituauðkenni fylgja vistun. Föst starfsemi verður ekki leidd af viðburðarstað. Prófin eiga aðeins við dagskrár og varðveislu markaða við brottfall. Tímar eru túlkaðir með Europe/Paris og Europe/Helsinki. Margra daga bil er ekki sjálfkrafa dagleg dagskrá. Ekki ályktað um næturviðburði með misvísandi dögum.
+
+### 29.12.2026 · Sjálfvirkir útdrættir til yfirferðar
+
+✓ í töflunni merkir að bæði leit og Geymt til seinna voru prófuð í viðkomandi flokki með endurspilun í Chromium. Númer án ✓ vísa í ólokna heimfærslu. Strik á við ef hvorki efni né réttindi í úrtakinu styðja flokkinn. Engin ný mynd eða vefmyndavél. Eldri hindranir við JSON og leit í gráðum hafa verið leystar fyrir þessi úrtök.
+
+nearby-open.js velur eina skrá eftir stað, landi, flokki og síum. Sömu gögn nýtast milli flokka. Misheppnuð sókn losar skyndiminnið. Þriggja mánaða gömul skrá fær viðvörun eftir 90 daga, einnig við enduropnun. Engin sjálfvirk endurnýjun. Við endurbyggingu skal kanna leyfi, bera saman niðurstöður, uppfæra dagsetningar og útgáfunúmer JSON og JS saman. Uppruni, dagur, leyfi, tungumál og útdráttur fylgja vistun. Eldri staðir fá viðbætur í minni við ótvíræða samsvörun. Sama nafn og innan 20 m, samrýmanleg heimilisföng ef bæði þekkt. Engin ályktun út frá nálægð einni. Leiðir Waymarked þurfa sömu OSM-slóð og tegund til sameiningar.
+
+**IT1a/e** · [Ministero dei Beni Culturali, Luoghi della cultura](https://www.dati.gov.it/opendata/api/3/action/package_show?id=f43f148b-01fb-406d-8337-b92f8dbb6543), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lýsigögn 12.12.2026. [Lazio](https://dati.cultura.gov.it/dataset/dataset-luoghiLazio.ttl) og [Campania](https://dati.beniculturali.it/dataset/dataset-luoghiCampania.rdf) fengust þrátt fyrir fyrri JSON-tímamörk. Keyra með rdflib 7.1.4 og skrám í sömu röð.
+
+    python tools/italy_culture.py 2026-12-29 package.json Lazio.ttl Campania.rdf
+
+Úr 243 og 59 stofnunum í borgunum voru 181 og 50 teknar með eftir samanburð staðarhnita og stofnunarhnita, tegundar, borgar og lokunartexta. DBUnico auðkenni, ítalskur textabútur og íslensk flokkun. 114 og 32 með lesanlega tíma. Sleppum tvíræðum tímum. Hvorki staðfestur inngangur né rauntímastaða. foaf:depiction staðfestir engin myndréttindi.
+
+**WT1** · [Waymarked Trails](https://hiking.waymarkedtrails.org/), [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Sjálfstæður afleiddur grunnur [nearby-wmt.json](nearby-wmt.json) undir [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Leita á hiking og cycling undir waymarkedtrails.org með /api/v1/list/by_area?bbox=1380370,5134000,1401490,5154400&limit=30 fyrir Róm og bbox=1574500,4978000,1599000,5001000 með limit=25 fyrir Napólí. Metrar í EPSG:3857. Úr listum með 16, 22, 1 og 0 niðurstöðum voru sóttar 28 nafngreindar leiðafærslur utan INT/NAT með /api/v1/details/relation/{id}, ein í einu, geymdar undir tölulegu auðkenni. Útdráttur takmarkaður við 60 km og línur sem rúmast í vistun. 18 hjóla- og 7 gönguleiðir. Línuhlutar úr route.main haldast aðskildir, mismunakóðun í 0,00001° og lengd úr route.length í metrum. Næsti punktur á línu ræður radíus. Engin leiðsögn að reiknuðum punkti. Engin staðfesting á færð. Overpass skilaði 406 á overpass-api.de og álagi hjá Kumi og private.coffee. Ekki fékkst óháð samanburðarúrtak staða.
+
+**O4** · [Open Data Hub](https://tourism.api.opendatahub.com/v1/Activity?pagesize=30&lang=en&searchfilter=Bolzano). Tvær síður Bolzano með pagenumber=1 og 2 og Merano með pagesize=100. Úr 98 færslum fengust 28 göngu- og 20 hjólaleiðir með virka skráningu, [CC0](https://creativecommons.org/publicdomain/zero/1.0/) í LicenseInfo, enskt heiti, eina árstíð og ótvírætt startingpoint eða startingandarrivalpoint. LastChange sýnt. Sumarleið fellur út ef öll ferðin er desember–febrúar og vetrarleið ef öll ferðin er júní–ágúst. Engin nákvæm opnun áætluð. GpsTrack og DistanceLength vantar.
+
+**MD1–3** · [Ayuntamiento de Madrid, Mercados municipales](https://datos.madrid.es/egob/catalogo/200967-0-mercados.json), [skilmálar CC BY 4.0](https://datos.madrid.es/pages/condiciones-de-uso), skrá 28.12.2026. 45 borgarmarkaðir með spænska lýsingu og tíma. Sérákvæði um bása og árstíðir varðveitt í texta. Aðeins fjórar einfaldar heilar vikulýsingar stýra dagasíu. Að minnsta kosti tvær skýrar tegundir matvörubása í 15 lýsingum styðja matar- og dagvöruleit. Engin veitinga- eða matargerðarsía. Byggja þessar þrjár skrár saman úr vistuðum svörum.
+
+    python tools/open_routes.py 2026-12-29 wmt/ mercados.json 2026-12-28 Bolzano1.json Bolzano2.json Merano.json
+
+### PR #57 · UI-HEIMILDIR-I-01 · c331fac
+
+Sameiginlegur gluggi er í virkri niðurstöðusýn og safni. Heimildir fylgja spjaldi þegar niðurstöður bætast við eða breytast. Myndheimildir bera heiti færslu og heimildir texta og gagna eru tengdar heiti færslu eða nafngreindum lista hjá útgefanda. Ef einungis skyldumerking eða aðgerð á við er enginn tómur hnappur.
+
+| Flokkur | Prófuð færsla | Leit | Geymt til seinna |
+|---|---|---|---|
+| Áhugaverðir staðir | Telesforo Bravo | Stóðst | Stóðst |
+| Viðburðir og markaðir | Mercado del Agricultor de Los Realejos | Stóðst | Stóðst |
+| Matur og drykkur | Panaderia La Espiga II | Stóðst | Stóðst |
+| Afþreying og útivist | Las Lajas | Stóðst, fjórar tegundir | Stóðst, ein vistuð færsla |
+| Vefmyndavélar | Trieste · Piazza Unità | Stóðst | Stóðst |
+| Hagnýtt nálægt mér | Supermercado de la Carne | Stóðst | Stóðst |
+
+Hver röð var prófuð í þremur skjástærðum og tveimur leturstærðum. Taflan lýsir viðmóti með endurspiluðum gögnum. Hún staðfestir hvorki lifandi þjónustu né allar færslur viðkomandi veitu.
+
+[CC BY 4.0 §3(a)(2)](https://creativecommons.org/licenses/by/4.0/legalcode.en#s3a2), [CC BY-SA 4.0 §3(a)(2)](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en#s3a2) og [CC BY-SA 3.0 §4(c)](https://creativecommons.org/licenses/by-sa/3.0/legalcode) styðja aðgengilega nafngift eftir miðli og samhengi. Heimild, leyfi og vinnslulýsing eru einum smelli frá listanum. Sjá fyrri skilmálayfirferð í CODEX-STADA.md og MYNDAVELAVEITUR.md. Sérstök fyrirmæli um myndmerkingu sem ekki hefur verið staðfest að megi færa haldast við myndina. Sýnilegar merkingar OpenStreetMap, Waymarked Trails, Parísar, Geoapify, Windy, TfL og Fintraffic haldast. Ekki er flutt inn mynd frá MiC og sjálfvirk myndaleit á MiC-færslum er óvirk. Aldur, óvissa um inngang, opnun, upphaf og færð sjást á spjöldum.

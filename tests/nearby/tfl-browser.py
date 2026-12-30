@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import sys
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -116,14 +117,18 @@ with sync_playwright() as pw:
         popup.close()
 
     assert image not in external
-    check_external(card)
+    # Run the USGS workflow independently of the TfL image size matrix.
+    usgs_only=sys.argv[1:]==['--usgs']
+    if not usgs_only:
+        check_external(card)
     card.locator('.nearby-star').click()
     page.get_by_role('button',name='⭐ Geymt til seinna (1)').last.click()
     saved=page.locator('.nearby-saved')
     saved.locator('article summary').first.click()
     page.set_viewport_size({'width':852,'height':393})
-    check_external(saved)
-    assert image in external
+    if not usgs_only:
+        check_external(saved)
+        assert image in external
     saved.get_by_role('button',name='Loka',exact=True).click()
     page.locator('.nearby-toolbar button').first.click()
     page.locator('.nearby-context select').first.select_option(value='garda')
@@ -160,10 +165,10 @@ with sync_playwright() as pw:
     dialog.get_by_role('button',name='Stækka').click()
     page.set_viewport_size({'width':852,'height':393})
     dialog.get_by_role('button',name='Minnka').click()
-    dialog.get_by_role('button',name='Um heimild · USGS').click()
-    expect(page.get_by_text('Myndir frá Hawaiian Volcano Observatory (USGS). Public Domain.')).to_be_visible()
-    page.get_by_role('dialog',name='Um heimild · USGS').get_by_role('button',name='Loka').click()
     dialog.get_by_role('button',name='Loka spilara').click()
+    page.locator('.nearby-result-bar .nearby-shared-credits > button').click()
+    expect(page.get_by_text('Myndir frá Hawaiian Volcano Observatory (USGS). Public Domain.')).to_be_visible()
+    page.keyboard.press('Escape')
     previous=page.evaluate('JSON.parse(sessionStorage.rows)')
     star=area.locator('.nearby-star')
     expect(star).to_have_text('☆')
@@ -187,8 +192,9 @@ with sync_playwright() as pw:
     expect(saved_area.get_by_role('link',name='Leiðsögn að Hawaiʻi Volcanoes National Park ↗')).to_be_visible()
     saved_area.get_by_text('Fleiri valkostir',exact=True).click()
     expect(saved_area.get_by_role('link',name='V2cam · myndir hjá USGS ↗')).to_be_visible()
-    saved_area.get_by_role('button',name='Um heimild · USGS').click()
-    page.get_by_role('dialog',name='Um heimild · USGS').get_by_role('button',name='Loka').click()
+    saved.locator('.nearby-shared-credits > button').click()
+    expect(saved.locator('.nearby-source-dialog')).to_contain_text('USGS')
+    page.keyboard.press('Escape')
     saved_area.get_by_role('button',name='24 klst. tímaruna').click()
     expect(dialog.get_by_role('img')).to_have_attribute('src',gif)
     dialog.get_by_role('button',name='Loka spilara').click()

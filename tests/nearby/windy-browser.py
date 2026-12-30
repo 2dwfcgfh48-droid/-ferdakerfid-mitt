@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     assert saved['item_key']==cards.first.get_attribute('data-nearby-result')
     assert all(k not in saved['snapshot'] for k in ('dayPlayer','livePlayer','images'))
     page.get_by_role('button',name='⭐ Geymt til seinna (1)').last.click()
-    expect(page.locator('dialog article > details > summary')).to_have_text('City panorama')
+    expect(page.locator('dialog article > details > summary strong')).to_have_text('City panorama')
     expect(page.locator('dialog .nearby-windy-credit')).to_be_visible()
     expect(page.locator('.nearby-windy-credit:visible')).to_have_count(1)
     page.locator('dialog .nearby-star').click()
@@ -86,12 +86,13 @@ with sync_playwright() as pw:
     expect(historic.locator('.nearby-star')).to_have_attribute('aria-pressed','true')
     osm=page.get_by_role('link',name='Leita að skráðum vélum í OSM ↗')
     assert 'overpass-turbo.eu/?Q=' in osm.get_attribute('href')
-    info=historic.get_by_role('button',name='Um heimild · SkylineWebcams')
+    info=page.locator('.nearby-result-bar .nearby-shared-credits > button')
     assert info.bounding_box()['width']==info.bounding_box()['height']==44
     icon=info.locator('span').bounding_box()
     assert icon['width']==icon['height']==22
     info.click()
-    page.get_by_role('dialog',name='Um heimild · SkylineWebcams').get_by_role('button',name='Loka').click()
+    expect(page.locator('.nearby-source-dialog:visible')).to_contain_text('SkylineWebcams')
+    page.keyboard.press('Escape')
     expect(info).to_be_focused()
     from datetime import date
     today=date.today().isoformat()

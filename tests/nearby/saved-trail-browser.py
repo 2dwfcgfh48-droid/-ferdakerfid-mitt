@@ -42,7 +42,10 @@ with sync_playwright() as pw:
         expect(card).to_have_count(1)
         card.locator('summary').click()
         expect(card).to_contain_text('Kortapunktur er tilvísun')
-        expect(card.get_by_role('link',name='Heimild ↗')).to_have_attribute('href',row['source'])
+        panel=page.locator('.nearby-result-bar .nearby-shared-credits')
+        panel.locator(':scope > button').click()
+        expect(panel.locator('a[href="'+row['source']+'"]').first).to_be_visible()
+        panel.locator('dialog button').click()
         point=[row['longitude'],row['latitude']]
         def check_map():
             marker=page.locator('#map .nearby-pin')
@@ -61,7 +64,10 @@ with sync_playwright() as pw:
         expect(ordinary.get_by_role('link',name='Leiðsögn í Google Maps ↗')).to_be_visible()
         trail=dialog.locator('article').filter(has_text=row['name'])
         trail.locator('summary').click()
-        expect(trail.get_by_role('link',name='Heimild ↗')).to_have_attribute('href',row['source'])
+        panel=dialog.locator('.nearby-shared-credits')
+        panel.locator(':scope > button').click()
+        expect(panel.locator('a[href="'+row['source']+'"]').first).to_be_visible()
+        panel.locator('dialog button').click()
         expect(trail).to_contain_text('Punkturinn er hvorki staðfestur upphafsstaður né leiðarlína.')
         expect(trail.get_by_role('link',name='Leiðsögn',exact=False)).to_have_count(0)
         trail.get_by_role('button',name='Sýna tilvísunarpunkt á korti',exact=True).click()

@@ -1,3 +1,76 @@
+## PR #57 · 30.12.2026 · UI-SPJALD-FYRIRMYND-01 og UI-HEIMILDIR-I-01 · 17a57ec
+
+**Vinnugrein. Ekki sameinað eða birt.** Samanburður á kóða fb8a5c0 (birt) og c978a1c (fyrri staða greinar). Í báðum náði myndarammi almenns spjalds yfir alla hæðina, með skurði (cover) og vinstri inndrætti á öllu spjaldinu í nearby-discovery.css. Því stækkaði ramminn með textanum. Sama nearby-culture.js í báðum. Á c978a1c var ⓘ þegar sameiginlegt fyrir efstu leitar- og safnlista. Napólí-matur og tvískipt viðburðaspjöld höfðu þegar sérreglur fyrir opnun. Þetta er kóðasamanburður við lýst einkenni, engin ný mæling á síma notanda.
+
+| Skoðaður flokkur | Leit og Geymt til seinna | Fróðleikur og undirlistar | Frávik og lagfæring | Prófað í Chromium |
+|---|---|---|---|---|
+| Afþreying og útivist | Almenn spjöld og vistaðar færslur | Náttúra og upplifanir, Náttúrustaðir við áfangastað | Hæð, mjór texti og heimildir. Sameiginleg upphafsröð og ⓘ í hvorum kafla | Leitar- og safnpróf, Vesúvíus, Villa Comunale, Parco Virgiliano og Botanical Garden of Naples |
+| Áhugaverðir staðir | Staðir og safn | Vinsælir staðir, Saga og menning, Saga | Sami myndvandi. Ný röð, staðartenglar varðveittir, sama heimild aðeins einu sinni á stað | Leitar- og safnpróf, kennileiti og Saga |
+| Matur og drykkur | Staðir og vistaðir réttir | Réttir, drykkir, sjálfvirkt dæmi, uppruni, sölustaðir | Samræmd upphafsröð og ⓘ. Tveir fellikaflar Napólí héldust | Leitar- og safnpróf, Napólí-matarspjöld og sjálfvirkt dæmi |
+| Viðburðir og markaðir | Tveir fellikaflar í báðum sýnum | Menningarfróðleikur, hefðir og frumtexti | Mynd þegar afmörkuð. Kaflaheimildir í ⓘ, frumtextatengill við færsluna | Leitar- og safnpróf og fróðleiksspjald |
+| Hagnýtt nálægt mér | Staðir og safn | Wikivoyage-tenglar | Almenn mynd lagfærð, myndlaus röð fyrir tengla | Leitar- og safnpróf og myndlaus ferðatenglaspjöld |
+| Vefmyndavélar | Niðurstöður, svæðislistar og safn | Enginn sérstakur fróðleikskafli í CONFIG | Almennar heimildamyndir fylgja nýju reglunni. Sérstýringar og skyldumerkingar óbreyttar | Leitar- og safnpróf. Eldra TfL-frávik við 320 px stendur |
+
+**Breytingar.** index.html með nýjum útgáfuvísunum, nearby-discovery.css, nearby-discovery.js (observeSources), nearby-culture.js (contextCard og appendSection) og nearby-photos.js. Inndráttur nær aðeins yfir fyrirsögn með mynd. Myndir halda hlutföllum (contain). Sameiginlegt ⓘ ofan við efni fylgir einnig síðbúnum myndum og texta. Stjörnuhnappur er sjálfstæður. Aðgerðir eins og Afrita texta og staðartenglar eru áfram við efnið. Sérstök staðbundin leyfisskilyrði haldast sýnileg.
+
+**Prófsönnun.** Keyrt í Chromium með einangruðum gögnum og hermdum skjástærðum 393 × 852, 852 × 393 og 320 × 568 við 100% og 150% letur.
+
+- `OPEN_DATA=sources python -Bu tests/nearby/favorites-browser.py` keyrir shared_sources.py. Sex flokkar × tvær birtingarleiðir × þrjár stærðir × tvær leturstærðir. 72 próf á ⓘ, opnun, lokun og fókus. Fjögur útlit á afritum birtra prófspjalda í hverri samsetningu (stutt og langt, með og án myndramma), alls 288. Þetta mælir útlit, ekki lifandi gagnasókn.
+- `CONTEXT_CARDS=1 python -Bu tests/nearby/naples-food.py` keyrir context_cards.py. Stýrð inntök í raunveruleg birtingarföll með mynd og án, vistun og opnun úr safni. Athugað að stjarna sé efst til hægri, texti fái breiddina og mynd haldist óbreytt þegar spjaldið opnast. Staðanöfnin eru prófdæmi. Hvorki texti né myndir eru fullyrðingar um staðina.
+- `python -Bu tests/nearby/naples-food.py` prófar Napólí-fyrirmyndina, báða fellikafla, langan texta, stjörnur og tengla. `python -Bu tests/nearby/culture-browser.py` skilaði PASS 90. `python -Bu tests/nearby/favorites-browser.py` staðfesti m.a. tvo viðskiptavini, ferðaskipti, enduropnun og höfundarmerkingar. Staðbundin mynd við 393 px var 124,8 × 94,3 px fyrir og eftir opnun. Fyrsta hleðsla prófs fór einu sinni yfir 4,5 sekúndur í samhliða keyrslu. Bið í prófi lengd í 15 sekúndur.
+- Engin ný raunveitu- eða raun-iPhone-staðfesting. Eldri staðfestingar, gögn, opnar rannsóknir og TfL-frávikið að neðan standa óbreytt. Engin breyting á Edge, lyklum, gagnaskrám, vistunarsniði eða raunferðum.
+
+**Næst** þarf að yfirfara nýja grein. Aðeins eftir samþykki má birta samstæðan framenda PR #57 með nearby-culture.js og öllum fimm JSON-skránum, index.html síðast eða samtímis. Sannreyna útgáfuvísanir og skrár á Pages. Afturköllun er endurbirting fb8a5c0 í heild án gagnabreytinga.
+
+## PR #57 · 29.12.2026 · Birtingarmat · c331fac á grunni fb8a5c0
+
+**Tilbúið til samþykkis fyrir framenda.** Engin sameining eða birting. Gögn og mælingar 1d61087 hér á eftir eiga áfram við. Breytingin færir heimildir í sameiginlegan glugga og skýrir tegundir við Las Lajas. Engir nýir staðir taldir vegna þeirrar breytingar. Engin breyting á Edge, Pages í rekstri, SQL, bókunum, raunferðum, lyklum, JWT, kvótum eða tímasetningum. Viðbótarrekstur 0 kr.
+
+**UI-HEIMILDIR-I-01.** Eitt 22 px ⓘ á 44 × 44 px hnappi hægra megin ofan við niðurstöður þegar bakgrunnsheimildir eru tiltækar. „Heimildir og leyfi“ opnar glugga. „Loka heimildum“ og Escape skila fókus. Nöfn og tegundir greina samnefndar færslur. Fjórar færslur Cabildo heita Las Lajas. Hnit og skráðar tegundir aðgreina bílastæði, útivistarsvæði, tjaldsvæði og hjólhýsasvæði. Parque Natural de Corona Forestal er áfram á spjaldinu. Fyrri notandastaðfestingar standa óbreyttar. Engin ný notandastaðfesting eða próf á raun-iPhone.
+
+**Breyttar skrár.** index.html og nearby-discovery.{js,css}, nearby-favorites.js, nearby-open.js og nearby-photos.js. Prófin í tests/nearby breyttust í shared_sources.py, favorites-browser.py, coverage.py, open_search.py, open-catalogues.mjs, tenerife.py, tenerife_search.py, paris_search.py, municipal-browser.py, saved-trail-browser.py, windy-browser.py og tfl-browser.py. Sjá einnig VEITUR.md og VERKEFNALISTI.txt.
+
+**Prófsönnun.** Skipanir miðast við rót verkefnis. Vafrapróf eru í Chromium með einangruðum ferðum og stýrðum svörum. Prófanir á gögnum endurspila varðveittar skrár. Engin ný beiðni til framleiðsluveitu.
+
+- OPEN_DATA=sources python -Bu tests/nearby/favorites-browser.py staðfesti alla sex flokka í leit og safni. 393 × 852, 852 × 393 og 320 × 568 við 100% og 150%. Samtals 72 samsetningar. Mæld hægri brún, staðsetning fyrir ofan spjald, snertiflötur, heiti, efni, yfirflæði, lokun og fókus. Fjögur aðskilin Las Lajas-spjöld í útivist.
+- Sama Python-próf án umhverfisbreytu staðfesti myndir, höfundarmerkingar, stjörnur, tvo viðskiptavini og ferðaskipti. OPEN_DATA=search staðfesti tíu tilvik, heimildir eftir 429, enga mynd á prófuðum MiC-spjöldum og 5 km mælingarnar að neðan. TENERIFE=search staðfesti 185 ólíka staði, 200 efnisatriði og seinkaða tvítekningu. TENERIFE=1 og TENERIFE=areas staðfestu samsvörun og þrjú markaðssvæði. Endurhleðsla í samhliða prófum fór fyrst yfir 4,5 sekúndur. Endurkeyrsla með lengri bið í prófhugbúnaði stóðst.
+- PARIS=pairs og python -Bu tests/nearby/municipal-browser.py staðfestu samsettar færslur, síur, pinna, merkimiða og villusvör. Síðarnefnda prófið með --calendar 2027-01-15 og vistuðum Parísar- og Helsinki-svörum skilaði 25 og 21 niðurstöðu. Þetta eru endurspilanir.
+- node tests/nearby/open-catalogues.mjs, python -Bu tests/nearby/saved-trail-browser.py og python -Bu tests/nearby/open_map.py DIR með MapLibre 6.11.2 staðfestu m.a. að eldri leiðarpunktar verði ekki leiðsagnarmarkmið og að línan teiknist og hverfi. Ekkert lagt að jöfnu milli línu, staðfests upphafs og núverandi færðar.
+- python -Bu tests/nearby/windy-browser.py staðfesti sýnilega Windy-merkingu, Skyline og Fintraffic í hermiprófi. USGS-flæðið stóðst sérstaklega með python -Bu tests/nearby/tfl-browser.py --usgs.
+- **Þekkt frávik.** Óstytt tfl-browser.py stöðvast í 320 × 568 við 263 px myndbreidd í stað minnst 266 px. Sama niðurstaða í óbreyttu fb8a5c0 og PR #57. Fyrstu fjórar mælingar í sömu röð voru 343 × 281, 436 × 357, 347 × 284 og 263 × 215. Hvorki myndstærð né viðmið var breytt. Frávikið er óháð staðsetningu heimildahnappsins. Fullt TfL-próf er ekki grænt.
+
+**Birting og afturköllun.** Bíða samþykkis. Birta síðan allan samstæðan framenda með útgáfumerkjum og fimm JSON-skrám eins og lýst er neðar. Sannreyna virka útgáfu, staðbundnar skrár, einn heimildahnapp við Las Lajas og vistun með enduropnun. Engin Edge-uppsetning. Ef heimildir vantar eða óstaðfest leið býður leiðsögn skal stöðva birtingu eða endurbirta fb8a5c0 í heild án breytinga á vistuðum gögnum.
+
+## 29.12.2026 · Menningarstaðir, leiðir og markaðir · 1d61087 á fb8a5c0
+
+Til yfirferðar á codex/culture-routes. Óbirt. Óbreyttar fyrri notandastaðfestingar á leit í París og Helsinki, stjörnum og „Sýna á korti“ eru varðveittar neðar ásamt samanburði PR #56. Engin ný staðfesting á iPhone.
+
+**Raungögn.** Opinber niðurhöl og endurbygging samkvæmt VEITUR.md. Allar fimm skrár eins bæti fyrir bæti við endurkeyrslu. Sjálfvirkir útdrættir án handskráðra staðapara. Engin ný mynd. Engin ný API-köll til ytri veitna við leit vegna gagnaskránna. Engin tímasetning eða nýr rekstrarkostnaður.
+
+**Endurspilun í venjulegri leit.** Einangraðar ferðir í Chromium. Tóm önnur veitusvör, skrá fyrst ótiltæk (503), svo raunskrá, allir skammtar, 5 km. Grunnur 0 í hverri röð. Þetta mælir hvað útdrátturinn skilar einn og sér. Nettóaukning gagnvart fullri lifandi leit óþekkt.
+
+| Miðja (lengd, breidd) | Niðurstöður við 5 km | Við 1 km | Reitir |
+|---|---:|---:|---|
+| Róm 12.48, 41.90 | 138 | 51 | 138 ítalskar lýsingar og tegundir, 93 með tíma |
+| Napólí 14.26, 40.85 | 44 | 23 | 44 ítalskar lýsingar og tegundir, 31 með tíma |
+| Róm 12.48, 41.90 | 17 | 7 | 13 hjóla- og 4 gönguleiðir með línu og lengd |
+| Astroni vestan við Napólí 14.15, 40.84 | 1 | 1 | Gönguleið með línu og lengd |
+| Bolzano 11.35, 46.50 | 4 | 2 | 3 hjólaleiðir og 1 gönguleið með upphafspunkt og árstíð |
+| Madríd −3.70, 40.42 | 36 | 4 | 36 spænskar lýsingar og tímar, 43 vörumerkingar á 12 mörkuðum |
+
+218 staðafærslur og 22 leiðir. Innifalin eru 9 og 2 bókasöfn sem komu einnig í Hagnýtt í Róm og Napólí og 12 markaðir í bæði Mat og Hagnýtt í Madríd. Í sérstöku hermiprófi voru þrjár fyrirliggjandi færslur smíðaðar úr raunheitum, heimilisföngum og hnitum. Þrjár fengu viðbætur með tímum, engin tvítekning. Ein eldri vistun fékk viðbætur án skrifa. Ekki mælt í ferðum notanda.
+
+**Próf sem stóðust**
+
+- OPEN_DATA=search python -Bu tests/nearby/favorites-browser.py og tests/nearby/open_search.py. Tíu leitartilvik, fjöldi pinna, síur, minni radíus, stjarna og enduropnun með 429, eldri skrá eftir 90 daga. Hermt kort í flæðinu. Breidd opins leitarspjalds við 393×852, 852×393 og 320×568, 100% og 150% letur.
+- python -Bu tests/nearby/open_map.py DIR með staðbundnum MapLibre GL JS 6.11.2 úr dist. Raunvél kortsins á auðum grunni í Chromium teiknaði hjólaleið og fjarlægði hana við skipti.
+- node tests/nearby/open-catalogues.mjs prófaði m.a. rangar samsvaranir, land, árstíð, sunnudag, leiðarhnit og skyndiminni. Node-próf events.mjs, calendar-edge.mjs og products.mjs í sömu möppu stóðust, þ.m.t. varðveisla markaða við brottfall. favorites-db.mjs með PGLITE_MODULE í tímamöppu staðfesti fyrirliggjandi ferðaaðgang og synjun óauðkenndra í einangruðum gagnagrunni.
+- PARIS=pairs python -Bu tests/nearby/favorites-browser.py og python -Bu tests/nearby/municipal-browser.py --calendar 2027-01-15 PARIS HELSINKI með varðveittum svörum. París 25, Helsinki 21. Engin ný auðkennd framleiðsluleit.
+
+**Skrár og birtingarmat.** index.html, nearby-discovery.js, nearby-favorites.js, nearby-open.js, nearby-{roma,napoli,wmt,odh,madrid}.json, tools/{italy_culture,open_routes}.py og prófin favorites-browser.py, open_search.py, open_map.py, open-catalogues.mjs. Hindranir og réttindi eftir flokki í VEITUR.md og VERKEFNALISTI.txt. Áhættan felst einkum í aldri tímaskráa, ófullkomnum leiðarlínum og mögulegum ólíkum heitum milli veitna. Engin ályktun um inngang, færð eða ljósmyndarétt.
+
+Aðeins eftir sérstakt samþykki má sameina og birta framenda og skrár saman á Pages. Staðfesta þá að réttar útgáfur JS og fimm JSON skila 200 og endurtaka afmarkaða leit, kort og enduropnun með prófgögnum. Engin breyting á Edge, SQL, JWT, lyklum eða kvótum. Til afturköllunar birta fyrri framenda fb8a5c0 í heild. Halda vistunum óbreyttum. Eldri framendi nýtir ekki nýja record-reiti eða leiðarlínur.
+
 ## P4/H1 · 29.12.2026 · f993325 á grunni cbb7f4e
 
 ### 1. Staðfest í uppsettri útgáfu
