@@ -172,9 +172,23 @@
 .nearby-star-card>.nearby-star[aria-pressed="true"]{color:#ffdc42;background:#243447}
 .nearby-star-card:not(.nearby-result)>:is(summary,h4,h5,strong,.nearby-food-copy){padding-right:48px}
 .nearby-star-card:not(.nearby-result)>details:not(.nearby-photo-credit)>summary{margin-right:48px;min-height:44px;cursor:pointer}
-:is(.nearby-star-card,.nearby-media-card):has(>.nearby-photo-frame){display:block;box-sizing:border-box;--photo-width:min(37%,240px);padding-left:calc(var(--photo-width) + .5rem);min-height:90px}
-:is(.nearby-star-card,.nearby-media-card)>.nearby-photo-frame{position:absolute;inset:0 auto 0 0;display:block;width:var(--photo-width);max-width:none;height:100%;overflow:hidden;border-radius:8px 0 0 8px}
-:is(.nearby-star-card,.nearby-media-card)>.nearby-photo-frame img{display:block;width:100%;height:100%;max-width:100%;object-fit:cover;border-radius:0}
+/* Only the initial row clears the photo. Expanded prose uses the whole card.
+   Event and food cards measure their two headings separately below. */
+.nearby-context-card.nearby-result{display:block;position:relative;overflow-wrap:anywhere;margin-block:.45rem}
+:is(.nearby-star-card,.nearby-media-card):has(>.nearby-photo-frame){
+ display:block;box-sizing:border-box;--photo-width:min(34%,160px);--photo-height:clamp(80px,24vw,120px);
+}
+:is(.nearby-star-card,.nearby-media-card)>.nearby-photo-frame{
+ position:absolute;inset:0 auto auto 0;display:block;width:var(--photo-width);max-width:none;
+ height:var(--photo-height);overflow:hidden;border-radius:8px 0 0 8px;
+}
+:is(.nearby-star-card,.nearby-media-card)>.nearby-photo-frame img{
+ display:block;width:100%;height:100%;max-width:100%;object-fit:contain;border-radius:0;
+}
+article:is(.nearby-star-card,.nearby-media-card):not(.nearby-event-card,.nearby-naples-food):has(>.nearby-photo-frame)>details:first-of-type>summary{
+ margin-left:calc(var(--photo-width) + .5rem);min-height:var(--photo-height);box-sizing:border-box;padding-left:0;
+}
+.nearby-section-credits :is(.nearby-culture-source,.nearby-food-history-sources,.nearby-list-credits):not(dialog *){display:none}
 /* Napólí: indent the permanent text and the two controls, never the expanded content. */
 .nearby-food-item.nearby-naples-food,
 .nearby-food-item.nearby-naples-food:has(>.nearby-food-picture){
@@ -345,7 +359,6 @@ article.nearby-event-card.nearby-result:has(>.nearby-photo-frame){
 .nearby-event-sources:not(:empty)~ul:empty{display:none}
 .nearby-result-bar>.nearby-event-notice:not([hidden]){flex:0 0 100%}
 
-.nearby-destination-context.nearby-star-card{padding-inline-end:48px}
 .nearby-photo-sources .nearby-photo-credit{overflow-wrap:anywhere}
 
 /* One source control for the current result set, including the saved collection. */

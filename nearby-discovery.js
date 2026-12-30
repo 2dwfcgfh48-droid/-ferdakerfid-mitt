@@ -66,22 +66,32 @@ function observeSources(panel,roots,data,photos){
  const entries=node('div'),heading=node('h4','Myndheimildir');
  dialog.append(header,data,entries,heading,photos);panel.append(dialog);
  function refresh(){
-  const cards=roots.flatMap(root=>Array.from(root.children).filter(el=>el.matches('article')));
   const selector='template[data-credit],.nearby-culture-source,.nearby-food-history-sources,.nearby-list-credits:not([hidden])';
-  const owners=cards.filter(card=>card.querySelector(selector));
+  const owners=new Map();
+  for(const root of roots)for(const item of root.querySelectorAll(selector)){
+   if(panel.contains(item))continue;
+   const card=item.closest('article')||root;
+   if(!owners.has(card))owners.set(card,[]);
+   owners.get(card).push(item);
+  }
   for(const item of Array.from(photos.children))if(item.ownerCard&&!item.ownerCard.isConnected)item.remove();
   heading.hidden=!photos.childElementCount;
-  panel.hidden=!owners.length&&!data.childElementCount&&heading.hidden;
+  panel.hidden=!owners.size&&!data.childElementCount&&heading.hidden;
   if(panel.hidden&&dialog.open)dialog.close();
   if(!dialog.open)return;
   const active=document.activeElement;
   const focusedLink=entries.contains(active)&&active.href;
   const fragment=document.createDocumentFragment();
-  for(const card of owners){
+  for(const [card,items] of owners){
    const section=node('section');
-   const name=card.dataset.creditName||card.querySelector('summary strong,summary')?.textContent;
+   const name=card.dataset.creditName||card.querySelector('h5,h4,summary strong,summary')?.textContent;
    section.append(node('h4',[name,card.dataset.facility].filter(Boolean).join(' · ')));
-   for(const item of card.querySelectorAll(selector)){
+   const seen=new Set();
+   for(const item of items){
+    // Description and history may cite exactly the same revision and licence.
+    const key=item.outerHTML;
+    if(seen.has(key))continue;
+    seen.add(key);
     if(item.matches('template')){
      const block=node('div',null,'nearby-source-entry');
      block.append(node('strong',item.dataset.credit),item.content.cloneNode(true));
@@ -97,7 +107,11 @@ function observeSources(panel,roots,data,photos){
   entries.replaceChildren(fragment);
   if(focusedLink)(Array.from(entries.querySelectorAll('a')).find(a=>a.href===focusedLink)||close).focus({preventScroll:true});
  }
- const observer=new MutationObserver(refresh);
+ refresh();
+ const observer=new MutationObserver(records=>{
+  // A culture section also contains its own dialog. Ignore cloned credits.
+  if(records.some(({target})=>target===photos||target===data||!panel.contains(target)))refresh();
+ });
  for(const root of roots)observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
  for(const root of [photos,data])observer.observe(root,{childList:true});
  toggle.onclick=()=>{dialog.showModal();refresh();close.focus({preventScroll:true});dialog.scrollTop=0};
@@ -693,7 +707,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});
  }
- const culture=window.NearbyCulture?.mount({host,addStar,eventSections});
+ const culture=window.NearbyCulture?.mount({host,addStar,eventSections,sourcesPanel,observeSources});
  const radiusSlot=node('div',null,'nearby-category-radius');radiusSlot.hidden=true;host.append(radiusSlot);
  const filterBox=node('div',null,'nearby-filters');filterBox.hidden=true;filterBox.setAttribute('role','group');filterBox.setAttribute('aria-label','Flokkasíur');host.append(filterBox);
  const dates=node('div',null,'nearby-context nearby-dates');

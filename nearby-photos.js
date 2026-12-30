@@ -325,7 +325,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
    attribution.append(document.createTextNode(label+(photo.author?'Mynd: '+(compact&&photo.byline||photo.author):'Myndahöfundar')),
     document.createTextNode(' · '),link(photo.license,photo.licenseUrl),document.createTextNode(' · '),link(shared?photo.title:'Heimild',photo.source));
    credit.append(attribution);
-   const notes=document.createElement('p');notes.textContent=(shared?'':photo.title+' · ')+(fill&&!card.classList.contains('nearby-event-card')?'Smámynd, skorin að ramma.':'Smámynd.');
+   const notes=document.createElement('p');notes.textContent=(shared?'':photo.title+' · ')+'Smámynd.';
    credit.append(notes);
    for(const detail of photo.details){
     if(compact&&photo.byline&&detail===photo.bylineRequest)continue;

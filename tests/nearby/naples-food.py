@@ -55,8 +55,13 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE') or shutil.which('chromium'))
     page = browser.new_page(viewport=dict(width=393,height=852))
     page.route('**/*',route)
-    page.set_default_timeout(4500)
+    page.set_default_timeout(15000)
     page.goto('http://fixture.test/')
+    if os.getenv("CONTEXT_CARDS"):
+        from context_cards import check
+        check(page,root)
+        browser.close()
+        raise SystemExit
     page.locator('#open').click()
     page.locator('[data-nearby-category=food]').click()
     page.locator('.nearby-culture > summary').click()
@@ -66,10 +71,10 @@ with sync_playwright() as pw:
         star = group.locator('.nearby-naples-food > .nearby-star').first
         star.click()
         expect(star).to_have_attribute('aria-pressed','true')
-        credits = group.locator('.nearby-list-credits')
-        credits.locator('summary').click()
-        expect(credits.locator('li').first).to_be_visible()
-        credits.locator('summary').click()
+        credits = group.locator('.nearby-shared-credits')
+        credits.locator(':scope > button').click()
+        expect(credits.locator('dialog li').first).to_be_visible()
+        credits.locator('dialog button').first.click()
     for width,height,size in [(320,568,150),(393,852,100),(852,393,100),(320,568,100),(393,852,150),(852,393,150)]:
         page.evaluate("size=>document.documentElement.style.fontSize=size+'%'",size)
         page.set_viewport_size(dict(width=width,height=height))

@@ -274,8 +274,8 @@ with sync_playwright() as pw:
         photo=item.locator('img').bounding_box();box=item.bounding_box()
         assert abs(photo['x']-box['x'])<2 and abs(photo['height']-box['height'])<=1 and item.locator('img').evaluate('img=>getComputedStyle(img).objectFit')=='contain'
         expect(item.locator(':scope > .nearby-star')).to_have_css('color','rgb(255, 220, 66)')
-        notices=culture.locator('.nearby-food-section').first.locator('.nearby-list-credits')
-        notices.locator('summary').click();expect(notices.locator('li').first).to_be_visible();notices.locator('summary').click()
+        notices=culture.locator('.nearby-food-section').first.locator('.nearby-shared-credits')
+        notices.locator(':scope > button').click();expect(notices.locator('dialog li').first).to_be_visible();notices.locator('dialog button').first.click()
         for detail in item.locator('.nearby-food-detail').all():
             detail.locator('summary').click();assert detail.evaluate('e=>e.open')
             assert item.locator('img').bounding_box()['height']==photo['height']
@@ -292,10 +292,12 @@ with sync_playwright() as pw:
     expect(dishes.locator('.nearby-shared-credits')).to_contain_text('Kos88')
     culture.keyboard.press('Escape')
     saved=dishes.locator('article').first
-    assert abs(saved.locator('img').bounding_box()['height']-saved.bounding_box()['height'])<=2
+    assert 80<=saved.locator('img').bounding_box()['height']<=120
     expect(saved.locator('.nearby-star')).to_have_css('color','rgb(255, 220, 66)')
     dishes.locator('article summary').first.click()
-    expect(dishes.get_by_text('Heimild ↗').first).to_be_visible()
+    dishes.get_by_label('Heimildir og leyfi',exact=True).click()
+    expect(dishes.locator('.nearby-source-dialog').get_by_text('Heimild ↗').first).to_be_visible()
+    culture.keyboard.press('Escape')
     expect(dishes.get_by_text('Sýna á korti')).to_have_count(0)
     # Real search and photo rendering with isolated Commons and Wikidata responses.
     layout=device('first')
@@ -485,10 +487,10 @@ with sync_playwright() as pw:
         target,pic=info.bounding_box(),photo.bounding_box()
         assert target['width']==44 and target['height']==44
         assert target['y']+44<=pic['y']
-        assert photo.evaluate("e=>getComputedStyle(e).objectFit")=='cover'
+        assert photo.evaluate("e=>getComputedStyle(e).objectFit")=='contain'
         bounds=hall.bounding_box()
-        assert abs(pic['width']-min(.37*(bounds['width']-2),240))<2
-        assert bounds['height']-15<=pic['height']<=bounds['height']
+        assert abs(pic['width']-min(.34*(bounds['width']-2),160))<2
+        assert 80<=pic['height']<=120
         copy=hall.locator('.nearby-result-copy')
         assert copy.bounding_box()['x']>=pic['x']+pic['width'] and copy.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
         assert layout.locator('[data-nearby-result=square] .nearby-photo-frame').count()==0
@@ -523,7 +525,7 @@ with sync_playwright() as pw:
         layout.set_viewport_size({'width':width,'height':852})
         card_height=hall.bounding_box()['height']
         image_height=hall.locator('img').bounding_box()['height']
-        assert card_height-15<=image_height
+        assert 80<=image_height<=120
         print(f'{width}px with inline credit: photo {image_height:.1f}px / card {card_height:.1f}px')
     for label in ('Powered by Geoapify','© OpenStreetMap contributors'):
         expect(layout.get_by_role('link',name=label)).to_be_visible()
@@ -551,7 +553,7 @@ with sync_playwright() as pw:
                 assert panel.bounding_box()['y']>=hall.bounding_box()['y']+hall.bounding_box()['height']-1
             else:
                 expect(sources).to_contain_text('Xerse')
-                expect(sources).to_contain_text('skorin að ramma')
+                expect(sources).to_contain_text('Smámynd.')
                 for name,url in [('Garibaldi Statua Napoli 2011 C',source),('CC BY-SA 3.0',license),('Xerse','https://commons.wikimedia.org/w/index.php?title=User:Xerse&action=edit&redlink=1')]:
                     expect(sources.get_by_role('link',name=name,exact=True)).to_have_attribute('href',url)
                 if width==393 and os.environ.get('NEARBY_CARD_SCREENSHOT'):
@@ -613,7 +615,7 @@ with sync_playwright() as pw:
             layout.set_viewport_size({'width':width,'height':852})
             if cat=='events':layout.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
             box=hall.bounding_box();pic=hall.locator('img').bounding_box()
-            assert abs(pic['x']-box['x'])<=2 and abs(pic['height']-(hall.locator('.nearby-event-more summary').evaluate('e=>e.getBoundingClientRect().bottom')-pic['y'] if cat=='events' else box['height']))<=2
+            assert abs(pic['x']-box['x'])<=2 and abs(pic['height']-(hall.locator('.nearby-event-more summary').evaluate('e=>e.getBoundingClientRect().bottom')-pic['y'] if cat=='events' else min(120,max(80,width*.24))))<=2
         if star.get_attribute('aria-pressed')=='true':star.click()
         star.click();expect(star).to_have_css('color','rgb(255, 220, 66)')
         star.click();expect(star).to_have_text('☆')
