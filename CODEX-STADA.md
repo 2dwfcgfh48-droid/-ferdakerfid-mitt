@@ -2,6 +2,10 @@
 
 [PR #64](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/64) sameinað kl. 17:42:45 UTC. Grunnur fa44416, kóði 9722819. Í 928efe5 breyttust aðeins CODEX-STADA.md, VERKEFNALISTI.txt og GAEDAPROF.md. Engar óyfirfarnar viðbætur. Sameining b7de42d1aa63b08d32d4975e18968215a7c47831 og samþykkt 928efe5ea909721d94e9fa913c1241355cf93547 hafa sama skráatré.
 
+[Þriðja tilraun](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52805136130/attempts/3) hófst kl. 20:31:51 UTC á óbreyttu b7de42d eftir rúmlega 100 mínútna bið í annarri tilraun. Kl. 20:35 UTC var build 163551683856 enn í bið eftir ubuntu-latest, án úthlutaðrar vélar, skrefa, villuskýrslu eða samþykkisbeiðni. [Tilkynning GitHub](https://stspg.io/8nth7qgx66br) fjallar um eigin keyrsluvélar notenda og stærri vélar. Tengsl við þessa bið eru óstaðfest.
+
+Appslóð og index.html staðfest aftur kl. 20:35 UTC. Bæði svör voru eins og fa44416 með átta eldri tilvísunum. nearby-origins.json?v=2 skilaði HTTP 404. Birting #64 óstaðfest.
+
 [Pages-keyrsla 52805136130, tilraun 2](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52805136130/attempts/2). Fyrri tilraun beið í rúma klukkustund án keyrsluvélar. Beiðni um nýja Pages-byggingu fékk HTTP 403 (Resource not accessible by integration). GitHub Actions samþykkti endurræsingu á sama b7de42d kl. 18:48:27 UTC eftir að fyrri bið var stöðvuð. Engin ný sameining eða breyting á kóða.
 
 Kl. 18:52 UTC beið [build 163491825803](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52805136130/job/163491825803) enn eftir ubuntu-latest. GitHub skilaði queued, runner_name=null, engum keyrðum skrefum, engri villuskýringu og engri samþykkisbeiðni. Ástæða þess að vél fæst ekki er ótilgreind.
