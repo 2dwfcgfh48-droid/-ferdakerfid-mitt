@@ -1,3 +1,7 @@
+HUG-03/04 · 30.12.2026 · PR #64 · 9722819
+
+Endurnýja fróðleik og Sækja meira í fimm fróðleiksflokkum og vistuðum ferðafróðleik. Endurnýja leit í sex flokkum. Einangruð viðbótarpróf stóðust. Skrár, próf og afturköllun í GAEDAPROF.md. Bíður samþykkis. Engin birting eða ný raun-iPhone-staðfesting.
+
 HUG-03/04 · 30.12.2026 · 92bd512 · GAEDAPROF.md
 Lokið í grein: efnisval, útgáfa 2, eAmbrosia-heiti, samanburður skráa og 25 endurspilanir. Bíður samþykkis.
 [ ] Upplifun: Openverse eftir Commons ef aðgangur og frumleyfi fást. Mapillary þarf tákn.

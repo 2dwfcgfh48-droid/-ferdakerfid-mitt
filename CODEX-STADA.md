@@ -1,3 +1,7 @@
+## 30.12.2026 · PR #64 · Endurnýjun og meira efni · 9722819
+
+Endurnýja fróðleik og Sækja meira í fimm fróðleiksflokkum og vistuðum ferðafróðleik. Endurnýja leit í sex flokkum. Einangruð viðbótarpróf stóðust. Skrár, próf og afturköllun í GAEDAPROF.md. Bíður samþykkis. Engin birting eða ný raun-iPhone-staðfesting.
+
 ## 30.12.2026 · Gæðasíun og upprunaskrá · 92bd512
 
 Grunnur fa44416 staðfestur við Pages. Breytt index.html, nearby-culture.js, nearby-discovery.js, nearby-open.js, nearby-photos.js, nearby-origins.json, tools og tests/nearby. [Mælingar, skipanir, fyrirvarar og afturköllun](GAEDAPROF.md). 25 endurspilanir í Chromium. Engin dreifing eða notandastaðfesting.
