@@ -1,3 +1,41 @@
+## 30.12.2026 · UI-HEIMILDIR-I-01 · dd39f6d · Vinnugrein
+
+**Afmörkuð staðfesting notanda á raun-iPhone, birt 4b928e4.** Sameiginlegt ⓘ er fyrir ofan listann og mynd Vesúvíusar teygist ekki. Staðfestingin nær ekki til alls útlits eða kortaflæðis. Notandi lýsti sérkafla með „Own work“ og skráartitli og dökkbláum tenglum við Astroni og í heimildaglugga. Nýju myndskrárnar voru ekki aðgengilegar í þessari lotu. Ekki er fullyrt hvaða Commons-skrá eða leyfi sást á símanum.
+
+**Frávik og breyting.** Í 4b928e4 gat staðlað CC-leyfi fallið utan sérreglu fyrir ákveðna flokka og yfirlitsmynd fékk engan sameiginlegan glugga. nearby-photos.js notar nú sama heimildaferli í öllum sex flokkum óháð tegund spjalds. nearby-culture.js tengir yfirlitsmyndir, líka matarfróðleik, við sömu gerð glugga. Myndhöfundur, frumslóð, titill, leyfistengill, smámyndamerking og viðbótarupplýsingar varðveitast. Enginn aukafellikafli í appinu. nearby-discovery.css notar --blue (#67aaff í dökku þema) og undirstrikun á venjulegum tenglum í spjöldum og gluggum. index.html uppfærir þessar þrjár útgáfuvísanir. Leiðartexti, varúðarmerkingar, vistunarsnið og gögn óbreytt.
+
+**Próf með einangruðum gögnum í Chromium.** Skipanir miðast við tests/nearby.
+- CONTEXT_CARDS=1 python -Bu naples-food.py með context_cards.py. Raunverulegur lesari Commons-lýsigagna með tilbúnum CC BY-SA 3.0 svörum. Yfirlit, Vesúvíus, undirlistar, fróðleikur og enduropnun í safni. Enginn sérkafli, „Own work“ og skráartitill í ⓘ. Skoðað við 393 × 852, 852 × 393 og 320 × 568, 100% og 150%.
+- PHOTO_SOURCES=1 python -Bu naples-food.py með photo_sources.py. Yfirlit matar, lokun og fókus, tíu CC-samsetningar, sérfyrirmæli og höfnun takmarkaðrar myndar.
+- OPEN_DATA=astroni python -Bu favorites-browser.py með astroni_links.py. Astroni úr nearby-wmt.json, leit og enduropnun úr safni. Reiknaður litur tengla rgb(103, 170, 255) á spjaldi og í glugga. Viðvörun um óstaðfest upphaf og færð sýnileg á báðum stöðum.
+- Afmarkaður myndahluti favorites-browser.py stóðst með hermdum Commons-svörum, einnig við sérkröfu um nafngift, óljósa skilmála, síun safns og óstutt landbundið leyfi. node --check á báðum breyttum JS-skrám og git diff --check stóðust. Engin ný raunveitu-, korta- eða raun-iPhone-staðfesting á vinnugrein.
+
+**Staða.** Engin sameining eða birting. Fyrri staðfestingar og ólokin verk haldast. Sjá leyfisstoð í VEITUR.md. Aðeins eftir samþykki má birta breyttu framendaskrárnar saman. Afturköllun er fyrri framendi 4b928e4.
+
+## 30.12.2026 · PR #57 birt á GitHub Pages
+
+[PR #57](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/57) sameinað eftir samþykki. Grunnur fb8a5c0, kóði 17a57ec, einungis CODEX-STADA.md og VERKEFNALISTI.txt bættust við í 0b928b9. Engar síðari breytingar. Sameining 4b928e46ea7e3e133348be66cf8519e5b967eb51 hefur nákvæmlega sama skráatré og 0b928b99037e5ccf600228a59d38ceb679a41947. [Pages-keyrsla 52645666558](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52645666558) tókst. Pages skráði built kl. 00:26:50 UTC.
+
+**Staðfest eftir birtingu.** [Appið](https://2dwfcgfh48-droid.github.io/-ferdakerfid-mitt/), index.html, sw.js, átta útgáfumerktar tilvísanir úr index.html og allar fimm gagnaskrár úr nearby-open.js skiluðu HTTP 200. Allar 15 skrár á 16 slóðum báru nákvæmlega saman við 0b928b9. JSON lesið án villu.
+
+- `nearby-discovery.css?v=187.2.1.1.1.1.1.1`
+- `nearby-photos.js?v=175.1.2.1.1.1.1.1.1.1.1.1.1`
+- `nearby-food-data.js?v=170`
+- `nearby-culture.js?v=177.4.1.1.1.1.1.1.1.1.1.1.1`
+- `nearby-reviewed.js?v=15.2.2.1.1.1.2.1`
+- `nearby-open.js?v=1.1`
+- `nearby-favorites.js?v=6.6.1.1.1.1.1.1.1.1.1.1`
+- `nearby-discovery.js?v=159.23.1.10.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1`
+- `nearby-roma.json?v=1`
+- `nearby-napoli.json?v=1`
+- `nearby-wmt.json?v=1`
+- `nearby-odh.json?v=1`
+- `nearby-madrid.json?v=1`
+
+**Afmarkað birtingarpróf.** Chromium með sóttum framendaskrám, einangruðum vistunum og hermdum þjónustusvörum í próframma favorites-browser.py. Fyrsta síða í Napólí sýndi 20 spjöld og 20 pinna, útivist á Tenerife 5 spjöld og 5 pinna. Eitt sýnilegt ⓘ ofan við hvorn lista. Area archeologica di Carminiello ai Mannesi og Las Lajas vistuð og opnuð úr safni eftir endurhleðslu. Ekkert nýtt raunveitupróf. Eldri staðfestingar gilda áfram innan síns umfangs.
+
+**Óstaðfest** er nýtt útlit á raun-iPhone þar til notandi skoðar birtinguna. TfL-frávikið við 320 px og fyrri ólokin verk standa. Engin breyting á raunferðum, eldri vistunum, Edge, lyklum eða aðgangsvörnum. Afturköllun ef þörf krefur er endurbirting fyrri framenda fb8a5c0 án gagnabreytinga.
+
 ## PR #57 · 30.12.2026 · UI-SPJALD-FYRIRMYND-01 og UI-HEIMILDIR-I-01 · 17a57ec
 
 **Vinnugrein. Ekki sameinað eða birt.** Samanburður á kóða fb8a5c0 (birt) og c978a1c (fyrri staða greinar). Í báðum náði myndarammi almenns spjalds yfir alla hæðina, með skurði (cover) og vinstri inndrætti á öllu spjaldinu í nearby-discovery.css. Því stækkaði ramminn með textanum. Sama nearby-culture.js í báðum. Á c978a1c var ⓘ þegar sameiginlegt fyrir efstu leitar- og safnlista. Napólí-matur og tvískipt viðburðaspjöld höfðu þegar sérreglur fyrir opnun. Þetta er kóðasamanburður við lýst einkenni, engin ný mæling á síma notanda.

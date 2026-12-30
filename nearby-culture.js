@@ -324,7 +324,14 @@ function savedContext(details,category,key){
 function mount({host,addStar,eventSections,sourcesPanel,observeSources}){
  const outer=document.createElement('details');outer.className='nearby-culture';outer.hidden=true;
  const title=document.createElement('summary'),body=document.createElement('div');body.className='nearby-culture-body';outer.append(title,body);host.append(outer);
- const photos=window.NearbyPhotos?.mount({host:body,thumbnailWidth:960});
+ function overviewSources(hero,data=node('div'),entries=node('ul')){
+  const panel=sourcesPanel();
+  hero.before(panel);
+  observeSources(panel,[],data,entries);
+  return entries;
+ }
+ const photos=window.NearbyPhotos?.mount({host:body,thumbnailWidth:960,
+  addCredit:sourcesPanel?(entry,hero)=>overviewSources(hero).append(entry):undefined});
  function appendSection(section){
   body.append(section);
   if(!sourcesPanel)return;
@@ -1180,7 +1187,11 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources}){
   sources.append(node('p',profile.heading),node('p',profile.intro));
   sources.append(node('p','Íslenskar samantektir byggðar á tengdum heimildum. Heiti réttar eða drykkjar opnar heimildina. Myndir sýna viðkomandi mat eða drykk; þær staðfesta ekki framboð veitingastaða.','notice'));
   if(cover)foodCredit(sources,{title:profile.name},foodImage(profile.hero));
-  hero.after(sources);
+  if(sourcesPanel){
+   const data=node('div');
+   data.append(...sources.querySelectorAll('p'));
+   overviewSources(hero,data,sources.querySelector('ul'));
+  }else hero.after(sources);
  }
  function render(entity,matchedTitle,is,en,rows,signal,own,food,local=[]){
   const config=CONFIG[category];body.replaceChildren();const hero=node('div',null,'nearby-culture-hero'),picture=node('div');hero.append(picture);body.append(hero);

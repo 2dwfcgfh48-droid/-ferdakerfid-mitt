@@ -16,7 +16,7 @@ def check(page,root):
               point:{latitude:40.85,longitude:14.26},type:'Garður',title:description.heading,facts:[],heritage:[],story:description}));
             const sample=rowsForTest[0];
             if(category==='food')Object.assign(sample,{id:sample.subject.id,scope:'prufa'});
-            render({id:'Q2634'},'Napólí',null,null,category==='food'?[{foodExample:sample}]:[sample],current.signal,own);
+            render({id:'Q2634',claims:{P625:[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:{latitude:40.85,longitude:14.26,globe:'http://www.wikidata.org/entity/Q2'}}}}]}},'Napólí',null,null,category==='food'?[{foodExample:sample}]:[sample],current.signal,own);
             loaded=true;return;
             }
             stop={...stop,country_code:'AT',name:'Vín'};
@@ -24,10 +24,15 @@ def check(page,root):
         else:
             start='async function load(place,signal,knownEntity,showReference){'
             js=js.replace(start,start+"""
-            if(!['Q101','Q102'].includes(place.wikidata))return;
-            return {url:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="160"><rect width="300" height="160" fill="green"/></svg>',
-             author:'Fixture',eventInfo:place.kind==='event',license:'CC BY-SA 4.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/',
-             source:'https://commons.wikimedia.org/wiki/File:Test.jpg',title:place.name,details:[],links:[]};""")
+            if(!['Q101','Q102','Q2634'].includes(place.wikidata))return;
+            const file=place.wikidata+'.jpg';
+            const info={mime:'image/jpeg',descriptionurl:'https://commons.wikimedia.org/wiki/File:'+file,
+              thumburl:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/'+file,extmetadata:{
+              Artist:{value:'Fixture'},Credit:{value:'Own work'},ObjectName:{value:file},
+              LicenseShortName:{value:'CC BY-SA 3.0'},LicenseUrl:{value:'https://creativecommons.org/licenses/by-sa/3.0/'}}};
+            const testPhoto=metadata({query:{pages:[{ns:6,pageid:100,title:'File:'+file,imageinfo:[info]}]}},file);
+            testPhoto.url='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="160"><rect width="300" height="160" fill="green"/></svg>';
+            return testPhoto;""")
         r.fulfill(body=js,content_type='text/javascript')
     page.route('**/nearby-{culture,photos}.js',fixture)
     page.reload()
@@ -88,6 +93,16 @@ def check_category(page,cat):
                     throw Error(JSON.stringify([c.dataset.creditName,b,box(s),before,r,box(star)]));
                   d.open=false;
                 })""")
+        expect(cards.locator('details.nearby-photo-credit')).to_have_count(0)
+        assert not any('Own work' in t for t in cards.all_text_contents())
+        panel=page.locator('.nearby-culture-body > .nearby-shared-credits' if scope=='.nearby-culture' else '.nearby-saved > .nearby-shared-credits')
+        panel.locator(':scope > button').click()
+        dialog=panel.locator('dialog')
+        file='Q2634.jpg' if scope=='.nearby-culture' else 'Q101.jpg'
+        expect(dialog.locator('a[href="https://commons.wikimedia.org/wiki/File:'+file+'"]')).to_have_count(1)
+        for value in ('Own work','Fixture','Smámynd.','CC BY-SA 3.0'):
+            expect(dialog).to_contain_text(value)
+        page.keyboard.press('Escape')
         if scope=='.nearby-culture':
             for section in page.locator('.nearby-culture-section:has(article)').all():
                 button=section.locator('.nearby-shared-credits > button')
@@ -95,6 +110,7 @@ def check_category(page,cat):
                 button.click()
                 modal=section.locator('dialog')
                 expect(modal).to_contain_text('Fixture')
+                expect(modal).to_contain_text('Own work')
                 expect(modal).to_contain_text('Wikipedia')
                 expect(modal.get_by_text('Texti: höfundar Wikipedia',exact=True)).to_have_count(section.locator('article').count())
                 page.keyboard.press('Escape')

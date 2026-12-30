@@ -74,27 +74,18 @@ function creditLinks(fields){
  }
  return [...links];
 }
-// Only move familiar credit forms. Unrecognized instructions keep their local disclosure.
+// Only move familiar credit forms. Keep special or unresolved placement instructions beside the image.
 function ordinaryCredit(raw,author,license,links){
  if(!raw)return true;
  const value=text(raw);
  if(!value)return false;
- if(value==='Own work')return true;
+ if(/^Own work[.]?$/i.test(value))return true;
  if(/^Photograph by [\p{Lu}][\p{L}’-]*(?: [\p{Lu}][\p{L}’-]*){1,4} \((?:www\.)?[a-z0-9.-]+\.[a-z]{2,}\)$/u.test(value))return true;
  let rest=value.replace(/^Photograph by /i,'').replace(/^©\s*(?:\d{4}\s*)?/,'');
  if(!author||!rest.includes(author))return false;
  rest=rest.replace(author,'').replace(license,'').replace('Wikimedia Commons','');
  for(const [,label] of links)if(/^(?:www\.)?[a-z0-9.-]+\.[a-z]{2,}$/i.test(label))rest=rest.replace(label,'');
  return /^[\s(),./·–—-]*$/.test(rest);
-}
-function linkedCommonsAuthor(raw,author){
- const links=creditLinks([raw]);
- if(!author||text(raw)!==author||links.length!==1||links[0][1]!==author)return false;
- const url=new URL(links[0][0]);
- if(url.hostname!=='commons.wikimedia.org')return false;
- const user='User:'+author.replaceAll(' ','_');
- return url.pathname==='/wiki/'+user||
-  (url.pathname==='/w/index.php'&&url.searchParams.get('title')===user);
 }
 function metadata(data,file){
  const pages=data?.query?.pages;if(!Array.isArray(pages)||pages.length!==1)return null;
@@ -116,31 +107,26 @@ function metadata(data,file){
  if(!fullAuthor||(!attributionLicense&&!cc0)||url.search||url.hash||text(m.Restrictions?.value))return null;
  const author=creditName(m.Artist.value,fullAuthor);
  const fields=[m.Artist?.value,m.Attribution?.value,m.Credit?.value,m.CopyrightNotice?.value];
- const standardUsage='Creative Commons Attribution-Share Alike 3.0';
- if(license==='CC BY-SA 3.0'){
-  if(m.UsageTerms?.value!==standardUsage)fields.push(m.UsageTerms?.value);
-  fields.push(m.Permission?.value);
- }
+ // Keep every supplied notice. A standard licence name is not a placement request.
+ const usage=text(m.UsageTerms?.value);
+ const expected=cc0?'CC0':'Creative Commons Attribution'+(match[1]==='by-sa'?'-Share Alike':'')+' '+match[2];
+ const standard=!usage||usage===license||[expected,expected+' Generic',expected+' International',expected+' Unported'].includes(usage);
+ if(!standard)fields.push(m.UsageTerms.value);
+ fields.push(m.Permission?.value);
  const details=[...new Set([fullAuthor,...fields.slice(1)]
   .map(value=>value===fullAuthor?fullAuthor:text(value)).filter(value=>value&&value!==author))];
  const title=text(m.ObjectName?.value)||file;
  const links=creditLinks(fields);
- const listCredit=fields.every(raw=>ordinaryCredit(raw,author,license,links));
- const unportedCredit=license==='CC BY-SA 3.0'&&
-  (rawLicense==='https://creativecommons.org/licenses/by-sa/3.0'||rawLicense==='https://creativecommons.org/licenses/by-sa/3.0/')&&
-  m.License?.value==='cc-by-sa-3.0'&&m.UsageTerms?.value===standardUsage&&m.AttributionRequired?.value==='true'&&
-  !m.Permission?.value&&listCredit&&linkedCommonsAuthor(m.Artist.value,author);
+ const ordinary=fields.slice(0,4).every(raw=>ordinaryCredit(raw,author,license,links));
  // This standard request specifies the byline, without requiring inline placement.
  const byline=author+' - commons.wikimedia.org';
  const requested=license==='CC BY-SA 3.0'&&author&&m.License?.value==='cc-by-sa-3.0'&&
-  m.UsageTerms?.value===standardUsage&&fields.slice(0,4).every(raw=>ordinaryCredit(raw,author,license,links))&&
+  usage===expected&&ordinary&&
   text(m.Permission?.value)==='If this file is used outside of the Wikipedia projects, then please use the following: Attribution: '+byline+' - CC-BY-SA-3. or '+byline;
- const eventInfo=requested||unportedCredit||(listCredit&&!m.Permission?.value&&
-  (cc0||(['CC BY-SA 4.0','CC BY 4.0'].includes(license)&&
-   (!m.UsageTerms?.value||['Creative Commons Attribution 4.0','Creative Commons Attribution-Share Alike 4.0'].includes(m.UsageTerms.value)))));
- return {file,eventInfo,byline:requested?byline:null,bylineRequest:requested?text(m.Permission.value):null,listCredit,unportedCredit,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links,license,licenseUrl:url.href};
+ const inline=!requested&&(!ordinary||!standard||!!m.Permission?.value);
+ return {file,inline,byline:requested?byline:null,bylineRequest:requested?text(m.Permission.value):null,
+  pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links,license,licenseUrl:url.href};
 }
-let localCreditId=0;
 function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage=false}){
  const cache=new Map(),cooldowns=new Map();let queue=[],running=false,epoch=0,active=null,lastCall=0,notice=null,depictionSearches=0,identitySearches=0;
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);const job=jobs.get(e.target);if(job){jobs.delete(e.target);queue.push(job)}}pump()},{rootMargin:'120px'}):null;
@@ -304,7 +290,6 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   const image=new Image();image.className='nearby-place-photo';image.width=104;image.height=78;image.alt='';image.decoding='async';image.referrerPolicy='no-referrer';
   image.onload=()=>{if(own!==epoch||!overview.isConnected||host.hidden)return;const frame=document.createElement('span');frame.className='nearby-photo-frame';frame.append(image);
    const result=card.classList.contains('nearby-result')||(host.classList.contains('nearby-saved')&&typeof place.referenceOnly==='boolean');
-   const sightPhoto=result&&place.knowledgeCategory==='sights';
    const owner=card.closest('.nearby-star-card');
    const fill=result||!!owner;
    if(fill){const target=owner||card;target.classList.add('nearby-media-card');target.prepend(frame)}
@@ -312,23 +297,24 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
    if(card.classList.contains('nearby-event-card')){
     for(const heading of card.querySelectorAll(':scope > details > summary'))eventSizes?.observe(heading);
    }
-   const event=card.classList.contains('nearby-event-card');
-   const compact=photo.eventInfo;
-   const shared=fill&&addCredit&&(photo.eventInfo||(!event&&(sightPhoto
-    ? photo.unportedCredit||((photo.license==='CC BY-SA 4.0'||photo.license==='CC BY 4.0')&&photo.listCredit)
-    : photo.license==='CC BY-SA 4.0'&&photo.details.length===0)));
+   const shared=!!addCredit;
    const credit=document.createElement(shared?'li':'details');credit.className='notice nearby-photo-credit';
    if(shared){const name=document.createElement('strong');name.textContent=place.name;credit.append(name);const preview=image.cloneNode();preview.className='nearby-credit-preview';credit.append(preview)}
    const attribution=document.createElement(shared?'p':'summary');
    const link=(label,url)=>{const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a};
    const label=place.overview?'Yfirlitsmynd af '+place.name+' · ':place.kind==='event'||place.kind==='webcam'?'Heimildarmynd · ':'';
-   attribution.append(document.createTextNode(label+(photo.author?'Mynd: '+(compact&&photo.byline||photo.author):'Myndahöfundar')),
-    document.createTextNode(' · '),link(photo.license,photo.licenseUrl),document.createTextNode(' · '),link(shared?photo.title:'Heimild',photo.source));
+   // Only the byline stays beside the photo for a special or unresolved request.
+   if(shared&&photo.inline){
+    const line=document.createElement('p');line.className='notice nearby-photo-credit';
+    line.textContent=label+'Mynd: '+(photo.author||photo.details[0]);
+    card.append(line);
+   }else attribution.append(label+(photo.author?'Mynd: '+(photo.byline||photo.author):'Myndahöfundar')+' · ');
+   attribution.append(link(photo.license,photo.licenseUrl),' · ',link(shared?photo.title:'Heimild',photo.source));
    credit.append(attribution);
    const notes=document.createElement('p');notes.textContent=(shared?'':photo.title+' · ')+'Smámynd.';
    credit.append(notes);
    for(const detail of photo.details){
-    if(compact&&photo.byline&&detail===photo.bylineRequest)continue;
+    if(photo.byline&&detail===photo.bylineRequest||shared&&photo.inline&&!photo.author&&detail===photo.details[0])continue;
     const p=document.createElement('p');p.textContent=detail;credit.append(p)}
    const extras=photo.links.filter(([url])=>url!==photo.source&&url!==photo.licenseUrl);
    if(extras.length){
@@ -337,15 +323,6 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
     credit.append(p);
    }
    if(shared)addCredit(credit,card);else card.append(credit);
-   if(!shared&&fill&&(!owner||owner===card)){
-    const panel=document.createElement('div');panel.className='nearby-local-credit-body';
-    while(attribution.nextSibling)panel.append(attribution.nextSibling);
-    panel.hidden=true;card.after(panel);
-    // The expanded notes occupy their own row below the unchanged card.
-    const notesId='nearby-credit-'+(++localCreditId);
-    panel.id=notesId;panel.setAttribute('role','group');panel.setAttribute('aria-label','Myndheimild: '+place.name);attribution.setAttribute('aria-controls',notesId);
-    credit.addEventListener('toggle',()=>{panel.hidden=!credit.open});
-   }
    if(place.kind==='event'||place.kind==='webcam'){
     const note=document.createElement('p');note.className='notice';
     note.textContent=place.kind==='event'?'Myndin staðfestir ekki núverandi viðburð.':'Myndin staðfestir ekki virkan straum.';
