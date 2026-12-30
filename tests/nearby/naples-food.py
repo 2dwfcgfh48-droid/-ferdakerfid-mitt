@@ -57,6 +57,11 @@ with sync_playwright() as pw:
     page.route('**/*',route)
     page.set_default_timeout(15000)
     page.goto('http://fixture.test/')
+    if os.getenv("PHOTO_SOURCES"):
+        from photo_sources import check
+        check(page,root)
+        browser.close()
+        raise SystemExit
     if os.getenv("CONTEXT_CARDS"):
         from context_cards import check
         check(page,root)

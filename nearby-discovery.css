@@ -230,8 +230,6 @@ article:is(.nearby-star-card,.nearby-media-card):not(.nearby-event-card,.nearby-
 .nearby-list-credits>summary{margin-left:auto}
 .nearby-credit-preview{display:block;width:64px;height:44px;object-fit:contain}
 
-.nearby-local-credit-body{overflow-wrap:anywhere;min-width:0;padding:0 .85rem .7rem;font-size:.9em;color:var(--text)}
-.nearby-local-credit-body a{color:var(--accent)}
 
 .nearby-windy-player{display:block;width:100%;height:auto;aspect-ratio:16 / 9;border:0}
 
@@ -373,3 +371,8 @@ article.nearby-event-card.nearby-result:has(>.nearby-photo-frame){
 .nearby-results article :is(.nearby-culture-source,.nearby-food-history-sources,.nearby-list-credits),
 .nearby-saved article :is(.nearby-culture-source,.nearby-food-history-sources,.nearby-list-credits){display:none}
 .nearby-source-entry>strong{display:block;margin:.55rem 0 .2rem}
+
+/* Native links inherit the theme in cards and in top-layer dialogs, also after visiting. */
+:is(.nearby-discovery,.nearby-saved,.nearby-source-dialog) a:any-link:not(.btn,.nearby-food-picture,.nearby-food-copy h5 a){
+ color:var(--blue,#67aaff);text-decoration:underline;overflow-wrap:anywhere;
+}

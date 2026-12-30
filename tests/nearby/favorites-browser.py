@@ -52,7 +52,7 @@ def query(actor, op):
 areas=os.getenv('TENERIFE')=='areas'
 market_point=os.getenv('TENERIFE')=='point'
 paris=os.getenv('PARIS') in ('search','pairs')
-catalogue=os.getenv("OPEN_DATA") in ("search","merge","sources")
+catalogue=os.getenv("OPEN_DATA") in ("search","merge","sources","astroni")
 direct=catalogue or areas or market_point or paris or os.getenv('TENERIFE')=='search'
 if direct:
     app=app.replace('const supabase={from(table)',"""const SUPABASE_URL=location.origin,SUPABASE_KEY='test';
@@ -118,10 +118,11 @@ with sync_playwright() as pw:
         ctx.expose_function('fixtureQuery',lambda op:query(actor,op))
         ctx.add_init_script(f"window.actor='{actor}';window.variant=1;window.eventDay='2026-12-05'")
         page=ctx.new_page()
-        page.goto('http://fixture.test/')
+        page.goto('https://fixture.test/' if os.getenv('OPEN_DATA')=='astroni' else 'http://fixture.test/')
         return page
     if direct:
-        if os.getenv("OPEN_DATA")=="sources": from shared_sources import check
+        if os.getenv("OPEN_DATA")=="astroni": from astroni_links import check
+        elif os.getenv("OPEN_DATA")=="sources": from shared_sources import check
         elif os.getenv("OPEN_DATA")=="merge": from open_search import check_enrichment as check
         elif catalogue: from open_search import check
         elif areas: from paris_search import check_areas as check
@@ -250,7 +251,10 @@ with sync_playwright() as pw:
         b.click();expect(b).to_have_attribute('aria-pressed','false');b.click()
     item=culture.locator('.nearby-food-item').first
     expect(culture.locator('.nearby-food-sources')).to_have_count(0)
-    expect(culture.get_by_label('Um fróðleikinn',exact=True)).to_be_visible()
+    overview_info=culture.locator('.nearby-culture-body > .nearby-shared-credits')
+    overview_info.locator('button').first.click()
+    expect(overview_info.locator('dialog')).to_contain_text('Íslenskar samantektir')
+    culture.keyboard.press('Escape')
     toggle=item.locator(':scope > .nearby-star')
     for theme in ('light','cockpit'):
         first.evaluate('t=>testTheme(t)',theme)
@@ -336,7 +340,7 @@ with sync_playwright() as pw:
                 page['title']='File:Lake on the Mountain.JPG'
                 meta.update(Artist={'value':'<a href="//commons.wikimedia.org/wiki/User:P199">P199</a>'},ObjectName={'value':'Lake on the Mountain'})
                 if garibaldi=='unknown':meta['UsageTerms']={'value':'Refer to the separate terms supplied by the photographer.'}
-                if garibaldi=='other':meta['LicenseShortName']={'value':'CC BY 3.0'}
+                if garibaldi=='other':meta.update(LicenseShortName={'value':'CC BY 3.0'},UsageTerms={'value':'Creative Commons Attribution 3.0'},License={'value':'cc-by-3.0'})
             if garibaldi=='local':
                 meta.update(Artist={'value':'Xerse / Prufuhöfundur'},Attribution={'value':'Display both names beside the photograph.'})
         r.fulfill(json={'entities':{'M42':{'id':'M42','type':'mediainfo'}}} if 'wbgetentities' in r.request.url else {'query':{'pages':[page]}})
@@ -519,8 +523,10 @@ with sync_playwright() as pw:
     extra_credit=True
     layout.reload();layout.evaluate(sight_fixture,sight_title)
     layout.locator('#nearbyOpenBtn').click();open_results(layout,'sights')
-    expect(hall.locator('.nearby-photo-credit>summary')).to_contain_text('Prufuhöfundur')
-    expect(info).to_be_hidden()
+    expect(hall.locator('p.nearby-photo-credit')).to_contain_text('Prufuhöfundur')
+    info.click()
+    expect(sources).to_contain_text('Display credit directly beside the photograph.')
+    layout.keyboard.press('Escape')
     for width in (320,393):
         layout.set_viewport_size({'width':width,'height':852})
         card_height=hall.bounding_box()['height']
@@ -544,13 +550,11 @@ with sync_playwright() as pw:
             picture=hall.locator('img')
             expect(picture).to_be_visible()
             before=picture.bounding_box()
-            disclosure=hall.locator('.nearby-photo-credit>summary') if local else info
-            disclosure.click()
+            info.click()
             if local:
-                panel=layout.locator('.nearby-local-credit-body')
-                expect(panel).to_contain_text('Display both names beside the photograph.')
-                expect(disclosure).to_contain_text('Xerse / Prufuhöfundur')
-                assert panel.bounding_box()['y']>=hall.bounding_box()['y']+hall.bounding_box()['height']-1
+                expect(sources).to_contain_text('Display both names beside the photograph.')
+                expect(hall.locator('p.nearby-photo-credit')).to_contain_text('Xerse / Prufuhöfundur')
+                expect(hall).not_to_contain_text('Own work')
             else:
                 expect(sources).to_contain_text('Xerse')
                 expect(sources).to_contain_text('Smámynd.')
@@ -561,8 +565,7 @@ with sync_playwright() as pw:
             after=picture.bounding_box()
             assert (before['width'],before['height'])==(after['width'],after['height'])
             if local: print(f"Local credit at {width}px: {after['width']:.1f} × {after['height']:.1f}px before and after")
-            if local:disclosure.click()
-            else:layout.keyboard.press('Escape')
+            layout.keyboard.press('Escape')
     source='https://commons.wikimedia.org/wiki/File:Lake_on_the_Mountain.JPG'
     entity['claims']['P18']=claim('Lake on the Mountain.JPG')
     entity['labels']['is']['value']='Lake on the Mountain'
@@ -577,29 +580,27 @@ with sync_playwright() as pw:
             expect(hall.locator('img')).to_have_count(0);expect(info).to_be_hidden()
             continue
         open_results(layout,'sights')
-        if garibaldi=='lake':
-            info.click()
-            expect(sources.get_by_role('link',name='P199')).to_have_attribute('href','https://commons.wikimedia.org/wiki/User:P199')
-            expect(sources.get_by_role('link',name='Lake on the Mountain')).to_have_attribute('href',source)
-        else:
-            local_summary=hall.locator('.nearby-photo-credit>summary')
-            local_summary.click();panel=layout.locator('.nearby-results > .nearby-local-credit-body')
-            expect(panel).to_be_visible()
-            assert abs(panel.bounding_box()['width']-hall.bounding_box()['width'])<2
-            if garibaldi=='unknown':
-                expect(panel).to_contain_text('separate terms')
-                if star.get_attribute('aria-pressed')=='false':star.click()
-                outer(layout).click();saved=collection(layout)
-                saved.locator('select').select_option('sights')
-                saved_card=saved.locator('article').filter(has_text='Lake on the Mountain').first
-                expect(saved.locator('.nearby-local-credit-body')).to_have_count(1)
-                saved_card.locator('.nearby-photo-credit>summary').press('Enter')
-                expect(saved.locator('.nearby-local-credit-body:visible')).to_have_count(1)
-                saved.locator('select').select_option('events')
-                expect(saved.locator('.nearby-local-credit-body')).to_have_count(0)
-                saved.get_by_text('Loka',exact=True).click()
-        if garibaldi=='lake':layout.keyboard.press('Escape')
-        back(layout);expect(layout.locator('.nearby-results > .nearby-local-credit-body')).to_have_count(0)
+        expect(hall.locator('details.nearby-photo-credit')).to_have_count(0)
+        info.click()
+        expect(sources.get_by_role('link',name='P199')).to_have_attribute('href','https://commons.wikimedia.org/wiki/User:P199')
+        expect(sources.get_by_role('link',name='Lake on the Mountain')).to_have_attribute('href',source)
+        if garibaldi=='unknown':
+            expect(sources).to_contain_text('separate terms')
+            expect(hall.locator('p.nearby-photo-credit')).to_contain_text('P199')
+        else:expect(hall.locator('.nearby-photo-credit')).to_have_count(0)
+        layout.keyboard.press('Escape')
+        if garibaldi=='unknown':
+            if star.get_attribute('aria-pressed')=='false':star.click()
+            outer(layout).click();saved=collection(layout)
+            saved.locator('select').select_option('sights')
+            expect(saved.locator('article p.nearby-photo-credit')).to_contain_text('P199')
+            saved.locator('.nearby-shared-credits > button').click()
+            expect(saved.locator('.nearby-source-dialog')).to_contain_text('separate terms')
+            layout.keyboard.press('Escape')
+            saved.locator('select').select_option('events')
+            expect(saved.locator('article p.nearby-photo-credit')).to_have_count(0)
+            saved.get_by_text('Loka',exact=True).click()
+        back(layout)
     garibaldi=False
     source='https://commons.wikimedia.org/wiki/File:Fixture.png'
     entity['claims']['P18']=claim('Fixture.png')
@@ -623,7 +624,7 @@ with sync_playwright() as pw:
     license='https://creativecommons.org/licenses/by/4.0/'
     layout.reload();layout.evaluate(sight_fixture,sight_title)
     layout.locator('#nearbyOpenBtn').click();open_results(layout,'events')
-    expect(hall.locator('.nearby-photo-credit>summary')).to_be_visible()
+    expect(hall.locator('p.nearby-photo-credit')).to_be_visible()
     expect(hall.locator('.nearby-event-photo-info')).to_have_count(0)
     print('Search cards, independent controls, photo bounds and attribution passed at 320, 393 and 1024 px.')
     browser.close()
