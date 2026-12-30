@@ -1,3 +1,27 @@
+## 30.12.2026 · PR #57 birt á GitHub Pages
+
+[PR #57](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/57) sameinað eftir samþykki. Grunnur fb8a5c0, kóði 17a57ec, einungis CODEX-STADA.md og VERKEFNALISTI.txt bættust við í 0b928b9. Engar síðari breytingar. Sameining 4b928e46ea7e3e133348be66cf8519e5b967eb51 hefur nákvæmlega sama skráatré og 0b928b99037e5ccf600228a59d38ceb679a41947. [Pages-keyrsla 52645666558](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52645666558) tókst. Pages skráði built kl. 00:26:50 UTC.
+
+**Staðfest eftir birtingu.** [Appið](https://2dwfcgfh48-droid.github.io/-ferdakerfid-mitt/), index.html, sw.js, átta útgáfumerktar tilvísanir úr index.html og allar fimm gagnaskrár úr nearby-open.js skiluðu HTTP 200. Allar 15 skrár á 16 slóðum báru nákvæmlega saman við 0b928b9. JSON lesið án villu.
+
+- `nearby-discovery.css?v=187.2.1.1.1.1.1.1`
+- `nearby-photos.js?v=175.1.2.1.1.1.1.1.1.1.1.1.1`
+- `nearby-food-data.js?v=170`
+- `nearby-culture.js?v=177.4.1.1.1.1.1.1.1.1.1.1.1`
+- `nearby-reviewed.js?v=15.2.2.1.1.1.2.1`
+- `nearby-open.js?v=1.1`
+- `nearby-favorites.js?v=6.6.1.1.1.1.1.1.1.1.1.1`
+- `nearby-discovery.js?v=159.23.1.10.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1`
+- `nearby-roma.json?v=1`
+- `nearby-napoli.json?v=1`
+- `nearby-wmt.json?v=1`
+- `nearby-odh.json?v=1`
+- `nearby-madrid.json?v=1`
+
+**Afmarkað birtingarpróf.** Chromium með sóttum framendaskrám, einangruðum vistunum og hermdum þjónustusvörum í próframma favorites-browser.py. Fyrsta síða í Napólí sýndi 20 spjöld og 20 pinna, útivist á Tenerife 5 spjöld og 5 pinna. Eitt sýnilegt ⓘ ofan við hvorn lista. Area archeologica di Carminiello ai Mannesi og Las Lajas vistuð og opnuð úr safni eftir endurhleðslu. Ekkert nýtt raunveitupróf. Eldri staðfestingar gilda áfram innan síns umfangs.
+
+**Óstaðfest** er nýtt útlit á raun-iPhone þar til notandi skoðar birtinguna. TfL-frávikið við 320 px og fyrri ólokin verk standa. Engin breyting á raunferðum, eldri vistunum, Edge, lyklum eða aðgangsvörnum. Afturköllun ef þörf krefur er endurbirting fyrri framenda fb8a5c0 án gagnabreytinga.
+
 ## PR #57 · 30.12.2026 · UI-SPJALD-FYRIRMYND-01 og UI-HEIMILDIR-I-01 · 17a57ec
 
 **Vinnugrein. Ekki sameinað eða birt.** Samanburður á kóða fb8a5c0 (birt) og c978a1c (fyrri staða greinar). Í báðum náði myndarammi almenns spjalds yfir alla hæðina, með skurði (cover) og vinstri inndrætti á öllu spjaldinu í nearby-discovery.css. Því stækkaði ramminn með textanum. Sama nearby-culture.js í báðum. Á c978a1c var ⓘ þegar sameiginlegt fyrir efstu leitar- og safnlista. Napólí-matur og tvískipt viðburðaspjöld höfðu þegar sérreglur fyrir opnun. Þetta er kóðasamanburður við lýst einkenni, engin ný mæling á síma notanda.

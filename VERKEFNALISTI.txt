@@ -1,3 +1,8 @@
+## 30.12.2026 · PR #57 sameinað og birt · 4b928e4
+
+- Pages og allar 15 skrár staðfestar. Sjá CODEX-STADA.md. Eldri bið eftir birtingarsamþykki #57 er lokið.
+- Nýtt raun-iPhone-útlit bíður skoðunar notanda. Fyrri staðfestingar gilda fyrir sitt umfang. Eldra TfL-frávik og ólokin veituverk standa áfram.
+
 ## PR #57 · 30.12.2026 · 17a57ec · Bíður yfirferðar, engin birting
 
 - UI-SPJALD-FYRIRMYND-01 og UI-HEIMILDIR-I-01. Samræming nær til leitar, fróðleikskafla, undirlista og Geymt til seinna. Sjá töflu í CODEX-STADA.md, 72 samsetningar, 288 útlitsmælingar og sérpróf á Napólí.
