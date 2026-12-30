@@ -1,3 +1,20 @@
+## 30.12.2026 · PR #64 sameinað · Pages í bið · b7de42d
+
+[PR #64](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/64) sameinað kl. 17:42:45 UTC. Grunnur fa44416, kóði 9722819. Í 928efe5 breyttust aðeins CODEX-STADA.md, VERKEFNALISTI.txt og GAEDAPROF.md. Engar óyfirfarnar viðbætur. Sameining b7de42d1aa63b08d32d4975e18968215a7c47831 og samþykkt 928efe5ea909721d94e9fa913c1241355cf93547 hafa sama skráatré.
+
+[Pages-keyrsla 52805136130](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/actions/runs/52805136130) bíður úthlutunar keyrsluvélar. Fyrsta skoðun á Pages sýndi eldri framenda og HTTP 404 fyrir nearby-origins.json?v=2. Birting óstaðfest. Eftir dreifingu þarf að bera saman appslóð, index.html, sw.js, átta tilvísanir hér að neðan og 18 JSON-skrár við samþykktu útgáfuna.
+
+- `nearby-discovery.css?v=187.2.1.1.1.1.1.1.1.1`
+- `nearby-photos.js?v=175.1.2.1.1.1.1.1.1.1.1.1.1.1.2.1`
+- `nearby-food-data.js?v=170`
+- `nearby-culture.js?v=177.4.1.1.1.1.1.1.1.1.1.1.1.1.2.1.2.1`
+- `nearby-reviewed.js?v=15.2.2.1.1.1.2.1.2.1.1`
+- `nearby-open.js?v=1.1.2.2.1`
+- `nearby-favorites.js?v=6.6.1.1.1.1.1.1.1.1.1.1.2`
+- `nearby-discovery.js?v=159.23.1.10.1.1.2.1.1.1.1.1.1.1.1.1.1.1.1.1.2.1.1.1.1.1.2.2.1`
+
+Dagskrár Bretagne og Hub með v=20261230.2 gilda til og með 31.12.2026. Áður en þær verða aftur virkar eftir þann dag þarf ný gögn og yfirferð. Engar tímasettar keyrslur virkjaðar. Engin Edge-, lykla- eða gagnagrunnsaðgerð. Stjörnur, athugasemdir, handvirkar breytingar og raunferðir ósnertar. Fyrri próf endurnýtt. Ný raun-iPhone-staðfesting ólokin. Fyrri staðfestingar og opin verk haldast. Fyrri birtingarskrá fyrir #61 er í PR #63. Afturköllun samkvæmt GAEDAPROF.md með framenda úr fa44416.
+
 ## 30.12.2026 · PR #64 · Endurnýjun og meira efni · 9722819
 
 Endurnýja fróðleik og Sækja meira í fimm fróðleiksflokkum og vistuðum ferðafróðleik. Endurnýja leit í sex flokkum. Einangruð viðbótarpróf stóðust. Skrár, próf og afturköllun í GAEDAPROF.md. Bíður samþykkis. Engin birting eða ný raun-iPhone-staðfesting.

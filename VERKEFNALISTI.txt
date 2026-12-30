@@ -1,3 +1,9 @@
+## 30.12.2026 · PR #64 í bið · b7de42d
+
+- [ ] Staðfesta Pages og útgáfuvísanir á 29 slóðum. Sjá CODEX-STADA.md.
+- [ ] Ný raun-iPhone-staðfesting á endurnýjun og viðbótum í leit og safni.
+- [ ] Endurnýja og yfirfara Bretagne og Hub fyrir virka birtingu eftir 31.12.2026.
+
 HUG-03/04 · 30.12.2026 · PR #64 · 9722819
 
 Endurnýja fróðleik og Sækja meira í fimm fróðleiksflokkum og vistuðum ferðafróðleik. Endurnýja leit í sex flokkum. Einangruð viðbótarpróf stóðust. Skrár, próf og afturköllun í GAEDAPROF.md. Bíður samþykkis. Engin birting eða ný raun-iPhone-staðfesting.
