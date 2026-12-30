@@ -1,3 +1,27 @@
+## PR #57 · 30.12.2026 · UI-SPJALD-FYRIRMYND-01 og UI-HEIMILDIR-I-01 · 17a57ec
+
+**Vinnugrein. Ekki sameinað eða birt.** Samanburður á kóða fb8a5c0 (birt) og c978a1c (fyrri staða greinar). Í báðum náði myndarammi almenns spjalds yfir alla hæðina, með skurði (cover) og vinstri inndrætti á öllu spjaldinu í nearby-discovery.css. Því stækkaði ramminn með textanum. Sama nearby-culture.js í báðum. Á c978a1c var ⓘ þegar sameiginlegt fyrir efstu leitar- og safnlista. Napólí-matur og tvískipt viðburðaspjöld höfðu þegar sérreglur fyrir opnun. Þetta er kóðasamanburður við lýst einkenni, engin ný mæling á síma notanda.
+
+| Skoðaður flokkur | Leit og Geymt til seinna | Fróðleikur og undirlistar | Frávik og lagfæring | Prófað í Chromium |
+|---|---|---|---|---|
+| Afþreying og útivist | Almenn spjöld og vistaðar færslur | Náttúra og upplifanir, Náttúrustaðir við áfangastað | Hæð, mjór texti og heimildir. Sameiginleg upphafsröð og ⓘ í hvorum kafla | Leitar- og safnpróf, Vesúvíus, Villa Comunale, Parco Virgiliano og Botanical Garden of Naples |
+| Áhugaverðir staðir | Staðir og safn | Vinsælir staðir, Saga og menning, Saga | Sami myndvandi. Ný röð, staðartenglar varðveittir, sama heimild aðeins einu sinni á stað | Leitar- og safnpróf, kennileiti og Saga |
+| Matur og drykkur | Staðir og vistaðir réttir | Réttir, drykkir, sjálfvirkt dæmi, uppruni, sölustaðir | Samræmd upphafsröð og ⓘ. Tveir fellikaflar Napólí héldust | Leitar- og safnpróf, Napólí-matarspjöld og sjálfvirkt dæmi |
+| Viðburðir og markaðir | Tveir fellikaflar í báðum sýnum | Menningarfróðleikur, hefðir og frumtexti | Mynd þegar afmörkuð. Kaflaheimildir í ⓘ, frumtextatengill við færsluna | Leitar- og safnpróf og fróðleiksspjald |
+| Hagnýtt nálægt mér | Staðir og safn | Wikivoyage-tenglar | Almenn mynd lagfærð, myndlaus röð fyrir tengla | Leitar- og safnpróf og myndlaus ferðatenglaspjöld |
+| Vefmyndavélar | Niðurstöður, svæðislistar og safn | Enginn sérstakur fróðleikskafli í CONFIG | Almennar heimildamyndir fylgja nýju reglunni. Sérstýringar og skyldumerkingar óbreyttar | Leitar- og safnpróf. Eldra TfL-frávik við 320 px stendur |
+
+**Breytingar.** index.html með nýjum útgáfuvísunum, nearby-discovery.css, nearby-discovery.js (observeSources), nearby-culture.js (contextCard og appendSection) og nearby-photos.js. Inndráttur nær aðeins yfir fyrirsögn með mynd. Myndir halda hlutföllum (contain). Sameiginlegt ⓘ ofan við efni fylgir einnig síðbúnum myndum og texta. Stjörnuhnappur er sjálfstæður. Aðgerðir eins og Afrita texta og staðartenglar eru áfram við efnið. Sérstök staðbundin leyfisskilyrði haldast sýnileg.
+
+**Prófsönnun.** Keyrt í Chromium með einangruðum gögnum og hermdum skjástærðum 393 × 852, 852 × 393 og 320 × 568 við 100% og 150% letur.
+
+- `OPEN_DATA=sources python -Bu tests/nearby/favorites-browser.py` keyrir shared_sources.py. Sex flokkar × tvær birtingarleiðir × þrjár stærðir × tvær leturstærðir. 72 próf á ⓘ, opnun, lokun og fókus. Fjögur útlit á afritum birtra prófspjalda í hverri samsetningu (stutt og langt, með og án myndramma), alls 288. Þetta mælir útlit, ekki lifandi gagnasókn.
+- `CONTEXT_CARDS=1 python -Bu tests/nearby/naples-food.py` keyrir context_cards.py. Stýrð inntök í raunveruleg birtingarföll með mynd og án, vistun og opnun úr safni. Athugað að stjarna sé efst til hægri, texti fái breiddina og mynd haldist óbreytt þegar spjaldið opnast. Staðanöfnin eru prófdæmi. Hvorki texti né myndir eru fullyrðingar um staðina.
+- `python -Bu tests/nearby/naples-food.py` prófar Napólí-fyrirmyndina, báða fellikafla, langan texta, stjörnur og tengla. `python -Bu tests/nearby/culture-browser.py` skilaði PASS 90. `python -Bu tests/nearby/favorites-browser.py` staðfesti m.a. tvo viðskiptavini, ferðaskipti, enduropnun og höfundarmerkingar. Staðbundin mynd við 393 px var 124,8 × 94,3 px fyrir og eftir opnun. Fyrsta hleðsla prófs fór einu sinni yfir 4,5 sekúndur í samhliða keyrslu. Bið í prófi lengd í 15 sekúndur.
+- Engin ný raunveitu- eða raun-iPhone-staðfesting. Eldri staðfestingar, gögn, opnar rannsóknir og TfL-frávikið að neðan standa óbreytt. Engin breyting á Edge, lyklum, gagnaskrám, vistunarsniði eða raunferðum.
+
+**Næst** þarf að yfirfara nýja grein. Aðeins eftir samþykki má birta samstæðan framenda PR #57 með nearby-culture.js og öllum fimm JSON-skránum, index.html síðast eða samtímis. Sannreyna útgáfuvísanir og skrár á Pages. Afturköllun er endurbirting fb8a5c0 í heild án gagnabreytinga.
+
 ## PR #57 · 29.12.2026 · Birtingarmat · c331fac á grunni fb8a5c0
 
 **Tilbúið til samþykkis fyrir framenda.** Engin sameining eða birting. Gögn og mælingar 1d61087 hér á eftir eiga áfram við. Breytingin færir heimildir í sameiginlegan glugga og skýrir tegundir við Las Lajas. Engir nýir staðir taldir vegna þeirrar breytingar. Engin breyting á Edge, Pages í rekstri, SQL, bókunum, raunferðum, lyklum, JWT, kvótum eða tímasetningum. Viðbótarrekstur 0 kr.
