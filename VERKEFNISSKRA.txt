@@ -1,3 +1,6 @@
+Upphafsfjöldi í Smakkaðu · 5793fe0 · codex/food-first-three
+Allt að þrír réttir og þrír drykkir í upphafi og við endurnýjun. Bakarí aðeins í staðalista matar og drykkjar. Matarhefðir áfram í Ferðafróðleik. Prófað í Chromium með gögnum frá Wikimedia, staðaskrá Tenerife og einangruðu safni. Bíður samþykkis. Raun-iPhone óstaðfestur.
+
 PR #69 · Forsíðumynd og báðir fellihnappar · d7c9a27
 „Hvar fæst þetta?“ er alltaf sýnilegt á rétta- og drykkjarspjöldum, líka í safni. Engin staðfest matseðilsheimild í sjálfvirkum svörum fyrir Adeje og Palermo. Forsíðumynd sjálfvirkt úr sömu heimildum, myndir í samræmdum römmum með upprunalegum hlutföllum. Ósameinað og óbirt.
 

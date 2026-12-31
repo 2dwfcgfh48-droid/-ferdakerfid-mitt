@@ -1,3 +1,13 @@
+## Upphafsfjöldi í Smakkaðu · 5793fe0 · codex/food-first-three
+Allt að þrír réttir og þrír drykkir í upphafi og við endurnýjun. Bakarí aðeins í staðalista matar og drykkjar. Matarhefðir áfram í Ferðafróðleik. Prófað í Chromium með gögnum frá Wikimedia, staðaskrá Tenerife og einangruðu safni. Bíður samþykkis. Raun-iPhone óstaðfestur.
+
+Birtar index.html, nearby-culture.js, nearby-discovery.js, nearby-favorites.js og sw.js samsvöruðu main 1003a28 við samanburð eftir PR #69. automatic í nearby-culture.js kallaði sérstaklega á localContext með 10 km leit og útbjó bakaríakaflann. guide_sections.py krafðist sömu birtingar í safni. Eldri stjarna endurles efni eftir auðkenni. Engin varanleg geymsla fannst á samsettum kafla í skyndiminni þjónustuferlis. HTTP hámarksaldur 600 sekúndur. Ný skráarvísun í index.html og útgáfa 3 í efnisminni. Engin hreinsun notandagagna. Skyndiminni í síma notanda var ekki skoðað.
+
+- nearby-culture.js, index.html, GILDANDI-AKVARDANIR.txt og þrjú próf undir tests/nearby ásamt screenshots/first-three. Skráning í CODEX-STADA.md, VEITUR.md, VERKEFNISSKRA.txt og VERKEFNALISTI.txt.
+- `FOOD_SHOTS=/tmp/three python -Bu tests/nearby/live_food.py` í aðskildum borgarkeyrslum. Adeje 3+2, svo 4+2, endurnýjun 3+2 og viðbót 4+2. Palermo 2+2 í lokaúrtaki, engin viðbót við sérkafla. Í fyrri sókn breyttist fjöldi rétta úr þremur í tvo. Prófið ber nú viðbætur saman innan hvers lesturs. Ciarduna án myndar og Marsala wine með hafnaðri mynd birtust bæði. Eitt ⓘ, vistun og enduropnun. `FOOD_OUTAGE=1 python -Bu tests/nearby/live_food.py Adeje` staðfesti skýringu við rof.
+- `CASES='food naples rome' python -Bu tests/nearby/guide_sections.py` og viðbótarpróf á endurnýjun í safni fyrir Adeje stóðust. Báðar bakarísstjörnurnar varðveittar. `python -Bu tests/nearby/naples-food.py` staðfesti 3+3 og 4+3 á fyrirliggjandi Napólí-efni. Símaútlit 320, 393 og 852 px við 100% og 150%. Eldri myndmæling leiðrétt fyrir samþykktu hæðarhámarki og skilalínu. CSS óbreytt. `node --check nearby-culture.js` og `git diff --check` stóðust.
+- Birtingarmat er afmörkuð breyting á tveimur keyrsluskrám án Edge eða gagnabreytinga. Eftir samþykki þarf að staðfesta nýja vísun og birtar skrár. Afturköllun með `git revert 5793fe0` og uppfærðri stöðuskrá.
+
 ## PR #69 · Forsíðumynd og báðir fellihnappar · d7c9a27
 „Hvar fæst þetta?“ er alltaf sýnilegt á rétta- og drykkjarspjöldum, líka í safni. Engin staðfest matseðilsheimild í sjálfvirkum svörum fyrir Adeje og Palermo. Forsíðumynd sjálfvirkt úr sömu heimildum, myndir í samræmdum römmum með upprunalegum hlutföllum. Ósameinað og óbirt.
 
