@@ -223,8 +223,8 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   return verified;
  }
  async function load(place,signal,knownEntity,showReference){
-  const key=JSON.stringify([2,place.country,place.wikidata,place.name,place.latitude,place.longitude,place.knowledgeCategory,place.kind,place.source,place.overview,place.subject,Boolean(showReference)]),saved=cache.get(key);
-  if(saved&&saved.until>Date.now()){if(saved.reference)showReference?.(saved.reference);return saved.value}
+  const key=JSON.stringify([2,place.country,place.wikidata,place.name,place.latitude,place.longitude,place.knowledgeCategory,place.kind,place.source,place.overview,place.subject,place.leadFile,Boolean(showReference)]),saved=cache.get(key);
+  if(saved&&saved.until>Date.now()){if(saved.photoCandidate)place.photoCandidate=true;if(saved.reference)showReference?.(saved.reference);return saved.value}
   const props=showReference?{props:'labels|aliases|descriptions|claims|sitelinks',sitefilter:'iswiki|enwiki'}:{props:'labels|aliases|claims'};
   const discovered=!qid(place.wikidata);
   if(discovered&&identitySearches>=6)return null;
@@ -251,11 +251,33 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
     .map(claim=>claim.mainsnak.datavalue?.value).filter(validFile);
    // Ambiguous image statements need independent evidence of the subject.
    const multiple=files.length>1&&place.knowledgeCategory==='events'&&!place.subject;
+   const specialty=place.subject&&place.knowledgeCategory==='food';
    const primary=multiple?files.slice(0,3):files.length===1?files:[];
    if(!multiple&&primary.length&&(allowSecondaryImage||place.knowledgeCategory==='events')&&normal.length===1&&normal[0]!==files[0])primary.push(normal[0]);
+   if(specialty&&files.length)place.photoCandidate=true;
    for(const file of primary){
-    photo=await checkedPhoto(file,place,multiple||discovered||Boolean(place.subject)||['food','events'].includes(place.knowledgeCategory),signal);
+    // For a unique primary P18 require a matching subject name as well
+    // when Commons has no P180. A contradictory depiction always vetoes it.
+    const named=specialty&&files.length===1&&files[0]===file&&folded(place.name).length>=4&&
+     folded(file).includes(folded(place.name));
+    photo=await checkedPhoto(file,place,!named&&(multiple||discovered||Boolean(place.subject)||['food','events'].includes(place.knowledgeCategory)),signal);
     if(photo)break;
+   }
+   if(specialty&&!photo){
+    // Use only the free lead file of this subject, never a regional scene.
+    // Saved cards can recover it by verifying the article's Wikidata ID.
+    let lead=place.leadFile;
+    if(lead===undefined&&entity.sitelinks?.enwiki?.title){
+     const result=await api('en.wikipedia.org',{action:'query',formatversion:'2',titles:entity.sitelinks.enwiki.title,prop:'pageprops'},signal);
+     const page=result.query?.pages?.[0];
+     if(page?.ns===0&&page.pageprops?.wikibase_item===entity.id)lead=page.pageprops.page_image_free;
+    }
+    const file=validFile(lead)&&lead.replaceAll('_',' ');
+    if(file&&!primary.includes(file)){
+     place.photoCandidate=true;
+     const named=folded(place.name).length>=4&&folded(file).includes(folded(place.name));
+     photo=await checkedPhoto(file,place,!named,signal);
+    }
    }
    // A free lead image on the exact linked article is another candidate.
    // Require Commons to confirm both the rights and the depicted market.
@@ -269,7 +291,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
       photo=await checkedPhoto(file,place,true,signal);
     }catch(error){if(signal.aborted)throw error}
    }
-   if(!photo&&depictionSearches<6&&!signal.aborted){
+   if(!specialty&&!photo&&depictionSearches<6&&!signal.aborted){
     depictionSearches++;
     const result=await api('commons.wikimedia.org',{action:'query',list:'search',srnamespace:'6',
      srlimit:'2',srprop:'',srsearch:'haswbstatement:P180='+place.wikidata},signal);
@@ -281,7 +303,18 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
     }
    }
   }
-  if(signal.aborted)throw new DOMException('Aborted','AbortError');cache.set(key,{value:photo,reference,until:Date.now()+(photo?3600000:600000)});if(cache.size>200)cache.delete(cache.keys().next().value);return photo;
+  if(signal.aborted)throw new DOMException('Aborted','AbortError');cache.set(key,{value:photo,reference,photoCandidate:place.photoCandidate,until:Date.now()+(photo?3600000:600000)});if(cache.size>200)cache.delete(cache.keys().next().value);return photo;
+ }
+ function foodPhoto(job,state){
+  if(!job.card.matches('.nearby-specialty'))return false;
+  const status=job.card.querySelector('[data-food-photo]');
+  if(!status)return false;
+  status.dataset.foodPhoto=state;
+  status.hidden=state==='shown';
+  status.textContent=state==='missing'?'Engin mynd fannst í heimildum færslunnar.':
+   state==='rejected'?'Mynd sleppt. Ekki tókst að staðfesta bæði myndefni og leyfi.':
+   state==='failed'?'Ekki tókst að sækja mynd eða myndheimildir.':'';
+  return true;
  }
  function display(job,photo){
   const {overview,card,own,place}=job;if(own!==epoch||!overview.isConnected||host.hidden)return;
@@ -321,6 +354,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
     extras.forEach(([url,label],i)=>{if(i)p.append(document.createTextNode(' · '));p.append(link(label,url))});
     credit.append(p);
    }
+   foodPhoto(job,'shown');
    if(shared)addCredit(credit,card);else card.append(credit);
    if(place.kind==='event'||place.kind==='webcam'){
     const note=document.createElement('p');note.className='notice';
@@ -328,10 +362,10 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
     if(shared)card.append(note);else credit.before(note);
    }
   };
-  image.onerror=()=>{if(own===epoch&&overview.isConnected)problem()};image.src=photo.url;
+  image.onerror=()=>{if(own===epoch&&overview.isConnected&&!foodPhoto(job,'failed'))problem()};image.src=photo.url;
  }
  async function pump(){if(running)return;running=true;try{while(queue.length){const job=queue.shift();if(job.own!==epoch||!job.overview.isConnected)continue;const current=new AbortController();active=current;
-   try{const photo=await load(job.place,current.signal,job.entity,job.showReference);if(photo)display(job,photo)}catch(e){if(job.own===epoch)problem()}finally{if(active===current)active=null}
+   try{const photo=await load(job.place,current.signal,job.entity,job.showReference);if(photo)display(job,photo);else foodPhoto(job,job.place.photoCandidate?'rejected':'missing')}catch(e){if(job.own===epoch&&!foodPhoto(job,'failed'))problem()}finally{if(active===current)active=null}
   }}finally{running=false}}
  function watch(place,overview,card,entity,referenceTarget){
    if(!qid(place.wikidata)&&(!place.lookup||!point(place)||typeof place.name!=='string'||place.name.length>180||

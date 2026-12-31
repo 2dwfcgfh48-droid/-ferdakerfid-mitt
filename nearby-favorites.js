@@ -125,6 +125,13 @@ window.NearbyFavorites = { mount({savedFood,reopen, host, button, context, store
     star(card,r.category,r.item_key,p,true);list.append(card);
     continue;
    }
+   if(r.category==='food'&&p.subject&&safe(p.license)&&safe(p.source)){
+    details.append(sourceInfo('Styttur úrdráttur',entry=>{
+     for(const [label,url] of [['Höfundar Wikipedia',p.source],['CC BY-SA',p.license]]){
+      const a=node('a',label);a.href=safe(url);a.target='_blank';a.rel='noopener noreferrer';entry.append(a,' ');
+     }
+    }));
+   }
    if(events&&p.subject){
     details.append(node('p','Menningarfróðleikur · ekki dagskrá','notice'));
     if(p.original)details.append(node('strong','Á ensku'));

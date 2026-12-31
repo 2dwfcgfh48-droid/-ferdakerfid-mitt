@@ -1,0 +1,169 @@
+{
+  "destination": "Palermo",
+  "queries": [
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Palermo%22+%28dish+OR+dessert+OR+soup+OR+pastry%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Palermo%22+%28drink+OR+beverage+OR+liqueur+OR+cocktail+OR+wine%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Metropolitan+City+of+Palermo%22+%28dish+OR+dessert+OR+soup+OR+pastry%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Metropolitan+City+of+Palermo%22+%28drink+OR+beverage+OR+liqueur+OR+cocktail+OR+wine%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Sicily%22+%28dish+OR+dessert+OR+soup+OR+pastry%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Sicily%22+%28drink+OR+beverage+OR+liqueur+OR+cocktail+OR+wine%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Palermo%22+%28dish+OR+dessert+OR+soup+OR+pastry%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Palermo%22+%28drink+OR+beverage+OR+liqueur+OR+cocktail+OR+wine%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Metropolitan+City+of+Palermo%22+%28dish+OR+dessert+OR+soup+OR+pastry%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Metropolitan+City+of+Palermo%22+%28drink+OR+beverage+OR+liqueur+OR+cocktail+OR+wine%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Sicily%22+%28dish+OR+dessert+OR+soup+OR+pastry%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Sicily%22+%28drink+OR+beverage+OR+liqueur+OR+cocktail+OR+wine%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    }
+  ],
+  "stages": {
+    "initial": {
+      "Dæmigerðir réttir": [
+        {
+          "id": "Q4917257",
+          "name": "Biscotti regina",
+          "scope": "Svæði · Palermo · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1378214673"
+        }
+      ],
+      "Dæmigerðir drykkir": [
+        {
+          "id": "Q736208",
+          "name": "Limoncello",
+          "scope": "Svæði · Sikiley · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1386352102"
+        }
+      ]
+    },
+    "more": {
+      "Dæmigerðir réttir": [
+        {
+          "id": "Q4917257",
+          "name": "Biscotti regina",
+          "scope": "Svæði · Palermo · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1378214673"
+        },
+        {
+          "id": "Q5119160",
+          "name": "Ciarduna",
+          "scope": "Svæði · Sikiley · Á ensku",
+          "photo": "missing",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1354886213"
+        }
+      ],
+      "Dæmigerðir drykkir": [
+        {
+          "id": "Q736208",
+          "name": "Limoncello",
+          "scope": "Svæði · Sikiley · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1386352102"
+        },
+        {
+          "id": "Q842052",
+          "name": "Marsala wine",
+          "scope": "Svæði · Sikiley · Á ensku",
+          "photo": "rejected",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1382991268"
+        }
+      ]
+    },
+    "refresh": {
+      "Dæmigerðir réttir": [
+        {
+          "id": "Q4917257",
+          "name": "Biscotti regina",
+          "scope": "Svæði · Palermo · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1378214673"
+        }
+      ],
+      "Dæmigerðir drykkir": [
+        {
+          "id": "Q736208",
+          "name": "Limoncello",
+          "scope": "Svæði · Sikiley · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1386352102"
+        }
+      ]
+    }
+  },
+  "credits": [
+    {
+      "text": "Biscotti regina\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA · Svæði · Wikidata\n\nMyndheimildir\n\nMynd: OppidumNissenae · CC BY 4.0 · Biscotti regina 5\n\nSmámynd.\n\nOwn work\n\nOppidumNissenae",
+      "links": [
+        "https://en.wikipedia.org/w/index.php?oldid=1378214673",
+        "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+        "https://www.wikidata.org/wiki/Q2656",
+        "https://creativecommons.org/licenses/by/4.0",
+        "https://commons.wikimedia.org/wiki/File:Biscotti_regina_5.jpg",
+        "https://commons.wikimedia.org/wiki/User:OppidumNissenae"
+      ]
+    },
+    {
+      "text": "Ciarduna\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA · Svæði · Wikidata",
+      "links": [
+        "https://en.wikipedia.org/w/index.php?oldid=1354886213",
+        "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+        "https://www.wikidata.org/wiki/Q1460"
+      ]
+    },
+    {
+      "text": "Limoncello\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA · Svæði · Wikidata\n\nMyndheimildir\n\nMynd: Burkhard Mücke · CC BY-SA 4.0 · Limoncello divers\n\nSmámynd.\n\nOwn work\n\nBurkhard Mücke",
+      "links": [
+        "https://en.wikipedia.org/w/index.php?oldid=1386352102",
+        "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+        "https://www.wikidata.org/wiki/Q1460",
+        "https://creativecommons.org/licenses/by-sa/4.0",
+        "https://commons.wikimedia.org/wiki/File:Limoncello_divers.jpg",
+        "https://commons.wikimedia.org/wiki/User:Pimpinellus"
+      ]
+    },
+    {
+      "text": "Marsala wine\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA · Svæði · Wikidata",
+      "links": [
+        "https://en.wikipedia.org/w/index.php?oldid=1382991268",
+        "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+        "https://www.wikidata.org/wiki/Q1460"
+      ]
+    }
+  ]
+}

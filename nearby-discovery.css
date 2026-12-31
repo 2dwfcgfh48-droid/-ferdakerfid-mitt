@@ -387,3 +387,7 @@ article.nearby-event-card.nearby-result:has(>.nearby-photo-frame){
 .nearby-culture>.nearby-reading-actions{padding-inline:.75rem}
 .nearby-reading-actions button,.nearby-result-bar>button{min-height:44px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
 .nearby-reading-actions .notice{flex:1 0 100%}
+
+.nearby-specialty>div{padding-right:48px}
+.nearby-specialty:has(>.nearby-photo-frame)>div{margin-left:calc(var(--photo-width) + .5rem);min-height:var(--photo-height)}
+.nearby-specialty>div>p{margin:.3rem 0}
