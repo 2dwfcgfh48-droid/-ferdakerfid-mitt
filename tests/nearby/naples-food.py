@@ -38,7 +38,7 @@ def measure(card, count):
       const open=[story,places].filter(d=>d.open);
       const near=(a,b)=>Math.abs(a-b)<1;
       if(getComputedStyle(img).borderRadius!=='12px'||open.length!==count || !img.naturalWidth || getComputedStyle(img).objectFit!=='contain' ||
-         Math.abs(image.top-rect.top)>1 || (!count&&!near(image.bottom,rect.bottom)) ||
+         Math.abs(image.top-rect.top)>1 || (!count&&!near(image.height,Math.min(rect.height-parseFloat(getComputedStyle(card).borderTopWidth),Math.max(110,Math.min(innerWidth*.35,200))))) ||
          !near(image.left,rect.left) || image.right>copy.left || !near(copy.left,first.left) ||
          !near(last.left,story.open?rect.left:copy.left) || last.top<box(story).bottom-1 ||
          Math.abs(star.right-rect.right)>2 || star.top-rect.top>3 || star.width<44 ||
@@ -46,7 +46,7 @@ def measure(card, count):
            const r=box(d.querySelector('summary + *'));
            return r.top<Math.max(image.bottom,copy.bottom,box(d.querySelector('summary')).bottom)-1 ||
              !near(r.width,rect.width) || !near(r.left,rect.left)
-         }))throw Error(JSON.stringify([card.scrollWidth,card.clientWidth,open.map(d=>box(d.querySelector('summary + *'))),image.width,img.naturalWidth,getComputedStyle(img).objectFit]));
+         }))throw Error(JSON.stringify([rect,image,copy,star,first,last,card.scrollWidth,card.clientWidth,open.map(d=>box(d.querySelector('summary + *'))),image.width,img.naturalWidth,getComputedStyle(img).objectFit]));
       return [image,box(card.querySelector('h5')),box(card.querySelector('.nearby-food-copy p')),star,first]
         .map(r=>[r.left-rect.left,r.top-rect.top,r.width,r.height]);
     }""",count)
@@ -71,6 +71,10 @@ with sync_playwright() as pw:
     page.locator('[data-nearby-category=food]').click()
     page.locator('.nearby-culture > summary').click()
     cards = page.locator('.nearby-naples-food')
+    expect(cards).to_have_count(6)
+    for group in page.locator('.nearby-food-section').all():
+        expect(group.locator('.nearby-naples-food')).to_have_count(3)
+    page.locator('.nearby-reading-actions').get_by_text('Sækja meira',exact=True).click()
     expect(cards).to_have_count(7)
     for group in page.locator('.nearby-food-section').all():
         star = group.locator('.nearby-naples-food > .nearby-star').first

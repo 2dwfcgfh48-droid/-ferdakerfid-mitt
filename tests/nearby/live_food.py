@@ -98,7 +98,8 @@ def run(browser,city,cc,lat,lon):
         if 'gsrsearch' not in q:return
         response=request.response().json()
         print('SEARCH',q['gsrsearch'][0],len(response.get('query',{}).get('pages',[])))
-        report['queries'].append(dict(url=request.url,results=len(response.get('query',{}).get('pages',[]))))
+        pages=response.get('query',{}).get('pages',[])
+        report['queries'].append(dict(url=request.url,results=len(pages),titles=[row['title'] for row in pages]))
     p.on('requestfinished',evidence)
     p.route('http://localhost/**',local)
     if os.getenv('FOOD_OUTAGE'):
@@ -110,7 +111,7 @@ def run(browser,city,cc,lat,lon):
       NearbyDiscovery.mount({host:document.querySelector('#panel'),button:document.querySelector('#open'),
        context:()=>({owner:'local',tripId:'local',stopId:'city',stops:[{id:'city',...s}]}),
        store:{list:async()=>[...saved.values()],set:async(t,row,remove)=>remove?saved.delete(row.item_key):saved.set(row.item_key,row)},
-       request:async()=>null,showArea(){},showPoints(){},clearPoints(){}});
+       request:async()=>({results:[]}),showArea(){},showPoints(){},clearPoints(){}});
     }""",dict(name=city,label=city,country_code=cc,latitude=lat,longitude=lon))
     p.locator('#open').click()
     p.locator('[data-nearby-category=food]').click()
@@ -138,6 +139,11 @@ def run(browser,city,cc,lat,lon):
         expect(entry.locator('a[href^="https://creativecommons.org/"]').first).to_be_visible()
         expect(entry.locator('a[href^="https://commons.wikimedia.org/wiki/File:"]').first).to_be_visible()
     def capture(phase):
+        if city=='Adeje':
+            guide=outer.locator('[data-guide]')
+            expect(guide.locator('[data-topic="Matarhefðir"]')).to_be_attached()
+            for label in ['Bakarí og aðrir matarstaðir','Panaderia Pasteleria Arca de Noe','Horno de Pan']:
+                expect(guide).not_to_contain_text(label)
         for card in outer.locator('[data-food-subject]').all():
             card.scroll_into_view_if_needed()
             expect(card.locator('[data-food-photo]')).not_to_have_attribute('data-food-photo','pending',timeout=60000)
@@ -164,6 +170,12 @@ def run(browser,city,cc,lat,lon):
             }))""")
             print(phase,title,rows)
             report['stages'][phase][title]=rows
+            if phase!='more':
+                assert len(rows)<=3
+                if len(rows)<3:expect(section).to_contain_text(str(len(rows))+' af 3')
+            if phase=='initial':
+                section.evaluate("s=>s.scrollIntoView({block:'start'})")
+                p.screenshot(path=out/(city+str(i)+'-initial.png'))
             if phase=='more':
                 section.evaluate("s=>s.scrollIntoView({block:'start'})")
                 p.screenshot(path=out/(city+str(i)+'.png'))
@@ -184,8 +196,8 @@ def run(browser,city,cc,lat,lon):
     inspect_cards(p,outer)
     count=len(searches)
     before=outer.locator('[data-food-subject]').count()
-    more.click()
-    assert outer.locator('[data-food-subject]').count()>before
+    if more.is_enabled():more.click()
+    if city=='Adeje':assert outer.locator('[data-food-subject]').count()>before
     print('MORE',outer.locator('.nearby-reading-actions').inner_text())
     assert len(searches)==count
     capture('more')
@@ -219,6 +231,17 @@ def run(browser,city,cc,lat,lon):
     assert not sections.first.evaluate('s=>s.open')
     sections.first.locator(':scope > summary').click()
     capture('refresh')
+    for title,rows in report['stages']['more'].items():
+        initial=[r['id'] for r in report['stages']['initial'][title]]
+        assert initial==[r['id'] for r in rows[:3]]
+    # A new search can yield different articles. Verify its own first page and overflow.
+    if more.is_enabled():more.click()
+    for section in sections.all():
+        title=section.locator(':scope > summary').inner_text()
+        ids=section.locator('[data-food-subject]').evaluate_all('cs=>cs.map(c=>c.dataset.foodSubject)')
+        assert ids[:3]==[r['id'] for r in report['stages']['refresh'][title]]
+        assert len(ids)==len(set(ids))
+        report.setdefault('afterRefreshMore',{})[title]=ids
     inspect_cards(p,outer)
     expect(first.locator('.nearby-star')).to_have_text('★')
     p.locator('#open + button').click()

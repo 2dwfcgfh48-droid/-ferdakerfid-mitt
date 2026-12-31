@@ -1,3 +1,8 @@
+## Fyrsta birting í Smakkaðu · 5793fe0
+
+Halda sömu leitar- og kvótamörkum. Leita áfram fyrir hvorn lið meðan færslur eru færri en þrjár. Yfirfarnar færslur og íslensk dæmi teljast með. Sleppa endurteknum Wikidata-auðkennum og samræmdum heitum. Geyma umframniðurstöður fyrir „Sækja meira“. Tenerife-staðaskráin fer í staðalistann í mat og drykk. Sameiginleg leið fyrir lifandi og vistaðan Ferðafróðleik sleppir þeirri staðasókn. Matarhefðir úr UNESCO haldast.
+[Lifandi sókn Adeje](tests/nearby/screenshots/first-three/Adeje.json) og [Palermo](tests/nearby/screenshots/first-three/Palermo.json) sýnir leit, greinarheiti, myndastöðu og niðurstöður fyrir og eftir endurnýjun. Prófgögnin eru ekki lesin af appinu.
+
 ## Réttir og drykkir · 8d4ec5d
 
 Endurnotkun Wikidata, en.wikipedia.org og Wikimedia Commons. Staðfesting áfangastaðar með heiti, hnitum og landi. Fyrst staðurinn, svo í mesta lagi tvö ótvíræð P131-stig innan sama lands þegar vantar efni. Sleppa landinu sjálfu. Leita að hvorum flokki fyrir sig í allt að 15 greinum á stigi. Krefjast skilgreiningar á rétti eða drykk, tengsla í inngangi, greinarauðkennis, útgáfu og CC BY-SA. Enskt svæðislýsingarorð má koma úr P1549. Þetta er textasía og niðurstöður leitar geta breyst. Sjálfvirknin gefur engin fyrirheit um staðbundinn uppruna eða framboð. Engin viðbót við borgarpakka.
