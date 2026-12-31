@@ -1,3 +1,23 @@
+## PR #68 · Sameiginlegar myndheimildir eftir cbf4874
+nearby-photos.js og útgáfuvísun í index.html. Höfundur, leyfi og frumslóð fylgja heiti færslu undir sameiginlegu ⓘ. Sýnileg lína aðeins við skýra staðsetningarkröfu í enskum Commons-lýsigögnum. Orðalag kröfunnar fylgir undir ⓘ. Engin slík krafa fannst fyrir myndirnar sjö. Óbreytt sjálfvirk sókn og CSS.
+
+- `python -Bu tests/nearby/live_food.py` í Chromium með Wikimedia stóðst fyrir Adeje og Palermo. Fyrsta sókn, Sækja meira, endurnýjun og safn. Sjá tests/nearby/screenshots/live-food.
+- `PHOTO_SOURCES=1 python -Bu tests/nearby/naples-food.py` og afmarkaður myndmerkingarhluti favorites-browser.py með tilbúnum gögnum stóðust. Bein krafa um merkingu við mynd skráð, almenn aukaskilyrði undir ⓘ. Eldra hæðarpróf leiðrétt eftir samanburð við cbf4874. Rammi 80–120 px, mynd heldur hlutföllum. Mælingar óbreyttar við 320 og 393 px.
+- `node --check nearby-photos.js` og `git diff --check` stóðust. Fyrri próf óbreyttra atriða gilda áfram. Afturköllun með git revert á heimildabreytingunni.
+- Ólokið í Palermo — Ciarduna án myndar, Crocetta di Caltanissetta og Marsala wine féllu á myndsíu. Raun-iPhone óstaðfestur. Bíður yfirferðar, ósameinað og óbirt.
+
+## Sjálfvirk öflun rétta og drykkja · codex/automatic-specialties · 8d4ec5d
+Raunpróf í Chromium með Wikimedia fyrir Adeje og Palermo. Eftir eina notkun „Sækja meira“ birtust fimm nafngreindar færslur fyrir hvorn stað. Sjö myndir af tíu. Þrjár textafærslur án myndar á Sikiley. Svæðismerking fylgir efni. Almenn myndþekja og raun-iPhone áfram opin. Sameining og birting bíða samþykkis.
+
+Grunnur 7561efc með samþykktu útliti #67. Fyrri leið í nearby-culture.js krafðist matarhlekkja í borgar- eða landslýsingu, íslenskrar greinar og texta um framreiðslu. Adeje-greinin hafði engan matarkafla. Nú leitar regionalFood sjálfstætt, foodLead síar og specialtyCard birtir. nearby-photos.js sannreynir viðfang og myndréttindi sérstaklega. Stílar í nearby-discovery.css, heimildir safns í nearby-favorites.js og útgáfuvísanir í index.html.
+
+- `python -Bu tests/nearby/live_food.py` í Chromium. Aðeins staðarheiti, hnit og landskóði sem inntak. Wikimedia-svör í beinni. Staðalisti utan prófs, stjörnur í vinnsluminni. Sjá tests/nearby/screenshots/live-food fyrir úttak úr viðmóti, nákvæmar fyrirspurnir, útgáfur, myndhöfunda og leyfistengla. Engin handvalin gögn notuð sem inntak í matarleit.
+- Adeje → Santa Cruz de Tenerife Province → Kanaríeyjar. Frangollo og Ron miel. Fyrsta viðbót gaf Conejo en salmorejo, Puchero og Barraquito. Fimm myndir. Fyrsta mynd Ron miel vísaði á annað Q-númer í P180. Frjáls greinamynd stóðst.
+- Palermo → Metropolitan City of Palermo → Sikiley. Biscotti regina og Limoncello. Viðbót gaf Ciarduna án myndatilvísunar, Crocetta di Caltanissetta án staðfestrar myndtengingar og Marsala wine án samþykktrar myndar. Commons merkti síðastnefndu myndina Public domain án LicenseUrl. Engin rýmkun á leyfalista.
+- Báðir undirflokkar opnir, einn lokaður Ferðafróðleikur og eitt ⓘ. „Sækja meira“ forgangsraðar réttum og drykkjum. Endurnýjun sótti aftur og hélt stjörnu og lokun notanda. Fyrsta spjaldið birtist með mynd og heimildum í safni. 393 × 852 skjámyndir, breiddarathugun 852 × 393 og 150% letur lóðrétt.
+- `FOOD_OUTAGE=1 python -Bu tests/nearby/live_food.py Adeje` rauf leitarbeiðnir í vafra og staðfesti villuskilaboð í báðum köflum. `CASES=naples python -Bu tests/nearby/guide_sections.py` staðfesti eldra viðmið sérstaklega í einangruðu prófi. `node --check` á breyttum JS-skrám og `git diff --check` stóðust.
+- Takmarkanir eru breytileg röðun, enskir útdrættir og takmörkuð svæðisdýpt. Borgarleit Adeje var tóm eftir síun, svæðisleit skilaði efni. Ekki staðfest á raun-iPhone. Næst yfirferð notanda. Afturköllun með `git revert 8d4ec5d` á vinnugrein og uppfærslu stöðuskráa. Gagnageymsla, bókanir og Edge óbreytt.
+
 ## PR #67 · UI-HEIMILDIR-I-01 · 85f7939
 Eitt sameiginlegt ⓘ fyrir ofan fyrsta spjald í hverri sýn. Heimildir færslna og mynda fylgja heitum í sex flokkum, fjórum fróðleiksinngöngum og safni. Sýnilegar skyldumerkingar haldast. Ósameinað og óbirt. Myndvöntun í Adeje áfram ólokin og nýtt raunpróf á iPhone óstaðfest.
 

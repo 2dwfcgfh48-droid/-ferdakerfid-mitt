@@ -705,8 +705,96 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
    return null;
   };
   const serving=find(FOOD_SERVING);
-  if(!serving)return null;
+
   return {text:lead,source,anchor:'',history:find(FOOD_HISTORY),serving};
+ }
+ // Search is only discovery. Require a specific article, an explicit geographic
+ // connection in its lead, a definition, a stable revision and a reusable licence.
+ const foodSearches=new Map();
+ const definitions=[
+  /\b(?:dish|dessert|baked goods|pastry|pastries|stew|soup|cake|biscuits?|cookies?|bread|sandwich|dumplings?|confection|pie|pudding|salad|ice cream|sausage)\b/i,
+  /\b(?:drink|beverage|liqueur|cocktail|wine|beer|rum|brandy|soda|cider|digestif|aperitif|spirit|ale)\b/i
+ ];
+ function foodLead(p,region,index){
+  const id=p.pageprops?.wikibase_item;
+  if(!qid(id)||FOOD_ARTICLE_EXCLUSIONS.has(id)||p.ns!==0||p.pageprops.disambiguation!==undefined||
+     !Number.isSafeInteger(p.lastrevid)||!p.title||/^(?:list |history |cuisine |outline )/i.test(p.title))return;
+  const text=clean(p.extract);
+  if(!text||text.length>550||!/[.!?]$/.test(text))return;
+  const definition=text.replace(/\([^()]*\)/g,'').split(/[.!?] /)[0].match(/\b(?:is|are) (.{1,125})/i)?.[1];
+  if(!definition)return;
+  const head=definition.split(/[,;]|\b(?:made|served|prepared|produced|containing|consisting|from|using|with|that|which)\b/i)[0];
+  if(/\b(?:grape|region|winery|producer|brand|company|restaurant|brewery|festival|varietal|district|establishment|vineyard|distillery|designation|appellation|ingredient|culture|cuisine|chain|bar|manufacturer)\b/i.test(head))return;
+  if(!definitions[index].test(head)||definitions[1-index].test(head))return;
+  const area=words(region.labels.en.value);
+  const demonym=values(region,'P1549').some(v=>v?.language==='en'&&words(v.text).length>=4&&
+   (' '+words(head)+' ').includes(' '+words(v.text)+' '));
+  const lead=' '+words(text)+' ';
+  const pos=lead.indexOf(' '+area+' ');
+  const before=pos<0?'':lead.slice(Math.max(0,pos-85),pos);
+  const regional=/\b(?:province|county|district|region|metropolitan city) of$/.test(before);
+  if(!demonym&&(!/\b(?:from|in|of|on|around|throughout|across)(?: the)?(?: [\p{L}]+){0,3}$/u.test(before)||
+     /\b(?:not|unlike|except|outside|excluding|confused|named after)\b/.test(before)))return;
+  const direct=demonym||/\b(?:from|originating in|typical of|native to)(?: the)?$/.test(before);
+  const first=text.match(/^.*?[.!?](?= [A-Z]|$)/)?.[0];
+  const short=first&&(demonym||(' '+words(first)+' ').includes(' '+area+' '))?first:text;
+  if(short.length>340)return;
+  return {id,heading:p.title,text:short,direct,regional,leadFile:p.pageprops.page_image_free||null};
+ }
+ async function specialties(region,index,signal){
+  const title=clean(region.labels?.en?.value);
+  if(!/^[\p{L}\p{M} ,.'’()-]{3,90}$/u.test(title))return [];
+  const key=region.id+':'+index,saved=get(foodSearches,key);
+  if(saved)return saved;
+  const terms=index?'drink OR beverage OR liqueur OR cocktail OR wine':'dish OR dessert OR soup OR pastry';
+  const {query}=await api('en.wikipedia.org',{action:'query',generator:'search',gsrsearch:'"'+title+'" ('+terms+')',
+   gsrlimit:'15',gsrnamespace:'0',prop:'pageprops|extracts|info',exintro:'1',explaintext:'1',exsentences:'2',exlimit:'15',
+   redirects:'1',meta:'siteinfo',siprop:'rightsinfo'},signal);
+  const license=query?.rightsinfo?.url;
+  if(!/^https:\/\/creativecommons\.org\/licenses\/by-sa\/(?:3|4)\.0\/(?:deed\.en)?$/.test(license))throw Error('food licence');
+  const rows=[];
+  for(const p of (query.pages||[]).sort((a,b)=>a.index-b.index)){
+   const row=foodLead(p,region,index);
+   if(row)rows.push({...row,source:{lang:'en',title:p.title,license,revision:'https://en.wikipedia.org/w/index.php?oldid='+p.lastrevid}});
+  }
+  return cache(foodSearches,key,rows.sort((a,b)=>Number(b.direct)-Number(a.direct)));
+ }
+ async function regionalFood(destination,profile,rows,signal,page){
+  const groups=[[],[]],failed=[false,false],seen=new Set([destination.id]);
+  for(const row of rows)if(row?.foodExample)seen.add(row.foodExample.id);
+  const code=String(stop.country_code).toUpperCase();
+  const needed=i=>!rows[i]?.reviewed&&!profile?.sections[i]?.items.length&&!rows[i]?.foodExample&&groups[i].length<2;
+  let region=destination;
+  for(let depth=0;depth<=2&&code!=='RU'&&[0,1].some(needed);depth++){
+   if(depth){
+    const parents=claims(region,'P131').filter(c=>!c.qualifiers?.P582).map(c=>c.mainsnak.datavalue?.value?.id);
+    const ids=[...new Set(parents.filter(id=>qid(id)&&!seen.has(id)&&!values(destination,'P17').some(c=>c.id===id)))];
+    if(ids.length!==1)break;
+    try{
+     region=await entityRecord(ids[0],signal);
+     if(!await countryMatches(region,code,signal))break;
+    }catch(error){
+     if(signal.aborted)throw error;
+     for(const i of [0,1])if(needed(i))failed[i]=true;
+     break;
+    }
+    seen.add(region.id);
+   }
+   for(const i of [0,1]){
+    if(!needed(i))continue;
+    try{
+     const label=clean(region.labels?.is?.value||region.labels?.en?.value);
+     for(const row of await specialties(region,i,signal)){
+      if(seen.has(row.id)||groups[i].length>=4)continue;
+      seen.add(row.id);
+      const scope=(depth||row.regional?'Svæði':'Áfangastaður')+' · '+label;
+      groups[i].push({...row,scope,region:region.id});
+     }
+    }catch(error){if(signal.aborted)throw error;failed[i]=true}
+   }
+  }
+  if(failed.some(Boolean))page.partial=true;
+  return {groups,failed};
  }
  async function foodExamples(destination,citySources,profile,signal){
   const examples=[null,null],checked=new Set(profile?.sections.flatMap(section=>section.items.map(item=>item.qid)));
@@ -731,7 +819,7 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
      if(drink===dish||examples[Number(drink)]||!subject.sitelinks?.iswiki)continue;
      const origins=[...ids(subject,'P1071'),...ids(subject,'P495')];
      const scope=scopes.find(scope=>origins.some(id=>scope.ids.includes(id)));
-     if(!scope||!origins.every(id=>scopes.some(scope=>scope.ids.includes(id))))continue;
+     if(!scope||scope.ids===countryIds||!origins.every(id=>scopes.some(scope=>scope.ids.includes(id))))continue;
      const row=foodExcerpt(await article(subject,'is',signal));
      if(row){
       const originId=origins.find(id=>scope.ids.includes(id));
@@ -745,15 +833,6 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
   }
   for(const source of citySources){
    try{await from(source)}catch(error){if(signal.aborted)throw error}
-  }
-  if(examples.some((row,i)=>!row&&!profile?.sections[i]?.items.length)&&countryIds.length===1){
-   try{
-    const country=await entityRecord(countryIds[0],signal);
-    for(const lang of ['is','en']){
-     if(examples.every(Boolean))break;
-     try{await from(await article(country,lang,signal))}catch(error){if(signal.aborted)throw error}
-    }
-   }catch(error){if(signal.aborted)throw error}
   }
   return examples;
  }
@@ -1151,6 +1230,22 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
   if(!savedStar)addStar?.(row,'food',JSON.stringify([profile.qid,item.title]),{name:item.title,description:item.text,source:item.source.url,foodProfile:profile.qid});
   return row;
  }
+ function specialtyCard(row){
+  const card=node('article',null,'nearby-result nearby-context-card nearby-specialty');
+  card.dataset.creditName=row.heading;
+  card.dataset.foodSubject=row.id;
+  const copy=node('div'),text=node('p',row.text),status=node('small','Sæki mynd…','notice');
+  text.lang='en';
+  status.dataset.foodPhoto='pending';
+  copy.append(node('strong',row.heading),node('p',row.scope+' · Á ensku','notice'),text,status,
+   sourceCredit(row.source,'',false,[{label:'Svæði · Wikidata',url:'https://www.wikidata.org/wiki/'+row.region}]));
+  card.append(copy);
+  addStar?.(card,'food',row.id,{name:row.heading,description:row.scope+' · Á ensku · '+row.text,subject:true,
+   wikidata:row.id,source:row.source.revision,original:true,license:row.source.license});
+  if(cardPhotos)cardPhotos.watch({wikidata:row.id,name:row.heading,subject:true,knowledgeCategory:'food',leadFile:row.leadFile},card,card);
+  else status.textContent='Myndasókn er ekki tiltæk.';
+  return card;
+ }
  function renderFoodExample(example){
   const block=node('article',null,'nearby-food-automatic');
   block.append(node('h5',example.heading),node('p','Sjálfvirkt sótt · '+example.scope,'notice'));
@@ -1276,7 +1371,15 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
     if(local.some(entry=>traditionNote(notes,entry))){appendSection(section);continue}
    }
    if(!group[1])mountLandmarks(section,entity,is,en,signal,own);
-   else if(row?.text){
+   else if(page?.food&&!items?.length&&!row?.foodExample&&!row?.reviewed){
+    const found=page.food.groups[index];
+    if(!found.length){
+     const message=page.food.failed[index]?'Ekki tókst að sækja allar matarheimildir. Prófaðu að endurnýja fróðleik.':
+      index?'Enginn drykkur með skýr tengsl við staðinn eða svæðið fannst.':'Enginn réttur með skýr tengsl við staðinn eða svæðið fannst.';
+     section.append(node('p',message,'notice nearby-topic-empty'));
+    }
+    found.forEach((entry,n)=>page.offer(['specialty:'+entry.id],n===0,()=>section.append(specialtyCard(entry)),n));
+   }else if(row?.text){
     if(row.reviewed)section.append(node('p','Fyrirfram yfirfarið','notice'),factLine(row));
     else{
      for(const entry of [row,row.related].filter(Boolean)){
@@ -1297,8 +1400,6 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
       }
      }
     }
-   }else if(!row?.foodExample&&!items?.length&&!hasTraditions&&category==='food'&&!row){
-    section.append(node('p',index?'Dæmigerðir drykkir eru óstaðfestir.':'Dæmigerðir réttir eru óstaðfestir.','notice nearby-topic-empty'));
    }else if(!row?.foodExample&&!items?.length&&!hasTraditions){
     if(group[0]!=='Vissir þú að?'||!heritage.length){
      section.append(node('p',row?'Íslensk þýðing á þessum kafla er ekki tiltæk.':'Enginn viðbótartexti fannst fyrir þennan lið.',row?'notice':'notice nearby-topic-empty'));
@@ -1632,11 +1733,18 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
  // Retain eligible overflow from this read only. Paging never starts another provider call.
  function reading(){
   const pending=[],seen=new Set();
-  function offer(keys,initial,append){
+  const priority=[];
+  function offer(keys,initial,append,rank){
    const ids=keys.filter(Boolean);
    if(!ids.length||ids.some(k=>seen.has(k)))return;
    ids.forEach(k=>seen.add(k));
-   if(initial)append();else pending.push(append);
+   if(initial)append();
+   else if(rank!==undefined){
+    // Alternate extra dishes and drinks before the general guide's overflow.
+    const at=priority.filter(n=>n<=rank).length;
+    priority.splice(at,0,rank);pending.splice(at,0,append);
+   }
+   else pending.push(append);
   }
   return {offer,pending,partial:false};
  }
@@ -1682,7 +1790,7 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
  }
  function invalidateContent(){
   // Do not reset rate limits, translation settings, cooldowns or the guide budget.
-  for(const store of [identities,items,countries,articles,translations,landmarks,natureCards,journeys,guides])store.clear();
+  for(const store of [identities,items,countries,articles,foodSearches,translations,landmarks,natureCards,journeys,guides])store.clear();
   rightsUntil=0;
   heritageFile=originFile=traditionFile=reviewedCatalogue=null;
   refreshLocal?.();
@@ -1760,12 +1868,23 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
    const hasSource=local.length||is||en||foreign||foundReview||canFindNature;
    if(own!==epoch||!outer.open)return;
    const rows=hasSource||regionId?await localized(groups,is,[foreign,en],current.signal,reviewed,e,food):[];
+   if(own!==epoch||!outer.open)return;
+   if(category==='food'){
+    page.food=await regionalFood(e,food,rows,current.signal,page);
+    if(sourceError)page.partial=true;
+   }
    if(regionId)await fillRegionalBackground(regionId,e,groups,rows,current.signal);
    if(own!==epoch||!outer.open)return;
    extra=await pending;
    if(own!==epoch||!outer.open)return;
    // A guide-only response still uses the category's approved primary sections.
-   if(!hasSource&&!rows.some(row=>row?.text)&&!guideCities[city]&&!extra.childElementCount){
+   if(category==='food')for(const row of rows){
+    if(row?.text&&!row.reviewed){
+     topic(extra,'Matur og drykkur').append(...prose(row));
+     delete row.text;
+    }
+   }
+   if(category!=='food'&&!hasSource&&!rows.some(row=>row?.text)&&!guideCities[city]&&!extra.childElementCount){
     if(sourceError)throw sourceError;
     body.replaceChildren(node('p','Fróðleikur fannst ekki í tiltækum heimildum fyrir þennan áfangastað.','notice'));return;
    }

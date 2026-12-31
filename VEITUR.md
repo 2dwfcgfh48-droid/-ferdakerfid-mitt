@@ -1,3 +1,11 @@
+## Réttir og drykkir · 8d4ec5d
+
+Endurnotkun Wikidata, en.wikipedia.org og Wikimedia Commons. Staðfesting áfangastaðar með heiti, hnitum og landi. Fyrst staðurinn, svo í mesta lagi tvö ótvíræð P131-stig innan sama lands þegar vantar efni. Sleppa landinu sjálfu. Leita að hvorum flokki fyrir sig í allt að 15 greinum á stigi. Krefjast skilgreiningar á rétti eða drykk, tengsla í inngangi, greinarauðkennis, útgáfu og CC BY-SA. Enskt svæðislýsingarorð má koma úr P1549. Þetta er textasía og niðurstöður leitar geta breyst. Sjálfvirknin gefur engin fyrirheit um staðbundinn uppruna eða framboð. Engin viðbót við borgarpakka.
+
+Að hámarki sex nýjar leitarfyrirspurnir á lestur, klukkustundar skyndiminni með stærðarmörkum. Fyrirliggjandi kvóta- og biðreglur gilda. Endurnýjun hreinsar efnisminni. „Sækja meira“ nýtir niðurstöður sama lesturs, myndir sóttar eftir sýnileika. Aðalmynd P18 eða frjáls forsíðumynd nákvæmlega sömu greinar. Commons staðfestir leyfisupplýsingar og höfund. P180 þarf að vísa á efnið þegar það er tilgreint. Ef P180 vantar þarf heiti í skráarheiti og beina tengingu myndar við viðfangsefni. Ekkert almennt svæðismyndaval. Engin ný þjónusta, Edge-breyting eða lykill.
+
+[Raunfyrirspurnir og heimildir Adeje](tests/nearby/screenshots/live-food/Adeje.json) · [Palermo](tests/nearby/screenshots/live-food/Palermo.json). Þessar skrár eru sjálfvirkt prófúttak og koma hvergi við sögu í keyrslu appsins.
+
 ## 30.12.2026 · 92bd512 · [Próf og aðferð](GAEDAPROF.md)
 
 - Wikidata og Wikivoyage í öllum fimm. Endurspilun fimm staða, þar af fjórir með leiðarbók. Nýtt efnisval í útivist, mat og menningu. Get in, Talk og Respect í hagnýtu. Wikipedia-greinar ekki endurprófaðar lifandi. Commons P180 og yfirlitsmerking í kynningu, hert myndefni matar og menningar. Hermipróf, ekki sjónræn vottun allra mynda.

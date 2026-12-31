@@ -76,7 +76,7 @@ function creditLinks(fields){
  }
  return [...links];
 }
-// Only move familiar credit forms. Keep special or unresolved placement instructions beside the image.
+// Recognize the standard Commons byline independently of placement.
 function ordinaryCredit(raw,author,license,links){
  if(!raw)return true;
  const value=text(raw);
@@ -125,8 +125,15 @@ function metadata(data,file){
  const requested=license==='CC BY-SA 3.0'&&author&&m.License?.value==='cc-by-sa-3.0'&&
   usage===expected&&ordinary&&
   text(m.Permission?.value)==='If this file is used outside of the Wikipedia projects, then please use the following: Attribution: '+byline+' - CC-BY-SA-3. or '+byline;
- const inline=!requested&&(!ordinary||!standard||!!m.Permission?.value);
- return {file,inline,byline:requested?byline:null,bylineRequest:requested?text(m.Permission.value):null,
+ // Attribution alone does not prescribe where to display it. Keep the original clause for review.
+ const placement=/\b(?:beside|next to|adjacent to|alongside|below|underneath|under|above|on) (?:the |this |each )?(?:photo(?:graph)?|image|picture)\b/i;
+ const inlineReason=fields.map(value=>text(value)).find(value=>
+  value.split(/[.!?;]\s+/).some(sentence=>placement.test(sentence)&&
+   /\b(?:credit|attribution|byline|names?|author|photographer)\b/i.test(sentence)&&
+   /\b(?:must|shall|required|display|show|include|place|print|give|put)\b/i.test(sentence)&&
+   !/\b(?:not|optional|may|needn't|preferably)\b/i.test(sentence)));
+ const inline=!!inlineReason;
+ return {file,inline,inlineReason,byline:requested?byline:null,bylineRequest:requested?text(m.Permission.value):null,
   pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links,license,licenseUrl:url.href};
 }
 function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage=false}){
@@ -223,8 +230,8 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   return verified;
  }
  async function load(place,signal,knownEntity,showReference){
-  const key=JSON.stringify([2,place.country,place.wikidata,place.name,place.latitude,place.longitude,place.knowledgeCategory,place.kind,place.source,place.overview,place.subject,Boolean(showReference)]),saved=cache.get(key);
-  if(saved&&saved.until>Date.now()){if(saved.reference)showReference?.(saved.reference);return saved.value}
+  const key=JSON.stringify([2,place.country,place.wikidata,place.name,place.latitude,place.longitude,place.knowledgeCategory,place.kind,place.source,place.overview,place.subject,place.leadFile,Boolean(showReference)]),saved=cache.get(key);
+  if(saved&&saved.until>Date.now()){if(saved.photoCandidate)place.photoCandidate=true;if(saved.reference)showReference?.(saved.reference);return saved.value}
   const props=showReference?{props:'labels|aliases|descriptions|claims|sitelinks',sitefilter:'iswiki|enwiki'}:{props:'labels|aliases|claims'};
   const discovered=!qid(place.wikidata);
   if(discovered&&identitySearches>=6)return null;
@@ -251,11 +258,33 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
     .map(claim=>claim.mainsnak.datavalue?.value).filter(validFile);
    // Ambiguous image statements need independent evidence of the subject.
    const multiple=files.length>1&&place.knowledgeCategory==='events'&&!place.subject;
+   const specialty=place.subject&&place.knowledgeCategory==='food';
    const primary=multiple?files.slice(0,3):files.length===1?files:[];
    if(!multiple&&primary.length&&(allowSecondaryImage||place.knowledgeCategory==='events')&&normal.length===1&&normal[0]!==files[0])primary.push(normal[0]);
+   if(specialty&&files.length)place.photoCandidate=true;
    for(const file of primary){
-    photo=await checkedPhoto(file,place,multiple||discovered||Boolean(place.subject)||['food','events'].includes(place.knowledgeCategory),signal);
+    // For a unique primary P18 require a matching subject name as well
+    // when Commons has no P180. A contradictory depiction always vetoes it.
+    const named=specialty&&files.length===1&&files[0]===file&&folded(place.name).length>=4&&
+     folded(file).includes(folded(place.name));
+    photo=await checkedPhoto(file,place,!named&&(multiple||discovered||Boolean(place.subject)||['food','events'].includes(place.knowledgeCategory)),signal);
     if(photo)break;
+   }
+   if(specialty&&!photo){
+    // Use only the free lead file of this subject, never a regional scene.
+    // Saved cards can recover it by verifying the article's Wikidata ID.
+    let lead=place.leadFile;
+    if(lead===undefined&&entity.sitelinks?.enwiki?.title){
+     const result=await api('en.wikipedia.org',{action:'query',formatversion:'2',titles:entity.sitelinks.enwiki.title,prop:'pageprops'},signal);
+     const page=result.query?.pages?.[0];
+     if(page?.ns===0&&page.pageprops?.wikibase_item===entity.id)lead=page.pageprops.page_image_free;
+    }
+    const file=validFile(lead)&&lead.replaceAll('_',' ');
+    if(file&&!primary.includes(file)){
+     place.photoCandidate=true;
+     const named=folded(place.name).length>=4&&folded(file).includes(folded(place.name));
+     photo=await checkedPhoto(file,place,!named,signal);
+    }
    }
    // A free lead image on the exact linked article is another candidate.
    // Require Commons to confirm both the rights and the depicted market.
@@ -269,7 +298,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
       photo=await checkedPhoto(file,place,true,signal);
     }catch(error){if(signal.aborted)throw error}
    }
-   if(!photo&&depictionSearches<6&&!signal.aborted){
+   if(!specialty&&!photo&&depictionSearches<6&&!signal.aborted){
     depictionSearches++;
     const result=await api('commons.wikimedia.org',{action:'query',list:'search',srnamespace:'6',
      srlimit:'2',srprop:'',srsearch:'haswbstatement:P180='+place.wikidata},signal);
@@ -281,7 +310,18 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
     }
    }
   }
-  if(signal.aborted)throw new DOMException('Aborted','AbortError');cache.set(key,{value:photo,reference,until:Date.now()+(photo?3600000:600000)});if(cache.size>200)cache.delete(cache.keys().next().value);return photo;
+  if(signal.aborted)throw new DOMException('Aborted','AbortError');cache.set(key,{value:photo,reference,photoCandidate:place.photoCandidate,until:Date.now()+(photo?3600000:600000)});if(cache.size>200)cache.delete(cache.keys().next().value);return photo;
+ }
+ function foodPhoto(job,state){
+  if(!job.card.matches('.nearby-specialty'))return false;
+  const status=job.card.querySelector('[data-food-photo]');
+  if(!status)return false;
+  status.dataset.foodPhoto=state;
+  status.hidden=state==='shown';
+  status.textContent=state==='missing'?'Engin mynd fannst í heimildum færslunnar.':
+   state==='rejected'?'Mynd sleppt. Ekki tókst að staðfesta bæði myndefni og leyfi.':
+   state==='failed'?'Ekki tókst að sækja mynd eða myndheimildir.':'';
+  return true;
  }
  function display(job,photo){
   const {overview,card,own,place}=job;if(own!==epoch||!overview.isConnected||host.hidden)return;
@@ -302,25 +342,28 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
    const attribution=document.createElement(shared?'p':'summary');
    const link=(label,url)=>{const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a};
    const label=place.overview?'Yfirlitsmynd af '+place.name+' · ':place.kind==='event'||place.kind==='webcam'?'Heimildarmynd · ':'';
-   // Only the byline stays beside the photo for a special or unresolved request.
+   // Even mandatory adjacent credits retain the complete attribution in the dialog.
    if(shared&&photo.inline){
     const line=document.createElement('p');line.className='notice nearby-photo-credit';
     line.textContent=label+'Mynd: '+(photo.author||photo.details[0]);
+    line.dataset.creditReason=photo.inlineReason;
     card.append(line);
-   }else attribution.append(label+(photo.author?'Mynd: '+(photo.byline||photo.author):'Myndahöfundar')+' · ');
+   }
+   attribution.append(label+'Mynd: '+(photo.byline||photo.author||photo.details[0])+' · ');
    attribution.append(link(photo.license,photo.licenseUrl),' · ',link(shared?photo.title:'Heimild',photo.source));
    credit.append(attribution);
    const notes=document.createElement('p');notes.textContent=(shared?'':photo.title+' · ')+'Smámynd.';
    credit.append(notes);
    for(const detail of photo.details){
-    if(photo.byline&&detail===photo.bylineRequest||shared&&photo.inline&&!photo.author&&detail===photo.details[0])continue;
-    const p=document.createElement('p');p.textContent=detail;credit.append(p)}
+    if(photo.byline&&detail===photo.bylineRequest||!photo.author&&detail===photo.details[0])continue;
+    const p=document.createElement('p');p.textContent=(detail===photo.inlineReason?'Krafa um sýnilega myndmerkingu: ':'')+detail;credit.append(p)}
    const extras=photo.links.filter(([url])=>url!==photo.source&&url!==photo.licenseUrl);
    if(extras.length){
     const p=document.createElement('p');
     extras.forEach(([url,label],i)=>{if(i)p.append(document.createTextNode(' · '));p.append(link(label,url))});
     credit.append(p);
    }
+   foodPhoto(job,'shown');
    if(shared)addCredit(credit,card);else card.append(credit);
    if(place.kind==='event'||place.kind==='webcam'){
     const note=document.createElement('p');note.className='notice';
@@ -328,10 +371,10 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
     if(shared)card.append(note);else credit.before(note);
    }
   };
-  image.onerror=()=>{if(own===epoch&&overview.isConnected)problem()};image.src=photo.url;
+  image.onerror=()=>{if(own===epoch&&overview.isConnected&&!foodPhoto(job,'failed'))problem()};image.src=photo.url;
  }
  async function pump(){if(running)return;running=true;try{while(queue.length){const job=queue.shift();if(job.own!==epoch||!job.overview.isConnected)continue;const current=new AbortController();active=current;
-   try{const photo=await load(job.place,current.signal,job.entity,job.showReference);if(photo)display(job,photo)}catch(e){if(job.own===epoch)problem()}finally{if(active===current)active=null}
+   try{const photo=await load(job.place,current.signal,job.entity,job.showReference);if(photo)display(job,photo);else foodPhoto(job,job.place.photoCandidate?'rejected':'missing')}catch(e){if(job.own===epoch&&!foodPhoto(job,'failed'))problem()}finally{if(active===current)active=null}
   }}finally{running=false}}
  function watch(place,overview,card,entity,referenceTarget){
    if(!qid(place.wikidata)&&(!place.lookup||!point(place)||typeof place.name!=='string'||place.name.length>180||
