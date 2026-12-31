@@ -7,9 +7,11 @@ h = runpy.run_path(str(Path(__file__).with_name('pr48-cities.py')))
 out = Path(os.environ.get('GUIDE_SHOTS', '/tmp/guide-shots'))
 out.mkdir(parents=True,exist_ok=True)
 
-def setup(browser, cat, naples=False):
+def setup(browser, cat, naples=False, rome=False):
     name,qid,cc,country,lat,lon = (('Napólí','Q2634','IT','Q38',40.8518,14.2681) if naples else
                                   ('Adeje','Q353618','ES','Q29',28.12,-16.73))
+    if rome:
+        name,qid,cc,country,lat,lon='Róm','Q220','IT','Q38',41.9028,12.4964
     h['demo'].__globals__.update(name=name,qid=qid,cc=cc,country=country,lat=lat,lon=lon)
     p=browser.new_page(viewport=dict(width=393,height=852))
     p.set_default_timeout(10000)
@@ -39,6 +41,8 @@ def setup(browser, cat, naples=False):
         }""",qid)
     p.locator('#open').click()
     expect(p.locator('[data-nearby-category]')).to_have_count(6)
+    if naples:
+        p.locator('#panel').screenshot(path=out/'categories.png')
     p.locator('[data-nearby-category='+cat+']').click()
     p.wait_for_function("Math.abs(document.querySelector('#panel').getBoundingClientRect().top)<16",timeout=1800)
     outer=p.locator('#panel .nearby-culture')
@@ -57,16 +61,23 @@ def setup(browser, cat, naples=False):
     expect(guide).to_have_count(1)
     if naples or cat=='sights':
         assert abs(p.evaluate('scrollY')-y)<2
-    expected='Ferðafróðleikur · '+('🇮🇹 ' if naples else '🇪🇸 ')+name
+    expected='Ferðafróðleikur · '+('🇮🇹 ' if cc=='IT' else '🇪🇸 ')+name
     expect(outer.locator('summary').filter(has_text='Ferðafróðleikur')).to_have_text([expected])
     assert not guide.evaluate('e=>e.open')
-    assert outer.locator('.nearby-culture-body > .nearby-culture-section').evaluate_all('ss=>ss.every(s=>s.open)')
+    primary=outer.locator('.nearby-culture-body > .nearby-culture-section')
+    expect(primary).to_have_count({'food':2,'events':3,'sights':4,'outdoors':4}[cat])
+    assert primary.evaluate_all('ss=>ss.every(s=>s.open)')
     if cat=='sights':
         expect(guide).to_contain_text('Transport fixture')
     if cat!='food':
         return p
     for title in ('Dæmigerðir réttir','Dæmigerðir drykkir'):
         expect(outer.get_by_text(title,exact=True).locator('..')).to_have_attribute('open','')
+    if rome:
+        item=outer.locator('.nearby-naples-food').filter(has_text='Pasta alla carbonara')
+        expect(item).to_be_visible()
+        expect(item.locator('.nearby-food-picture')).to_have_count(0)
+        return p
     if not naples:
         shot(p,outer,'adeje')
         guide.locator(':scope > summary').click()
@@ -78,6 +89,8 @@ def setup(browser, cat, naples=False):
         expect(outer.locator('.nearby-food-section')).to_have_count(2)
         assert 'Typical dishes' not in ''.join(outer.locator('.nearby-food-section').all_text_contents())
         drinks=outer.locator('.nearby-food-section').last
+        expect(drinks.locator('.nearby-food-picture img')).to_have_count(3)
+        assert drinks.locator('.nearby-food-picture img').evaluate_all("imgs=>imgs.every(i=>i.loading==='eager')")
         shot(p,drinks,'napoli-guide')
         guide.locator(':scope > summary').click()
         expect(guide.get_by_text('Typical dishes',exact=False)).to_be_visible()
@@ -124,6 +137,7 @@ def adeje(guide):
 
 def shot(p,el,name):
     el.evaluate("e=>e.scrollIntoView({block:'start',behavior:'instant'})")
+    el.locator('.nearby-food-picture img').evaluate_all('imgs=>Promise.all(imgs.map(i=>i.decode()))')
     p.screenshot(path=out/(name+'.png'))
 
 def food(p,item,name):
@@ -148,8 +162,8 @@ def food(p,item,name):
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
-    for cat in os.getenv('CASES','naples food practical webcams sights events outdoors').split():
-        p=setup(browser,'food' if cat=='naples' else cat,cat=='naples')
+    for cat in os.getenv('CASES','naples rome food practical webcams sights events outdoors').split():
+        p=setup(browser,'food' if cat in ('naples','rome') else cat,cat=='naples',cat=='rome')
         print(cat,'OK',flush=True)
         p.close()
     browser.close()
