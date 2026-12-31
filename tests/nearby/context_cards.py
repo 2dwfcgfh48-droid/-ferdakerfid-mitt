@@ -80,7 +80,7 @@ def check_category(page,cat):
             page.set_viewport_size(dict(width=w,height=h))
             for size in (100,150):
                 page.evaluate("s=>document.documentElement.style.fontSize=s+'%'",size)
-                if cat=='events':
+                if cat in ('food','events'):
                     page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
                 cards.evaluate_all("""cards=>cards.forEach(c=>{
                   const box=e=>e.getBoundingClientRect(),d=c.querySelector('details'),star=c.querySelector('.nearby-star');
@@ -98,7 +98,9 @@ def check_category(page,cat):
         assert not any('Own work' in t for t in cards.all_text_contents())
         panel=page.locator('.nearby-culture > .nearby-shared-credits' if scope=='.nearby-culture' else '.nearby-saved > .nearby-shared-credits')
         if scope=='.nearby-culture' and cat!='sights':
-            expect(page.locator('.nearby-culture-hero img')).to_have_count(0)
+            expect(page.locator('.nearby-culture-hero img')).to_have_count(1 if cat=='food' else 0)
+            if cat=='food':
+                expect(cards.locator('[data-food-detail=availability]')).to_contain_text('staðfesta matseðilsheimild')
         expect(panel).to_have_count(1)
         panel.locator(':scope > button').click()
         dialog=panel.locator('dialog')

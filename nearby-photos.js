@@ -134,7 +134,7 @@ function metadata(data,file){
    !/\b(?:not|optional|may|needn't|preferably)\b/i.test(sentence)));
  const inline=!!inlineReason;
  return {file,inline,inlineReason,byline:requested?byline:null,bylineRequest:requested?text(m.Permission.value):null,
-  pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links,license,licenseUrl:url.href};
+  width:i.thumbwidth,height:i.thumbheight,pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links,license,licenseUrl:url.href};
 }
 function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage=false}){
  const cache=new Map(),cooldowns=new Map();let queue=[],running=false,epoch=0,active=null,lastCall=0,notice=null,depictionSearches=0,identitySearches=0;
@@ -189,7 +189,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
  const validFile=f=>typeof f==='string'&&f.length>0&&f.length<=250&&!/[|#\u0000-\u001f]/.test(f);
  async function checkedPhoto(file,place,requireDepiction,signal){
   const info=await api('commons.wikimedia.org',{action:'query',formatversion:'2',titles:'File:'+file,
-   prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:thumbnailWidth===960?'960':'240',
+   prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:(place.foodCover||thumbnailWidth===960)?'960':'240',
    iiextmetadatalanguage:'en'},signal);
   const photo=metadata(info,file);
   if(!photo)return null;
@@ -331,7 +331,13 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
    const result=card.classList.contains('nearby-result')||(host.classList.contains('nearby-saved')&&typeof place.referenceOnly==='boolean');
    const owner=card.closest('.nearby-star-card');
    const fill=result||!!owner;
-   if(card.classList.contains('nearby-naples-food')){
+   if(place.foodCover){
+    image.removeAttribute('width');image.removeAttribute('height');image.alt=place.name;
+    card.dataset.creditName=place.name;
+    card.prepend(window.NearbyCulture.foodFrame(image,photo.source,place.name));
+    host.classList.remove('nearby-food-no-hero');
+    card.dataset.cover='shown';
+   }else if(card.classList.contains('nearby-naples-food')){
     card.prepend(window.NearbyCulture.foodFrame(image,photo.source,place.name));
    }else if(fill){const target=owner||card;target.classList.add('nearby-media-card');target.prepend(frame)}
    else{overview.prepend(frame);overview.classList.add('nearby-result-with-photo')}
@@ -373,11 +379,40 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
     if(shared)card.append(note);else credit.before(note);
    }
   };
-  image.onerror=()=>{if(own===epoch&&overview.isConnected&&!foodPhoto(job,'failed'))problem()};image.src=photo.url;
+  image.onerror=()=>{
+   if(own!==epoch||!overview.isConnected)return;
+   if(place.foodCover)card.dataset.cover='failed';
+   else if(!foodPhoto(job,'failed'))problem();
+  };image.src=photo.url;
  }
  async function pump(){if(running)return;running=true;try{while(queue.length){const job=queue.shift();if(job.own!==epoch||!job.overview.isConnected)continue;const current=new AbortController();active=current;
-   try{const photo=await load(job.place,current.signal,job.entity,job.showReference);if(photo)display(job,photo);else foodPhoto(job,job.place.photoCandidate?'rejected':'missing')}catch(e){if(job.own===epoch&&!foodPhoto(job,'failed'))problem()}finally{if(active===current)active=null}
+   try{
+    if(job.candidates){await cover(job,current.signal);continue}
+    const photo=await load(job.place,current.signal,job.entity,job.showReference);
+    if(photo)display(job,photo);
+    else foodPhoto(job,job.place.photoCandidate?'rejected':'missing');
+   }catch(e){
+    if(job.own===epoch&&!foodPhoto(job,'failed')&&!job.candidates)problem();
+   }finally{if(active===current)active=null}
   }}finally{running=false}}
+ // Use the same verified subject, licence checks, cache and cancellation as
+ // the thumbnails. Prefer a landscape dish and bound the optional lookup.
+ async function cover(job,signal){
+  let best;
+  for(const row of job.candidates){
+   if(signal.aborted||job.own!==epoch||!job.card.isConnected)return;
+   const place={name:row.heading,wikidata:row.id,foodCover:true,knowledgeCategory:'food',subject:true,leadFile:row.leadFile};
+   try{
+    const photo=await load(place,signal,row.subject);
+    if(!photo)continue;
+    const ratio=photo.width/photo.height||1;
+    if(!best||ratio>best.ratio)best={place,photo,ratio};
+    if(ratio>=1.2)break;
+   }catch(error){if(signal.aborted)return}
+  }
+  if(best)display({...job,place:best.place},best.photo);
+  else job.card.dataset.cover='missing';
+ }
  function watch(place,overview,card,entity,referenceTarget){
    if(!qid(place.wikidata)&&(!place.lookup||!point(place)||typeof place.name!=='string'||place.name.length>180||
       /[|\u0000-\u001f]/.test(place.name)||folded(place.name).length<2))return;
@@ -415,6 +450,12 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
  }
  return {
   watch,
+  foodCover(card,rows){
+   if(!rows.length)return;
+   card.dataset.cover='pending';
+   queue.push({own:epoch,overview:card,card,candidates:rows.slice(0,3)});
+   pump();
+  },
   watchSubject(entity,title,card,kind){
    if(entity?.type==='item'&&qid(entity.id))watch({wikidata:entity.id,name:title,subject:true,kind},card,card,entity);
   },
