@@ -1,3 +1,13 @@
+## Uppgötva · fjórir inngangar · til yfirferðar
+
+Grunnur 5c7b9a0 (#66), breyting 8d57878 á codex/guide-layout. Ný fyrirmæli og afhending 158 í GILDANDI-AKVARDANIR.txt gilda um fjóra innganga. Skráning fimm innganga neðar lýsir fyrri útgáfu.
+
+- nearby-culture.js setti áður almenna undirliði utan við sérstakan yfirlitshnapp og gat flutt almenna málsgrein um mat inn í sérkafla eftir orðaleit. Nú er einn lokaður hnappur með fána og heiti. Undir honum eru m.a. almennur Wikivoyage-texti, bakarí og aðgreindar UNESCO-hefðir. Hagnýtur staðalisti er áfram í aðalflokki sínum. Samgöngur og annað almennt hagnýtt efni fylgja kynningu áfangastaðar. Eldri vistaðir lyklar haldast lesanlegir.
+- nearby-discovery.js og nearby-culture.js staðsetja sýn við opnun. Gagnasvör skruna ekki. nearby-discovery.css leiðréttir horn og myndrými. nearby-favorites.js endurnýtir matarspjald með vistuðu heiti og lýsingu, sögu, framboði og sameiginlegu ⓘ. index.html vísar á fjórar breyttar útgáfur.
+- Breytt flæði stóðst í Chromium með einangruðum gögnum. `python -B tests/nearby/guide_sections.py` prófaði sex aðalflokka, fjóra innganga, Napólí og Adeje, síðbúna hleðslu, stjörnur, staðsetningu texta, ⓘ, myndhorn og fulla breidd í leit og safni. Skjámyndir við 393×852 í tests/nearby/screenshots/guide-layout. Einnig mælingar við 852×393. Wikivoyage-svör og vistun hermd. Napólí-myndir og Cabildo- og UNESCO-útdrættir úr verkefninu.
+- `CONTEXT_CARDS=1 python -B tests/nearby/naples-food.py` staðfesti samgöngutengla og spjöld í leit og safni við sex samsetningar breiddar og leturs. `python -B tests/nearby/reading_actions.py guides` staðfesti endurnýjun, viðbætur og varðveislu breytts heitis og athugasemdar í fjórum inngöngum. `node tests/nearby/quality-guards.cjs`, setningafræði breyttra JS-skráa og `git diff --check` í lagi.
+- Fyrri prófsönnun um óbreytt flæði stendur. Þrjár eldri Adeje-skjámyndir úr samtalinu voru tiltækar. Ný staðfesting á raun-iPhone/iPad bíður og myndvöntun er áfram ólokin. Engar nýjar veitur, breytingar á Edge eða skrif í raunferðagögn og bókanir. Birting bíður sérstaks samþykkis. Afturköllun kóða á vinnugrein með `git revert 8d57878`. Engin breyting á gagnasniði.
+
 ## Fróðleikur í fimm inngöngum og Geymt til seinna
 
 Vinnugrein `codex/content-quality`, staðbundin breyting 710080a. Fyrri grein 928efe5 færð áfram að grunni a4c4775 sem inniheldur afhendingarskráningu #64 og #65. Engri breytingu skilað á aðalgrein eða Pages.
