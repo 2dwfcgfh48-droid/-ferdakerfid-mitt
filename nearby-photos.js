@@ -76,7 +76,7 @@ function creditLinks(fields){
  }
  return [...links];
 }
-// Only move familiar credit forms. Keep special or unresolved placement instructions beside the image.
+// Recognize the standard Commons byline independently of placement.
 function ordinaryCredit(raw,author,license,links){
  if(!raw)return true;
  const value=text(raw);
@@ -125,8 +125,15 @@ function metadata(data,file){
  const requested=license==='CC BY-SA 3.0'&&author&&m.License?.value==='cc-by-sa-3.0'&&
   usage===expected&&ordinary&&
   text(m.Permission?.value)==='If this file is used outside of the Wikipedia projects, then please use the following: Attribution: '+byline+' - CC-BY-SA-3. or '+byline;
- const inline=!requested&&(!ordinary||!standard||!!m.Permission?.value);
- return {file,inline,byline:requested?byline:null,bylineRequest:requested?text(m.Permission.value):null,
+ // Attribution alone does not prescribe where to display it. Keep the original clause for review.
+ const placement=/\b(?:beside|next to|adjacent to|alongside|below|underneath|under|above|on) (?:the |this |each )?(?:photo(?:graph)?|image|picture)\b/i;
+ const inlineReason=fields.map(value=>text(value)).find(value=>
+  value.split(/[.!?;]\s+/).some(sentence=>placement.test(sentence)&&
+   /\b(?:credit|attribution|byline|names?|author|photographer)\b/i.test(sentence)&&
+   /\b(?:must|shall|required|display|show|include|place|print|give|put)\b/i.test(sentence)&&
+   !/\b(?:not|optional|may|needn't|preferably)\b/i.test(sentence)));
+ const inline=!!inlineReason;
+ return {file,inline,inlineReason,byline:requested?byline:null,bylineRequest:requested?text(m.Permission.value):null,
   pageid:p.pageid,url:thumb.href,source:source.href,author,title,details,links,license,licenseUrl:url.href};
 }
 function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage=false}){
@@ -335,19 +342,21 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
    const attribution=document.createElement(shared?'p':'summary');
    const link=(label,url)=>{const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';return a};
    const label=place.overview?'Yfirlitsmynd af '+place.name+' · ':place.kind==='event'||place.kind==='webcam'?'Heimildarmynd · ':'';
-   // Only the byline stays beside the photo for a special or unresolved request.
+   // Even mandatory adjacent credits retain the complete attribution in the dialog.
    if(shared&&photo.inline){
     const line=document.createElement('p');line.className='notice nearby-photo-credit';
     line.textContent=label+'Mynd: '+(photo.author||photo.details[0]);
+    line.dataset.creditReason=photo.inlineReason;
     card.append(line);
-   }else attribution.append(label+(photo.author?'Mynd: '+(photo.byline||photo.author):'Myndahöfundar')+' · ');
+   }
+   attribution.append(label+'Mynd: '+(photo.byline||photo.author||photo.details[0])+' · ');
    attribution.append(link(photo.license,photo.licenseUrl),' · ',link(shared?photo.title:'Heimild',photo.source));
    credit.append(attribution);
    const notes=document.createElement('p');notes.textContent=(shared?'':photo.title+' · ')+'Smámynd.';
    credit.append(notes);
    for(const detail of photo.details){
-    if(photo.byline&&detail===photo.bylineRequest||shared&&photo.inline&&!photo.author&&detail===photo.details[0])continue;
-    const p=document.createElement('p');p.textContent=detail;credit.append(p)}
+    if(photo.byline&&detail===photo.bylineRequest||!photo.author&&detail===photo.details[0])continue;
+    const p=document.createElement('p');p.textContent=(detail===photo.inlineReason?'Krafa um sýnilega myndmerkingu: ':'')+detail;credit.append(p)}
    const extras=photo.links.filter(([url])=>url!==photo.source&&url!==photo.licenseUrl);
    if(extras.length){
     const p=document.createElement('p');

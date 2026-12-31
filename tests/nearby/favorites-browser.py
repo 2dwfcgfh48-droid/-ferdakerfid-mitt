@@ -528,13 +528,13 @@ with sync_playwright() as pw:
     layout.locator('#nearbyOpenBtn').click();open_results(layout,'sights')
     expect(hall.locator('p.nearby-photo-credit')).to_contain_text('Prufuhöfundur')
     info.click()
-    expect(sources).to_contain_text('Display credit directly beside the photograph.')
+    expect(sources).to_contain_text('Krafa um sýnilega myndmerkingu: Display credit directly beside the photograph.')
     layout.keyboard.press('Escape')
     for width in (320,393):
         layout.set_viewport_size({'width':width,'height':852})
         card_height=hall.bounding_box()['height']
         image_height=hall.locator('img').bounding_box()['height']
-        assert 80<=image_height<=120
+        assert 0<image_height<=hall.locator('.nearby-photo-frame').bounding_box()['height']<=120 and hall.locator('.nearby-photo-frame').bounding_box()['height']>=80
         print(f'{width}px with inline credit: photo {image_height:.1f}px / card {card_height:.1f}px')
     for label in ('Powered by Geoapify','© OpenStreetMap contributors'):
         expect(layout.get_by_role('link',name=label)).to_be_visible()
@@ -589,14 +589,14 @@ with sync_playwright() as pw:
         expect(sources.get_by_role('link',name='Lake on the Mountain')).to_have_attribute('href',source)
         if garibaldi=='unknown':
             expect(sources).to_contain_text('separate terms')
-            expect(hall.locator('p.nearby-photo-credit')).to_contain_text('P199')
+            expect(hall.locator('p.nearby-photo-credit')).to_have_count(0)
         else:expect(hall.locator('.nearby-photo-credit')).to_have_count(0)
         layout.keyboard.press('Escape')
         if garibaldi=='unknown':
             if star.get_attribute('aria-pressed')=='false':star.click()
             outer(layout).click();saved=collection(layout)
             saved.locator('select').select_option('sights')
-            expect(saved.locator('article p.nearby-photo-credit')).to_contain_text('P199')
+            expect(saved.locator('article p.nearby-photo-credit')).to_have_count(0)
             saved.locator('.nearby-shared-credits > button').click()
             expect(saved.locator('.nearby-source-dialog')).to_contain_text('separate terms')
             layout.keyboard.press('Escape')

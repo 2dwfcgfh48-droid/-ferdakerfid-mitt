@@ -1,3 +1,11 @@
+## PR #68 · Sameiginlegar myndheimildir eftir cbf4874
+nearby-photos.js og útgáfuvísun í index.html. Höfundur, leyfi og frumslóð fylgja heiti færslu undir sameiginlegu ⓘ. Sýnileg lína aðeins við skýra staðsetningarkröfu í enskum Commons-lýsigögnum. Orðalag kröfunnar fylgir undir ⓘ. Engin slík krafa fannst fyrir myndirnar sjö. Óbreytt sjálfvirk sókn og CSS.
+
+- `python -Bu tests/nearby/live_food.py` í Chromium með Wikimedia stóðst fyrir Adeje og Palermo. Fyrsta sókn, Sækja meira, endurnýjun og safn. Sjá tests/nearby/screenshots/live-food.
+- `PHOTO_SOURCES=1 python -Bu tests/nearby/naples-food.py` og afmarkaður myndmerkingarhluti favorites-browser.py með tilbúnum gögnum stóðust. Bein krafa um merkingu við mynd skráð, almenn aukaskilyrði undir ⓘ. Eldra hæðarpróf leiðrétt eftir samanburð við cbf4874. Rammi 80–120 px, mynd heldur hlutföllum. Mælingar óbreyttar við 320 og 393 px.
+- `node --check nearby-photos.js` og `git diff --check` stóðust. Fyrri próf óbreyttra atriða gilda áfram. Afturköllun með git revert á heimildabreytingunni.
+- Ólokið í Palermo — Ciarduna án myndar, Crocetta di Caltanissetta og Marsala wine féllu á myndsíu. Raun-iPhone óstaðfestur. Bíður yfirferðar, ósameinað og óbirt.
+
 ## Sjálfvirk öflun rétta og drykkja · codex/automatic-specialties · 8d4ec5d
 Raunpróf í Chromium með Wikimedia fyrir Adeje og Palermo. Eftir eina notkun „Sækja meira“ birtust fimm nafngreindar færslur fyrir hvorn stað. Sjö myndir af tíu. Þrjár textafærslur án myndar á Sikiley. Svæðismerking fylgir efni. Almenn myndþekja og raun-iPhone áfram opin. Sameining og birting bíða samþykkis.
 

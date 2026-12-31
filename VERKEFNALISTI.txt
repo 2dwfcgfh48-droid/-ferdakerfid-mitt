@@ -1,3 +1,5 @@
+PR #68 · Ólokið — þrjár myndir í Palermo (Ciarduna, Crocetta di Caltanissetta og Marsala wine). Raun-iPhone óstaðfestur.
+
 Sjálfvirk öflun rétta og drykkja · codex/automatic-specialties · 8d4ec5d
 Raunpróf í Chromium með Wikimedia fyrir Adeje og Palermo. Eftir eina notkun „Sækja meira“ birtust fimm nafngreindar færslur fyrir hvorn stað. Sjö myndir af tíu. Þrjár textafærslur án myndar á Sikiley. Svæðismerking fylgir efni. Almenn myndþekja og raun-iPhone áfram opin. Sameining og birting bíða samþykkis.
 

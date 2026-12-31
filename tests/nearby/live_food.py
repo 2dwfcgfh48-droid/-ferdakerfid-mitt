@@ -64,10 +64,23 @@ def run(browser,city,cc,lat,lon):
         expect(sections).to_have_count(2)
         expect(outer.locator('[data-guide]')).to_have_count(1)
         expect(p.locator('#panel .nearby-shared-credits > button')).to_have_count(1)
+    def check_credit(entry):
+        expect(entry).to_contain_text('Mynd: ')
+        expect(entry.locator('a[href^="https://creativecommons.org/"]').first).to_be_visible()
+        expect(entry.locator('a[href^="https://commons.wikimedia.org/wiki/File:"]').first).to_be_visible()
     def capture(phase):
         for card in outer.locator('.nearby-specialty').all():
             card.scroll_into_view_if_needed()
             expect(card.locator('[data-food-photo]')).not_to_have_attribute('data-food-photo','pending',timeout=60000)
+        expect(outer.locator('.nearby-specialty p.nearby-photo-credit')).to_have_count(0)
+        outer.locator('.nearby-shared-credits > button').click()
+        dialog=outer.locator('dialog[open]')
+        for card in outer.locator('.nearby-specialty:has(.nearby-photo-frame)').all():
+            name=card.get_attribute('data-credit-name')
+            entry=dialog.locator('section').filter(has=p.get_by_role('heading',name=name,exact=True)).locator('li.nearby-photo-credit')
+            expect(entry).to_have_count(1)
+            check_credit(entry)
+        p.keyboard.press('Escape')
         report['stages'][phase]={}
         for i,section in enumerate(sections.all()):
             title=section.locator(':scope > summary').inner_text()
@@ -130,6 +143,11 @@ def run(browser,city,cc,lat,lon):
     expect(saved.locator('.nearby-shared-credits > button')).to_have_count(1)
     saved.locator('.nearby-shared-credits > button').click()
     expect(saved.locator('dialog[open]')).to_contain_text('CC BY-SA')
+    expect(saved.locator('article p.nearby-photo-credit')).to_have_count(0)
+    if saved.locator('article .nearby-photo-frame').count():
+        entry=saved.locator('dialog[open] li.nearby-photo-credit')
+        expect(entry.locator('strong')).to_have_text(first.get_attribute('data-credit-name'))
+        check_credit(entry)
     p.keyboard.press('Escape')
     p.keyboard.press('Escape')
     expect(saved).to_be_hidden()

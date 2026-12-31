@@ -29,8 +29,13 @@ def check(page,root):
         if(!p||p.inline||p.author!=='Prufa'||!p.details.includes('Own work'))throw Error(kind+version);
         count++;
       }
+      m.Credit={value:'https://www.flickr.com/photos/example/123/'};
+      for(const value of ['Other terms apply.', 'Credit next to the image is not required.', 'Display credit in the sources.']){
+        m.Permission={value};
+        if(photo().inline||!photo().details.includes(value))throw Error(value);
+      }
       m.Permission={value:'Display the byline next to the image.'};
-      if(!photo().inline||!photo().details.includes(m.Permission.value))throw Error('special permission');
+      if(!photo().inline||photo().inlineReason!==m.Permission.value||!photo().details.includes(m.Permission.value))throw Error('special permission');
       m.Restrictions={value:'restricted'};
       if(photo())throw Error('restricted photo');
       return count;
