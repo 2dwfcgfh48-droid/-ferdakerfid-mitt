@@ -90,7 +90,10 @@ def guides(pw):
             assert p.evaluate('reads')==before
             assert p.evaluate('JSON.stringify([...saved])===beforeSave')
             assert bar.evaluate('el=>el.scrollWidth<=el.clientWidth+1')
-            scope.locator('.nearby-shared-credits > button:visible').last.click()
+            control=scope.locator('.nearby-shared-credits > button')
+            expect(control).to_have_count(1)
+            control.click()
+            expect(scope.locator('dialog[open] a[href*="oldid='+str(generation-1)+'"]')).to_have_count(0)
             expect(scope.locator('dialog[open] a[href*="oldid='+str(generation)+'"]')).to_have_count(1)
             p.keyboard.press('Escape')
         print(cat,'5 distinct items, refresh and saved OK')

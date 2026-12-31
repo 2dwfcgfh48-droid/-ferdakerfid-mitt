@@ -96,10 +96,10 @@ def check_category(page,cat):
                 })""")
         expect(cards.locator('details.nearby-photo-credit')).to_have_count(0)
         assert not any('Own work' in t for t in cards.all_text_contents())
-        panel=page.locator('.nearby-culture-body > .nearby-shared-credits' if scope=='.nearby-culture' else '.nearby-saved > .nearby-shared-credits')
+        panel=page.locator('.nearby-culture > .nearby-shared-credits' if scope=='.nearby-culture' else '.nearby-saved > .nearby-shared-credits')
         if scope=='.nearby-culture' and cat!='sights':
             expect(page.locator('.nearby-culture-hero img')).to_have_count(0)
-            panel=page.locator('.nearby-culture-section:has(article) > .nearby-shared-credits').first
+        expect(panel).to_have_count(1)
         panel.locator(':scope > button').click()
         dialog=panel.locator('dialog')
         file='Q2634.jpg' if scope=='.nearby-culture' and cat=='sights' else 'Q101.jpg'
@@ -108,16 +108,13 @@ def check_category(page,cat):
             expect(dialog).to_contain_text(value)
         page.keyboard.press('Escape')
         if scope=='.nearby-culture':
-            for section in page.locator('.nearby-culture-section:has(article)').all():
-                button=section.locator('.nearby-shared-credits > button')
-                assert button.bounding_box()['y']+44<=section.locator('article').first.bounding_box()['y']+1
-                button.click()
-                modal=section.locator('dialog')
-                expect(modal).to_contain_text('Fixture')
-                expect(modal).to_contain_text('Own work')
-                expect(modal).to_contain_text('Wikipedia')
-                expect(modal.get_by_text('Texti: höfundar Wikipedia',exact=True)).to_have_count(section.locator('article').count())
-                page.keyboard.press('Escape')
+            button=panel.locator(':scope > button')
+            assert button.bounding_box()['y']+44<=cards.first.bounding_box()['y']+1
+            button.click()
+            expect(dialog).to_contain_text('Fixture')
+            expect(dialog).to_contain_text('Own work')
+            expect(dialog.get_by_text('Texti: höfundar Wikipedia',exact=True)).to_have_count(count)
+            page.keyboard.press('Escape')
             for card in cards.all():
                 card.locator('summary').first.click()
                 expect(card.get_by_text('Afrita texta').first).to_be_visible()

@@ -153,7 +153,7 @@ window.NearbyFavorites = { mount({savedFood,reopen, host, button, context, store
    registryNote?.(details,r.category,p);
    if(camera){appendCameraActions(p,details,actions);camera.body.append(actions)}
    star(card,r.category,r.item_key,p,true);list.append(card);
-   if(!p.record?.lines&&p.record?.provider!=='mic'&&!p.cameraAreaId&&!['windy','tfl'].includes(p.provider)&&!window.NearbyCulture?.savedFoodPicture?.(p,card,foodCredits))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card,undefined,events&&!p.subject?actions:undefined);
+   if(!p.record?.lines&&p.record?.provider!=='mic'&&!p.cameraAreaId&&!['windy','tfl'].includes(p.provider)&&!window.NearbyCulture?.savedFoodPicture?.(p,card))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card,undefined,events&&!p.subject?actions:undefined);
   }
   if(ready&&!list.children.length&&!error)message.textContent='Engin geymd atriði í þessu vali.';
  }

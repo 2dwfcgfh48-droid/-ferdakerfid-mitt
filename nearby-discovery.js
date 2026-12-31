@@ -66,11 +66,12 @@ function observeSources(panel,roots,data,photos){
  const entries=node('div'),heading=node('h4','Myndheimildir');
  dialog.append(header,data,entries,heading,photos);panel.append(dialog);
  function refresh(){
-  const selector='template[data-credit],.nearby-culture-source,.nearby-food-history-sources,.nearby-list-credits:not([hidden])';
+  const selector='template[data-credit],a[data-source-label],.nearby-culture-source,.nearby-food-history-sources';
   const owners=new Map();
-  for(const root of roots)for(const item of root.querySelectorAll(selector)){
+  const activeRoots=roots.filter(root=>!root.closest('.nearby-culture:not([open])'));
+  for(const root of activeRoots)for(const item of root.querySelectorAll(selector)){
    if(panel.contains(item))continue;
-   const card=item.closest('article')||root;
+   const card=item.closest('[data-credit-name],article,.nearby-culture-section')||root;
    if(!owners.has(card))owners.set(card,[]);
    owners.get(card).push(item);
   }
@@ -82,42 +83,52 @@ function observeSources(panel,roots,data,photos){
   const active=document.activeElement;
   const focusedLink=entries.contains(active)&&active.href;
   const fragment=document.createDocumentFragment();
+  const seen=new Set();
   for(const [card,items] of owners){
    const section=node('section');
-   const name=card.dataset.creditName||card.querySelector('h5,h4,summary strong,summary')?.textContent;
+   const name=card.dataset.creditName||card.querySelector('h5,h4,summary strong,summary')?.textContent||'Ferðafróðleikur';
    section.append(node('h4',[name,card.dataset.facility].filter(Boolean).join(' · ')));
-   const seen=new Set();
    for(const item of items){
     // Description and history may cite exactly the same revision and licence.
-    const key=item.outerHTML;
+    const key=JSON.stringify([name,card.dataset.facility,item.outerHTML]);
     if(seen.has(key))continue;
     seen.add(key);
     if(item.matches('template')){
      const block=node('div',null,'nearby-source-entry');
      block.append(node('strong',item.dataset.credit),item.content.cloneNode(true));
+     if(item.dataset.credit.startsWith('Wikivoyage')){
+      const guide=card.closest('.nearby-guide-card')||card;
+      const scope=guide.closest('.nearby-culture-body')||guide;
+      const titles=new Set(Array.from(scope.querySelectorAll('[data-guide-source]'),c=>c.dataset.guideSource));
+      if(titles.size)block.append(node('p',Array.from(titles).join(' · '),'notice'));
+     }
      section.append(block);
-    }else if(item.matches('.nearby-list-credits')){
-     section.append(item.querySelector('ul').cloneNode(true));
+    }else if(item.matches('a[data-source-label]')){
+     const a=cameraLink(item.dataset.sourceLabel+' ↗',item.href);
+     const line=node('p');line.append(a);section.append(line);
     }else{
      section.append(item.cloneNode(true));
     }
    }
-   fragment.append(section);
+   if(section.childElementCount>1)fragment.append(section);
   }
   entries.replaceChildren(fragment);
   if(focusedLink)(Array.from(entries.querySelectorAll('a')).find(a=>a.href===focusedLink)||close).focus({preventScroll:true});
  }
  refresh();
  const observer=new MutationObserver(records=>{
-  // A culture section also contains its own dialog. Ignore cloned credits.
-  if(records.some(({target})=>target===photos||target===data||!panel.contains(target)))refresh();
+  // Rebuild from current owners, including delayed credits, without observing dialog clones.
+  if(records.some(({target})=>!entries.contains(target)))refresh();
  });
- for(const root of roots)observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+ for(const root of roots){
+  observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+  root.closest('.nearby-culture')?.addEventListener('toggle',refresh);
+ }
  for(const root of [photos,data])observer.observe(root,{childList:true});
  toggle.onclick=()=>{dialog.showModal();refresh();close.focus({preventScroll:true});dialog.scrollTop=0};
  close.onclick=()=>dialog.close();
  dialog.onclose=()=>{if(dialog.open)return;entries.replaceChildren();if(!panel.hidden&&toggle.isConnected)toggle.focus({preventScroll:true})};
- return ()=>{if(dialog.open)dialog.close();photos.replaceChildren();panel.hidden=true};
+ return ()=>{if(dialog.open)dialog.close();photos.replaceChildren();refresh()};
 }
 const facilityTypes=new Map([
  ['panaderia pasteleria','Bakarí'],['comidas preparadas','Tilbúinn matur'],['vinoteca','Vínbúð'],
@@ -734,7 +745,8 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
     const hub=event.provider==='odh_events';
     page.offer(['event:'+event.source+JSON.stringify(event.dates)],i<3,()=>{
 
-     schedule.append(node('strong',event.name),node('p','Skráðir dagar næstu 30 daga innan 10 km · '+event.dates.join(', ')),
+     const block=node('div');block.dataset.creditName=event.name;schedule.append(block);
+     block.append(node('strong',event.name),node('p','Skráðir dagar næstu 30 daga innan 10 km · '+event.dates.join(', ')),
      sourceInfo('Dagskrá',info=>info.append(cameraLink(hub?'Open Data Hub':event.publisher,event.source),' · ',
       cameraLink(hub?'CC0':'Licence Ouverte 2.0',hub?'https://creativecommons.org/publicdomain/zero/1.0/':openLicence))));
     });
@@ -746,6 +758,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
    const card=node('article',null,'nearby-result nearby-context-card');
    const details=node('details'),summary=node('summary',null,'nearby-result-overview');
    summary.append(node('strong',[site.name,site.record?.label||site.facility].filter(Boolean).join(' · ')));
+   card.dataset.creditName=site.name;
    if(site.facility)card.dataset.facility=site.facility;
    details.append(summary);card.append(details);section.append(card);
    if(site.record)window.NearbyOpen.render(details,site,node,sourceInfo);
@@ -753,7 +766,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   }));
   return section;
  }
- const culture=window.NearbyCulture?.mount({host,addStar,eventSections,sourcesPanel,observeSources,localContext,refreshLocal});
+ const culture=window.NearbyCulture?.mount({host,addStar,eventSections,localContext,refreshLocal});
  const radiusSlot=node('div',null,'nearby-category-radius');radiusSlot.hidden=true;host.append(radiusSlot);
  const filterBox=node('div',null,'nearby-filters');filterBox.hidden=true;filterBox.setAttribute('role','group');filterBox.setAttribute('aria-label','Flokkasíur');host.append(filterBox);
  const dates=node('div',null,'nearby-context nearby-dates');
@@ -789,7 +802,16 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  const list=node('div',null,'nearby-results');host.append(list);
  const more=node('button','Sækja meira','btn small nearby-more');more.type='button';more.hidden=true;host.append(more);
  const areaSources=node('div',null,'nearby-results');list.before(areaSources);
- const eventCredits=eventSources(credits,[areaSources,list]);
+ // One control follows the first visible collection; the roots stay stable across refreshes.
+ const roots=[areaSources,list];
+ if(culture){
+  roots.unshift(culture.body);
+  culture.outer.addEventListener('toggle',()=>{
+   if(culture.outer.open)culture.body.before(credits);
+   else resultBar.append(credits);
+  });
+ }
+ const eventCredits=eventSources(credits,roots);
  const cameraAreas=[
   {id:'pfaelzerhuette',routeLabel:'Pfälzerhütte',destination:'Pfälzerhütte, Liechtenstein',country:'LI',center:[9.602583,47.072833],title:'Pfälzerhütte · Foto-Webcam',osmNode:'9569387984',photoFrame:'https://www.foto-webcam.eu/webcam/pfaelzerhuette/?frame=1',links:[
    ['Opna hjá Foto-Webcam','https://www.foto-webcam.eu/webcam/pfaelzerhuette/'],

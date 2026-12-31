@@ -194,7 +194,7 @@
 article:is(.nearby-star-card,.nearby-media-card):not(.nearby-event-card,.nearby-naples-food):has(>.nearby-photo-frame)>details:first-of-type>summary{
  margin-left:calc(var(--photo-width) + .5rem);min-height:var(--photo-height);box-sizing:border-box;padding-left:0;
 }
-.nearby-section-credits :is(.nearby-culture-source,.nearby-food-history-sources,.nearby-list-credits):not(dialog *){display:none}
+.nearby-section-credits :is(.nearby-culture-source,.nearby-food-history-sources):not(dialog *){display:none}
 /* Napólí: indent the permanent text and the two controls, never the expanded content. */
 .nearby-food-item.nearby-naples-food,
 .nearby-food-item.nearby-naples-food:has(>.nearby-food-picture){
@@ -233,7 +233,7 @@ article:is(.nearby-star-card,.nearby-media-card):not(.nearby-event-card,.nearby-
 }
 .nearby-naples-food .nearby-food-detail[open]+.nearby-food-detail>summary{margin-left:0;margin-right:var(--indent,0)}
 .nearby-naples-food .nearby-food-detail>p:not(.notice){color:var(--text)}
-.nearby-list-credits>summary{margin-left:auto}
+.nearby-culture>.nearby-shared-credits{box-sizing:border-box;padding-inline:.75rem}
 .nearby-credit-preview{display:block;width:64px;height:44px;object-fit:contain}
 
 
@@ -374,8 +374,8 @@ article.nearby-event-card.nearby-result:has(>.nearby-photo-frame){
 .nearby-source-dialog section{border-top:1px solid var(--line);padding:.5rem 0}
 .nearby-source-dialog section h4{margin:.3rem 0}
 .nearby-source-dialog section .btn{white-space:normal;margin:.25rem}
-.nearby-results article :is(.nearby-culture-source,.nearby-food-history-sources,.nearby-list-credits),
-.nearby-saved article :is(.nearby-culture-source,.nearby-food-history-sources,.nearby-list-credits){display:none}
+.nearby-results article :is(.nearby-culture-source,.nearby-food-history-sources),
+.nearby-saved article :is(.nearby-culture-source,.nearby-food-history-sources){display:none}
 .nearby-source-entry>strong{display:block;margin:.55rem 0 .2rem}
 
 /* Native links inherit the theme in cards and in top-layer dialogs, also after visiting. */

@@ -76,7 +76,7 @@ with sync_playwright() as pw:
         star = group.locator('.nearby-naples-food > .nearby-star').first
         star.click()
         expect(star).to_have_attribute('aria-pressed','true')
-        credits = group.locator('.nearby-shared-credits')
+        credits = page.locator('.nearby-culture > .nearby-shared-credits')
         credits.locator(':scope > button').click()
         expect(credits.locator('dialog li').first).to_be_visible()
         credits.locator('dialog button').first.click()

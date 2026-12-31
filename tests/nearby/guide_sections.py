@@ -61,6 +61,10 @@ def setup(browser, cat, naples=False, rome=False):
     expect(guide).to_have_count(1)
     if naples or cat=='sights':
         assert abs(p.evaluate('scrollY')-y)<2
+    info=p.locator('#panel .nearby-shared-credits > button')
+    expect(info).to_have_count(1)
+    expect(outer.locator('article .nearby-camera-info,.nearby-culture-section .nearby-camera-info')).to_have_count(0)
+    expect(outer.locator('summary').filter(has_text='ⓘ')).to_have_count(0)
     expected='Ferðafróðleikur · '+('🇮🇹 ' if cc=='IT' else '🇪🇸 ')+name
     expect(outer.locator('summary').filter(has_text='Ferðafróðleikur')).to_have_text([expected])
     assert not guide.evaluate('e=>e.open')
@@ -79,6 +83,11 @@ def setup(browser, cat, naples=False, rome=False):
         expect(item.locator('.nearby-food-picture')).to_have_count(0)
         return p
     if not naples:
+        info.click()
+        modal=outer.locator('.nearby-source-dialog')
+        for name in ['Panaderia Pasteleria Arca de Noe','Horno de Pan','Mediterranean diet','UNESCO']:
+            expect(modal).to_contain_text(name)
+        p.keyboard.press('Escape')
         shot(p,outer,'adeje')
         guide.locator(':scope > summary').click()
         adeje(guide)
@@ -94,8 +103,14 @@ def setup(browser, cat, naples=False, rome=False):
         shot(p,drinks,'napoli-guide')
         guide.locator(':scope > summary').click()
         expect(guide.get_by_text('Typical dishes',exact=False)).to_be_visible()
-        guide.locator('.nearby-shared-credits > button').click()
-        expect(guide.locator('dialog[open] a[href*="oldid=12"]')).to_have_count(1)
+        outer.locator('.nearby-shared-credits > button').click()
+        expect(outer.locator('dialog[open] a[href*="oldid=12"]')).to_have_count(1)
+        modal=outer.locator('dialog[open]')
+        expect(modal.locator('li')).to_have_count(8)
+        for title in outer.locator('.nearby-food-copy h5').all_text_contents():
+            expect(modal).to_contain_text(title)
+        expect(modal).to_contain_text('Matseðill')
+        p.screenshot(path=out/'napoli-sources.png')
         p.keyboard.press('Escape')
         guide.locator(':scope > summary').click()
         item=outer.locator('.nearby-naples-food').first
@@ -122,6 +137,12 @@ def setup(browser, cat, naples=False, rome=False):
         expect(saved).to_contain_text('Typical dishes')
     else:
         adeje(summary.locator('..'))
+    p.keyboard.press('Escape')
+    outer.locator(':scope > summary').click()
+    expect(p.locator('#panel .nearby-result-bar > .nearby-shared-credits')).to_have_count(1)
+    outer.locator(':scope > summary').click()
+    expect(info).to_have_count(1)
+    expect(outer.locator(':scope > .nearby-shared-credits > button')).to_be_visible()
     return p
 
 def adeje(guide):
