@@ -1,3 +1,18 @@
+## PR #67 · UI-HEIMILDIR-I-01 · 85f7939
+Eitt sameiginlegt ⓘ fyrir ofan fyrsta spjald í hverri sýn. Heimildir færslna og mynda fylgja heitum í sex flokkum, fjórum fróðleiksinngöngum og safni. Sýnilegar skyldumerkingar haldast. Ósameinað og óbirt. Myndvöntun í Adeje áfram ólokin og nýtt raunpróf á iPhone óstaðfest.
+
+Á codex/guide-layout eftir ce6639f. Uppfærð regla í GILDANDI-AKVARDANIR.txt, AGENTS.md og CODEX-VERKEFNI.md. nearby-discovery.js safnar heimildum úr virkri sýn, nearby-culture.js og nearby-favorites.js tengja þær við færslur. Staðsetning í nearby-discovery.css og útgáfuvísanir í index.html. Sjá tests/nearby/screenshots/guide-layout. Engin breyting á Edge, gagnageymslu, bókunum eða raunferðum.
+
+Afmörkuð staðbundin Chromium-próf í tests/nearby stóðust með prófunargögnum.
+
+- `OPEN_DATA=sources python -Bu tests/nearby/favorites-browser.py` prófaði sex flokka og safn, snertiflöt, staðsetningu, fókus, lokun, þrjár skjástærðir og 100/150% letur.
+- `python -Bu tests/nearby/guide_sections.py` prófaði meðal annars átta myndheimildir í Napólí, matseðla og nöfn í Adeje. `CASES='naples food'` staðfesti að sami hnappur færist aftur við lokun og enduropnun.
+- `python -Bu tests/nearby/reading_actions.py guides` staðfesti einn hnapp og nýja heimild án eldri útgáfu eftir endurnýjun í fjórum inngöngum og safni.
+- `python -Bu tests/nearby/naples-food.py` með `CONTEXT_CARDS=1` og sér með `PHOTO_SOURCES=1` staðfesti spjöld, tengla og myndleyfi. Eldri prófvísun í pr48-cities.py uppfærð án endurkeyrslu allrar borgaröðarinnar.
+- `node --check` á þremur breyttum JS-skrám og `git diff --check` stóðust. Fyrri staðfestingar óbreyttra atriða gilda áfram.
+
+Næst bíður yfirferðar notanda. Afturköllun þessarar breytingar á vinnugrein með `git revert 85f7939`. Uppfæra stöðuskrár um leið. Hvorki þarf að flytja gögn né breyta Edge.
+
 ## PR #67 · skjámyndayfirferð · 0bafec3
 Sex aðalflokkar, fjórir inngangar, opnir sérkaflar og einn lokaður Ferðafróðleikur. Leiðrétt brottfall sérkafla þegar eingöngu viðbótarheimildir svara. Almennur texti helst undir yfirlitshnappi við endurnýjun. Ósameinað og óbirt. Nýtt raun-iPhone-próf óstaðfest og myndvöntun áfram opin.
 
