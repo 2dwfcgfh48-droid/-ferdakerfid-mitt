@@ -1,3 +1,7 @@
+Fróðleiksinngangar fimm og Geymt til seinna · 710080a · codex/content-quality
+Útfært og Chromium-prófað á vinnugrein. Sérkaflar opnir, Ferðafróðleikur lokaður, val notanda helst við endurnýjun. Adeje-bakarí, landshefðir og tilteknir réttir aðgreind. Myndir, próf, birtingarmat og afturköllun í CODEX-STADA.md.
+Ólokið er að bera saman við óaðgengilegar Adeje-skjámyndir og staðfesta raun-iPhone/iPad. Engin sameining eða birting.
+
 ## 30.12.2026 · PR #64 · Pages endurræst, bíður keyrsluvélar · b7de42d
 
 - [ ] Staðfesta Pages og útgáfuvísanir á 29 slóðum. Sjá CODEX-STADA.md.

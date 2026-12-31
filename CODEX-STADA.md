@@ -1,3 +1,43 @@
+## Fróðleikur í fimm inngöngum og Geymt til seinna
+
+Vinnugrein `codex/content-quality`, staðbundin breyting 710080a. Fyrri grein 928efe5 færð áfram að grunni a4c4775 sem inniheldur afhendingarskráningu #64 og #65. Engri breytingu skilað á aðalgrein eða Pages.
+
+### Kröfur og útfærsla
+
+Ný fyrirmæli um opnun innri kafla, HUG-03/04 og UI-HEIMILDIR-I-01. Fyrri ákvarðanir og staðfestingar haldast að öðru leyti. Í nearby-culture.js stýrði röð áður opnun. Viðbætur opnuðu lokaða kafla og Ferðafróðleikur gat opnast sjálfkrafa. Nú hafa sérkaflar opna upphafsstöðu, Ferðafróðleikur lokaða. Val fylgir sömu opnun við endurnýjun og fleiri niðurstöður. Ytri hnappar og innri spjaldupplýsingar halda eigin reglum.
+
+| Inngangur | Aðgreining |
+| --- | --- |
+| Upplifðu áfangastaðinn | Náttúra, hjól, leiðsögn og einstakir útivistarstaðir |
+| Smakkaðu áfangastaðinn | Réttir, drykkir, matarhefðir, upprunaheiti og matarstaðir. Framboð tiltekins réttar þarf sjálfstæða staðfestingu |
+| Upplifðu menninguna | Viðburðir, markaðir, staðir og hefðir |
+| Kynntu þér áfangastaðinn | Saga, staðir, heimsminjar og hefðir |
+| Hagnýtur ferðafróðleikur | Samgöngur, þjónusta og önnur hagnýt efni eftir heimildum |
+
+Sama efnisval ferðahandbókar í safni og leit. Vistuð handbók endurles heimildir sínar. Sérstakir stjörnumerktir staðir og réttir eiga áfram sínar eigin færslur. Flokkun ensks texta notar kafla, nafn og orðasambönd og er ekki tæmandi. Óljósar almennar málsgreinar geta áfram lent í yfirliti.
+
+nearby-discovery.js setur staði í eigin spjöld. Cabildo-skýringar gátu tapast þegar spjald beið annarra gagna utan skjalsins. Nú má fylla það á meðan beðið er. nearby-discovery.css tryggir pláss fyrir stjörnu og línuskiptingu. index.html vísar á nýjar útgáfur þessara þriggja skráa.
+
+### Adeje og myndir
+
+GAEDAPROF.md frá #64 geymir eldri staðfestingu á tveimur bakaríum og skorti á enskri Wikivoyage-tengingu fyrir Q353618. Staðbundin Cabildo-gögn og UNESCO-útdráttur sem notuð voru nú gefa ekki staðfesta efnis- og leyfismynd fyrir þessar færslur. Þær fara ekki í myndaleit að mynd af rétti. Engin vísbending fannst þar um höfnun eða falda samþykkta mynd. Engri götu- eða svæðismynd bætt við. Leyfis- og myndefnisprófum í nearby-photos.js ekki breytt.
+
+Í render var send fastan null í myndasætið fyrir hluta matarprófíla. Sami réttindavörði og í renderFood gildir nú þar. Núverandi hlutaprófílar hafa engar slíkar myndir. Þetta skýrir ekki sjálfkrafa Adeje. savedFoodPicture fjarlægir myndaramma ef mynd opnast ekki. Nýju skjámyndirnar og netferill þeirra voru ekki aðgengileg. Ekki er hægt að greina afdrif einstakrar myndar á síma notanda af þessum gögnum.
+
+### Próf og endurnýting
+
+Öll neðangreind ný próf stóðust. Vafrapróf voru í Chromium með hermdum skjástærðum.
+
+- `python -B tests/nearby/guide_sections.py` prófar Adeje í öllum fimm flokkum, leit, vistun, safn, endurnýjun og viðbætur þar sem tiltækar. Staðbundin gögn, hermd auðkenning og vistun. 393×852 og 852×393 við 100 og 150%, 320×568 við 150%.
+- `python -B tests/nearby/reading_actions.py` prófar viðbætur án nýrrar sóknar, endurnýjun, varðveislu athugasemdar og breytts heitis, heimildir, kvótavörn og síðbúinn Wikipedia-texta. Óbreytt próf.
+- `python -B tests/nearby/naples-food.py` prófar sjö matarspjöld, myndhlutföll, opna texta og safn. `CONTEXT_CARDS=1 python -B tests/nearby/naples-food.py` prófar einnig stutt og löng spjöld með og án mynda í sex stærðum í leit og safni, stjörnur og ⓘ. context_cards.py miðar nú við opna sérkafla og gildandi myndareglu #64 um yfirlit eingöngu í kynningu.
+- `node tests/nearby/quality-guards.cjs`, `python -B tests/nearby/quality_refresh.py`, `node --check nearby-culture.js`, `node --check nearby-discovery.js` og `git diff --check`. Viðbót í quality-guards.cjs fyrir rétt, drykk, matarhefð, bakarí og almenna umfjöllun.
+- Eldri 25 endurspilanir í GAEDAPROF.md og fyrri raunveitusvör eru fyrri sönnun. Engin ný veiturannsókn, raunferðaskrif eða gagnabreyting. Sérstök upprunaleg afhending Vinnsluspjalls 6 fannst ekki, sjá CODEX-AFHENDING.md.
+
+### Birtingarmat og afturköllun
+
+Halda í yfirferð. Fyrir birtingu þarf sérstakt samþykki. Óstaðfest eru samanburður við nýju Adeje-skjámyndirnar, raunpróf á iPhone/iPad og útgáfa á Pages. Eftir heimila birtingu þarf að staðfesta index.html og útgáfuslóðir skráanna þriggja. Opnir flipar þurfa endurhleðslu. Afturköllun með `git revert 710080a` á vinnugrein endurheimtir kóða, próf og útgáfutilvísanir. Engin þörf er á gagnaflutningi eða hreinsun geymslu.
+
 ## 30.12.2026 · PR #64 sameinað · Pages í bið · b7de42d
 
 [PR #64](https://github.com/2dwfcgfh48-droid/-ferdakerfid-mitt/pull/64) sameinað kl. 17:42:45 UTC. Grunnur fa44416, kóði 9722819. Í 928efe5 breyttust aðeins CODEX-STADA.md, VERKEFNALISTI.txt og GAEDAPROF.md. Engar óyfirfarnar viðbætur. Sameining b7de42d1aa63b08d32d4975e18968215a7c47831 og samþykkt 928efe5ea909721d94e9fa913c1241355cf93547 hafa sama skráatré.
