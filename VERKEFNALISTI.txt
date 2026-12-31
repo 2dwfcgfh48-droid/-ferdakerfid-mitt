@@ -1,3 +1,6 @@
+Sjálfvirk öflun rétta og drykkja · codex/automatic-specialties · 8d4ec5d
+Raunpróf í Chromium með Wikimedia fyrir Adeje og Palermo. Eftir eina notkun „Sækja meira“ birtust fimm nafngreindar færslur fyrir hvorn stað. Sjö myndir af tíu. Þrjár textafærslur án myndar á Sikiley. Svæðismerking fylgir efni. Almenn myndþekja og raun-iPhone áfram opin. Sameining og birting bíða samþykkis.
+
 PR #67 · UI-HEIMILDIR-I-01 · 85f7939
 Eitt sameiginlegt ⓘ fyrir ofan fyrsta spjald í hverri sýn. Heimildir færslna og mynda fylgja heitum í sex flokkum, fjórum fróðleiksinngöngum og safni. Sýnilegar skyldumerkingar haldast. Ósameinað og óbirt. Myndvöntun í Adeje áfram ólokin og nýtt raunpróf á iPhone óstaðfest.
 

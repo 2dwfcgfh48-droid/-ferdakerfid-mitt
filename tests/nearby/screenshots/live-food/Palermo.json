@@ -86,6 +86,13 @@
           "scope": "Svæði · Sikiley · Á ensku",
           "photo": "missing",
           "revision": "https://en.wikipedia.org/w/index.php?oldid=1354886213"
+        },
+        {
+          "id": "Q18150258",
+          "name": "Crocetta di Caltanissetta",
+          "scope": "Svæði · Sikiley · Á ensku",
+          "photo": "rejected",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1354408509"
         }
       ],
       "Dæmigerðir drykkir": [
@@ -142,6 +149,14 @@
       "text": "Ciarduna\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA · Svæði · Wikidata",
       "links": [
         "https://en.wikipedia.org/w/index.php?oldid=1354886213",
+        "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+        "https://www.wikidata.org/wiki/Q1460"
+      ]
+    },
+    {
+      "text": "Crocetta di Caltanissetta\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA · Svæði · Wikidata",
+      "links": [
+        "https://en.wikipedia.org/w/index.php?oldid=1354408509",
         "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
         "https://www.wikidata.org/wiki/Q1460"
       ]

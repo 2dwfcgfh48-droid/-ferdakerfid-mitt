@@ -125,6 +125,8 @@ def run(browser,city,cc,lat,lon):
     expect(first.locator('.nearby-star')).to_have_text('★')
     p.locator('#open + button').click()
     saved=p.locator('.nearby-saved')
+    if first.locator('.nearby-photo-frame').count():
+        expect(saved.locator('article .nearby-photo-frame img').first).to_be_visible(timeout=60000)
     expect(saved.locator('.nearby-shared-credits > button')).to_have_count(1)
     saved.locator('.nearby-shared-credits > button').click()
     expect(saved.locator('dialog[open]')).to_contain_text('CC BY-SA')
