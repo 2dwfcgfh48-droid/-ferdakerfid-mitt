@@ -20,7 +20,17 @@ def check(scope, cat):
         expect(places.locator('.nearby-registry-facts').first).to_be_attached()
         expect(places.locator('details[open]')).to_have_count(0)
         assert 'panaderia' in places.text_content()
-        expect(places).to_contain_text("Bakarí")
+        names = ['Panaderia Pasteleria Arca de Noe', 'Horno de Pan']
+        expect(places.locator('summary strong')).to_have_text([n+' · Bakarí' for n in names])
+        expect(tradition).to_contain_text('Mediterranean diet · skráð 2013')
+        expect(tradition.locator('a[href$="/00884"]')).to_have_count(1)
+        for name in names:
+            expect(tradition).not_to_contain_text(name)
+            expect(overview).not_to_contain_text(name)
+        expect(overview).not_to_contain_text('Mediterranean diet')
+        expect(scope).not_to_contain_text('Enginn viðbótartexti fannst fyrir þennan lið.')
+        for block in (places,tradition):
+            expect(block.locator('img,.nearby-photo-frame')).to_have_count(0)
         for title in ("Dæmigerðir réttir", "Dæmigerðir drykkir"):
             group = scope.get_by_text(title,exact=True).locator("..")
             expect(group).to_have_attribute("open","")
@@ -44,7 +54,8 @@ def check(scope, cat):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
-    for cat in h['anchors']:
+    for cat in ['food', *(key for key in h['anchors'] if key!='food')]:
+        h['demo'].__globals__['lon'] = -16.73 if cat=='food' else -16.72
         p = browser.new_page(viewport=dict(width=393,height=852))
         p.set_default_timeout(8000)
         p.route('**/*',h['route'])
@@ -52,6 +63,7 @@ with sync_playwright() as pw:
         p.locator('#open').click()
         p.locator('[data-nearby-category='+cat+']').click()
         outer = p.locator('.nearby-culture')
+        assert not outer.evaluate('e=>e.open')
         outer.locator(':scope > summary').click()
         check(outer,cat)
         outer.locator('[data-credit-name^="Ferðafróðleikur"] > .nearby-star').click()

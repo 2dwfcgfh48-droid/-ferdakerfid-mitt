@@ -20,15 +20,18 @@ nearby-discovery.js setur staði í eigin spjöld. Cabildo-skýringar gátu tapa
 
 ### Adeje og myndir
 
-GAEDAPROF.md frá #64 geymir eldri staðfestingu á tveimur bakaríum og skorti á enskri Wikivoyage-tengingu fyrir Q353618. Staðbundin Cabildo-gögn og UNESCO-útdráttur sem notuð voru nú gefa ekki staðfesta efnis- og leyfismynd fyrir þessar færslur. Þær fara ekki í myndaleit að mynd af rétti. Engin vísbending fannst þar um höfnun eða falda samþykkta mynd. Engri götu- eða svæðismynd bætt við. Leyfis- og myndefnisprófum í nearby-photos.js ekki breytt.
+Þrjár skjámyndir frá notanda sýna lokaðan ytri inngang, opinn réttakafla með almennum skortstexta, lokaðan drykkjakafla og opinn Ferðafróðleik þar sem tvö bakarí og UNESCO-texti renna saman. Landsmerkingin var þegar til staðar. Myndirnar sýna eldri birtingu á Pages. Þær staðfesta ekki nýja vinnugrein á síma.
 
-Í render var send fastan null í myndasætið fyrir hluta matarprófíla. Sami réttindavörði og í renderFood gildir nú þar. Núverandi hlutaprófílar hafa engar slíkar myndir. Þetta skýrir ekki sjálfkrafa Adeje. savedFoodPicture fjarlægir myndaramma ef mynd opnast ekki. Nýju skjámyndirnar og netferill þeirra voru ekki aðgengileg. Ekki er hægt að greina afdrif einstakrar myndar á síma notanda af þessum gögnum.
+- Panaderia Pasteleria Arca de Noe og Horno de Pan eru tvær sjálfstæðar Cabildo-færslur í nearby-tenerife.json með tegundinni panaderia pasteleria. Þær fara í „Bakarí og aðrir matarstaðir“. Hvorug staðfestir dæmigerðan rétt eða framboð hans.
+- Mediterranean diet, UNESCO 00884 frá 2013 í nearby-heritage.json, fer í „Matarhefðir“. Land (ES) og óstaðfest staðartenging eru sýnileg.
+- Engin þessara þriggja færslna hefur myndtilvísun eða leyfisgögn fyrir mynd. localContext í nearby-discovery.js og heritageText í nearby-culture.js senda þær ekki í myndasókn. Fyrir þessi atriði verður því hvorki höfnun myndar né fall í birtingu samþykktrar myndar í þessu flæði. Engin götu- eða yfirlitsmynd sett í staðinn. Eldri staðfesting í GAEDAPROF.md frá #64 sýnir einnig að enska Wikivoyage-tengingu vantaði fyrir Q353618.
+- Óháð þessum skjámyndum var fastagildið null sent í myndasætið fyrir hluta matarprófíla. Nú er sama leyfisathugun notuð og í renderFood. Núverandi hlutaprófílar hafa engar slíkar myndir. savedFoodPicture fjarlægir ramma ef mynd opnast ekki.
 
 ### Próf og endurnýting
 
 Öll neðangreind ný próf stóðust. Vafrapróf voru í Chromium með hermdum skjástærðum.
 
-- `python -B tests/nearby/guide_sections.py` prófar Adeje í öllum fimm flokkum, leit, vistun, safn, endurnýjun og viðbætur þar sem tiltækar. Staðbundin gögn, hermd auðkenning og vistun. 393×852 og 852×393 við 100 og 150%, 320×568 við 150%.
+- `python -B tests/nearby/guide_sections.py` prófar Adeje í öllum fimm flokkum, leit, vistun, safn, endurnýjun og viðbætur þar sem tiltækar. Prófið ber saman bæði nöfnin, aðgreind spjöld, UNESCO-heiti, ártal og auðkenni, skortstexta, myndaramma og upphafsstöðu ytri hnapps. Staðbundin gögn, hermd auðkenning og vistun. Prófunarmiðja fyrir mat er 28,12° N og 16,73° V til að fá sömu bakarí í sömu röð. 393×852 og 852×393 við 100 og 150%, 320×568 við 150%.
 - `python -B tests/nearby/reading_actions.py` prófar viðbætur án nýrrar sóknar, endurnýjun, varðveislu athugasemdar og breytts heitis, heimildir, kvótavörn og síðbúinn Wikipedia-texta. Óbreytt próf.
 - `python -B tests/nearby/naples-food.py` prófar sjö matarspjöld, myndhlutföll, opna texta og safn. `CONTEXT_CARDS=1 python -B tests/nearby/naples-food.py` prófar einnig stutt og löng spjöld með og án mynda í sex stærðum í leit og safni, stjörnur og ⓘ. context_cards.py miðar nú við opna sérkafla og gildandi myndareglu #64 um yfirlit eingöngu í kynningu.
 - `node tests/nearby/quality-guards.cjs`, `python -B tests/nearby/quality_refresh.py`, `node --check nearby-culture.js`, `node --check nearby-discovery.js` og `git diff --check`. Viðbót í quality-guards.cjs fyrir rétt, drykk, matarhefð, bakarí og almenna umfjöllun.
@@ -36,7 +39,7 @@ GAEDAPROF.md frá #64 geymir eldri staðfestingu á tveimur bakaríum og skorti 
 
 ### Birtingarmat og afturköllun
 
-Halda í yfirferð. Fyrir birtingu þarf sérstakt samþykki. Óstaðfest eru samanburður við nýju Adeje-skjámyndirnar, raunpróf á iPhone/iPad og útgáfa á Pages. Eftir heimila birtingu þarf að staðfesta index.html og útgáfuslóðir skráanna þriggja. Opnir flipar þurfa endurhleðslu. Afturköllun með `git revert 710080a` á vinnugrein endurheimtir kóða, próf og útgáfutilvísanir. Engin þörf er á gagnaflutningi eða hreinsun geymslu.
+Halda í yfirferð. Fyrir birtingu þarf sérstakt samþykki. Eftir stendur að staðfesta nýju útgáfuna á iPhone/iPad og á Pages eftir samþykki. Eftir heimila birtingu þarf að staðfesta index.html og útgáfuslóðir skráanna þriggja. Opnir flipar þurfa endurhleðslu. Til að afturkalla allan pakkann á óbreyttum greinarenda má keyra `git revert --no-edit a4c4775..HEAD`. Þetta tekur til þriggja færslna í pakkanum, þar með talið skjámyndaprófs og skráningar. Engin þörf er á gagnaflutningi eða hreinsun geymslu.
 
 ## 30.12.2026 · PR #64 sameinað · Pages í bið · b7de42d
 
