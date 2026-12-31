@@ -1,3 +1,6 @@
+PR #67 · skjámyndayfirferð · 0bafec3
+Sex aðalflokkar, fjórir inngangar, opnir sérkaflar og einn lokaður Ferðafróðleikur. Leiðrétt brottfall sérkafla þegar eingöngu viðbótarheimildir svara. Almennur texti helst undir yfirlitshnappi við endurnýjun. Ósameinað og óbirt. Nýtt raun-iPhone-próf óstaðfest og myndvöntun áfram opin.
+
 Uppgötva nágrennið · codex/guide-layout · 8d57878 · til yfirferðar
 Sex aðalflokkar og fjórir samþykktir inngangar samkvæmt afhendingu 158 og nýjustu fyrirmælum. Einn lokaður Ferðafróðleikur með fána og heiti áfangastaðar undir opnum sérköflum. Hagnýtur staðalisti helst og samgöngufróðleikur færist undir Kynntu þér áfangastaðinn. Myndhorn, stjörnur, skrun og vistuð spjöld prófuð í Chromium. Sjá CODEX-STADA.md. Myndvöntun áfram ólokin, nýtt raun-iPhone-próf óstaðfest. Engin sameining eða birting.
 

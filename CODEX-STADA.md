@@ -1,3 +1,12 @@
+## PR #67 · skjámyndayfirferð · 0bafec3
+Sex aðalflokkar, fjórir inngangar, opnir sérkaflar og einn lokaður Ferðafróðleikur. Leiðrétt brottfall sérkafla þegar eingöngu viðbótarheimildir svara. Almennur texti helst undir yfirlitshnappi við endurnýjun. Ósameinað og óbirt. Nýtt raun-iPhone-próf óstaðfest og myndvöntun áfram opin.
+
+Viðbót við 8d57878. Í nearby-culture.js sleppti load sérköflum ef einungis ferðahandbók eða viðbótargögn bárust. Fyrra próf athugaði opnun án þess að telja kaflana. Almennar málsgreinar gátu farið í sérkafla út frá stöku orði. Nú gilda efnisheiti um þá flokkun. Staðbundið breytuheiti skyggði á myndafall í hlutaprófílum. Leiðrétt og innfelldar myndir hlaðnar strax. Útgáfuvísun í index.html uppfærð.
+
+- `python -B tests/nearby/reading_actions.py guides` stóðst með viðbótarathugunum á kaflafjölda, röð, opnunarvali og textastaðsetningu í fjórum flokkum. Hermd ný heimildasvör, endurnýjun og Sækja meira. Engin ný tímastýrð sókn.
+- `CASES='naples sights events outdoors' python -B tests/nearby/guide_sections.py` og `CASES='naples rome' python -B tests/nearby/guide_sections.py` stóðust. Napólí-skjámyndir fjórar voru eins bæti fyrir bæti eftir fulla myndhleðslu. Ný yfirlitsmynd categories.png. Fyrri Adeje-, þjónustu-, myndavéla- og safnpróf endurnýtt. Chromium með hermdum símasniðum.
+- Afturköllun viðbótar með `git revert 0bafec3` á vinnugrein, síðan 8d57878 ef afturkalla á fyrstu breytinguna líka. Engin gagnabreyting.
+
 ## Uppgötva · fjórir inngangar · til yfirferðar
 
 Grunnur 5c7b9a0 (#66), breyting 8d57878 á codex/guide-layout. Ný fyrirmæli og afhending 158 í GILDANDI-AKVARDANIR.txt gilda um fjóra innganga. Skráning fimm innganga neðar lýsir fyrri útgáfu.
