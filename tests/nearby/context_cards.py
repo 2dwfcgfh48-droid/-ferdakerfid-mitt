@@ -88,7 +88,7 @@ def check_category(page,cat):
                   d.open=true;
                   const p=d.querySelector('p[lang]')||Array.from(d.querySelectorAll(':scope > p')).find(p=>p.textContent.startsWith('Napoli')),r=box(p);
                   if(c.scrollWidth>c.clientWidth+1||r.width<b.width-5||r.top<box(s).bottom-1||
-                    box(star).right<b.right-4||box(s).right>box(star).left||
+                    box(star).right<b.right-4||(box(s).right>box(star).left&&box(s).top<box(star).bottom-1)||
                     (img?(getComputedStyle(img).objectFit!=='contain'||before.height!==box(img).height||
                      before.right>box(s).left||box(img).bottom>r.top+1):box(s).left>b.left+3))
                     throw Error(JSON.stringify([c.dataset.creditName,b,box(s),before,r,box(star)]));
@@ -117,7 +117,10 @@ def check_category(page,cat):
             page.keyboard.press('Escape')
             for card in cards.all():
                 card.locator('summary').first.click()
-                expect(card.get_by_text('Afrita texta').first).to_be_visible()
+                if cat=='food':
+                    expect(card.locator('[data-food-detail=history] p[lang]')).to_be_visible()
+                else:
+                    expect(card.get_by_text('Afrita texta').first).to_be_visible()
                 expect(card.locator('.nearby-culture-source:visible')).to_have_count(0)
                 card.locator('.nearby-star').click()
                 expect(card.locator('.nearby-star')).to_have_text('★')

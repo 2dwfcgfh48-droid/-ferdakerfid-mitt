@@ -1,5 +1,5 @@
 """Live Wikimedia only. Local app files and disposable in-memory stars."""
-import json, os, re, sys
+import base64, json, os, re, sys
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 from playwright.sync_api import sync_playwright,expect
@@ -18,6 +18,47 @@ def local(route):
     if re.fullmatch('/nearby-[a-z-]+\\.(js|css|json)',path) and (root/path[1:]).exists():
         return route.fulfill(path=root/path[1:])
     route.abort()
+
+def inspect_cards(p,scope):
+    cards=scope.locator('.nearby-food-item')
+    assert cards.count()
+    for card in cards.all():
+        history=card.locator('[data-food-detail=history]')
+        expect(history).to_have_count(1)
+        assert not history.evaluate('d=>d.open')
+        assert card.evaluate("""async card=>{
+          const tick=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+          const box=e=>e.getBoundingClientRect();
+          const img=card.querySelector('.nearby-food-picture img');
+          if(img)await img.decode();
+          await tick();
+          const copy=card.querySelector('.nearby-food-copy'),star=card.querySelector(':scope > .nearby-star');
+          const detail=card.querySelector('[data-food-detail=history]');
+          const b=box(card),s=box(star),c=box(copy),before=img&&box(img);
+          if(Math.abs(s.right-b.right)>4||s.top>b.top+10||s.width<43||card.scrollWidth>card.clientWidth+1)return false;
+          if(img?(before.right>c.left||getComputedStyle(img).borderRadius!=='12px'||getComputedStyle(img).objectFit!=='contain'):c.left>b.left+3)return false;
+          detail.open=true;await tick();
+          // Scroll anchoring and centered dialogs can move the entire row on expansion.
+          const t=box(detail.querySelector('p'));
+          const ok=t.width>=b.width-5&&t.top>=box(copy).bottom-1&&t.top>=box(detail.firstChild).bottom-1&&
+            (!img||(box(img).bottom<=t.top+1&&Math.abs(box(img).height-before.height)<1));
+          if(!ok)throw Error(JSON.stringify({b,s,c,t,before,img:img&&box(img),summary:box(detail.firstChild),style:card.style.cssText}));
+          detail.open=false;await tick();
+          return ok;
+        }"""),card.get_attribute('data-credit-name')
+
+def compare(p,sections,city):
+    section=sections.first
+    card=section.locator('.nearby-food-item').first
+    card.locator('.nearby-food-picture img').first.evaluate('i=>i.decode()')
+    detail=card.locator('[data-food-detail=history]')
+    for state in ('closed','open'):
+        if state=='open':detail.locator('summary').click()
+        section.evaluate("s=>s.scrollIntoView({block:'start',behavior:'instant'})")
+        p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+        assert p.viewport_size==dict(width=393,height=852)
+        p.screenshot(path=out/(city+'-'+state+'.png'))
+    detail.locator('summary').click()
 
 def run(browser,city,cc,lat,lon):
     p=browser.new_page(viewport=dict(width=393,height=852),ignore_https_errors=bool(os.getenv('HTTPS_PROXY')))
@@ -69,13 +110,13 @@ def run(browser,city,cc,lat,lon):
         expect(entry.locator('a[href^="https://creativecommons.org/"]').first).to_be_visible()
         expect(entry.locator('a[href^="https://commons.wikimedia.org/wiki/File:"]').first).to_be_visible()
     def capture(phase):
-        for card in outer.locator('.nearby-specialty').all():
+        for card in outer.locator('[data-food-subject]').all():
             card.scroll_into_view_if_needed()
             expect(card.locator('[data-food-photo]')).not_to_have_attribute('data-food-photo','pending',timeout=60000)
-        expect(outer.locator('.nearby-specialty p.nearby-photo-credit')).to_have_count(0)
+        expect(outer.locator('[data-food-subject] p.nearby-photo-credit')).to_have_count(0)
         outer.locator('.nearby-shared-credits > button').click()
         dialog=outer.locator('dialog[open]')
-        for card in outer.locator('.nearby-specialty:has(.nearby-photo-frame)').all():
+        for card in outer.locator('[data-food-subject]:has(.nearby-photo-frame)').all():
             name=card.get_attribute('data-credit-name')
             entry=dialog.locator('section').filter(has=p.get_by_role('heading',name=name,exact=True)).locator('li.nearby-photo-credit')
             expect(entry).to_have_count(1)
@@ -84,9 +125,9 @@ def run(browser,city,cc,lat,lon):
         report['stages'][phase]={}
         for i,section in enumerate(sections.all()):
             title=section.locator(':scope > summary').inner_text()
-            rows=section.locator('.nearby-specialty').evaluate_all("""cs=>cs.map(c=>({
-              id:c.dataset.foodSubject,name:c.dataset.creditName,scope:c.querySelector('p').textContent,
-              photo:c.querySelector('[data-food-photo]').dataset.foodPhoto,revision:c.querySelector('a').href
+            rows=section.locator('[data-food-subject]').evaluate_all("""cs=>cs.map(c=>({
+              id:c.dataset.foodSubject,name:c.dataset.creditName,scope:c.querySelector('p').innerText,
+              photo:c.querySelector('[data-food-photo]').dataset.foodPhoto,revision:c.querySelector('h5 a').href
             }))""")
             print(phase,title,rows)
             report['stages'][phase][title]=rows
@@ -94,38 +135,48 @@ def run(browser,city,cc,lat,lon):
                 section.evaluate("s=>s.scrollIntoView({block:'start'})")
                 p.screenshot(path=out/(city+str(i)+'.png'))
     ready()
-    if os.getenv('FOOD_OUTAGE'):
+    if os.getenv('FOOD_OUTAGE') and city!='Napólí':
         expect(outer.locator('.nearby-topic-empty')).to_have_count(2)
         assert all('Ekki tókst að sækja' in t for t in outer.locator('.nearby-topic-empty').all_text_contents())
         print('OUTAGE PASS',city)
         p.close()
         return
+    if city=='Napólí':
+        inspect_cards(p,outer)
+        compare(p,sections,city)
+        print('PASS',city)
+        p.close()
+        return
     capture('initial')
+    inspect_cards(p,outer)
     count=len(searches)
-    before=outer.locator('.nearby-specialty').count()
+    before=outer.locator('[data-food-subject]').count()
     more.click()
-    assert outer.locator('.nearby-specialty').count()>before
+    assert outer.locator('[data-food-subject]').count()>before
     print('MORE',outer.locator('.nearby-reading-actions').inner_text())
     assert len(searches)==count
     capture('more')
-    assert all(section.locator('.nearby-specialty').count() for section in sections.all())
+    if city=='Adeje':compare(p,sections,city)
+    inspect_cards(p,outer)
+
+    assert all(section.locator('[data-food-subject]').count() for section in sections.all())
     assert sections.evaluate_all('ss=>ss.every(s=>s.open)')
     assert not outer.locator('[data-guide]').evaluate('s=>s.open')
-    assert outer.locator('.nearby-specialty').evaluate_all('cs=>new Set(cs.map(c=>c.dataset.foodSubject)).size===cs.length')
-    assert outer.locator('.nearby-specialty').evaluate_all('cs=>cs.every(c=>c.scrollWidth<=c.clientWidth+1)')
+    assert outer.locator('[data-food-subject]').evaluate_all('cs=>new Set(cs.map(c=>c.dataset.foodSubject)).size===cs.length')
+    assert outer.locator('[data-food-subject]').evaluate_all('cs=>cs.every(c=>c.scrollWidth<=c.clientWidth+1)')
     info=outer.locator('.nearby-shared-credits > button')
     info.click()
     modal=outer.locator('dialog[open]')
-    for card in outer.locator('.nearby-specialty').all():
+    for card in outer.locator('[data-food-subject]').all():
         expect(modal).to_contain_text(card.get_attribute('data-credit-name'))
     report['credits']=modal.locator('section').evaluate_all('''ss=>ss.filter(s=>s.querySelector('.nearby-culture-source')).map(s=>({
        text:s.innerText,links:[...s.querySelectorAll('a')].map(a=>a.href)
     }))''')
-    assert len(report['credits'])>=outer.locator('.nearby-specialty').count()
-    assert modal.locator('.nearby-credit-preview').count()>=outer.locator('.nearby-specialty > .nearby-photo-frame').count()
+    assert len(report['credits'])>=outer.locator('[data-food-subject]').count()
+    assert modal.locator('.nearby-credit-preview').count()>=outer.locator('[data-food-subject] > .nearby-photo-frame').count()
     print('SOURCES',modal.inner_text()[:700])
     p.keyboard.press('Escape')
-    first=sections.first.locator('.nearby-specialty').first
+    first=sections.first.locator('[data-food-subject]').first
     first.locator('.nearby-star').click()
     expect(first.locator('.nearby-star')).to_have_text('★')
     sections.first.locator(':scope > summary').click()
@@ -135,11 +186,14 @@ def run(browser,city,cc,lat,lon):
     assert not sections.first.evaluate('s=>s.open')
     sections.first.locator(':scope > summary').click()
     capture('refresh')
+    inspect_cards(p,outer)
     expect(first.locator('.nearby-star')).to_have_text('★')
     p.locator('#open + button').click()
     saved=p.locator('.nearby-saved')
     if first.locator('.nearby-photo-frame').count():
         expect(saved.locator('article .nearby-photo-frame img').first).to_be_visible(timeout=60000)
+    inspect_cards(p,saved)
+    expect(saved.locator('[data-food-detail=history] > p').first).to_have_text(first.locator('[data-food-detail=history] > p').first.text_content())
     expect(saved.locator('.nearby-shared-credits > button')).to_have_count(1)
     saved.locator('.nearby-shared-credits > button').click()
     expect(saved.locator('dialog[open]')).to_contain_text('CC BY-SA')
@@ -154,13 +208,27 @@ def run(browser,city,cc,lat,lon):
     for w,h,size in [(852,393,100),(393,852,150)]:
         p.set_viewport_size(dict(width=w,height=h))
         p.evaluate("size=>document.documentElement.style.fontSize=size+'%'",size)
-        assert outer.locator('.nearby-specialty').evaluate_all('cs=>cs.every(c=>c.scrollWidth<=c.clientWidth+1)')
+        inspect_cards(p,outer)
     (out/(city+'.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     print('PASS',city)
     p.close()
 
+def paired_screenshots(browser):
+    p=browser.new_page(viewport={'width':822,'height':920})
+    for state in ('closed','open'):
+        html="""<!doctype html><meta charset=utf-8><style>body{padding:0 12px 12px;margin:0;background:#102331;color:white;font:16px Arial;display:flex;gap:12px}header{height:56px;display:flex;align-items:center;justify-content:space-between}strong{font-size:21px}span{color:#b4ced8;font-size:14px}img{display:block}</style>"""
+        for city in ['Adeje','Napólí']:
+            png=base64.b64encode((out/f'{city}-{state}.png').read_bytes()).decode()
+            html+=f'<section><header><strong>{city}</strong><span>393 × 852</span></header><img src="data:image/png;base64,{png}"></section>'
+        p.set_content(html)
+        assert p.evaluate('Array.from(document.images).every(i=>i.naturalWidth===393 && i.naturalHeight===852 && i.width===393)')
+        p.screenshot(path=out/(state+'.png'))
+    p.close()
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',proxy={'server':os.environ['HTTPS_PROXY']} if os.getenv('HTTPS_PROXY') else None)
-    for city in [('Adeje','ES',28.12,-16.73),('Palermo','IT',38.1157,13.3615)]:
+    for city in [('Napólí','IT',40.8518,14.2681),('Adeje','ES',28.12,-16.73),('Palermo','IT',38.1157,13.3615)]:
         if len(sys.argv)==1 or city[0] in sys.argv:run(browser,*city)
+    if not os.getenv('FOOD_OUTAGE') and (len(sys.argv)==1 or {'Adeje','Napólí'}<=set(sys.argv[1:])):
+        paired_screenshots(browser)
     browser.close()

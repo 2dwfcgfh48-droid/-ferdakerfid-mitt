@@ -1,0 +1,193 @@
+{
+  "destination": "Adeje",
+  "queries": [
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Adeje%22+%28dish+OR+dessert+OR+soup+OR+pastry%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Adeje%22+%28drink+OR+beverage+OR+liqueur+OR+cocktail+OR+wine%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Santa+Cruz+de+Tenerife+Province%22+%28dish+OR+dessert+OR+soup+OR+pastry%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Santa+Cruz+de+Tenerife+Province%22+%28drink+OR+beverage+OR+liqueur+OR+cocktail+OR+wine%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Canary+Islands%22+%28dish+OR+dessert+OR+soup+OR+pastry%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Canary+Islands%22+%28drink+OR+beverage+OR+liqueur+OR+cocktail+OR+wine%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Adeje%22+%28dish+OR+dessert+OR+soup+OR+pastry%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Adeje%22+%28drink+OR+beverage+OR+liqueur+OR+cocktail+OR+wine%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Santa+Cruz+de+Tenerife+Province%22+%28dish+OR+dessert+OR+soup+OR+pastry%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Santa+Cruz+de+Tenerife+Province%22+%28drink+OR+beverage+OR+liqueur+OR+cocktail+OR+wine%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Canary+Islands%22+%28dish+OR+dessert+OR+soup+OR+pastry%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=%22Canary+Islands%22+%28drink+OR+beverage+OR+liqueur+OR+cocktail+OR+wine%29&gsrlimit=15&gsrnamespace=0&prop=pageprops%7Cextracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=15&redirects=1&meta=siteinfo&siprop=rightsinfo&format=json&formatversion=2&origin=*&maxlag=5",
+      "results": 15
+    }
+  ],
+  "stages": {
+    "initial": {
+      "Dæmigerðir réttir": [
+        {
+          "id": "Q5484784",
+          "name": "Frangollo",
+          "scope": "Svæði · Kanaríeyjar · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1372478487"
+        }
+      ],
+      "Dæmigerðir drykkir": [
+        {
+          "id": "Q2214938",
+          "name": "Ron miel",
+          "scope": "Svæði · Kanaríeyjar · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1383248154"
+        }
+      ]
+    },
+    "more": {
+      "Dæmigerðir réttir": [
+        {
+          "id": "Q5484784",
+          "name": "Frangollo",
+          "scope": "Svæði · Kanaríeyjar · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1372478487"
+        },
+        {
+          "id": "Q2891036",
+          "name": "Conejo en salmorejo",
+          "scope": "Svæði · Kanaríeyjar · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1369127820"
+        },
+        {
+          "id": "Q2633627",
+          "name": "Puchero",
+          "scope": "Svæði · Kanaríeyjar · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1355125763"
+        }
+      ],
+      "Dæmigerðir drykkir": [
+        {
+          "id": "Q2214938",
+          "name": "Ron miel",
+          "scope": "Svæði · Kanaríeyjar · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1383248154"
+        },
+        {
+          "id": "Q5720026",
+          "name": "Barraquito",
+          "scope": "Svæði · Kanaríeyjar · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1364100688"
+        }
+      ]
+    },
+    "refresh": {
+      "Dæmigerðir réttir": [
+        {
+          "id": "Q5484784",
+          "name": "Frangollo",
+          "scope": "Svæði · Kanaríeyjar · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1372478487"
+        }
+      ],
+      "Dæmigerðir drykkir": [
+        {
+          "id": "Q2214938",
+          "name": "Ron miel",
+          "scope": "Svæði · Kanaríeyjar · Á ensku",
+          "photo": "shown",
+          "revision": "https://en.wikipedia.org/w/index.php?oldid=1383248154"
+        }
+      ]
+    }
+  },
+  "credits": [
+    {
+      "text": "Frangollo\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA · Svæði · Wikidata\n\nMyndheimildir\n\nMynd: Mentxuwiki · CC BY-SA 4.0 · Frangollo\n\nSmámynd.\n\nOwn work\n\nMentxuwiki",
+      "links": [
+        "https://en.wikipedia.org/w/index.php?oldid=1372478487",
+        "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+        "https://www.wikidata.org/wiki/Q5813",
+        "https://creativecommons.org/licenses/by-sa/4.0",
+        "https://commons.wikimedia.org/wiki/File:Frangollo.jpg",
+        "https://commons.wikimedia.org/wiki/User:Mentxuwiki"
+      ]
+    },
+    {
+      "text": "Conejo en salmorejo\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA · Svæði · Wikidata\n\nMyndheimildir\n\nMynd: Fry72 · CC BY-SA 4.0 · Conejo en salmorejo y Lasaña, restaurace Estrellas, Guía de Isora, provincie Santa Cruz de Tenerife 02 (cropped)\n\nSmámynd.\n\nOwn work\n\nFry72",
+      "links": [
+        "https://en.wikipedia.org/w/index.php?oldid=1369127820",
+        "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+        "https://www.wikidata.org/wiki/Q5813",
+        "https://creativecommons.org/licenses/by-sa/4.0",
+        "https://commons.wikimedia.org/wiki/File:Conejo_en_salmorejo_y_Lasa%C3%B1a,_restaurace_Estrellas,_Gu%C3%ADa_de_Isora,_provincie_Santa_Cruz_de_Tenerife_02_(cropped).jpg",
+        "https://commons.wikimedia.org/wiki/User:Fry72"
+      ]
+    },
+    {
+      "text": "Puchero\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA · Svæði · Wikidata\n\nMyndheimildir\n\nMynd: jtoledo · CC BY-SA 2.0 · Puchero canario\n\nSmámynd.\n\nhttps://www.flickr.com/photos/jtoledo/95522073/\n\nhttps://www.flickr.com/photos/jtoledo/95522073/",
+      "links": [
+        "https://en.wikipedia.org/w/index.php?oldid=1355125763",
+        "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+        "https://www.wikidata.org/wiki/Q5813",
+        "https://creativecommons.org/licenses/by-sa/2.0",
+        "https://commons.wikimedia.org/wiki/File:Puchero_canario.jpg",
+        "https://www.flickr.com/photos/jtoledo/95522073/"
+      ]
+    },
+    {
+      "text": "Ron miel\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA · Svæði · Wikidata\n\nMyndheimildir\n\nMynd: MOs810 · CC BY-SA 4.0 · Ronmiel Poznan from Canarias\n\nSmámynd.\n\nOwn work\n\nMOs810",
+      "links": [
+        "https://en.wikipedia.org/w/index.php?oldid=1383248154",
+        "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+        "https://www.wikidata.org/wiki/Q5813",
+        "https://creativecommons.org/licenses/by-sa/4.0",
+        "https://commons.wikimedia.org/wiki/File:Ronmiel_Poznan_from_Canarias.jpg",
+        "https://commons.wikimedia.org/wiki/User:MOs810"
+      ]
+    },
+    {
+      "text": "Barraquito\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA · Svæði · Wikidata\n\nMyndheimildir\n\nMynd: Erik Streb · CC BY-SA 3.0 · Barraquito en La Orotava\n\nSmámynd.\n\nOwn work\n\nErik Streb",
+      "links": [
+        "https://en.wikipedia.org/w/index.php?oldid=1364100688",
+        "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+        "https://www.wikidata.org/wiki/Q5813",
+        "https://creativecommons.org/licenses/by-sa/3.0",
+        "https://commons.wikimedia.org/wiki/File:Barraquito_en_La_Orotava.jpeg",
+        "https://commons.wikimedia.org/wiki/User:Erik_Streb"
+      ]
+    }
+  ]
+}

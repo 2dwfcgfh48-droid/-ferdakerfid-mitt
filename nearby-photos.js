@@ -313,7 +313,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   if(signal.aborted)throw new DOMException('Aborted','AbortError');cache.set(key,{value:photo,reference,photoCandidate:place.photoCandidate,until:Date.now()+(photo?3600000:600000)});if(cache.size>200)cache.delete(cache.keys().next().value);return photo;
  }
  function foodPhoto(job,state){
-  if(!job.card.matches('.nearby-specialty'))return false;
+  if(!job.card.hasAttribute('data-food-subject'))return false;
   const status=job.card.querySelector('[data-food-photo]');
   if(!status)return false;
   status.dataset.foodPhoto=state;
@@ -331,7 +331,9 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
    const result=card.classList.contains('nearby-result')||(host.classList.contains('nearby-saved')&&typeof place.referenceOnly==='boolean');
    const owner=card.closest('.nearby-star-card');
    const fill=result||!!owner;
-   if(fill){const target=owner||card;target.classList.add('nearby-media-card');target.prepend(frame)}
+   if(card.classList.contains('nearby-naples-food')){
+    card.prepend(window.NearbyCulture.foodFrame(image,photo.source,place.name));
+   }else if(fill){const target=owner||card;target.classList.add('nearby-media-card');target.prepend(frame)}
    else{overview.prepend(frame);overview.classList.add('nearby-result-with-photo')}
    if(card.classList.contains('nearby-event-card')){
     for(const heading of card.querySelectorAll(':scope > details > summary'))eventSizes?.observe(heading);
