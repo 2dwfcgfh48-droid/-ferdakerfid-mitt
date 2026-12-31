@@ -1,3 +1,12 @@
+## PR #69 · Forsíðumynd og báðir fellihnappar · d7c9a27
+„Hvar fæst þetta?“ er alltaf sýnilegt á rétta- og drykkjarspjöldum, líka í safni. Engin staðfest matseðilsheimild í sjálfvirkum svörum fyrir Adeje og Palermo. Forsíðumynd sjálfvirkt úr sömu heimildum, myndir í samræmdum römmum með upprunalegum hlutföllum. Ósameinað og óbirt.
+
+Viðbót við 6c004af. Ný fyrirmæli um hnappinn ganga framar eldri niðurstöðu hér fyrir neðan. nearby-culture.js samnýtir forsíðu og fellikafla. nearby-photos.js velur úr allt að þremur sóttum færslum með sömu réttinda- og myndefnisskoðun, skyndiminni og aðgerð við afturköllun sóknar. nearby-discovery.css miðjar heilar myndir í jöfnum römmum og skilur eftir bil fyrir háar myndir í safni. index.html vísar á uppfærðar skrár.
+
+- Chromium með lifandi Wikimedia, `FOOD_SHOTS=/tmp/compare python -Bu tests/nearby/live_food.py` í aðskildum keyrslum fyrir Adeje, Palermo og Napólí. Samanburður við samþykkt Napólí-efni í 393 × 852. [Forsíður](tests/nearby/screenshots/shared-food/cover.png) og [opinn sölustaðakafli](tests/nearby/screenshots/shared-food/availability.png). Puchero á forsíðu Adeje, jtoledo, CC BY-SA 2.0. Ein heimild þótt sama mynd sé einnig smámynd. Báðir hnappar opnast undir mynd í fullri breidd. Prófað með og án mynda, viðbót, endurnýjun og safn í minni.
+- `CONTEXT_CARDS=1 python -Bu tests/nearby/naples-food.py` og `CASES='naples food' python -Bu tests/nearby/guide_sections.py` stóðust. Endurmæling eftir skjásnúning bíður tveggja teikniramma. `node --check` á breyttum JS-skrám og `git diff --check` stóðust.
+- Raun-iPhone óstaðfestur. Heimildir og framboð mynda geta breyst. Næst yfirferð notanda. Afturköllun þessarar viðbótar með `git revert d7c9a27` og uppfærslu skráningar. Raungögn og Edge óbreytt.
+
 ## Sameiginleg Napólí-spjöld · e6d39c0 · codex/shared-food-cards
 Sjálfvirkir réttir og drykkir nota sama spjald í fyrstu sókn, viðbót, endurnýjun og safni. Samanburður Adeje og Napólí í 393 × 852 með lokaðan og opinn ítartexta í tests/nearby/screenshots/shared-food. Raun-iPhone óstaðfestur. Ósameinað og óbirt.
 
