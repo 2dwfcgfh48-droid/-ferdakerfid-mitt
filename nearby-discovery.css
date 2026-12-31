@@ -84,6 +84,8 @@
 .nearby-culture-body h4{margin:.75rem 0}
 .nearby-culture-body p{margin:.6rem 0;line-height:1.5}
 .nearby-culture-body a{color:var(--accent);overflow-wrap:anywhere}
+.nearby-guide-heading{display:block;min-height:44px;overflow-wrap:anywhere}
+.nearby-destination-context,.nearby-culture-section{min-width:0;overflow-wrap:anywhere}
 .nearby-culture-section{border-top:1px solid var(--line)}
 .nearby-culture-section>summary{padding-left:0}
 .nearby-culture-hero .nearby-photo-frame{width:100%;max-width:100%;height:auto;aspect-ratio:16/9}

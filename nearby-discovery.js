@@ -120,6 +120,7 @@ function observeSources(panel,roots,data,photos){
  return ()=>{if(dialog.open)dialog.close();photos.replaceChildren();panel.hidden=true};
 }
 const facilityTypes=new Map([
+ ['panaderia pasteleria','Bakarí'],['comidas preparadas','Tilbúinn matur'],['vinoteca','Vínbúð'],
  ['Zona de aparcamiento','Bílastæði'],['Área recreativa','Útivistarsvæði'],
  ['Zona de acampada (casetas)','Tjaldsvæði'],['Zona de acampada (caravanas)','Hjólhýsasvæði']
 ]);
@@ -224,7 +225,7 @@ function registryNote(parent,category,p){
  }
  parent.append(slot);
  registryIndex().then(index=>{
-  if(!slot.isConnected||!index)return;
+  if(!index)return;
   const matches=registryRows(index,category,p);
   if(!matches.length)return;
   const source=index.sources[matches[0][0]];
@@ -732,7 +733,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
    for(const [i,event] of (calendar?.results||[]).entries()){
     const hub=event.provider==='odh_events';
     page.offer(['event:'+event.source+JSON.stringify(event.dates)],i<3,()=>{
-     schedule.closest('details')?.setAttribute('open','');
+
      schedule.append(node('strong',event.name),node('p','Skráðir dagar næstu 30 daga innan 10 km · '+event.dates.join(', ')),
      sourceInfo('Dagskrá',info=>info.append(cameraLink(hub?'Open Data Hub':event.publisher,event.source),' · ',
       cameraLink(hub?'CC0':'Licence Ouverte 2.0',hub?'https://creativecommons.org/publicdomain/zero/1.0/':openLicence))));
@@ -742,10 +743,13 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   if(!rows.length)return section.childElementCount?section:null;
   section.append(node('p','Úr opnum skrám innan 10 km frá miðju áfangastaðar · opnun óstaðfest','notice'));
   rows.forEach((site,i)=>page.offer(['site:'+site.id],i<2,()=>{
-   section.closest('details')?.setAttribute('open','');
-   section.append(node('strong',[site.name,site.record?.label||site.facility].filter(Boolean).join(' · ')));
-   if(site.record)window.NearbyOpen.render(section,site,node,sourceInfo);
-   else registryNote(section,cat,site);
+   const card=node('article',null,'nearby-result nearby-context-card');
+   const details=node('details'),summary=node('summary',null,'nearby-result-overview');
+   summary.append(node('strong',[site.name,site.record?.label||site.facility].filter(Boolean).join(' · ')));
+   if(site.facility)card.dataset.facility=site.facility;
+   details.append(summary);card.append(details);section.append(card);
+   if(site.record)window.NearbyOpen.render(details,site,node,sourceInfo);
+   else registryNote(details,cat,site);
   }));
   return section;
  }

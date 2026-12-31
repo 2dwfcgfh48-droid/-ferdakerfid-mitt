@@ -1,3 +1,7 @@
+Fróðleiksinngangar fimm og Geymt til seinna · 710080a · codex/content-quality
+Útfært og Chromium-prófað á vinnugrein. Sérkaflar opnir, Ferðafróðleikur lokaður, val notanda helst við endurnýjun. Adeje-bakarí, landshefðir og tilteknir réttir aðgreind. Myndir, próf, birtingarmat og afturköllun í CODEX-STADA.md.
+Þrjár Adeje-skjámyndir yfirfarnar. Bæði bakarí og UNESCO 00884 staðfest í leit og safni í Chromium. Engin mynd fylgir færslunum. Raunpróf nýju útgáfunnar á iPhone/iPad er ólokið. Engin sameining eða birting.
+
 Viðbót 30-10-2026 — leiðrétt dagsetningarregla og samræmi í báðum Í dag-yfirlitum
 
 Nýjustu skýru fyrirmæli notanda ganga framar eldri almennu dagsetningalýsingunni hér fyrir neðan:

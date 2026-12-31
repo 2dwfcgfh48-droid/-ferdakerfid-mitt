@@ -65,7 +65,7 @@ def check_category(page,cat):
     page.locator('.nearby-culture > summary').click()
     nested={'outdoors':'Náttúrustaðir við áfangastað','sights':'Vinsælir staðir'}
     if cat in nested:
-        page.get_by_text(nested[cat],exact=True).click()
+        expect(page.get_by_text(nested[cat],exact=True).locator('..')).to_have_attribute('open','')
     count=4 if cat in nested else 1
     for scope in ['.nearby-culture','.nearby-saved']:
         if scope=='.nearby-saved':
@@ -96,9 +96,12 @@ def check_category(page,cat):
         expect(cards.locator('details.nearby-photo-credit')).to_have_count(0)
         assert not any('Own work' in t for t in cards.all_text_contents())
         panel=page.locator('.nearby-culture-body > .nearby-shared-credits' if scope=='.nearby-culture' else '.nearby-saved > .nearby-shared-credits')
+        if scope=='.nearby-culture' and cat!='sights':
+            expect(page.locator('.nearby-culture-hero img')).to_have_count(0)
+            panel=page.locator('.nearby-culture-section:has(article) > .nearby-shared-credits').first
         panel.locator(':scope > button').click()
         dialog=panel.locator('dialog')
-        file='Q2634.jpg' if scope=='.nearby-culture' else 'Q101.jpg'
+        file='Q2634.jpg' if scope=='.nearby-culture' and cat=='sights' else 'Q101.jpg'
         expect(dialog.locator('a[href="https://commons.wikimedia.org/wiki/File:'+file+'"]')).to_have_count(1)
         for value in ('Own work','Fixture','Smámynd.','CC BY-SA 3.0'):
             expect(dialog).to_contain_text(value)
