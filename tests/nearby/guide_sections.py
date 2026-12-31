@@ -1,76 +1,155 @@
-"""Isolated Adeje identity with bundled Cabildo and UNESCO extracts."""
-import runpy
+"""Offline mobile regression for the four entry points and the saved guide."""
+import os, runpy
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 h = runpy.run_path(str(Path(__file__).with_name('pr48-cities.py')))
-h['demo'].__globals__.update(name='Adeje', qid='Q353618', lat=28.12, lon=-16.72, cc='ES', country='Q29')
+out = Path(os.environ.get('GUIDE_SHOTS', '/tmp/guide-shots'))
+out.mkdir(parents=True,exist_ok=True)
 
-def check(scope, cat):
-    sections = scope.locator('.nearby-culture-section')
-    overview = scope.locator('[data-topic="Ferðafróðleikur"]')
-    expect(overview).to_have_count(1)
-    assert not overview.evaluate('e=>e.open')
-    assert sections.evaluate_all('ss=>ss.length>1 && ss.every(s=>s.open===(s.dataset.topic!=="Ferðafróðleikur"))')
-    if cat == 'food':
-        tradition = scope.locator('[data-topic="Matarhefðir"]')
-        expect(tradition).to_contain_text('land (ES) · staðbundin tenging óstaðfest')
-        expect(tradition).not_to_contain_text('Wine Horses')
-        places = scope.locator('[data-topic*="matarstaðir"]')
-        expect(places.locator('.nearby-registry-facts').first).to_be_attached()
-        expect(places.locator('details[open]')).to_have_count(0)
-        assert 'panaderia' in places.text_content()
-        names = ['Panaderia Pasteleria Arca de Noe', 'Horno de Pan']
-        expect(places.locator('summary strong')).to_have_text([n+' · Bakarí' for n in names])
-        expect(tradition).to_contain_text('Mediterranean diet · skráð 2013')
-        expect(tradition.locator('a[href$="/00884"]')).to_have_count(1)
-        for name in names:
-            expect(tradition).not_to_contain_text(name)
-            expect(overview).not_to_contain_text(name)
-        expect(overview).not_to_contain_text('Mediterranean diet')
-        expect(scope).not_to_contain_text('Enginn viðbótartexti fannst fyrir þennan lið.')
-        for block in (places,tradition):
-            expect(block.locator('img,.nearby-photo-frame')).to_have_count(0)
-        for title in ("Dæmigerðir réttir", "Dæmigerðir drykkir"):
-            group = scope.get_by_text(title,exact=True).locator("..")
-            expect(group).to_have_attribute("open","")
-            expect(group).not_to_contain_text("Bakarí")
-        assert 'panaderia' not in overview.text_content()
-    for w,hgt,size in h['sizes']:
-        scope.page.set_viewport_size(dict(width=w,height=hgt))
-        scope.page.evaluate("s=>document.documentElement.style.fontSize=s+'%'",size)
-        assert scope.evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (cat,w,size)
-    first = sections.first
-    first.locator(':scope > summary').click()
-    overview.locator('summary').first.click()
-    bar = scope.locator('.nearby-reading-actions')
-    more = bar.get_by_text('Sækja meira',exact=True)
-    if more.is_enabled():
-        more.click()
-    assert overview.evaluate('e=>e.open') and not first.evaluate('e=>e.open')
-    bar.get_by_text('Endurnýja fróðleik',exact=True).click()
-    expect(bar.locator('button').first).to_be_enabled(timeout=12000)
-    assert overview.evaluate('e=>e.open') and not first.evaluate('e=>e.open')
+def setup(browser, cat, naples=False):
+    name,qid,cc,country,lat,lon = (('Napólí','Q2634','IT','Q38',40.8518,14.2681) if naples else
+                                  ('Adeje','Q353618','ES','Q29',28.12,-16.73))
+    h['demo'].__globals__.update(name=name,qid=qid,cc=cc,country=country,lat=lat,lon=lon)
+    p=browser.new_page(viewport=dict(width=393,height=852))
+    p.set_default_timeout(10000)
+    p.route('**/*',h['route'])
+    p.route('**/device.js',lambda r:r.fulfill(content_type='text/javascript',body=h['demo']().replace("name+' · prufustaður'","(country_code==='IT'?'🇮🇹 ':'🇪🇸 ')+name")))
+    p.goto('http://fixture.test/')
+    p.add_style_tag(content='body{padding:0 14px 120vh}')
+    # A delayed fixture, never a live provider call.
+    if naples or cat=='sights':
+        p.evaluate("""qid=>{
+          const original=fetch, reply=v=>new Response(JSON.stringify(v));
+          const gate=new Promise(r=>window.release=r);
+          window.fetch=async(target,opts)=>{
+            const u=new URL(target,location.href);
+            if(u.hostname==='en.wikivoyage.org'){
+              if(u.searchParams.get('action')==='query')return reply({query:{rightsinfo:{url:'https://creativecommons.org/licenses/by-sa/4.0/'}}});
+              await gate;
+              const text='<h2>Eat</h2><p>Typical dishes and restaurants in the city are discussed here in this general guide to local food.</p><h2>Get around</h2><p>Transport fixture for this destination includes information about local buses and rail connections.</p>';
+              return reply({parse:{properties:{wikibase_item:qid},revid:12,text}});
+            }
+            const r=await original(target,opts);
+            if(!u.pathname.endsWith('/'+qid+'.json'))return r;
+            const data=await r.json();
+            data.entities[qid].sitelinks={enwikivoyage:{title:'Fixture'}};
+            return reply(data);
+          };
+        }""",qid)
+    p.locator('#open').click()
+    expect(p.locator('[data-nearby-category]')).to_have_count(6)
+    p.locator('[data-nearby-category='+cat+']').click()
+    p.wait_for_function("Math.abs(document.querySelector('#panel').getBoundingClientRect().top)<16",timeout=1800)
+    outer=p.locator('#panel .nearby-culture')
+    if cat in ('practical','webcams'):
+        expect(outer).to_be_hidden()
+        return p
+    expect(outer).to_be_visible()
+    assert not outer.evaluate('e=>e.open')
+    outer.locator(':scope > summary').click()
+    p.wait_for_function("Math.abs(document.querySelector('.nearby-culture').getBoundingClientRect().top)<16")
+    if naples or cat=='sights':
+        p.evaluate('window.scrollBy(0,110)')
+        y=p.evaluate('scrollY')
+        p.evaluate('release()')
+    guide=outer.locator('[data-guide]')
+    expect(guide).to_have_count(1)
+    if naples or cat=='sights':
+        assert abs(p.evaluate('scrollY')-y)<2
+    expected='Ferðafróðleikur · '+('🇮🇹 ' if naples else '🇪🇸 ')+name
+    expect(outer.locator('summary').filter(has_text='Ferðafróðleikur')).to_have_text([expected])
+    assert not guide.evaluate('e=>e.open')
+    assert outer.locator('.nearby-culture-body > .nearby-culture-section').evaluate_all('ss=>ss.every(s=>s.open)')
+    if cat=='sights':
+        expect(guide).to_contain_text('Transport fixture')
+    if cat!='food':
+        return p
+    for title in ('Dæmigerðir réttir','Dæmigerðir drykkir'):
+        expect(outer.get_by_text(title,exact=True).locator('..')).to_have_attribute('open','')
+    if not naples:
+        shot(p,outer,'adeje')
+        guide.locator(':scope > summary').click()
+        adeje(guide)
+        shot(p,guide,'adeje-open')
+        guide.locator(':scope > summary').click()
+    else:
+        expect(guide).to_contain_text('Typical dishes')
+        expect(outer.locator('.nearby-food-section')).to_have_count(2)
+        assert 'Typical dishes' not in ''.join(outer.locator('.nearby-food-section').all_text_contents())
+        drinks=outer.locator('.nearby-food-section').last
+        shot(p,drinks,'napoli-guide')
+        guide.locator(':scope > summary').click()
+        expect(guide.get_by_text('Typical dishes',exact=False)).to_be_visible()
+        guide.locator('.nearby-shared-credits > button').click()
+        expect(guide.locator('dialog[open] a[href*="oldid=12"]')).to_have_count(1)
+        p.keyboard.press('Escape')
+        guide.locator(':scope > summary').click()
+        item=outer.locator('.nearby-naples-food').first
+        shot(p,outer,'napoli')
+        item.locator(':scope > .nearby-star').click()
+        expect(item.locator(':scope > .nearby-star')).to_have_attribute('aria-pressed','true')
+        food(p,item,'napoli-card')
+    outer.locator('.nearby-guide-card > .nearby-star').click()
+    expect(outer.locator('.nearby-guide-card > .nearby-star')).to_have_attribute('aria-pressed','true')
+    p.locator('#open + button').click()
+    saved=p.locator('.nearby-saved')
+    if naples:
+        food(p,saved.locator('.nearby-naples-food').first,None)
+        p.screenshot(path=out/'napoli-saved.png')
+        saved.locator(':scope > .nearby-shared-credits > button').click()
+        expect(saved.locator('dialog[open]')).to_contain_text('CC BY')
+        p.keyboard.press('Escape')
+    summary=saved.get_by_text(expected,exact=True)
+    expect(summary).to_have_count(1)
+    assert not summary.locator('..').evaluate('e=>e.open')
+    summary.click()
+    expect(saved.locator('summary').filter(has_text='Ferðafróðleikur')).to_have_count(1)
+    if naples:
+        expect(saved).to_contain_text('Typical dishes')
+    else:
+        adeje(summary.locator('..'))
+    return p
+
+def adeje(guide):
+    tr=guide.locator('[data-topic="Matarhefðir"]')
+    expect(tr).to_contain_text('land (ES) · staðbundin tenging óstaðfest')
+    expect(tr).to_contain_text('Mediterranean diet · skráð 2013')
+    expect(tr.locator('a[href$="/00884"]')).to_have_count(1)
+    places=guide.locator('[data-topic*="matarstaðir"]')
+    expect(places.locator('summary strong')).to_have_text([n+' · Bakarí' for n in ['Panaderia Pasteleria Arca de Noe','Horno de Pan']])
+    expect(places.locator('details[open]')).to_have_count(0)
+    expect(places.locator('.nearby-registry-facts').first).to_be_attached()
+    expect(guide.locator('img,.nearby-photo-frame')).to_have_count(0)
+
+def shot(p,el,name):
+    el.evaluate("e=>e.scrollIntoView({block:'start',behavior:'instant'})")
+    p.screenshot(path=out/(name+'.png'))
+
+def food(p,item,name):
+    image=item.locator('img').first
+    image.evaluate('i=>i.decode()')
+    assert image.evaluate("i=>getComputedStyle(i).borderRadius==='12px'&&getComputedStyle(i).objectFit==='contain'")
+    expect(item.locator('[data-food-detail][open]')).to_have_count(0)
+    for key in ('availability','history'):
+        detail=item.locator('[data-food-detail='+key+']')
+        detail.locator('summary').first.click()
+        expect(detail).not_to_contain_text('Typical dishes')
+        if key=='history' and name:shot(p,item,name)
+        for w,h in [(852,393),(393,852)]:
+            p.set_viewport_size(dict(width=w,height=h))
+            p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+            assert detail.evaluate("""e=>{
+              const item=e.closest('article'),box=x=>x.getBoundingClientRect();
+              const text=box(e.querySelector('summary + *')),img=box(item.querySelector('img'));
+              return text.top>=img.bottom-1 && text.width>=box(item).width-5 && item.scrollWidth<=item.clientWidth+1
+            }""")
+        detail.locator('summary').first.click()
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
-    for cat in ['food', *(key for key in h['anchors'] if key!='food')]:
-        h['demo'].__globals__['lon'] = -16.73 if cat=='food' else -16.72
-        p = browser.new_page(viewport=dict(width=393,height=852))
-        p.set_default_timeout(8000)
-        p.route('**/*',h['route'])
-        p.goto('http://fixture.test/')
-        p.locator('#open').click()
-        p.locator('[data-nearby-category='+cat+']').click()
-        outer = p.locator('.nearby-culture')
-        assert not outer.evaluate('e=>e.open')
-        outer.locator(':scope > summary').click()
-        check(outer,cat)
-        outer.locator('[data-credit-name^="Ferðafróðleikur"] > .nearby-star').click()
-        p.locator('#open + button').click()
-        dialog = p.locator('.nearby-saved')
-        dialog.locator('article > details > summary').first.click()
-        check(dialog,cat)
+    browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
+    for cat in os.getenv('CASES','naples food practical webcams sights events outdoors').split():
+        p=setup(browser,'food' if cat=='naples' else cat,cat=='naples')
         print(cat,'OK',flush=True)
         p.close()
     browser.close()

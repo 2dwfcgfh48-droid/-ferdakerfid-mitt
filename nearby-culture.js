@@ -3,7 +3,7 @@
 const assetBase=new URL('.',document.currentScript?.src||document.baseURI);
 const selectionVersion=2;
 const CONFIG={
- practical:{title:'🧰 Hagnýtur ferðafróðleikur',groups:[]},
+ practical:{groups:[]}, // Previously saved guides remain readable.
  sights:{title:'📜 Kynntu þér áfangastaðinn',groups:[['Yfirlit og saga',/^(saga|history|historical overview|yfirlit)$/],['Vinsælir staðir',null],['Saga og menning',/^(culture|cultural heritage|menning|menningararfur|arts|listir|literature|bókmenntir|music|tónlist|architecture|byggingarlist)$/],['Vissir þú að?',/^(etymology|toponymy|name(?: and symbol)?|orðsif|nafngiftir|nafn(?: og tákn)?)$/]]},
  events:{title:'🎉 Upplifðu menninguna',groups:[['Viðburðir og hátíðir',/(?:^|\s)(?:festivals?|events?|hátíð\p{L}*|viðburð\p{L}*)(?:$|\s)/u],['Íþróttir og leikir',/(?:^|[^\p{L}])(?:sports?|íþrótt\p{L}*)(?!\p{L})/u],['Markaðir og messur',/markets?|fairs?|markað|messur/]]},
  food:{title:'🍽️ Smakkaðu áfangastaðinn',groups:[['Dæmigerðir réttir',/^food$|cuisine|gastronomy|matargerð|dishes|réttir/],['Dæmigerðir drykkir',/(?:^|[^\p{L}])(?:drinks?|wines?|coffee|beers?|drykk\p{L}*|vín(?:ið|in|s|a|um|gerð\p{L}*|rækt\p{L}*|framleiðsl\p{L}*|menning\p{L}*|hefð\p{L}*)?|kaffi(?:ð|s|hús\p{L}*|menning\p{L}*|hefð\p{L}*)?|bjór\p{L}*)(?!\p{L})/u]]},
@@ -299,7 +299,7 @@ const guideCities={
  'Q239:BE':5473714, 'Q1741:AT':5450282, 'Q78:CH':5471619, 'Q8818:ES':5471250
 };
 const guideSections={
- sights:{See:'Áhugaverðir staðir'},events:{Buy:'Verslun'},
+ sights:{See:'Áhugaverðir staðir',Get_around:'Samgöngur',Cope:'Hagnýtar upplýsingar'},events:{Buy:'Verslun'},
  outdoors:{Do:'Afþreying'},food:{Eat:'Matur',Drink:'Drykkir'},
  practical:{Get_around:'Samgöngur',Cope:'Hagnýtar upplýsingar'}
 };
@@ -350,8 +350,8 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
  // Remember only topic choices for this opening, never nested card details.
  const choices=new Map();
  function configure(section,state){
-  const key=section.firstElementChild.textContent;
-  section.open=state.get(key)??(key!=='Ferðafróðleikur');
+  const key=section.dataset.guide||section.firstElementChild.textContent;
+  section.open=state.get(key)??!section.dataset.guide;
   section.addEventListener('toggle',()=>{
    if(section.isConnected)state.set(key,section.open);
   });
@@ -1111,7 +1111,7 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
   for(const paragraph of data.paragraphs){const p=node('p');if(paragraph.kind==='tradition')p.append(node('strong','Upprunasaga / munnmæli: '));p.append(document.createTextNode(paragraph.text));detail.append(p)}
   const sources=node('p',null,'notice nearby-food-history-sources');data.sources.forEach((s,i)=>{if(i)sources.append(document.createTextNode(' · '));sources.append(link(s.label+' ↗',sourceUrl(s.url)))});detail.append(sources,reviewLine(data.reviewed));return true;
  }
- function renderAvailability(detail,data,profile){
+ function renderAvailability(detail,data,profile,venueStar){
   if(!data||data.status!=='listed'||!checkedDate(data.reviewed)||!Array.isArray(data.venues)||!data.venues.length||data.venues.length>5)return false;
   let shown=0;
   for(const v of data.venues){
@@ -1126,12 +1126,12 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
    if(hasAddress){const url=new URL('https://www.google.com/maps/search/');url.search=new URLSearchParams({api:'1',query:v.name+', '+location.address});const a=link('Leita að stað í Google Maps ↗',url.href);a.className='btn small';actions.append(a)}
    place.append(actions);
    contextCard(place,v.name);
-   addStar?.(place,'food',JSON.stringify([profile.qid,v.name,v.website]),{name:v.name,description:[v.offering,hasAddress&&location.address].filter(Boolean).join(' · '),source:v.menu.url});
+   venueStar?.(place,'food',JSON.stringify([profile.qid,v.name,v.website]),{name:v.name,description:[v.offering,hasAddress&&location.address].filter(Boolean).join(' · '),source:v.menu.url});
    detail.append(place);shown++;
   }
   if(!shown)return false;detail.append(reviewLine(data.reviewed),node('p','Skráning á netseðli tryggir ekki framboð á komudegi. Staðfestið við staðinn.','notice'));return true;
  }
- function renderFoodItem(item,profile,photo){
+ function renderFoodItem(item,profile,photo,savedStar){
   const row=node('article',null,'nearby-food-item nearby-naples-food');
   if(photo)row.append(photo);
   const copy=node('div',null,'nearby-food-copy'),heading=node('h5'),source=link(item.title,sourceUrl(item.source.url));
@@ -1142,12 +1142,12 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
    const detail=node('details',null,'nearby-food-detail');detail.dataset.foodDetail=key;const summary=node('summary',label);
    if(row.classList.contains('nearby-naples-food'))summary.replaceChildren(node('span',label));
    summary.setAttribute('aria-label',label+' — '+item.title);detail.append(summary);
-   const filled=key==='history'?renderHistory(detail,item.history):renderAvailability(detail,item.availability,profile);
+   const filled=key==='history'?renderHistory(detail,item.history):renderAvailability(detail,item.availability,profile,savedStar||addStar);
    if(!filled)detail.append(node('p',message,'notice'));
    more.append(detail);
   }
   row.append(more);
-  addStar?.(row,'food',JSON.stringify([profile.qid,item.title]),{name:item.title,description:item.text,source:item.source.url,foodProfile:profile.qid});
+  if(!savedStar)addStar?.(row,'food',JSON.stringify([profile.qid,item.title]),{name:item.title,description:item.text,source:item.source.url,foodProfile:profile.qid});
   return row;
  }
  function renderFoodExample(example){
@@ -1191,12 +1191,27 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
   });
   for(const {parts} of cards)for(const part of parts)naplesSizes.observe(part);
  }
+ function savedFood(snapshot,key,star){
+  const profile=window.NearbyFoodData?.profiles?.[snapshot.foodProfile];
+  const item=profile?.sections?.flatMap(s=>s.items).find(i=>
+   JSON.stringify([profile.qid,i.title])===key&&i.source.url===snapshot.source);
+  if(!item)return;
+  const frame=picture(item.image,profile);
+  const card=renderFoodItem({...item,title:snapshot.name,text:snapshot.description??item.text},profile,frame,star);
+  card.dataset.creditName=snapshot.name;
+  if(frame){
+   const credits=photoList();
+   foodCredit(credits,item,foodImage(item.image));
+   card.append(credits);
+  }
+  return card;
+ }
  function picture(raw,profile,hero=false){
    const own=epoch;
    const image=foodImage(raw);if(!image)return null;
    const frame=link('',image.source);frame.className='nearby-photo-frame nearby-food-picture';frame.setAttribute('aria-label','Opna mynd: '+(image.alt||profile.name));
    const img=node('img');img.className='nearby-place-photo';img.alt=image.alt||'';img.width=hero?960:104;img.height=hero?540:78;img.decoding='async';img.loading=hero?'eager':'lazy';img.referrerPolicy='no-referrer';
-   img.addEventListener('error',()=>{if(own!==epoch||!frame.isConnected)return;frame.remove();if(hero)body.classList.add('nearby-food-no-hero')},{once:true});frame.append(img);img.src=image.local;return frame;
+   img.addEventListener('error',()=>{if(!frame.isConnected)return;frame.remove();if(hero&&own===epoch)body.classList.add('nearby-food-no-hero')},{once:true});frame.append(img);img.src=image.local;return frame;
   }
  function renderFood(profile){
   body.replaceChildren();body.classList.add('nearby-food-body');
@@ -1411,14 +1426,11 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
   return section;
  }
  function guideTopic(cat,row,label){
+  if(cat==='sights'&&!['See','Understand'].includes(row.section))return row.name?'Þjónustustaðir':label;
   if(row.name)return {food:'Veitingastaðir og verslanir',outdoors:'Útivistarstaðir',events:'Menningarstaðir og viðburðir',sights:'Staðir í ferðahandbók',practical:'Þjónustustaðir'}[cat];
   const text=row.sub+' '+row.text;
   if(cat==='practical')return label;
-  if(cat==='food'){
-   if(/\b(?:culinary traditions?|food customs?|dining etiquette)\b/i.test(text))return 'Matarhefðir';
-   if(/\b(?:typical|local|traditional|regional|signature) (?:dishes|dish|specialties|specialities|drinks?|wines?|beers?)\b/i.test(text))
-    return CONFIG.food.groups[Number(row.section==='Drink')][0];
-  }
+  if(cat==='food'&&/\b(?:culinary traditions?|food customs?|dining etiquette)\b/i.test(text))return 'Matarhefðir';
   if(cat==='events'){
    if(row.section==='Buy')return 'Markaðir og messur';
    if(/\b(?:festivals?|carnival|concerts?)\b/i.test(text))return 'Viðburðir og hátíðir';
@@ -1434,7 +1446,7 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
   if(!data)return;
   const labels={Understand:'Staðareinkenni',See:'Áhugaverðir staðir',Do:'Upplifanir',Eat:'Matur',Drink:'Drykkir',
    'Get in':'Komið á staðinn',Talk:'Tungumál',Respect:'Staðarvenjur','Get around':'Samgöngur',Cope:'Þjónusta','Stay safe':'Öryggi',Connect:'Fjarskipti',Buy:'Markaðir'};
-  const sections={sights:['Understand','See'],events:['Do','See','Buy'],outdoors:['Do','See'],
+  const sections={sights:['Understand','See','Get around','Get in','Talk','Respect','Cope','Stay safe','Connect'],events:['Do','See','Buy'],outdoors:['Do','See'],
    food:['Eat','Drink'],practical:['Get around','Get in','Talk','Respect','Cope','Stay safe','Connect']}[cat];
   const selected=[],available=[];
   for(const section of sections){
@@ -1467,7 +1479,7 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
   if(!available.length)return;
   const url='https://en.wikivoyage.org/w/index.php?oldid='+data.revision;
   parent.append(node('p','Wikivoyage · Á ensku · '+(data.stale?'Eldri gögn · ':'')+'Sótt '+data.checked,'notice'));
-  if(['events','food','practical'].includes(cat))parent.append(node('p','Lýsing úr ferðahandbók. Staðfestu dagsetningar, verð og framboð fyrir ferð.','notice'));
+  if(['events','food','practical','sights'].includes(cat))parent.append(node('p','Lýsing úr ferðahandbók. Staðfestu dagsetningar, verð og framboð fyrir ferð.','notice'));
   if(cat==='food')parent.append(node('p','Frásagnir af uppruna rétta og drykkja eru óstaðfestar. Ferðahandbókin staðfestir ekki matseðil eða núverandi framboð.','notice'));
   const first=new Set(selected),topics=new Set();
   for(const r of new Set([...selected,...available])){
@@ -1484,7 +1496,8 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
    page.offer(['text:'+words(r.text),r.name&&'title:'+words(r.name)],initial,()=>{
     section.hidden=false;
     const card=node('article');
-    addEnglish(card,r.name||label,r.text);
+    if(target===label&&!r.name){const text=node('p',r.text);text.lang='en';card.append(text)}
+    else addEnglish(card,r.name||label,r.text);
     if(r.name){card.firstChild.remove();contextCard(card,r.name)}
     group.append(card);
    });
@@ -1560,36 +1573,29 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
   page.partial=page.partial||[guide,heritage,local,products].some(r=>r.status==='rejected');
   if(page.partial)article.append(node('p','Ekki tókst að sækja allar heimildir.','notice'));
   if(article.querySelector('[data-topic]')){
-   const overview=topic(article,'Ferðafróðleikur');
-   overview.hidden=false;
-   const sections=Array.from(article.querySelectorAll(':scope > [data-topic]'));
-   const labels=[...CONFIG[cat].groups.map(g=>g[0]),'Matarhefðir','Menningarhefðir','Heimsminjar','Skráð upprunaheiti'];
-   const order=section=>section===overview?Infinity:labels.includes(section.dataset.topic)?labels.indexOf(section.dataset.topic):labels.length;
-   article.append(...sections.sort((a,b)=>order(a)-order(b)));
-   if(!overview.querySelector('p')){
-    overview.append(node('p',overviewText[cat],'notice'));
-   }
+   // The destination disclosure owns the overview. Never nest a second overview.
+   const overview=Array.from(article.children).find(el=>el.dataset.topic==='Ferðafróðleikur');
+   if(overview){
+    overview.replaceWith(...Array.from(overview.children).slice(1));
+   }else article.prepend(node('p',overviewText[cat],'notice'));
   }
   return article;
  }
- function prepareGuide(article,state,savedCategory){
-  if(savedCategory==='food'&&article.querySelector('[data-topic]')){
-   // A saved guide covers its own sources. Other starred recipes remain separate.
-   for(const [label] of [...CONFIG.food.groups].reverse()){
-    const section=topic(article,label);
-    if(section.childElementCount===1){
-     section.append(node('p','Engin staðfest dæmi í þessum vistaða ferðafróðleik.','notice'));
-    }
-    article.prepend(section);
-   }
-  }
+ function prepareGuide(article,state){
   for(const section of article.querySelectorAll(':scope > [data-topic]'))configure(section,state);
+ }
+ function guideName(stop){
+  const country=String(stop.country_code||'').toUpperCase();
+  const flag=/^[A-Z]{2}$/.test(country)?String.fromCodePoint(...Array.from(country,c=>127397+c.charCodeAt(0)))+' ':'';
+  return 'Ferðafróðleikur · '+flag+stop.name;
  }
  function reopen(details,cat,key){
   const m=/^(?:guide|voyage):(Q[1-9]\d*):([A-Z]{2})$/.exec(key);
   if(!m||!Object.hasOwn(CONFIG,cat))return savedContext(details,cat,key);
+  details.classList.add('nearby-culture-section');
   const content=node('div');
-  if(key.startsWith('voyage:'))savedContext(details,cat,key);
+  const fixed=key.startsWith('voyage:');
+  if(fixed)savedContext(details,cat,key);
   const state=new Map();
   const saved=controls(()=>readSaved(true));
   async function readSaved(refresh=false){
@@ -1602,11 +1608,13 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
     if(!details.isConnected)return;
     const result=await automatic(cat,e,m[2],signal,page);
     if(!details.isConnected)return;
-    prepareGuide(result,state,cat);
+    if(!fixed&&!result.querySelector('template[data-credit^="Wikivoyage"]'))renderGuide(result,cat,key.slice(6));
+    prepareGuide(result,state);
     content.replaceChildren(result);
     saved.finish(page,true);
    }catch{
     content.replaceChildren(node('p','Ekki tókst að endurhlaða ferðafróðleik.','notice'));
+    if(!fixed)renderGuide(content,cat,key.slice(6));
     saved.finish(page,false);
    }
   }
@@ -1696,53 +1704,37 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
    let extra;
    const food=category==='food'?reviewedFood(e):null;
    const guide=()=>{
-    if(extra.querySelector('[data-topic]')){
-     const name='Ferðafróðleikur · '+(stop.label||stop.name);
-     extra.dataset.creditName=name;
-     const heading=node('strong',name);
-     heading.className='nearby-guide-heading';
-     extra.prepend(heading);
-     // Use one heading per topic even when both sources contribute.
-     for(const primary of body.querySelectorAll(':scope > .nearby-culture-section')){
-      const label=primary.firstElementChild.textContent;
-      const supplement=Array.from(extra.children).find(el=>el.dataset.topic===label);
-      if(!supplement||supplement.hidden)continue;
-      primary.querySelector(':scope > .nearby-topic-empty')?.remove();
-      supplement.firstElementChild.remove();
-      const content=node('div');
-      content.append(...supplement.childNodes);
-      primary.append(content);
-      supplement.remove();
-     }
-     prepareGuide(extra,choices);
-     addStar?.(extra,category,'guide:'+city,{name});
-     if(sourcesPanel){
-      const panel=sourcesPanel();
-      extra.classList.add('nearby-section-credits');
-      body.append(panel);
-      observeSources(panel,[extra],node('div'),node('ul'));
-     }
-     body.append(extra);
-     return true;
+    const name=guideName(stop);
+    const hasContent=!!extra.querySelector('template[data-credit],[data-topic]');
+    const card=node('article',null,'nearby-destination-context nearby-guide-card');
+    const disclosure=node('details',null,'nearby-culture-section');
+    disclosure.dataset.guide=city;
+    disclosure.append(node('summary',name));
+    configure(disclosure,choices);
+    card.dataset.creditName=name;
+    card.append(disclosure);
+    // Only existing, specific sections can receive supplemental text.
+    for(const primary of body.querySelectorAll(':scope > .nearby-culture-section')){
+     const label=primary.firstElementChild.textContent;
+     const supplement=Array.from(extra.children).find(el=>el.dataset.topic===label);
+     if(!supplement||supplement.hidden)continue;
+     primary.querySelector(':scope > .nearby-topic-empty')?.remove();
+     primary.append(...Array.from(supplement.children).slice(1));
+     supplement.remove();
     }
-    if(body.querySelector(':scope > .nearby-culture-section')){
-     const overview=topic(body,'Ferðafróðleikur');
-     overview.append(node('p',food?.intro||overviewText[category]));
-     configure(overview,choices);
+    prepareGuide(extra,choices);
+    disclosure.append(extra);
+    // A national heritage record is not a substitute for a missing city guide.
+    const fallback=!extra.querySelector('template[data-credit^="Wikivoyage"]')&&renderGuide(disclosure,category,city);
+    if(!hasContent&&!fallback)extra.prepend(node('p',food?.intro||overviewText[category]));
+    if(hasContent||fallback)addStar?.(card,category,(hasContent?'guide:':'voyage:')+city,{name});
+    if(sourcesPanel&&hasContent){
+     const panel=sourcesPanel();
+     disclosure.append(panel);
+     observeSources(panel,[extra],node('div'),node('ul'));
     }
-    if(extra.childElementCount){body.append(extra);if(!guideCities[city])return true}
-    return renderGuide(body,category,city,article=>{
-     contextCard(article,'Wikivoyage · '+(stop.label||stop.name));
-     addStar?.(article,category,'voyage:'+city,{name:'Wikivoyage · '+(stop.label||stop.name)});
-    });
+    body.append(card);
    };
-   if(category==='practical'){
-    extra=await pending;
-    if(own!==epoch||!outer.open)return;
-    body.replaceChildren();
-    if(!guide())body.append(node('p','Hagnýtur fróðleikur fannst ekki í tiltækum heimildum.','notice'));
-    loaded=true;return;
-   }
    if(food&&!food.partial){
     renderFood(food);
     extra=await pending;
@@ -1783,7 +1775,11 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
   finally{if(own===epoch){body.removeAttribute('aria-busy');actions.finish(page,loaded)}}
  }
  function clear(refresh=false){if(!refresh)choices.clear();actions.reset();naplesSizes?.disconnect();naplesSizes=null;epoch++;controller?.abort();controller=null;photos?.reset(refresh);cardPhotos?.reset(refresh);loaded=false;body.replaceChildren();body.classList.remove('nearby-food-body','nearby-food-no-hero');body.removeAttribute('aria-busy')}
- outer.addEventListener('toggle',()=>{if(outer.open)load();else clear()});
+ outer.addEventListener('toggle',()=>{
+  if(!outer.open){clear();return}
+  outer.scrollIntoView({block:'start',behavior:'instant'});
+  load();
+ });
  function valuesForSummary(entity){
   const summaries={
    Q18658261:'Nánari upplýsingar um blómaúrval eru óstaðfestar.',
@@ -1954,7 +1950,7 @@ function mount({host,addStar,eventSections,sourcesPanel,observeSources,localCont
   market?.more.addEventListener('toggle',loadText);
   loadText();
  }
- return {reopen,eventBackground,show(key,s,scope){const next=JSON.stringify([key,s?.id,s?.wikidata,s?.name,s?.latitude,s?.longitude,s?.country_code,scope]);if(next===stamp)return;stamp=next;clear();outer.open=false;category=CONFIG[key]?key:null;stop=s;outer.hidden=!category;title.replaceChildren();if(category){const [icon,...words]=CONFIG[key].title.split(' ');title.append(node('span',icon+' ','nearby-culture-icon'),node('span',words.join(' '),'nearby-culture-label'))}},reset(){stamp='';clear();outer.open=false;outer.hidden=true;category=null;stop=null}};
+ return {reopen,savedFood,eventBackground,show(key,s,scope){const next=JSON.stringify([key,s?.id,s?.wikidata,s?.name,s?.latitude,s?.longitude,s?.country_code,scope]);if(next===stamp)return;stamp=next;clear();outer.open=false;category=CONFIG[key]?.title?key:null;stop=s;outer.hidden=!category;title.replaceChildren();if(category){const [icon,...words]=CONFIG[key].title.split(' ');title.append(node('span',icon+' ','nearby-culture-icon'),node('span',words.join(' '),'nearby-culture-label'))}},reset(){stamp='';clear();outer.open=false;outer.hidden=true;category=null;stop=null}};
 }
 window.NearbyCulture={mount,photoList,savedContext,savedFoodPicture,heritageNotes,reviewedNotes};
 })();

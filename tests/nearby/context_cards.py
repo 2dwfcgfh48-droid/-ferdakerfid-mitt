@@ -7,7 +7,7 @@ def check(page,root):
         js=(root/name).read_text()
         if name=='nearby-culture.js':
             js=js.replace('const identity=await identify(stop,current.signal);',"""
-            if(category!=='practical'){
+            if(!window.checkTransport){
             const names=['Vesúvíus','Villa Comunale','Parco Virgiliano','Botanical Garden of Naples'];
             const rowsForTest=names.map((heading,i)=>({heading,original:true,
               source:{title:heading,revision:'https://en.wikipedia.org/wiki/Test'+i,license:'https://creativecommons.org/licenses/by-sa/4.0/'},
@@ -19,7 +19,7 @@ def check(page,root):
             render({id:'Q2634',claims:{P625:[{rank:'normal',mainsnak:{snaktype:'value',datavalue:{value:{latitude:40.85,longitude:14.26,globe:'http://www.wikidata.org/entity/Q2'}}}}]}},'Napólí',null,null,category==='food'?[{foodExample:sample}]:[sample],current.signal,own);
             loaded=true;return;
             }
-            stop={...stop,country_code:'AT',name:'Vín'};
+            stop={...stop,country_code:'AT',name:'Vín',label:'🇦🇹 Vín'};
             const identity={entity:{id:'Q1741'},title:'Vín'};""").replace('await nearbyNature(entity,is,en,signal)','window.parks').replace('await sharedLandmarks(entity,is,en,signal)','window.parks')
         else:
             start='async function load(place,signal,knownEntity,showReference){'
@@ -37,12 +37,13 @@ def check(page,root):
     page.route('**/nearby-{culture,photos}.js',fixture)
     page.reload()
     page.locator('#open').click()
-    page.locator('[data-nearby-category=practical]').click()
+    page.evaluate('window.checkTransport=true')
+    page.locator('[data-nearby-category=sights]').click()
     page.locator('.nearby-culture > summary').click()
     for scope in ['.nearby-culture','.nearby-saved']:
         if scope=='.nearby-saved':
             page.locator('#open + button').click()
-        guide=page.locator(scope+' article').first
+        guide=page.locator(scope+' .nearby-guide-card').first
         guide.locator('summary').first.click()
         expect(guide.get_by_text('Samgöngur ↗')).to_be_visible()
         for w,h in [(393,852),(852,393),(320,568)]:
@@ -51,8 +52,8 @@ def check(page,root):
                 page.evaluate("s=>document.documentElement.style.fontSize=s+'%'",size)
                 assert guide.evaluate('c=>!c.querySelector("img") && c.scrollWidth<=c.clientWidth+1')
         if scope=='.nearby-culture':
-            guide.locator('.nearby-star').click()
-            expect(guide.locator('.nearby-star')).to_have_text('★')
+            guide.locator(':scope > .nearby-star').click()
+            expect(guide.locator(':scope > .nearby-star')).to_have_text('★')
     print('practical search and saved links OK')
     for cat in ('outdoors','sights','food','events'):
         check_category(page,cat)

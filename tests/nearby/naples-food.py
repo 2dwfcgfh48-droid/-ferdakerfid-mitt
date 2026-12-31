@@ -31,13 +31,13 @@ def route(r):
 def measure(card, count):
     return card.evaluate("""(card,count)=>{
       const box=e=>e.getBoundingClientRect(), rect=box(card);
-      const img=card.querySelector('img'), image=box(img),copy=box(card.querySelector('.nearby-food-copy'));
+      const img=card.querySelector('img'), image=box(img.parentElement),copy=box(card.querySelector('.nearby-food-copy'));
       const star=box(card.querySelector(':scope > .nearby-star'));
       const [story,places]=card.querySelectorAll('.nearby-food-detail');
       const [first,last]=[story,places].map(d=>box(d.querySelector('summary')));
       const open=[story,places].filter(d=>d.open);
       const near=(a,b)=>Math.abs(a-b)<1;
-      if(open.length!==count || !img.naturalWidth || getComputedStyle(img).objectFit!=='contain' ||
+      if(getComputedStyle(img).borderRadius!=='12px'||open.length!==count || !img.naturalWidth || getComputedStyle(img).objectFit!=='contain' ||
          Math.abs(image.top-rect.top)>1 || (!count&&!near(image.bottom,rect.bottom)) ||
          !near(image.left,rect.left) || image.right>copy.left || !near(copy.left,first.left) ||
          !near(last.left,story.open?rect.left:copy.left) || last.top<box(story).bottom-1 ||
@@ -111,8 +111,8 @@ with sync_playwright() as pw:
     page.locator('#open + button').click()
     collection = page.locator('.nearby-saved')
     expect(collection.locator('article')).to_have_count(2)
-    expect(collection.locator('article img')).to_have_count(2)
-    collection.locator('.nearby-star').first.click()
+    expect(collection.locator('.nearby-food-picture img')).to_have_count(2)
+    collection.locator('.nearby-naples-food > .nearby-star').first.click()
     expect(collection.locator('article')).to_have_count(1)
     collection.get_by_text('Loka',exact=True).click()
     expect(item.locator(':scope > .nearby-star')).to_have_attribute('aria-pressed','false')

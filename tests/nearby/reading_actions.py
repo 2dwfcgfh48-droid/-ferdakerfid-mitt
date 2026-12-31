@@ -32,7 +32,7 @@ setup="""cat=>{
 }"""
 def guides(pw):
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
-    for cat in ['practical','food','events','outdoors','sights']:
+    for cat in ['food','events','outdoors','sights']:
         p=browser.new_page(viewport=dict(width=320,height=568))
         p.set_default_timeout(15000)
         p.route('**/*',h['route'])
@@ -44,6 +44,7 @@ def guides(pw):
         outer=p.locator('.nearby-culture')
         card=outer.locator('article[data-credit-name^="Ferðafróðleikur"]').first
         expect(card).to_contain_text('Edition 1')
+        card.locator('[data-guide] > summary').click()
         star=card.locator(':scope > .nearby-star')
         star.click()
         expect(star).to_have_text('★')
