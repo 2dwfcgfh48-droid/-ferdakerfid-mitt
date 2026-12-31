@@ -85,15 +85,27 @@ def setup(browser, cat, naples=False, rome=False):
     if not naples:
         info.click()
         modal=outer.locator('.nearby-source-dialog')
-        for name in ['Panaderia Pasteleria Arca de Noe','Horno de Pan','Mediterranean diet','UNESCO']:
+        for name in ['Mediterranean diet','UNESCO']:
             expect(modal).to_contain_text(name)
         p.keyboard.press('Escape')
+        for name in ['Panaderia Pasteleria Arca de Noe','Horno de Pan']:
+            place=p.locator('#panel .nearby-results article').filter(has_text=name)
+            expect(place).to_have_count(1)
+            place.locator('.nearby-star').click()
         shot(p,outer,'adeje')
         guide.locator(':scope > summary').click()
         adeje(guide)
         shot(p,guide,'adeje-open')
+        more=outer.get_by_text('Sækja meira',exact=True)
+        if more.is_enabled():more.click()
+        adeje(guide)
+        outer.get_by_text('Endurnýja fróðleik',exact=True).click()
+        adeje(guide)
         guide.locator(':scope > summary').click()
     else:
+        for group in primary.all():expect(group.locator('.nearby-naples-food')).to_have_count(3)
+        outer.get_by_text('Sækja meira',exact=True).click()
+        expect(primary.first.locator('.nearby-naples-food')).to_have_count(4)
         expect(guide).to_contain_text('Typical dishes')
         expect(outer.locator('.nearby-food-section')).to_have_count(2)
         assert 'Typical dishes' not in ''.join(outer.locator('.nearby-food-section').all_text_contents())
@@ -136,7 +148,17 @@ def setup(browser, cat, naples=False, rome=False):
     if naples:
         expect(saved).to_contain_text('Typical dishes')
     else:
-        adeje(summary.locator('..'))
+        opened=summary.locator('..')
+        adeje(opened)
+        before=p.evaluate('JSON.stringify([...saved])')
+        opened.get_by_text('Endurnýja fróðleik',exact=True).click()
+        more=opened.get_by_text('Sækja meira',exact=True)
+        expect(opened.get_by_text('Endurnýja fróðleik',exact=True)).to_be_enabled()
+        if more.is_enabled():more.click()
+        adeje(opened)
+        assert p.evaluate('JSON.stringify([...saved])')==before
+        for name in ['Panaderia Pasteleria Arca de Noe','Horno de Pan']:
+            expect(saved).to_contain_text(name)
     p.keyboard.press('Escape')
     outer.locator(':scope > summary').click()
     expect(p.locator('#panel .nearby-result-bar > .nearby-shared-credits')).to_have_count(1)
@@ -150,10 +172,9 @@ def adeje(guide):
     expect(tr).to_contain_text('land (ES) · staðbundin tenging óstaðfest')
     expect(tr).to_contain_text('Mediterranean diet · skráð 2013')
     expect(tr.locator('a[href$="/00884"]')).to_have_count(1)
-    places=guide.locator('[data-topic*="matarstaðir"]')
-    expect(places.locator('summary strong')).to_have_text([n+' · Bakarí' for n in ['Panaderia Pasteleria Arca de Noe','Horno de Pan']])
-    expect(places.locator('details[open]')).to_have_count(0)
-    expect(places.locator('.nearby-registry-facts').first).to_be_attached()
+    expect(guide.locator('[data-topic*="matarstaðir"]')).to_have_count(0)
+    for name in ['Panaderia Pasteleria Arca de Noe','Horno de Pan']:
+        expect(guide).not_to_contain_text(name)
     expect(guide.locator('img,.nearby-photo-frame')).to_have_count(0)
 
 def shot(p,el,name):

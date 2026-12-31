@@ -540,3 +540,7 @@ Heimild · Bein fyrirmæli notanda í PR #48. Í þessari lotu var heimilaður a
 
 MATARBIRTING · Viðbót við PR #69 samkvæmt fyrirmælum notanda
 Réttir og drykkir nota sama Napólí-spjald, einnig í viðbótum, eftir endurnýjun og í safni. „Saga og uppruni“ og „Hvar fæst þetta?“ eru alltaf sýnileg og sjálfgefið lokuð. Ef matseðilsheimild vantar skal segja það við opnun án fullyrðingar um framboð. Halda myndum eins jafnstórum og hlutföll leyfa, heilum og með rúnnuðum hornum. Birta staðfesta matarmynd yfir köflunum með fána og heiti áfangastaðar. Virða myndréttindi og eina sameiginlega heimildabirtingu. Ef mynd vantar skal textinn halda sér án tóms myndflatar.
+
+MATARBIRTING · Upphafsfjöldi og staðaskrá · bein fyrirmæli notanda eftir PR #69
+Við fyrstu opnun og endurnýjun á öllum áfangastöðum birtast allt að þrír heimildastuddir réttir og þrír heimildastuddir drykkir. Telja hvorn lið sjálfstætt, halda samþykktum færslum og sækja sjálfvirkt viðbætur þar sem vantar. Ef færri finnast birtast þær allar með stuttri skýringu í viðkomandi lið. Greina sóknarbilun frá skorti á efni. Myndvöntun útilokar aldrei gilda textafærslu. Engin handfylling. „Sækja meira“ bætir aðeins við áður ósýndu efni sama lesturs án tvítekninga.
+Bakarí úr staðaskrám tilheyra staðalistanum „Matur og drykkur“. Ekki stofna „Bakarí og aðrir matarstaðir“ í Ferðafróðleik. Halda Matarhefðum þar. Sama gildir um eldri vistun, enduropnun úr safni, endurnýjun og viðbætur. Varðveita stjörnur, svæðismerkingar, samþykkt spjöld og eitt sameiginlegt ⓘ í virkri sýn.
