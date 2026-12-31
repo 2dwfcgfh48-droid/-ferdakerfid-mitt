@@ -84,7 +84,11 @@
 .nearby-culture-body h4{margin:.75rem 0}
 .nearby-culture-body p{margin:.6rem 0;line-height:1.5}
 .nearby-culture-body a{color:var(--accent);overflow-wrap:anywhere}
-.nearby-guide-heading{display:block;min-height:44px;overflow-wrap:anywhere}
+.nearby-guide-card{margin-top:.65rem}
+.nearby-guide-card>details>summary{font-weight:700}
+.nearby-guide-card .nearby-context-card:not(:has(>details)){padding:.65rem}
+.nearby-guide-card>details>article{min-width:0}
+.nearby-discovery,.nearby-culture{scroll-margin-top:.5rem}
 .nearby-destination-context,.nearby-culture-section{min-width:0;overflow-wrap:anywhere}
 .nearby-culture-section{border-top:1px solid var(--line)}
 .nearby-culture-section>summary{padding-left:0}
@@ -182,15 +186,15 @@
 }
 :is(.nearby-star-card,.nearby-media-card)>.nearby-photo-frame{
  position:absolute;inset:0 auto auto 0;display:block;width:var(--photo-width);max-width:none;
- height:var(--photo-height);overflow:hidden;border-radius:8px 0 0 8px;
+ height:var(--photo-height);overflow:hidden;border-radius:12px;
 }
 :is(.nearby-star-card,.nearby-media-card)>.nearby-photo-frame img{
- display:block;width:100%;height:100%;max-width:100%;object-fit:contain;border-radius:0;
+ display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;
 }
 article:is(.nearby-star-card,.nearby-media-card):not(.nearby-event-card,.nearby-naples-food):has(>.nearby-photo-frame)>details:first-of-type>summary{
  margin-left:calc(var(--photo-width) + .5rem);min-height:var(--photo-height);box-sizing:border-box;padding-left:0;
 }
-.nearby-section-credits :is(.nearby-culture-source,.nearby-food-history-sources,.nearby-list-credits):not(dialog *){display:none}
+.nearby-section-credits :is(.nearby-culture-source,.nearby-food-history-sources):not(dialog *){display:none}
 /* Napólí: indent the permanent text and the two controls, never the expanded content. */
 .nearby-food-item.nearby-naples-food,
 .nearby-food-item.nearby-naples-food:has(>.nearby-food-picture){
@@ -201,13 +205,13 @@ article:is(.nearby-star-card,.nearby-media-card):not(.nearby-event-card,.nearby-
 }
 .nearby-food-item.nearby-naples-food>.nearby-food-picture{
  position:absolute;inset:0 auto auto 0;width:var(--thumb);max-width:none;
- height:var(--naples-height,78px);background:var(--panel2);
- background:color-mix(in srgb,var(--line) 55%,var(--panel2));
- border-radius:0;
+ height:var(--naples-height,78px);border-radius:12px;overflow:hidden;
 }
 .nearby-naples-food>.nearby-food-picture img.nearby-place-photo{
- width:100%;height:100%;object-fit:contain;border-radius:0;
+ width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;
 }
+.nearby-saved .nearby-naples-food:has(>.nearby-food-picture)>.nearby-food-copy{min-height:78px}
+.nearby-saved .nearby-food-copy p{margin:0;font-size:.9em}
 .nearby-naples-food>.nearby-food-copy{
  margin-left:var(--indent,0);min-height:34px;
 }
@@ -229,7 +233,7 @@ article:is(.nearby-star-card,.nearby-media-card):not(.nearby-event-card,.nearby-
 }
 .nearby-naples-food .nearby-food-detail[open]+.nearby-food-detail>summary{margin-left:0;margin-right:var(--indent,0)}
 .nearby-naples-food .nearby-food-detail>p:not(.notice){color:var(--text)}
-.nearby-list-credits>summary{margin-left:auto}
+.nearby-culture>.nearby-shared-credits{box-sizing:border-box;padding-inline:.75rem}
 .nearby-credit-preview{display:block;width:64px;height:44px;object-fit:contain}
 
 
@@ -370,8 +374,8 @@ article.nearby-event-card.nearby-result:has(>.nearby-photo-frame){
 .nearby-source-dialog section{border-top:1px solid var(--line);padding:.5rem 0}
 .nearby-source-dialog section h4{margin:.3rem 0}
 .nearby-source-dialog section .btn{white-space:normal;margin:.25rem}
-.nearby-results article :is(.nearby-culture-source,.nearby-food-history-sources,.nearby-list-credits),
-.nearby-saved article :is(.nearby-culture-source,.nearby-food-history-sources,.nearby-list-credits){display:none}
+.nearby-results article :is(.nearby-culture-source,.nearby-food-history-sources),
+.nearby-saved article :is(.nearby-culture-source,.nearby-food-history-sources){display:none}
 .nearby-source-entry>strong{display:block;margin:.55rem 0 .2rem}
 
 /* Native links inherit the theme in cards and in top-layer dialogs, also after visiting. */

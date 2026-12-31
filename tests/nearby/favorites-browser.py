@@ -254,7 +254,7 @@ with sync_playwright() as pw:
         b.click();expect(b).to_have_attribute('aria-pressed','false');b.click()
     item=culture.locator('.nearby-food-item').first
     expect(culture.locator('.nearby-food-sources')).to_have_count(0)
-    overview_info=culture.locator('.nearby-culture-body > .nearby-shared-credits')
+    overview_info=culture.locator('.nearby-culture > .nearby-shared-credits')
     overview_info.locator('button').first.click()
     expect(overview_info.locator('dialog')).to_contain_text('Íslenskar samantektir')
     culture.keyboard.press('Escape')
@@ -281,7 +281,7 @@ with sync_playwright() as pw:
         photo=item.locator('img').bounding_box();box=item.bounding_box()
         assert abs(photo['x']-box['x'])<2 and abs(photo['height']-box['height'])<=1 and item.locator('img').evaluate('img=>getComputedStyle(img).objectFit')=='contain'
         expect(item.locator(':scope > .nearby-star')).to_have_css('color','rgb(255, 220, 66)')
-        notices=culture.locator('.nearby-food-section').first.locator('.nearby-shared-credits')
+        notices=overview_info
         notices.locator(':scope > button').click();expect(notices.locator('dialog li').first).to_be_visible();notices.locator('dialog button').first.click()
         for detail in item.locator('.nearby-food-detail').all():
             detail.locator('summary').click();assert detail.evaluate('e=>e.open')

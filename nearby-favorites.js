@@ -1,5 +1,5 @@
 /* Shared trip collection. Search remains usable when the collection cannot be read. */
-window.NearbyFavorites = { mount({reopen, host, button, context, store, categories, showPoints, node, safe, point, isMarketArea, isReference, registryNote, sourceInfo, addPlaceSource, distanceMeters, reviewedLinks, eventSources, sourcesPanel, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
+window.NearbyFavorites = { mount({savedFood,reopen, host, button, context, store, categories, showPoints, node, safe, point, isMarketArea, isReference, registryNote, sourceInfo, addPlaceSource, distanceMeters, reviewedLinks, eventSources, sourcesPanel, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
  const outer=node('button','','btn'), inner=node('button','','btn small');
  outer.type=inner.type='button';
  button.after(outer);host.querySelector('.nearby-toolbar').after(inner);
@@ -92,6 +92,16 @@ window.NearbyFavorites = { mount({reopen, host, button, context, store, categori
    if(r.snapshot.provider==='tfl')tflNotice.hidden=false;
    if(r.snapshot.provider==='windy')webcamCredit.hidden=false;
    const p=r.snapshot;
+   if(r.category==='food'&&p.foodProfile){
+    const dish=savedFood?.(p,r.item_key,(parent,category,id,data)=>
+     star(parent,category,id,{...data,destination:p.destination}));
+    if(dish){
+     if(p.destination)dish.append(node('p',p.destination,'notice'));
+     star(dish,r.category,r.item_key,p,true);
+     list.append(dish);
+     continue;
+    }
+   }
    if(r.category==='webcams' && p.cameraAreaId){
     const area=savedAreaCard?.(p);
     if(area){star(area,r.category,r.item_key,p,true);list.append(area);continue}
@@ -107,6 +117,10 @@ window.NearbyFavorites = { mount({reopen, host, button, context, store, categori
    if(camera){card.classList.add('nearby-webcam-card');camera.copy.append(meta)}
    else {details.append(summary);card.append(details,meta)}
    if((reopen||window.NearbyCulture?.savedContext)?.(details,r.category,r.item_key)){
+    if(details.classList.contains('nearby-culture-section')){
+     card.classList.add('nearby-guide-card');
+     meta.textContent=categories.find(c=>c[0]===r.category)?.[2]||'';
+    }
     if(events)details.append(node('p','Menningarfróðleikur · ekki dagskrá','notice'));
     star(card,r.category,r.item_key,p,true);list.append(card);
     continue;
@@ -139,7 +153,7 @@ window.NearbyFavorites = { mount({reopen, host, button, context, store, categori
    registryNote?.(details,r.category,p);
    if(camera){appendCameraActions(p,details,actions);camera.body.append(actions)}
    star(card,r.category,r.item_key,p,true);list.append(card);
-   if(!p.record?.lines&&p.record?.provider!=='mic'&&!p.cameraAreaId&&!['windy','tfl'].includes(p.provider)&&!window.NearbyCulture?.savedFoodPicture?.(p,card,foodCredits))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card,undefined,events&&!p.subject?actions:undefined);
+   if(!p.record?.lines&&p.record?.provider!=='mic'&&!p.cameraAreaId&&!['windy','tfl'].includes(p.provider)&&!window.NearbyCulture?.savedFoodPicture?.(p,card))photos?.watch({...p,lookup:true,knowledgeCategory:r.category},summary,card,undefined,events&&!p.subject?actions:undefined);
   }
   if(ready&&!list.children.length&&!error)message.textContent='Engin geymd atriði í þessu vali.';
  }

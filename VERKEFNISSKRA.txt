@@ -1,3 +1,12 @@
+PR #67 · UI-HEIMILDIR-I-01 · 85f7939
+Eitt sameiginlegt ⓘ fyrir ofan fyrsta spjald í hverri sýn. Heimildir færslna og mynda fylgja heitum í sex flokkum, fjórum fróðleiksinngöngum og safni. Sýnilegar skyldumerkingar haldast. Ósameinað og óbirt. Myndvöntun í Adeje áfram ólokin og nýtt raunpróf á iPhone óstaðfest.
+
+PR #67 · skjámyndayfirferð · 0bafec3
+Sex aðalflokkar, fjórir inngangar, opnir sérkaflar og einn lokaður Ferðafróðleikur. Leiðrétt brottfall sérkafla þegar eingöngu viðbótarheimildir svara. Almennur texti helst undir yfirlitshnappi við endurnýjun. Ósameinað og óbirt. Nýtt raun-iPhone-próf óstaðfest og myndvöntun áfram opin.
+
+Uppgötva nágrennið · codex/guide-layout · 8d57878 · til yfirferðar
+Sex aðalflokkar og fjórir samþykktir inngangar samkvæmt afhendingu 158 og nýjustu fyrirmælum. Einn lokaður Ferðafróðleikur með fána og heiti áfangastaðar undir opnum sérköflum. Hagnýtur staðalisti helst og samgöngufróðleikur færist undir Kynntu þér áfangastaðinn. Myndhorn, stjörnur, skrun og vistuð spjöld prófuð í Chromium. Sjá CODEX-STADA.md. Myndvöntun áfram ólokin, nýtt raun-iPhone-próf óstaðfest. Engin sameining eða birting.
+
 Fróðleiksinngangar fimm og Geymt til seinna · 710080a · codex/content-quality
 Útfært og Chromium-prófað á vinnugrein. Sérkaflar opnir, Ferðafróðleikur lokaður, val notanda helst við endurnýjun. Adeje-bakarí, landshefðir og tilteknir réttir aðgreind. Myndir, próf, birtingarmat og afturköllun í CODEX-STADA.md.
 Þrjár Adeje-skjámyndir yfirfarnar. Bæði bakarí og UNESCO 00884 staðfest í leit og safni í Chromium. Engin mynd fylgir færslunum. Raunpróf nýju útgáfunnar á iPhone/iPad er ólokið. Engin sameining eða birting.

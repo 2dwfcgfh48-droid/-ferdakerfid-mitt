@@ -1,3 +1,37 @@
+## PR #67 · UI-HEIMILDIR-I-01 · 85f7939
+Eitt sameiginlegt ⓘ fyrir ofan fyrsta spjald í hverri sýn. Heimildir færslna og mynda fylgja heitum í sex flokkum, fjórum fróðleiksinngöngum og safni. Sýnilegar skyldumerkingar haldast. Ósameinað og óbirt. Myndvöntun í Adeje áfram ólokin og nýtt raunpróf á iPhone óstaðfest.
+
+Á codex/guide-layout eftir ce6639f. Uppfærð regla í GILDANDI-AKVARDANIR.txt, AGENTS.md og CODEX-VERKEFNI.md. nearby-discovery.js safnar heimildum úr virkri sýn, nearby-culture.js og nearby-favorites.js tengja þær við færslur. Staðsetning í nearby-discovery.css og útgáfuvísanir í index.html. Sjá tests/nearby/screenshots/guide-layout. Engin breyting á Edge, gagnageymslu, bókunum eða raunferðum.
+
+Afmörkuð staðbundin Chromium-próf í tests/nearby stóðust með prófunargögnum.
+
+- `OPEN_DATA=sources python -Bu tests/nearby/favorites-browser.py` prófaði sex flokka og safn, snertiflöt, staðsetningu, fókus, lokun, þrjár skjástærðir og 100/150% letur.
+- `python -Bu tests/nearby/guide_sections.py` prófaði meðal annars átta myndheimildir í Napólí, matseðla og nöfn í Adeje. `CASES='naples food'` staðfesti að sami hnappur færist aftur við lokun og enduropnun.
+- `python -Bu tests/nearby/reading_actions.py guides` staðfesti einn hnapp og nýja heimild án eldri útgáfu eftir endurnýjun í fjórum inngöngum og safni.
+- `python -Bu tests/nearby/naples-food.py` með `CONTEXT_CARDS=1` og sér með `PHOTO_SOURCES=1` staðfesti spjöld, tengla og myndleyfi. Eldri prófvísun í pr48-cities.py uppfærð án endurkeyrslu allrar borgaröðarinnar.
+- `node --check` á þremur breyttum JS-skrám og `git diff --check` stóðust. Fyrri staðfestingar óbreyttra atriða gilda áfram.
+
+Næst bíður yfirferðar notanda. Afturköllun þessarar breytingar á vinnugrein með `git revert 85f7939`. Uppfæra stöðuskrár um leið. Hvorki þarf að flytja gögn né breyta Edge.
+
+## PR #67 · skjámyndayfirferð · 0bafec3
+Sex aðalflokkar, fjórir inngangar, opnir sérkaflar og einn lokaður Ferðafróðleikur. Leiðrétt brottfall sérkafla þegar eingöngu viðbótarheimildir svara. Almennur texti helst undir yfirlitshnappi við endurnýjun. Ósameinað og óbirt. Nýtt raun-iPhone-próf óstaðfest og myndvöntun áfram opin.
+
+Viðbót við 8d57878. Í nearby-culture.js sleppti load sérköflum ef einungis ferðahandbók eða viðbótargögn bárust. Fyrra próf athugaði opnun án þess að telja kaflana. Almennar málsgreinar gátu farið í sérkafla út frá stöku orði. Nú gilda efnisheiti um þá flokkun. Staðbundið breytuheiti skyggði á myndafall í hlutaprófílum. Leiðrétt og innfelldar myndir hlaðnar strax. Útgáfuvísun í index.html uppfærð.
+
+- `python -B tests/nearby/reading_actions.py guides` stóðst með viðbótarathugunum á kaflafjölda, röð, opnunarvali og textastaðsetningu í fjórum flokkum. Hermd ný heimildasvör, endurnýjun og Sækja meira. Engin ný tímastýrð sókn.
+- `CASES='naples sights events outdoors' python -B tests/nearby/guide_sections.py` og `CASES='naples rome' python -B tests/nearby/guide_sections.py` stóðust. Napólí-skjámyndir fjórar voru eins bæti fyrir bæti eftir fulla myndhleðslu. Ný yfirlitsmynd categories.png. Fyrri Adeje-, þjónustu-, myndavéla- og safnpróf endurnýtt. Chromium með hermdum símasniðum.
+- Afturköllun viðbótar með `git revert 0bafec3` á vinnugrein, síðan 8d57878 ef afturkalla á fyrstu breytinguna líka. Engin gagnabreyting.
+
+## Uppgötva · fjórir inngangar · til yfirferðar
+
+Grunnur 5c7b9a0 (#66), breyting 8d57878 á codex/guide-layout. Ný fyrirmæli og afhending 158 í GILDANDI-AKVARDANIR.txt gilda um fjóra innganga. Skráning fimm innganga neðar lýsir fyrri útgáfu.
+
+- nearby-culture.js setti áður almenna undirliði utan við sérstakan yfirlitshnapp og gat flutt almenna málsgrein um mat inn í sérkafla eftir orðaleit. Nú er einn lokaður hnappur með fána og heiti. Undir honum eru m.a. almennur Wikivoyage-texti, bakarí og aðgreindar UNESCO-hefðir. Hagnýtur staðalisti er áfram í aðalflokki sínum. Samgöngur og annað almennt hagnýtt efni fylgja kynningu áfangastaðar. Eldri vistaðir lyklar haldast lesanlegir.
+- nearby-discovery.js og nearby-culture.js staðsetja sýn við opnun. Gagnasvör skruna ekki. nearby-discovery.css leiðréttir horn og myndrými. nearby-favorites.js endurnýtir matarspjald með vistuðu heiti og lýsingu, sögu, framboði og sameiginlegu ⓘ. index.html vísar á fjórar breyttar útgáfur.
+- Breytt flæði stóðst í Chromium með einangruðum gögnum. `python -B tests/nearby/guide_sections.py` prófaði sex aðalflokka, fjóra innganga, Napólí og Adeje, síðbúna hleðslu, stjörnur, staðsetningu texta, ⓘ, myndhorn og fulla breidd í leit og safni. Skjámyndir við 393×852 í tests/nearby/screenshots/guide-layout. Einnig mælingar við 852×393. Wikivoyage-svör og vistun hermd. Napólí-myndir og Cabildo- og UNESCO-útdrættir úr verkefninu.
+- `CONTEXT_CARDS=1 python -B tests/nearby/naples-food.py` staðfesti samgöngutengla og spjöld í leit og safni við sex samsetningar breiddar og leturs. `python -B tests/nearby/reading_actions.py guides` staðfesti endurnýjun, viðbætur og varðveislu breytts heitis og athugasemdar í fjórum inngöngum. `node tests/nearby/quality-guards.cjs`, setningafræði breyttra JS-skráa og `git diff --check` í lagi.
+- Fyrri prófsönnun um óbreytt flæði stendur. Þrjár eldri Adeje-skjámyndir úr samtalinu voru tiltækar. Ný staðfesting á raun-iPhone/iPad bíður og myndvöntun er áfram ólokin. Engar nýjar veitur, breytingar á Edge eða skrif í raunferðagögn og bókanir. Birting bíður sérstaks samþykkis. Afturköllun kóða á vinnugrein með `git revert 8d57878`. Engin breyting á gagnasniði.
+
 ## Fróðleikur í fimm inngöngum og Geymt til seinna
 
 Vinnugrein `codex/content-quality`, staðbundin breyting 710080a. Fyrri grein 928efe5 færð áfram að grunni a4c4775 sem inniheldur afhendingarskráningu #64 og #65. Engri breytingu skilað á aðalgrein eða Pages.

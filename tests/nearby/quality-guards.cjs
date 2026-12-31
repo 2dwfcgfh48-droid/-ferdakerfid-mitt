@@ -45,8 +45,8 @@ const checked=new Function('api','metadata',
 const guideTopic=new Function(part('culture','const CONFIG=', 'const LANDMARK_SECTION')+
  part('culture','function guideTopic(', 'function journeyText(')+'return guideTopic')();
 for(const [section,name,text,expected] of [
- ['Eat','','Typical dishes include fish soup.','Dæmigerðir réttir'],
- ['Drink','','Try traditional drinks with a meal.','Dæmigerðir drykkir'],
+ ['Eat','','Typical dishes include fish soup.','Ferðafróðleikur'],
+ ['Drink','','Try traditional drinks with a meal.','Ferðafróðleikur'],
  ['Eat','','Food customs vary between regions.','Matarhefðir'],
  ['Eat','Bakery','Our local dishes include bread.','Veitingastaðir og verslanir'],
  ['Eat','','Restaurants serve food throughout the day.','Ferðafróðleikur']

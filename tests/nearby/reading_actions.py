@@ -32,7 +32,7 @@ setup="""cat=>{
 }"""
 def guides(pw):
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
-    for cat in ['practical','food','events','outdoors','sights']:
+    for cat in ['food','events','outdoors','sights']:
         p=browser.new_page(viewport=dict(width=320,height=568))
         p.set_default_timeout(15000)
         p.route('**/*',h['route'])
@@ -44,6 +44,16 @@ def guides(pw):
         outer=p.locator('.nearby-culture')
         card=outer.locator('article[data-credit-name^="Ferðafróðleikur"]').first
         expect(card).to_contain_text('Edition 1')
+        sections=outer.locator('.nearby-culture-body > .nearby-culture-section')
+        guide=card.locator(':scope > [data-guide]')
+        count={'food':2,'sights':4,'events':3,'outdoors':4}[cat]
+        expect(sections).to_have_count(count)
+        assert sections.evaluate_all('ss=>ss.every(s=>s.open)')
+        labels=sections.locator(':scope > summary').all_text_contents()
+        assert len(set(labels))==count
+        assert not guide.evaluate('g=>g.open')
+        sections.first.locator(':scope > summary').click()
+        card.locator('[data-guide] > summary').click()
         star=card.locator(':scope > .nearby-star')
         star.click()
         expect(star).to_have_text('★')
@@ -68,12 +78,22 @@ def guides(pw):
             more.click()
             expect(more).to_be_disabled()
             expect(bar).to_contain_text('Ekkert meira')
+            if generation==2:
+                expect(p.locator('[data-nearby-category]')).to_have_count(6)
+                expect(outer.locator('[data-guide]')).to_have_count(1)
+                assert guide.evaluate('g=>g.open && !g.parentElement.nextElementSibling')
+                assert sections.locator(':scope > summary').all_text_contents()==labels
+                assert not sections.first.evaluate('s=>s.open')
+                assert 'Edition' not in ''.join(sections.all_text_contents())
             rows=card.locator('p[lang=en]').all_text_contents()
             assert len(rows)==len(set(rows))==5,rows
             assert p.evaluate('reads')==before
             assert p.evaluate('JSON.stringify([...saved])===beforeSave')
             assert bar.evaluate('el=>el.scrollWidth<=el.clientWidth+1')
-            scope.locator('.nearby-shared-credits > button:visible').last.click()
+            control=scope.locator('.nearby-shared-credits > button')
+            expect(control).to_have_count(1)
+            control.click()
+            expect(scope.locator('dialog[open] a[href*="oldid='+str(generation-1)+'"]')).to_have_count(0)
             expect(scope.locator('dialog[open] a[href*="oldid='+str(generation)+'"]')).to_have_count(1)
             p.keyboard.press('Escape')
         print(cat,'5 distinct items, refresh and saved OK')
