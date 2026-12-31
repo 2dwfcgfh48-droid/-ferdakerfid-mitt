@@ -204,8 +204,8 @@ article:is(.nearby-star-card,.nearby-media-card):not(.nearby-event-card,.nearby-
  --thumb:min(37%,200px);--indent:calc(var(--thumb) + .5rem);
 }
 .nearby-food-item.nearby-naples-food>.nearby-food-picture{
- position:absolute;inset:0 auto auto 0;width:var(--thumb);max-width:none;
- height:var(--naples-height,78px);border-radius:12px;overflow:hidden;
+ position:absolute;inset:0 auto auto 0;width:var(--thumb);max-width:none;display:flex;align-items:center;justify-content:center;
+ height:min(var(--naples-height,120px),clamp(110px,35vw,200px));border-radius:12px;overflow:hidden;
 }
 .nearby-naples-food>.nearby-food-picture img.nearby-place-photo{
  width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;
@@ -221,7 +221,7 @@ article:is(.nearby-star-card,.nearby-media-card):not(.nearby-event-card,.nearby-
 }
 .nearby-naples-food>.nearby-food-copy h5{margin-bottom:.1rem;line-height:1.18}
 .nearby-naples-food>.nearby-food-copy p{line-height:1.25}
-.nearby-naples-food .nearby-food-detail:first-child[open]>summary{margin-bottom:var(--after-history)}
+.nearby-naples-food .nearby-food-detail:first-child[open]>summary{margin-bottom:var(--after-history,20px)}
 .nearby-naples-food .nearby-food-detail:not([open])+.nearby-food-detail[open]>summary{margin-bottom:var(--after-places)}
 .nearby-naples-food>.nearby-food-more{display:block;font-size:.9em}
 .nearby-naples-food .nearby-food-detail>summary{
@@ -387,7 +387,3 @@ article.nearby-event-card.nearby-result:has(>.nearby-photo-frame){
 .nearby-culture>.nearby-reading-actions{padding-inline:.75rem}
 .nearby-reading-actions button,.nearby-result-bar>button{min-height:44px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
 .nearby-reading-actions .notice{flex:1 0 100%}
-
-.nearby-specialty>div{padding-right:48px}
-.nearby-specialty:has(>.nearby-photo-frame)>div{margin-left:calc(var(--photo-width) + .5rem);min-height:var(--photo-height)}
-.nearby-specialty>div>p{margin:.3rem 0}

@@ -1,3 +1,23 @@
+## PR #69 · Forsíðumynd og báðir fellihnappar · d7c9a27
+„Hvar fæst þetta?“ er alltaf sýnilegt á rétta- og drykkjarspjöldum, líka í safni. Engin staðfest matseðilsheimild í sjálfvirkum svörum fyrir Adeje og Palermo. Forsíðumynd sjálfvirkt úr sömu heimildum, myndir í samræmdum römmum með upprunalegum hlutföllum. Ósameinað og óbirt.
+
+Viðbót við 6c004af. Ný fyrirmæli um hnappinn ganga framar eldri niðurstöðu hér fyrir neðan. nearby-culture.js samnýtir forsíðu og fellikafla. nearby-photos.js velur úr allt að þremur sóttum færslum með sömu réttinda- og myndefnisskoðun, skyndiminni og aðgerð við afturköllun sóknar. nearby-discovery.css miðjar heilar myndir í jöfnum römmum og skilur eftir bil fyrir háar myndir í safni. index.html vísar á uppfærðar skrár.
+
+- Chromium með lifandi Wikimedia, `FOOD_SHOTS=/tmp/compare python -Bu tests/nearby/live_food.py` í aðskildum keyrslum fyrir Adeje, Palermo og Napólí. Samanburður við samþykkt Napólí-efni í 393 × 852. [Forsíður](tests/nearby/screenshots/shared-food/cover.png) og [opinn sölustaðakafli](tests/nearby/screenshots/shared-food/availability.png). Puchero á forsíðu Adeje, jtoledo, CC BY-SA 2.0. Ein heimild þótt sama mynd sé einnig smámynd. Báðir hnappar opnast undir mynd í fullri breidd. Prófað með og án mynda, viðbót, endurnýjun og safn í minni.
+- `CONTEXT_CARDS=1 python -Bu tests/nearby/naples-food.py` og `CASES='naples food' python -Bu tests/nearby/guide_sections.py` stóðust. Endurmæling eftir skjásnúning bíður tveggja teikniramma. `node --check` á breyttum JS-skrám og `git diff --check` stóðust.
+- Raun-iPhone óstaðfestur. Heimildir og framboð mynda geta breyst. Næst yfirferð notanda. Afturköllun þessarar viðbótar með `git revert d7c9a27` og uppfærslu skráningar. Raungögn og Edge óbreytt.
+
+## Sameiginleg Napólí-spjöld · e6d39c0 · codex/shared-food-cards
+Sjálfvirkir réttir og drykkir nota sama spjald í fyrstu sókn, viðbót, endurnýjun og safni. Samanburður Adeje og Napólí í 393 × 852 með lokaðan og opinn ítartexta í tests/nearby/screenshots/shared-food. Raun-iPhone óstaðfestur. Ósameinað og óbirt.
+
+Grunnur d4cbd80 eftir #68. Í nearby-culture.js fóru sóttar færslur í specialtyCard eða renderFoodExample og safnið notaði almennt spjald. Nú deila þær renderFoodItem, foodFrame, stærðarmælingu og felliköflum með Napólí. nearby-discovery.css losnar við sérreglur. nearby-photos.js setur staðfestar myndir í sama ramma. nearby-favorites.js endurnotar birtinguna og index.html vísar á uppfærðar skrár. Eldri vistun notar tiltækan texta. Engin endurskrifun geymdra gagna, breyting á Edge eða breyting á leitarskilyrðum.
+
+- `FOOD_SHOTS=/tmp/compare python -Bu tests/nearby/live_food.py` keyrt fyrir Napólí, Adeje og Palermo með Chromium í aðskildum keyrslum og samanburðarmyndir endurgerðar með paired_screenshots úr sömu tökum. Skrár bornar saman með cmp. Sjá [lokað](tests/nearby/screenshots/shared-food/closed.png) og [opið](tests/nearby/screenshots/shared-food/open.png). Báðar sýnir óskalaðar. Sama myndrammamál, 12 px horn, myndhlutföll varðveitt, stjarna efst til hægri. Ítartexti mældur undir mynd og upphafstexta, allt að 5 px vikmörk á breidd. Fyrri mæling bar saman skjáhnit fyrir og eftir skrun. Endanlegt próf mælir stöðu efnis í sama ramma.
+- [Adeje](tests/nearby/screenshots/shared-food/Adeje.json) og [Palermo](tests/nearby/screenshots/shared-food/Palermo.json) með lifandi Wikimedia, útgáfum og myndleyfum. Engin sjálfvirk matseðilsgögn í þessum svörum. „Hvar fæst þetta?“ birtist áfram við yfirfarna sölustaði Napólí. Heimildaútdráttur undir „Saga og uppruni“ getur verið almenn lýsing á viðkomandi rétti eða drykk. Engin viðbótarsaga samin.
+- Viðbót, endurnýjun, opnunarval, eitt ⓘ, myndir og texti í safni með stjörnum í minni, lárétt 852 × 393 og 150% letur lóðrétt stóðust. Palermo sýndi Ciarduna án myndar og Marsala wine með mynd sem féll á síu. Enginn tómur dálkur.
+- `CASES=naples python -Bu tests/nearby/guide_sections.py` og `CONTEXT_CARDS=1 python -Bu tests/nearby/naples-food.py` stóðust í einangruðum prófum, þar á meðal eldri sjálfvirka leiðin. `node --check` á þremur JS-skrám og `git diff --check` stóðust.
+- Næst yfirferð notanda. Afturköllun á vinnugrein með `git revert e6d39c0` og uppfærsla stöðuskráa. Engin gagnabreyting nauðsynleg.
+
 ## PR #68 · Sameiginlegar myndheimildir eftir cbf4874
 nearby-photos.js og útgáfuvísun í index.html. Höfundur, leyfi og frumslóð fylgja heiti færslu undir sameiginlegu ⓘ. Sýnileg lína aðeins við skýra staðsetningarkröfu í enskum Commons-lýsigögnum. Orðalag kröfunnar fylgir undir ⓘ. Engin slík krafa fannst fyrir myndirnar sjö. Óbreytt sjálfvirk sókn og CSS.
 

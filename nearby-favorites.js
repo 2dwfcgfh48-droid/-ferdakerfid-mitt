@@ -92,9 +92,9 @@ window.NearbyFavorites = { mount({savedFood,reopen, host, button, context, store
    if(r.snapshot.provider==='tfl')tflNotice.hidden=false;
    if(r.snapshot.provider==='windy')webcamCredit.hidden=false;
    const p=r.snapshot;
-   if(r.category==='food'&&p.foodProfile){
+   if(r.category==='food'&&(p.foodProfile||p.subject)){
     const dish=savedFood?.(p,r.item_key,(parent,category,id,data)=>
-     star(parent,category,id,{...data,destination:p.destination}));
+     star(parent,category,id,{...data,destination:p.destination}),photos);
     if(dish){
      if(p.destination)dish.append(node('p',p.destination,'notice'));
      star(dish,r.category,r.item_key,p,true);
