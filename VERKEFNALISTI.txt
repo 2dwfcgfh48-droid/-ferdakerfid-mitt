@@ -1,3 +1,6 @@
+Sameiginleg Napólí-spjöld · e6d39c0 · codex/shared-food-cards
+Sjálfvirkir réttir og drykkir nota sama spjald í fyrstu sókn, viðbót, endurnýjun og safni. Samanburður Adeje og Napólí í 393 × 852 með lokaðan og opinn ítartexta í tests/nearby/screenshots/shared-food. Raun-iPhone óstaðfestur. Ósameinað og óbirt.
+
 PR #68 · Ólokið — þrjár myndir í Palermo (Ciarduna, Crocetta di Caltanissetta og Marsala wine). Raun-iPhone óstaðfestur.
 
 Sjálfvirk öflun rétta og drykkja · codex/automatic-specialties · 8d4ec5d

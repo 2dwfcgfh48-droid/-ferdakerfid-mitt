@@ -1,3 +1,6 @@
+Sameiginleg Napólí-spjöld · e6d39c0 · codex/shared-food-cards
+Sjálfvirkir réttir og drykkir nota sama spjald í fyrstu sókn, viðbót, endurnýjun og safni. Samanburður Adeje og Napólí í 393 × 852 með lokaðan og opinn ítartexta í tests/nearby/screenshots/shared-food. Raun-iPhone óstaðfestur. Ósameinað og óbirt.
+
 Sjálfvirk öflun rétta og drykkja · codex/automatic-specialties · 8d4ec5d
 Raunpróf í Chromium með Wikimedia fyrir Adeje og Palermo. Eftir eina notkun „Sækja meira“ birtust fimm nafngreindar færslur fyrir hvorn stað. Sjö myndir af tíu. Þrjár textafærslur án myndar á Sikiley. Svæðismerking fylgir efni. Almenn myndþekja og raun-iPhone áfram opin. Sameining og birting bíða samþykkis.
 

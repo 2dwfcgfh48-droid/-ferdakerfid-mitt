@@ -1,3 +1,14 @@
+## Sameiginleg Napólí-spjöld · e6d39c0 · codex/shared-food-cards
+Sjálfvirkir réttir og drykkir nota sama spjald í fyrstu sókn, viðbót, endurnýjun og safni. Samanburður Adeje og Napólí í 393 × 852 með lokaðan og opinn ítartexta í tests/nearby/screenshots/shared-food. Raun-iPhone óstaðfestur. Ósameinað og óbirt.
+
+Grunnur d4cbd80 eftir #68. Í nearby-culture.js fóru sóttar færslur í specialtyCard eða renderFoodExample og safnið notaði almennt spjald. Nú deila þær renderFoodItem, foodFrame, stærðarmælingu og felliköflum með Napólí. nearby-discovery.css losnar við sérreglur. nearby-photos.js setur staðfestar myndir í sama ramma. nearby-favorites.js endurnotar birtinguna og index.html vísar á uppfærðar skrár. Eldri vistun notar tiltækan texta. Engin endurskrifun geymdra gagna, breyting á Edge eða breyting á leitarskilyrðum.
+
+- `FOOD_SHOTS=/tmp/compare python -Bu tests/nearby/live_food.py` keyrt fyrir Napólí, Adeje og Palermo með Chromium í aðskildum keyrslum og samanburðarmyndir endurgerðar með paired_screenshots úr sömu tökum. Skrár bornar saman með cmp. Sjá [lokað](tests/nearby/screenshots/shared-food/closed.png) og [opið](tests/nearby/screenshots/shared-food/open.png). Báðar sýnir óskalaðar. Sama myndrammamál, 12 px horn, myndhlutföll varðveitt, stjarna efst til hægri. Ítartexti mældur undir mynd og upphafstexta, allt að 5 px vikmörk á breidd. Fyrri mæling bar saman skjáhnit fyrir og eftir skrun. Endanlegt próf mælir stöðu efnis í sama ramma.
+- [Adeje](tests/nearby/screenshots/shared-food/Adeje.json) og [Palermo](tests/nearby/screenshots/shared-food/Palermo.json) með lifandi Wikimedia, útgáfum og myndleyfum. Engin sjálfvirk matseðilsgögn í þessum svörum. „Hvar fæst þetta?“ birtist áfram við yfirfarna sölustaði Napólí. Heimildaútdráttur undir „Saga og uppruni“ getur verið almenn lýsing á viðkomandi rétti eða drykk. Engin viðbótarsaga samin.
+- Viðbót, endurnýjun, opnunarval, eitt ⓘ, myndir og texti í safni með stjörnum í minni, lárétt 852 × 393 og 150% letur lóðrétt stóðust. Palermo sýndi Ciarduna án myndar og Marsala wine með mynd sem féll á síu. Enginn tómur dálkur.
+- `CASES=naples python -Bu tests/nearby/guide_sections.py` og `CONTEXT_CARDS=1 python -Bu tests/nearby/naples-food.py` stóðust í einangruðum prófum, þar á meðal eldri sjálfvirka leiðin. `node --check` á þremur JS-skrám og `git diff --check` stóðust.
+- Næst yfirferð notanda. Afturköllun á vinnugrein með `git revert e6d39c0` og uppfærsla stöðuskráa. Engin gagnabreyting nauðsynleg.
+
 ## PR #68 · Sameiginlegar myndheimildir eftir cbf4874
 nearby-photos.js og útgáfuvísun í index.html. Höfundur, leyfi og frumslóð fylgja heiti færslu undir sameiginlegu ⓘ. Sýnileg lína aðeins við skýra staðsetningarkröfu í enskum Commons-lýsigögnum. Orðalag kröfunnar fylgir undir ⓘ. Engin slík krafa fannst fyrir myndirnar sjö. Óbreytt sjálfvirk sókn og CSS.
 
