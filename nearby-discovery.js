@@ -716,7 +716,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);
  const summary=node('p','', 'nearby-summary');summary.hidden=true;host.append(summary);
- const favorites=store&&window.NearbyFavorites?.mount({savedFood:(...args)=>culture?.savedFood?.(...args),reopen:(...args)=>culture?.reopen?.(...args),host,button,context,store,categories,showPoints,node,safe,point,isMarketArea,isReference,registryNote,sourceInfo,addPlaceSource,distanceMeters,reviewedLinks,eventSources,sourcesPanel,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
+ const favorites=store&&window.NearbyFavorites?.mount({readingCard:(...args)=>culture?.readingCard(...args),savedFood:(...args)=>culture?.savedFood?.(...args),reopen:(...args)=>culture?.reopen?.(...args),host,button,context,store,categories,showPoints,node,safe,point,isMarketArea,isReference,registryNote,sourceInfo,addPlaceSource,distanceMeters,reviewedLinks,eventSources,sourcesPanel,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
  function addStar(parent,key,id,data){
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});

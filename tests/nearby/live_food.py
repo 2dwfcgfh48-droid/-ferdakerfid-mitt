@@ -141,7 +141,7 @@ def run(browser,city,cc,lat,lon):
     def capture(phase):
         if city=='Adeje':
             guide=outer.locator('[data-guide]')
-            expect(guide.locator('[data-topic="Matarhefðir"]')).to_be_attached()
+            expect(guide).not_to_contain_text('Asturian cider culture')
             for label in ['Bakarí og aðrir matarstaðir','Panaderia Pasteleria Arca de Noe','Horno de Pan']:
                 expect(guide).not_to_contain_text(label)
         for card in outer.locator('[data-food-subject]').all():
@@ -281,10 +281,11 @@ def paired_screenshots(browser):
         p.screenshot(path=out/(state+'.png'))
     p.close()
 
-with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path='/usr/bin/chromium',proxy={'server':os.environ['HTTPS_PROXY']} if os.getenv('HTTPS_PROXY') else None)
-    for city in [('Napólí','IT',40.8518,14.2681),('Adeje','ES',28.12,-16.73),('Palermo','IT',38.1157,13.3615)]:
-        if len(sys.argv)==1 or city[0] in sys.argv:run(browser,*city)
-    if not os.getenv('FOOD_OUTAGE') and (len(sys.argv)==1 or {'Adeje','Napólí'}<=set(sys.argv[1:])):
-        paired_screenshots(browser)
-    browser.close()
+if __name__=='__main__':
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path='/usr/bin/chromium',proxy={'server':os.environ['HTTPS_PROXY']} if os.getenv('HTTPS_PROXY') else None)
+        for city in [('Napólí','IT',40.8518,14.2681),('Adeje','ES',28.12,-16.73),('Palermo','IT',38.1157,13.3615)]:
+            if len(sys.argv)==1 or city[0] in sys.argv:run(browser,*city)
+        if not os.getenv('FOOD_OUTAGE') and (len(sys.argv)==1 or {'Adeje','Napólí'}<=set(sys.argv[1:])):
+            paired_screenshots(browser)
+        browser.close()

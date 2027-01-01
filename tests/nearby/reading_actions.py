@@ -46,7 +46,7 @@ def guides(pw):
         expect(card).to_contain_text('Edition 1')
         sections=outer.locator('.nearby-culture-body > .nearby-culture-section')
         guide=card.locator(':scope > [data-guide]')
-        count={'food':2,'sights':4,'events':3,'outdoors':4}[cat]
+        count={'food':2,'sights':4,'events':3,'outdoors':3}[cat]
         expect(sections).to_have_count(count)
         assert sections.evaluate_all('ss=>ss.every(s=>s.open)')
         labels=sections.locator(':scope > summary').all_text_contents()

@@ -1,5 +1,5 @@
 /* Shared trip collection. Search remains usable when the collection cannot be read. */
-window.NearbyFavorites = { mount({savedFood,reopen, host, button, context, store, categories, showPoints, node, safe, point, isMarketArea, isReference, registryNote, sourceInfo, addPlaceSource, distanceMeters, reviewedLinks, eventSources, sourcesPanel, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
+window.NearbyFavorites = { mount({readingCard,savedFood,reopen, host, button, context, store, categories, showPoints, node, safe, point, isMarketArea, isReference, registryNote, sourceInfo, addPlaceSource, distanceMeters, reviewedLinks, eventSources, sourcesPanel, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
  const outer=node('button','','btn'), inner=node('button','','btn small');
  outer.type=inner.type='button';
  button.after(outer);host.querySelector('.nearby-toolbar').after(inner);
@@ -92,6 +92,15 @@ window.NearbyFavorites = { mount({savedFood,reopen, host, button, context, store
    if(r.snapshot.provider==='tfl')tflNotice.hidden=false;
    if(r.snapshot.provider==='windy')webcamCredit.hidden=false;
    const p=r.snapshot;
+   if(p.readingSection){
+    const article=readingCard?.(p,photos);
+    if(article){
+     article.append(node('p',[p.destination,p.readingSection].filter(Boolean).join(' · '),'notice'));
+     star(article,r.category,r.item_key,p,true);
+     list.append(article);
+     continue;
+    }
+   }
    if(r.category==='food'&&(p.foodProfile||p.subject)){
     const dish=savedFood?.(p,r.item_key,(parent,category,id,data)=>
      star(parent,category,id,{...data,destination:p.destination}),photos);

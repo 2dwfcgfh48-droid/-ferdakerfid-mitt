@@ -198,7 +198,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   const entity=media.entities?.[id];
   if(entity?.id!==id||entity.type!=='mediainfo')return null;
   const depicts=values(entity,'P180').map(value=>value?.id).filter(qid);
-  if(place.overview&&/\b(street|road|calle|avenida|rue|strasse|via)\b/i.test(file.replaceAll('_',' ')))return null;
+  if(place.overview&&/\b(street|road|calle|avenida|rue|stra(?:ss|ß)e|via)\b/i.test(file.replaceAll('_',' ')))return null;
   return depicts.includes(place.wikidata)||(!requireDepiction&&!place.overview&&!depicts.length)?photo:null;
  }
  async function resolvePlace(place,signal){
@@ -305,6 +305,12 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
     for(const item of (result.query?.search||[]).slice(0,2)){
      const file=item.ns===6&&typeof item.title==='string'&&item.title.startsWith('File:')&&item.title.slice(5);
      if(!validFile(file)||primary.includes(file))continue;
+     // Depiction searches can return maps and single buildings as well as views.
+     if(place.overview){
+      const labels=[place.name,entity.labels?.en?.value,entity.labels?.is?.value].map(folded);
+      if(!labels.some(label=>label.length>=3&&folded(file).includes(label))||
+       !/\b(?:pan|panoram[a-z]*|skyline|cityscape|aerial|overview|vista|view|útsýni)\b/i.test(file.replaceAll('_',' ')))continue;
+     }
      photo=await checkedPhoto(file,place,true,signal);
      if(photo)break;
     }
@@ -331,6 +337,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
    const result=card.classList.contains('nearby-result')||(host.classList.contains('nearby-saved')&&typeof place.referenceOnly==='boolean');
    const owner=card.closest('.nearby-star-card');
    const fill=result||!!owner;
+   if(job.illustration)card.dataset.illustration='shown';
    if(place.foodCover){
     image.removeAttribute('width');image.removeAttribute('height');image.alt=place.name;
     card.dataset.creditName=place.name;
@@ -381,18 +388,21 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   };
   image.onerror=()=>{
    if(own!==epoch||!overview.isConnected)return;
-   if(place.foodCover)card.dataset.cover='failed';
+   if(job.illustration)card.dataset.illustration='failed';
+   else if(place.foodCover)card.dataset.cover='failed';
    else if(!foodPhoto(job,'failed'))problem();
   };image.src=photo.url;
  }
  async function pump(){if(running)return;running=true;try{while(queue.length){const job=queue.shift();if(job.own!==epoch||!job.overview.isConnected)continue;const current=new AbortController();active=current;
    try{
+    if(job.illustration){await illustrate(job,current.signal);continue}
     if(job.candidates){await cover(job,current.signal);continue}
     const photo=await load(job.place,current.signal,job.entity,job.showReference);
     if(photo)display(job,photo);
     else foodPhoto(job,job.place.photoCandidate?'rejected':'missing');
    }catch(e){
-    if(job.own===epoch&&!foodPhoto(job,'failed')&&!job.candidates)problem();
+    if(job.illustration)job.card.dataset.illustration='failed';
+    else if(job.own===epoch&&!foodPhoto(job,'failed')&&!job.candidates)problem();
    }finally{if(active===current)active=null}
   }}finally{running=false}}
  // Use the same verified subject, licence checks, cache and cancellation as
@@ -412,6 +422,20 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   }
   if(best)display({...job,place:best.place},best.photo);
   else job.card.dataset.cover='missing';
+ }
+ // Check the linked figure, then only images explicitly depicting that same subject.
+ async function illustrate(job,signal){
+  const {file,article,label}=job.illustration,lang=job.place.readingLanguage;
+  if(!/^[a-z]{2,3}$/.test(lang)||!validFile(file)||!validFile(article)||typeof label!=='string'||
+     folded(label).length<7||!folded(file).includes(folded(label)))return job.card.dataset.illustration='rejected';
+  const {query}=await api(lang+'.wikipedia.org',{action:'query',formatversion:'2',titles:article,prop:'pageprops'},signal);
+  const page=query?.pages?.[0],id=page?.pageprops?.wikibase_item;
+  if(!qid(id)||page.ns!==0||page.pageprops.disambiguation!==undefined||folded(page.title)!==folded(article))return job.card.dataset.illustration='rejected';
+  const primary=page.pageprops.page_image_free?.replaceAll('_',' ')===file;
+  const photo=await checkedPhoto(file,{wikidata:id},!primary,signal)||
+   await load({name:article,wikidata:id,subject:true},signal);
+  if(photo)display(job,photo);
+  else job.card.dataset.illustration='rejected';
  }
  function watch(place,overview,card,entity,referenceTarget){
    if(!qid(place.wikidata)&&(!place.lookup||!point(place)||typeof place.name!=='string'||place.name.length>180||
@@ -450,6 +474,12 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
  }
  return {
   watch,
+  watchIllustration(place,card){
+   card.dataset.illustration='pending';
+   const job={place,overview:card,card,own:epoch,illustration:place.illustration};
+   if(observer){jobs.set(card,job);observer.observe(card)}
+   else queueMicrotask(()=>{if(job.own===epoch&&card.isConnected){queue.push(job);pump()}});
+  },
   foodCover(card,rows){
    if(!rows.length)return;
    card.dataset.cover='pending';
