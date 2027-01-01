@@ -23,7 +23,8 @@ def compare(old,new):
                 return r[0] if 'checked' in data else str(r[:4])
             return {identity(r):r for r in rows}
         a,b=index(old),index(new)
-        if not b:raise ValueError('Empty candidate')
+        if not b and not (key=='items' and new.get('complete') is True and new.get('count')==0):
+            raise ValueError('Empty candidate')
         delta[key]=dict(before=len(a),after=len(b),added=len(b.keys()-a.keys()),
                         removed=len(a.keys()-b.keys()),changed=sum(a[i]!=b[i] for i in a.keys()&b.keys()))
     return delta

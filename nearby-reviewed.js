@@ -313,12 +313,12 @@
         liveUnavailable = true;
         return null;
       }
-      if (!response.ok) throw new Error('Live discovery is unavailable');
+      if (response.status!==200) throw new Error('Live discovery is unavailable');
       const value = await response.json();
       if (useEdge && value?.version === 1 && isDay(value.reviewedOn) && Array.isArray(value.items) &&
           value.feeds && Object.values(value.feeds).every(feedAvailableOrInactive)) {
         if (supplementCache.size >= 24) supplementCache.delete(supplementCache.keys().next().value);
-        supplementCache.set(key, {value, until:Date.now() + 60000});
+        supplementCache.set(key, {category:query.category,value, until:Date.now() + 60000});
       }
       return value;
     } finally {
@@ -429,14 +429,22 @@
 
   const regionalBase=new URL('.',document.currentScript.src);
   const editions=new Map(),lastGood=new Map();
+  // A confirmed city reply supersedes the local edition only for this search.
+  const municipalChecks=new Map();
   function checkedEdition(file,data){
-    const [provider,country,days]={
-      paris:['paris_events','FR',2],helsinki:['helsinki_events','FI',1],
-      hub:['odh_events','IT',1],bretagne:['openagenda','FR',1]
+    const [provider,country,days,w,s,e,n]={
+      paris:['paris_events','FR',2,1.9,48.5,2.8,49.2],helsinki:['helsinki_events','FI',1,24.5,59.9,25.4,60.5],
+      hub:['odh_events','IT',1,10.3,46.2,12.6,47.2],bretagne:['openagenda','FR',1,-5.7,46.8,-0.8,49.1]
     }[file];
     const day=data?.reviewedOn, ids=new Set(),links=new Set();
-    if(data?.version!==1||!isDay(day)||day>today()||!Array.isArray(data.items)||!data.items.length||
+    if(data?.version!==1||!isDay(day)||day>today()||!Array.isArray(data.items)||
+       data.partial||data.complete===false||data.error||
+       (data.count!==undefined&&data.count!==data.items.length)||
+       (!data.items.length&&(data.complete!==true||data.count!==0))||
        day<lastGood.get(file)?.reviewedOn)throw Error('Invalid calendar edition');
+    const previous=lastGood.get(file);
+    if(data.items.length&&previous&&data.items.length*2<previous.items.filter(r=>r.dates.some(d=>d>=day)).length)
+      throw Error('Incomplete calendar coverage');
     for(const row of data.items){
       if(row?.kind!=='event'||row.country!==country||row.provider!==provider||
          typeof row.name!=='string'||!row.name.trim()||!isDay(row.validUntil)||
@@ -444,7 +452,11 @@
          !Array.isArray(row.dates)||!row.dates.length||
          row.dates.some(d=>!isDay(d)||d<day||Date.parse(d)-Date.parse(day)>30*86400000)||
          !Number.isFinite(row.latitude)||!Number.isFinite(row.longitude)||
-         Math.abs(row.latitude)>90||Math.abs(row.longitude)>180||
+         row.latitude<=s||row.latitude>=n||row.longitude<=w||row.longitude>=e||
+         row.cancelled||row.canceled||row.stale||
+         (row.times!==undefined&&(!row.times||typeof row.times!=='object'||Array.isArray(row.times)||
+          Object.entries(row.times).some(([d,t])=>!row.dates.includes(d)||!Array.isArray(t)||
+           t.some(v=>typeof v!=='string'||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v)))))||
          !/^[a-z0-9-]+$/.test(row.id||'')||ids.has(row.id)||links.has(row.source)||!generatedSource(row)||
          (file==='bretagne'&&row.source!=='https://openagenda.com/agendas/5038375/events/'+row.id.slice(11))||
          (file==='helsinki'&&row.source!=='https://tapahtumat.hel.fi/fi/tapahtumat/'+row.id.replace('-',':'))||
@@ -452,7 +464,7 @@
         throw Error('Invalid calendar record');
       ids.add(row.id);links.add(row.source);
     }
-    return data;
+    return {...data,expiry:Date.parse(day)+days*86400000};
   }
   function regional(query) {
     if(query.category!=='events'||query.subtype==='market'||!query.center)return null;
@@ -466,8 +478,17 @@
     if(!(editions.get(file)?.until>now)){
       const url=new URL('nearby-'+file+'-events.json?v=20270101.2',regionalBase);
       const entry={until:now+3600000};
-      entry.job=load(url,AbortSignal.timeout(8000)).then(raw=>{
-        const data=checkedEdition(file,raw);
+      entry.job=fetch(url,{signal:AbortSignal.timeout(8000),credentials:'omit',redirect:'error',cache:'no-cache'}).then(async response=>{
+        if(!response.ok)throw Error('Calendar service unavailable');
+        let data;
+        try{
+          if(response.status!==200)throw Error('Incomplete HTTP response');
+          data=checkedEdition(file,await response.json());
+        }catch{
+          // A successful but incomplete document is not a service outage or a cancellation.
+          entry.until=Date.now()+60000;
+          return {invalid:true};
+        }
         if(editions.get(file)===entry)lastGood.set(file,data);
         return {data};
       }).catch(error=>{
@@ -478,9 +499,13 @@
       });
       editions.set(file,entry);
     }
-    return editions.get(file).job.then(({data,failed})=>{
+    return editions.get(file).job.then(({data,failed,invalid})=>{
+      if(invalid)return {results:[],partial:true,retryable:true,invalid:true};
       // Always recheck today's date, including cache hits after midnight.
       const result=select(data,query,today(),true);
+      result.expired=Date.parse(today())>data.expiry;
+      result.calendarAvailable=!failed&&!result.expired;
+      result.editionDay=data.reviewedOn;
       const expiry=new Map(data.items.map(row=>[row.source,row.validUntil]));
       for(const row of result.results)row.calendarUntil=expiry.get(row.source);
       if(failed){
@@ -514,9 +539,19 @@
       const retryable = statuses.some(status => ['pending', 'network_error', 'invalid_response', 'invalid_items'].includes(status) ||
         /^http_5\d\d$/.test(status));
       const utcDay = new Date().toISOString().slice(0, 10);
+      const municipal=query.country==='FI'?'helsinki_events':'paris_events';
+      const state=live.feeds?.[municipal];
+      const rows=live.items.filter(row=>row?.provider===municipal);
+      const confirmed=live.version===1&&live.reviewedOn===utcDay&&!live.partial&&!live.error&&live.complete!==false&&
+        (state==='empty'&&!rows.length||state==='ok'&&rows.length>0&&rows.every(row=>
+         row.kind==='event'&&row.country===query.country&&!row.cancelled&&!row.canceled&&
+         Number.isFinite(row.latitude)&&Number.isFinite(row.longitude)&&row.name?.trim()&&generatedSource(row)&&isDay(row.validUntil)&&row.validUntil>=utcDay&&
+         Array.isArray(row.dates)&&row.dates.length&&row.dates.every(isDay)&&!row.stale));
+      if(calendar&&!confirmed&&(rows.length||['ok','empty'].includes(state)))
+        return {results:[],partial:true,retryable:true};
       return {...select(live, query, utcDay, true), unavailable:query.category==='webcams' && Object.values(live.feeds || {}).every(status => status==='free_key_unconfirmed'), partial, quotaLimited, retryable,
-        liveMunicipal: ['ok','empty'].includes(live.feeds?.[query.country==='FI'?'helsinki_events':'paris_events']),
-        calendarAvailable: live.calendarAvailable === true};
+        liveMunicipal: confirmed,
+        calendarAvailable: confirmed || live.calendarAvailable === true};
     })());
     if (hasSnapshots) jobs.push(load(generatedUrl, signal).then(data => select(data, query, day, true)));
     const catalogs = await Promise.allSettled(jobs);
@@ -528,9 +563,15 @@
     if (!available.length) throw new Error('Discovery catalogues are unavailable');
     // A working live calendar supersedes yesterday's fallback, including cancellations.
     const results = [];
+    const municipalKey=calendar&&JSON.stringify([query.country,query.center,query.radiusKm,query.subtype,query.start,query.end]);
+    if(municipalKey&&available.some(c=>c.liveMunicipal)){
+      if(municipalChecks.size>=64)municipalChecks.delete(municipalChecks.keys().next().value);
+      municipalChecks.set(municipalKey,day);
+    }
     for (const catalog of available) {
       if(calendar&&catalog===catalogs[0].value&&
-         ['helsinki_events','paris_events'].includes(catalog.results[0]?.provider)&&available.some(c=>c.liveMunicipal))continue;
+         ['helsinki_events','paris_events'].includes(catalog.results[0]?.provider)&&
+         municipalChecks.get(municipalKey)>=catalog.editionDay)continue;
       for (const row of catalog.results) {
         const pair = parisKey(row);
         const match = !pair ? -1 : results.findIndex(existing => existing.source !== row.source &&
@@ -583,5 +624,9 @@
       retryable: missing || available.some(catalog => catalog.retryable)};
   }
 
-  window.NearbyReviewed = {refreshEditions(){editions.clear()},regional,search, isDay, today, marketStatus, marketRange, parisKey, combineParis};
+  function refreshEditions(){
+    editions.clear();
+    for(const [key,entry] of supplementCache)if(entry.category==='events')supplementCache.delete(key);
+  }
+  window.NearbyReviewed = {refreshEditions,regional,search, isDay, today, marketStatus, marketRange, parisKey, combineParis};
 })();

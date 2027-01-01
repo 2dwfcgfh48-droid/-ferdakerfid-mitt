@@ -141,7 +141,8 @@ window.NearbyFavorites = { mount({dateLine,readingCard,savedFood,reopen, host, b
    card.dataset.creditName=p.name;
    if(p.facility)card.dataset.facility=p.facility;
    const summary=camera?camera.overview:node('summary',[p.name,p.facility].filter(Boolean).join(' · '));
-   const meta=node('p',[p.record&&p.provider===p.record.provider?p.record.label:'',p.destination,categories.find(c=>c[0]===r.category)?.[2]].filter(Boolean).join(' · '),'notice');
+   const metadata=label=>[label,p.destination,categories.find(c=>c[0]===r.category)?.[2]].filter(Boolean).join(' · ');
+   const meta=node('p',metadata(p.record&&p.provider===p.record.provider?p.record.label:''),'notice');
    const events=r.category==='events'&&eventSections;
    const actions=camera||events?node('div',null,'nearby-actions'):details;
    if(camera){card.classList.add('nearby-webcam-card');camera.copy.append(meta)}
@@ -182,7 +183,7 @@ window.NearbyFavorites = { mount({dateLine,readingCard,savedFood,reopen, host, b
     card.classList.add('nearby-result');
     eventSections(card,details,summary,actions,p);
    }
-   window.NearbyOpen?.saved(details,r.category,p,node,sourceInfo,distanceMeters,dateLine);
+   window.NearbyOpen?.saved(details,r.category,p,node,sourceInfo,distanceMeters,dateLine,label=>{meta.textContent=metadata(label)});
    addPlaceSource(card,p);
    registryNote?.(details,r.category,p);
    if(camera){appendCameraActions(p,details,actions);camera.body.append(actions)}

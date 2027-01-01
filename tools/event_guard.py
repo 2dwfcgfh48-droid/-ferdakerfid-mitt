@@ -20,17 +20,36 @@ def fresh(headers, now):
         raise ValueError('Stale or future HTTP response')
 
 
+# Only a provider reader that verified the response envelope may signal zero.
+CONFIRMED_EMPTY = object()
+
+
+def empty_result(rows, total, cancelled):
+    if type(total) is not int or total < 0 or not isinstance(rows, list) or len(rows) > total:
+        raise ValueError('Invalid result count')
+    if len(rows) == total and all(cancelled(row) for row in rows):
+        return CONFIRMED_EMPTY
+    if not rows:
+        raise ValueError('Missing provider rows')
+
+
 def validate(name, edition, today, previous):
     provider, country, (w,s,e,n), ttl = SOURCES[name]
     day = today.isoformat()
     if (edition['version']!=1 or edition['reviewedOn']!=day or previous['reviewedOn']>day
-            or not isinstance(edition['items'],list) or not edition['items']):
+            or not isinstance(edition['items'],list) or edition.get('error') or edition.get('partial') or edition.get('complete') is False
+            or type(edition.get('count',0)) is not int or edition.get('count',len(edition['items']))!=len(edition['items'])):
         raise ValueError('Empty, future or stale edition')
+    if not edition['items']:
+        if edition.get('complete') is True and edition.get('count')==0:
+            return
+        raise ValueError('Unconfirmed empty edition')
     seen = set()
     sources = set()
     for row in edition['items']:
         ident, url, dates = row['id'], row['source'], row['dates']
         if (row['provider']!=provider or row['kind']!='event' or row['country']!=country
+                or row.get('cancelled') or row.get('canceled') or row.get('stale')
                 or not w<row['longitude']<e or not s<row['latitude']<n
                 or not row['name'].strip() or len(row['name'])>250
                 or not re.fullmatch('[a-z0-9-]+',ident) or ident in seen or url in sources):
@@ -47,7 +66,7 @@ def validate(name, edition, today, previous):
                 or any(not today<=dt.date.fromisoformat(d)<=today+dt.timedelta(days=30) for d in dates)):
             raise ValueError('Invalid date or validity')
         for date,times in row.get('times',{}).items():
-            if date not in dates or any(not re.fullmatch('(?:[01][0-9]|2[0-3]):[0-5][0-9]',t) for t in times):
+            if not isinstance(times,list) or date not in dates or any(not re.fullmatch('(?:[01][0-9]|2[0-3]):[0-5][0-9]',t) for t in times):
                 raise ValueError('Invalid time')
         seen.add(ident)
         sources.add(url)
@@ -63,7 +82,11 @@ def stage(out, root, name, build, folder, today):
     archive = out/'previous'
     archive.mkdir(exist_ok=True)
     (archive/filename).write_bytes(original)
-    edition = dict(version=1,reviewedOn=str(today),items=build(folder))
+    rows = build(folder)
+    if rows is CONFIRMED_EMPTY:
+        edition = dict(version=1,reviewedOn=str(today),items=[],complete=True,count=0)
+    else:
+        edition = dict(version=1,reviewedOn=str(today),items=rows,count=len(rows))
     if today!=dt.datetime.now(dt.timezone.utc).date():
         raise ValueError('UTC day changed during fetch')
     validate(name,edition,today,prior)

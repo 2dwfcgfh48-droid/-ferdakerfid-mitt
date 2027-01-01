@@ -8,7 +8,13 @@ pairs=[(a,b) for a in old['rows'] for b in current['rows'] if a['id'] in b.get('
 assert pairs
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
-    for prior,new in pairs:
+    recent=json.loads(subprocess.check_output(['git','show','0549ca5:nearby-hub.json'],cwd=root))
+    cases=[(old,a,b,'sights') for a,b in pairs]
+    for prior in recent['rows']:
+        if prior['name'] in ('Waltherpark','Talvera Promenade','Hocheppan Castle'):
+            new=next(r for r in current['rows'] if prior['id'] in [r['id'],*r.get('aliases',[])])
+            cases.append((recent,prior,new,next(iter(prior['labels']))))
+    for old,prior,new,key in cases:
         p=browser.new_page(viewport=dict(width=393,height=852))
         p.route('**/*',local)
         p.goto('http://localhost/')
@@ -22,7 +28,7 @@ with sync_playwright() as pw:
             request:async()=>{throw Error('isolated')},showArea(){},showPoints(){},clearPoints(){}});
         }""",prior)
         p.locator('#open').click()
-        p.locator('[data-nearby-category=sights]').click()
+        p.locator(f'[data-nearby-category={key}]').click()
         def star(row):return p.locator('[data-nearby-result="'+row['id']+'"] .nearby-star')
         star(prior).click()
         expect(star(prior)).to_have_text('★')
@@ -32,7 +38,8 @@ with sync_playwright() as pw:
         expect(star(new)).to_have_text('★')
         p.locator('#open + button').click()
         expect(p.locator('.nearby-saved')).to_contain_text(prior['name'])
-        expect(p.locator('.nearby-saved')).to_contain_text('Lýsing · Á ensku')
+        expect(p.locator('.nearby-saved')).to_contain_text(new['labels'][key])
+        if new.get('text'):expect(p.locator('.nearby-saved')).to_contain_text(new['text'])
         assert stored==p.evaluate('()=>[...savedRows.values()]')
         print('PASS',prior['name'],new['name'])
         p.close()

@@ -25,13 +25,23 @@ def paris(folder):
     meta = json.loads(download(url,folder/'meta').read_bytes())['metas']['default']
     if 'odbl' not in str(meta.get('license_url','')).lower():
         raise ValueError('Review licence',meta.get('license'),meta.get('license_url'))
+    empty = None
     def fetch(endpoint,headers):
+        nonlocal empty
         data = json.loads(download(endpoint,folder/'events',guard=event_guard.fresh).read_bytes())
+        if data.get('partial') or data.get('error') or data.get('complete') is False:
+            raise ValueError('Incomplete response')
+        empty = event_guard.empty_result(data['results'], data['total_count'],
+            lambda r: r.get('cancelled') is True or r.get('canceled') is True)
+        if len(data['results'])!=min(25,data['total_count']):
+            raise ValueError('Incomplete Paris page')
         data['results'] = [r for r in data['results'] if not r.get('cancelled') and not r.get('canceled')
                            and r.get('date_start') and r.get('date_end') and
                            dt.datetime.fromisoformat(r['date_start']) < dt.datetime.fromisoformat(r['date_end'])]
         return data
     status, rows = reader['collect']('paris_events',('fr',48.8566,2.3522),15000,TODAY,fetch,{})
+    if status=='empty' and empty is event_guard.CONFIRMED_EMPTY:
+        return empty
     if status!='ok':
         raise ValueError(status)
     return list({r['id']:r for r in rows}.values())
@@ -47,6 +57,16 @@ def helsinki(folder):
     url = (f'https://api.hel.fi/linkedevents/v1/event/?start={TODAY}&end={END}&include=location'
            '&page_size=100&sort=start_time&max_duration=24h&data_source=helsinki&super_event_type=none')
     data = json.loads(download(url,folder/'events',guard=event_guard.fresh).read_bytes())
+    if data.get('partial') or data.get('error') or data.get('complete') is False:
+        raise ValueError('Incomplete response')
+    meta = data['meta']
+    if meta.get('previous') or len(data['data'])!=min(100,meta['count']) or bool(meta.get('next'))!=(meta['count']>100):
+        raise ValueError('Incomplete Helsinki page')
+    if not meta.get('next'):
+        empty = event_guard.empty_result(data['data'], meta['count'],
+            lambda r: r.get('event_status') in ('EventCancelled','EventPostponed') or r.get('deleted') is True)
+        if empty is event_guard.CONFIRMED_EMPTY:
+            return empty
     data['data'] = [r for r in data['data'] if r.get('data_source')=='helsinki' and
                     r.get('location') and r['location'].get('id')!='helsinki:internet' and
                     not r['location'].get('deleted') and r.get('start_time') and r.get('end_time') and
@@ -65,6 +85,12 @@ def brittany(folder):
         raise ValueError('Review agenda rights')
     url = f'https://openagenda.com/agendas/{UID}/events.json?oaq%5Border%5D=proximity&oaq%5Blat%5D=48.11&oaq%5Blng%5D=-1.68'
     data = json.loads(download(url,folder/'agenda',guard=event_guard.fresh).read_bytes())
+    if data.get('partial') or data.get('error') or data.get('complete') is False:
+        raise ValueError('Incomplete response')
+    if 'total' in data:
+        empty = event_guard.empty_result(data['events'], data['total'], lambda r: r.get('cancelled') is True or r.get('status') in ('cancelled','postponed'))
+        if empty is event_guard.CONFIRMED_EMPTY:
+            return empty
     checked = []
     for row in data['events']:
         if (row.get('status')!=1 or row['origin']['uid']!=UID or
@@ -81,17 +107,32 @@ def hub(folder):
     events = {}
     total = None
     seen = set()
+    cancelled = {}
     for number in range(6):
         target = AREA if number else 'searchfilter=Bolzano&language=en'
         url = f'{BASE}Event?pagesize=200&{target}&begindate={TODAY}&enddate={END}&pagenumber={number or 1}'
         data = json.loads(download(url,folder/f'Event{number}',guard=event_guard.fresh).read_bytes())
-        if data['CurrentPage']!=(number or 1) or data['TotalPages']>(5 if number else 1):
+        if data.get('partial') or data.get('error') or data.get('complete') is False or data['CurrentPage']!=(number or 1):
+            raise ValueError('Incomplete Hub page')
+        if type(data['TotalResults']) is not int or data['TotalResults']<0 or not isinstance(data['Items'],list):
+            raise ValueError('Invalid Hub response')
+        if not data['TotalResults'] and not data['Items'] and data['TotalPages'] in (0,1):
+            if number==0:
+                continue
+            if number==1:
+                total=0
+                break
+        if not data['Items'] or (not number and data['TotalResults']!=len(data['Items'])):
+            raise ValueError('Incomplete Hub response')
+        if not 1<=data['TotalPages']<=(5 if number else 1):
             raise ValueError('Review pagination')
         if number:
             if total is None:
                 total=data['TotalResults']
             if total!=data['TotalResults']:
                 raise ValueError('Event page count changed')
+        if len({r['Id'] for r in data['Items']})!=len(data['Items']):
+            raise ValueError('Duplicate event')
         for r in data['Items']:
             if number:
                 if r['Id'] in seen:
@@ -100,6 +141,10 @@ def hub(folder):
             name = plain((r['Detail'].get('en') or {}).get('Title'))
             coords = point(r,'position')
             key = r['Id']
+            # The area query follows the keyword query. A newer cancellation must supersede it.
+            events.pop(key,None)
+            dates = r.get('EventDate')
+            cancelled[key] = bool(dates) and all(d.get('Cancelled')=='1' or d.get('IsCancelled') is True for d in dates)
             if eligible(r) and name and coords and re.fullmatch('[A-F0-9]{32}',key):
                 x,y = coords
                 sessions=[d for d in r['EventDate'] if d.get('Cancelled')=='0'
@@ -116,7 +161,7 @@ def hub(folder):
             break
     if total!=len(seen):
         raise ValueError('Incomplete event pages')
-    return list(events.values())
+    return event_guard.CONFIRMED_EMPTY if all(cancelled.values()) else list(events.values())
 
 
 def tenerife(folder):
@@ -146,7 +191,7 @@ if __name__=='__main__':
             try:
                 if name in event_guard.SOURCES:
                     count=event_guard.stage(out,ROOT,name,build,Path(tmp),TODAY)
-                    report[name]=dict(status='review',count=count)
+                    report[name]=dict(status='review' if count else 'empty',count=count)
                     print(name,count,flush=True)
                     continue
                 result=build(Path(tmp))

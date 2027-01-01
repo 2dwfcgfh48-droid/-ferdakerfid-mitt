@@ -107,6 +107,13 @@ def places(rows):
                 labels.setdefault(cat,label)
                 if sub and sub not in filters.get(cat,[]):
                     filters.setdefault(cat,[]).append(sub)
+        # Composite sites: retain supported activities without implying a single-purpose venue.
+        if {'parks','playgrounds'} <= tags:
+            labels['outdoors'] = 'Garður með leikvelli'
+            if tags & {'football fields','beach volleyball'}:
+                labels['outdoors'] = 'Garður með leikvelli og íþróttasvæði'
+        if {'groceries','fashion clothing','sports equipment','pet supplies'} <= tags:
+            labels['practical'] = 'Verslanir með matvöru og öðrum vörum'
         # A joint nightlife/shop classification alone is not proof of a grocery shop.
         if 'groceries' in tags and 'nightlife and entertainment' in tags:
             filters['practical'].remove('groceries')
@@ -152,13 +159,28 @@ def places(rows):
     for item in sorted(results,key=lambda r:(not bool(r.get('text')),r['id'])):
         name = identity(item)
         for r in kept:
-            if (item['labels']!=r['labels'] or item.get('trail')!=r.get('trail')
+            if (item.get('trail')!=r.get('trail')
                     or math.hypot(77000*(item['x']-r['x']),111200*(item['y']-r['y']))>20):
                 continue
             other = identity(r)
             same_site = item['_site'] and item['_site']==r['_site']
+            if item['labels']!=r['labels']:
+                # Distinct activities may share a building. Require overlapping categories
+                # and corroboration before merging a POI with another provider record.
+                if (name!=other or not set(item['labels']).intersection(r['labels']) or
+                        item.get('trail') or not (same_site or
+                        (not item['_site'] and not r['_site'] and
+                         math.hypot(77000*(item['x']-r['x']),111200*(item['y']-r['y']))<=5))):
+                    continue
             if name==other or (same_site and 'sights' in item['labels'] and
                                (name.startswith(other+' ') or other.startswith(name+' '))):
+                for cat,label in item['labels'].items():
+                    if cat not in r['labels']:
+                        r['labels'][cat]=label
+                    elif label not in r['labels'][cat].split(' · '):
+                        r['labels'][cat]+=' · '+label
+                for cat,values in item['filters'].items():
+                    r['filters'][cat]=sorted(set(values).union(r['filters'].get(cat,[])))
                 r.setdefault('aliases',[]).append(item['id'])
                 break
         else:

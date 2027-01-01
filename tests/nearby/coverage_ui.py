@@ -7,12 +7,15 @@ out=Path(os.getenv('GUIDE_SHOTS','/tmp/coverage72'))
 out.mkdir(parents=True,exist_ok=True)
 catalog=json.loads((root/'nearby-hub.json').read_text())
 events=json.loads((root/'nearby-hub-events.json').read_text())
-def check(b,key,guide=False,photo=False):
+def check(b,key,guide=False,photo=False,target=None):
     p=b.new_page(viewport={'width':393,'height':852},ignore_https_errors=bool(os.getenv('HTTPS_PROXY')))
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     def route(r):
         if r.request.url.startswith('http://localhost/'):return local(r)
+        if photo and os.getenv('OFFLINE') and r.request.url==item['picture']['url']:
+            return r.fulfill(content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"/>')
+        if os.getenv('OFFLINE'):return r.abort()
         if r.request.url.startswith('https://doc.lts.it/') or guide and any(h in r.request.url for h in ['.wikidata.org/','.wikipedia.org/','.wikivoyage.org/','.wikimedia.org/']):return r.continue_()
         return r.abort()
     p.route('**/*',route)
@@ -20,6 +23,9 @@ def check(b,key,guide=False,photo=False):
     for lib in ['reviewed','open']:p.add_script_tag(url='http://localhost/nearby-'+lib+'.js')
     x,y=11.35,46.5
     day=events['reviewedOn']
+    if target:
+        item=next(r for r in catalog['rows'] if r['name']==target)
+        x,y=item['x'],item['y']
     if photo:
         item=next(r for r in catalog['rows'] if r.get('picture'))
         x,y=item['x'],item['y']
@@ -52,6 +58,9 @@ def check(b,key,guide=False,photo=False):
         star=outer.locator('.nearby-guide-card > .nearby-star')
     else:
         first=cards.first
+        if target:
+            first=cards.filter(has_text=target).first
+            expect(first).to_contain_text(item['labels'][key])
         if photo:
             first=cards.filter(has_text=item['name']).first
             expect(first.locator('img.nearby-place-photo')).to_be_visible(timeout=35000)
@@ -64,12 +73,33 @@ def check(b,key,guide=False,photo=False):
         first.evaluate("d=>d.scrollIntoView({block:'start'})")
         star=first.locator('.nearby-star').first
     expect(info).to_have_count(1)
+    if key=='sights' and not guide:
+        item=next(r for r in catalog['rows'] if r.get('text') and r['text'] in first.text_content())
+    def verify(panel):
+        dialog=panel.locator('dialog[open]')
+        links=dialog.locator('a').evaluate_all('as=>as.map(a=>a.href)')
+        for ident in [item['id'],*item.get('aliases',[])]:
+            assert any(url.endswith('/'+ident[4:]) for url in links),ident
+        if photo:
+            assert item['picture']['author'] in dialog.inner_text() and 'CC0' in dialog.inner_text()
+            assert panel.locator('img.nearby-place-photo').first.evaluate('i=>i.src')==item['picture']['url']
+    inspect=photo or target or key=='sights' and not guide
+    if inspect:
+        info.click()
+        verify(p.locator('#panel'))
+        p.keyboard.press('Escape')
     p.screenshot(path=out/(label+'.png'))
     star.click()
     expect(star).to_have_text('★')
     p.locator('#open + button').click()
     saved=p.locator('.nearby-saved')
     expect(saved.locator('.nearby-star').first).to_have_text('★')
+    if inspect:
+        p.keyboard.press('Escape')
+        p.locator('#open + button').click()
+        expect(saved.locator('.nearby-star').first).to_have_text('★')
+        if target:expect(saved).to_contain_text(item['labels'][key])
+        if key=='sights':expect(saved).to_contain_text(item['text'])
     if key=='events':
         assert p.evaluate('()=>[...testSaved.values()][0].snapshot.calendarUntil')==events['items'][0]['validUntil']
         p.keyboard.press('Escape')
@@ -86,7 +116,7 @@ def check(b,key,guide=False,photo=False):
     saved.locator('.nearby-shared-credits > button').click()
     credits=saved.locator('dialog[open]').inner_text()
     assert 'Open Data Hub' in credits or 'CC0' in credits,credits[:240]
-    if photo:assert item['picture']['author'] in credits
+    if inspect:verify(saved)
     assert not errors,errors
     print('PASS',label,flush=True)
     p.close()
@@ -94,5 +124,5 @@ def check(b,key,guide=False,photo=False):
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path='/usr/bin/chromium',proxy={'server':os.environ['HTTPS_PROXY']} if os.getenv('HTTPS_PROXY') else None)
     for arg in sys.argv[1:] or ['sights','food','practical','outdoors','events','webcams','outdoors-photo']:
-        check(b,arg.split('-')[0],arg.endswith('-guide'),arg.endswith('-photo'))
+        check(b,arg.split('-')[0],arg.endswith('-guide'),arg.endswith('-photo'),{'outdoors-park':'Talvera Promenade','practical-shop':'Waltherpark','sights-castle':'Hocheppan Castle'}.get(arg))
     b.close()

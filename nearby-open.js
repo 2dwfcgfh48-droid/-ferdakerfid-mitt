@@ -20,7 +20,7 @@
   return key==='outdoors'&&filter==='all';
  }
  function load(file,provider){
-  if(!cache.has(file))cache.set(file,fetch('./nearby-'+file+'.json?v=3',{cache:'no-cache',
+  if(!cache.has(file))cache.set(file,fetch('./nearby-'+file+'.json?v='+(file==='hub'?'4':'3'),{cache:'no-cache',
    credentials:'omit',signal:AbortSignal.timeout(8000),redirect:'error'
   }).then(async response=>{
    if(!response.ok)throw Error('unavailable');
@@ -194,6 +194,9 @@
   wrap.append(dateLine((r.updated||r.provider==='madrid'&&!r.retrieved?'Skrá uppfærð ':'Sótt ')+(r.updated||r.date),'notice'));
   wrap.append(info(r.text?'Gögn og texti':r.provider==='hub'?'Staðargögn':'Leiðargögn',dialog=>{
    if(r.provider!=='wmt')dialog.append(link(r.credit,r.source));
+   if(r.provider==='hub')for(const id of r.aliases||[]){
+    if(/^hub-[A-Za-z0-9_-]{3,100}$/.test(id))dialog.append(' · ',link('Tengd skrá ↗',source({id},'hub')));
+   }
    const id=r.provider==='mic'?'DBUnico.'+r.id.slice(4):r.id;
    dialog.append(node('p',id+' · Útdráttur og staðfærð flokkun.'));
    dialog.append(link('Leyfi ↗',r.license));
@@ -202,7 +205,7 @@
   wrap.style.overflowWrap='anywhere';
   parent.append(wrap);
  }
- function saved(parent,key,p,node,info,distance,dateLine){
+ function saved(parent,key,p,node,info,distance,dateLine,updateLabel){
   if(p.record&&p.record.provider!=='hub'){render(parent,p,node,info,dateLine);return}
   // Enrich older point snapshots in memory only, never write to a user's trip.
   if(!['sights','practical','food','events','outdoors','webcams'].includes(key)||p.subject||
@@ -215,6 +218,7 @@
     const fresh=rows?.find(r=>r.record.provider==='hub'&&
      (r.id===p.record.id||r.record.aliases?.includes(p.record.id))&&
      distance([r.longitude,r.latitude],[p.longitude,p.latitude])<=20);
+    if(fresh&&p.provider==='hub')updateLabel?.(fresh.record.label);
     render(parent,{...p,record:fresh?.record||p.record},node,info,dateLine);
    }).catch(()=>render(parent,p,node,info,dateLine));
    return;
