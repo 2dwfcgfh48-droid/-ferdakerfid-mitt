@@ -1,3 +1,14 @@
+## Staðbundinn fróðleikur · af13581 · codex/local-guides
+Menning, útivist og yfirlit sækja efni í fyrirliggjandi kafla. Staðaskrár fylgja radíus staðalistans. Landskóði einn heimilar ekki hefðir. Sex lifandi próf í Chromium fyrir Adeje og Santander stóðust. Engin breyting á raungögnum eða Edge. Bíður samþykkis og raunprófs á iPhone.
+
+Grunnur a683f87 eftir PR #70. Skjámyndir notanda sýndu Las Lajas í 10 km fróðleiksleit við 5 km stillingu, landsval í tveimur inngöngum, endurtekin tóm skilaboð og opinn texta. nearby-culture.js leiðréttir vörpun, landfræðisíu, kaflaval, birtingu og viðbætur. nearby-discovery.js og nearby-favorites.js tengja sama spjald við safn. nearby-photos.js og nearby-discovery.css annast staðfestar myndir og uppsetningu. index.html vísar á nýjar útgáfur þessara fimm skráa. GILDANDI-AKVARDANIR.txt, VEITUR.md og verkefnisskrár uppfærðar.
+
+[Skjámyndir og heimildir](tests/nearby/screenshots/local-guides/README.md). Prófað með Chromium í 393 × 852. Engin heimild til birtingar. Síðari breyting á leit að yfirlitsmyndum var prófuð í báðum yfirlitum.
+- `python -Bu tests/nearby/live_guides.py` keyrt eftir borg og flokki. Lifandi Wikimedia, tímabundið safn og staðbundin skrá Tenerife. Adeje þrjár hátíðir og ein íþróttafærsla í upphafi, Semana Santa bættist við. Santander fjórar menningarfærslur, sjö eftir viðbót. Náttúra, saga og menning birtust á báðum stöðum. Sérkaflar opnir, einn lokaður Ferðafróðleikur, eitt ⓘ, viðbætur þegar tiltækar, endurnýjun og enduropnun stóðust. Las Lajas kom ekki upp við 5 eða 10 km frá 28,12 og −16,73. Fjórar aðgreindar færslur við 11 km.
+- `python -Bu tests/nearby/guide_scope.py` staðfesti Fallas í Valencia, síun í Adeje og rof í sókn. `CASES='food sights events outdoors' python -Bu tests/nearby/guide_sections.py` í hlutum og `python -Bu tests/nearby/reading_actions.py guides` stóðust. Tímabundnar stjörnur, breytt heiti og athugasemdir varðveittust. Fyrri matarpróf endurnýtt fyrir óbreytta spjaldavirkni. `node --check` á fjórum JS-skrám og `git diff --check` stóðust.
+- Eftirstöðvar í úrtakinu eru markaðir og messur, hjólaferðir og leiðsagðar ferðir á báðum stöðum og Vinsælir staðir í Santander. Engin samþykkt yfirlitsmynd Adeje eða smámynd nýju sjálfvirku færslanna í þessum prófum. Myndbirting yfir Santander staðfest. Raun-iPhone og þýðingarþjónusta Edge ekki prófuð. Fyrirliggjandi gögn óbreytt.
+- Birtingarmat er að breytingin sé tilbúin til yfirferðar. Eftir sérstakt samþykki þarf að bera birtar skrár og vísanir saman. Afturköllun fyrir sameiningu með `git revert af13581` á vinnugrein og leiðréttingu stöðuskráningar. Engin gagnamigrering.
+
 ## Upphafsfjöldi í Smakkaðu · 5793fe0 · codex/food-first-three
 Allt að þrír réttir og þrír drykkir í upphafi og við endurnýjun. Bakarí aðeins í staðalista matar og drykkjar. Matarhefðir áfram í Ferðafróðleik. Prófað í Chromium með gögnum frá Wikimedia, staðaskrá Tenerife og einangruðu safni. Bíður samþykkis. Raun-iPhone óstaðfestur.
 

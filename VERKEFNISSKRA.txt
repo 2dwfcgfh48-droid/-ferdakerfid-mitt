@@ -1,3 +1,6 @@
+Staðbundinn fróðleikur · af13581 · codex/local-guides
+Menning, útivist og yfirlit sækja efni í fyrirliggjandi kafla. Staðaskrár fylgja radíus staðalistans. Landskóði einn heimilar ekki hefðir. Sex lifandi próf í Chromium fyrir Adeje og Santander stóðust. Engin breyting á raungögnum eða Edge. Bíður samþykkis og raunprófs á iPhone.
+
 Upphafsfjöldi í Smakkaðu · 5793fe0 · codex/food-first-three
 Allt að þrír réttir og þrír drykkir í upphafi og við endurnýjun. Bakarí aðeins í staðalista matar og drykkjar. Matarhefðir áfram í Ferðafróðleik. Prófað í Chromium með gögnum frá Wikimedia, staðaskrá Tenerife og einangruðu safni. Bíður samþykkis. Raun-iPhone óstaðfestur.
 

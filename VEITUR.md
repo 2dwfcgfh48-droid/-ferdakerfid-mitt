@@ -1,3 +1,9 @@
+## Staðbundinn fróðleikur · af13581
+
+Endurnotkun núverandi Wikidata-, Wikipedia-, Wikivoyage-, UNESCO- og Commons-tenginga. Staðfest auðkenni greinar, land og hnit áfangastaðar. Ef þýðing fæst ekki má birta merkt frumefni úr staðfestri staðargrein. Flokkun eftir kafla, undirfyrirsögn, texta og afmörkuðum upptalningum. Engar nýjar borgarskrár. Vörpun á klippur úr málsvæðum er háð orðalagi og tiltækum greinum.
+UNESCO ICH krefst yfirfarinnar borgartengingar eða beinnar staðartilvísunar í heiti ásamt landi. WHC notar hnit innan 15 km með landskóða og fjarlægðarmerkingu. Tengingar án nógu skýrrar staðarheimildar falla út. Landfræðileg birting er því ekki tæmandi. Skrár Cabildo fara í staðalista við gildandi radíus.
+Myndir í frumgrein þurfa samsvörun texta, tengils, skráarheitis og myndatexta. Nota Commons-leyfispróf og P180 þegar það er skráð. Fyrir hátíðamynd Adeje vísaði greinin á Q33100711 en Commons M162796424 á Q6163485. Mynd sleppt. Önnur mynd þarf staðfest myndefni. Í víðari yfirlitsleit þarf heiti staðar og vísbendingu um yfirlitsmynd auk myndefnisprófs. [Prófsönnun](tests/nearby/screenshots/local-guides/README.md).
+
 ## Fyrsta birting í Smakkaðu · 5793fe0
 
 Halda sömu leitar- og kvótamörkum. Leita áfram fyrir hvorn lið meðan færslur eru færri en þrjár. Yfirfarnar færslur og íslensk dæmi teljast með. Sleppa endurteknum Wikidata-auðkennum og samræmdum heitum. Geyma umframniðurstöður fyrir „Sækja meira“. Tenerife-staðaskráin fer í staðalistann í mat og drykk. Sameiginleg leið fyrir lifandi og vistaðan Ferðafróðleik sleppir þeirri staðasókn. Matarhefðir úr UNESCO haldast.
