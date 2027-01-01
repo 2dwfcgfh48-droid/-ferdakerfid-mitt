@@ -1,8 +1,31 @@
-## Birtingarmat PR #71 · 01-01-2027 · bíður tveggja viðgerða
+## PR #71 · Birtingarmat 01-01-2027 · dec134b
+
+**Báðar skráðar hindranir lagfærðar á vinnugrein.** Til yfirferðar, ósameinað og óbirt. Þetta mat leysir af hólmi stöðuna á f5f8947. Eldri staðfestingar halda upphaflegu umfangi.
+
+- **Kort og leiðsögn.** Geymt til seinna samnýtir staðaraðgerðir á fróðleiksspjöldum með gildum staðarhnitum í áhugaverðum stöðum og útivist. Prófað var að kortið fengi réttu hnitin og að leiðsagnarslóð vísaði á sama stað. Almenn spjöld án hnita og ógild hnit gáfu engar aðgerðir. Tilvísunarpunktur fékk kort án leiðsagnar.
+- **B01–B02.** Bolzano Old Town sýndi 01-01-2027 kl. 14:00 og 15:00 aðskilið í leit og eftir vistun og enduropnun. Hvor dagsetning í þröngu dagabili hélst heil. ISO-gildi í vistuðum lýsingum og stjörnulyklar óbreytt. Sama snið fyrir tímabil, markaðsskrár, heimildadaga og sóknardaga.
+- **Prófað í Chromium með einangruðum gögnum.** Nýtt próf við 320 og 393 CSS-pixla með tímabundnu safni, stjörnu, enduropnun og fjarlægingu. Engin ný raunveitupróf, ekkert raun-iPhone-próf eða staðfesting á birtu appi. Eldri raunveitupróf gilda aðeins fyrir óbreytt flæði.
+- **Fyrir birtingu.** Engin af tveimur skráðum hindrunum stendur eftir í prófuðum tilvikum. Athuga gildistíma viðburðaskráa aftur við samþykki. Bretagne, Hub og Helsinki gilda til og með 02-01-2027, París til og með 03-01-2027. Ólokin sjálfvirkni, myndþekja og þýðingar í VEITUR.md standa áfram.
+
+### Umfang og próf á dec134b
+
+Grunnur f5f8947. nearby-favorites.js samnýtir kortaaðgerðir og les óbreyttar vistaðar færslur. nearby-discovery.js sniðar dagsetningar við birtingu með time, datetime og date-nowrap úr index.html. nearby-culture.js og nearby-open.js nota sama snið fyrir heimildir. Fjórar uppfærðar skráarvísanir í index.html. Engin breyting á CSS, veitum eða vistunarsniði.
+
+Eftirfarandi afmörkuð próf stóðust. Python-skrárnar voru keyrðar með python -B undir tests/nearby.
+
+- saved_actions_dates.py — staðbundið viðburðaúrtak og tilbúin fróðleiksspjöld, hermd kortamóttaka, hnit í Google Maps-slóð, stjörnur, endurlestur, dagabil yfir áramót og sóknardagur. Engin ytri leiðsögn ræst.
+- market-season.py og PARIS=pairs python -Bu tests/nearby/favorites-browser.py — tímabil Højbro, samrunafærslur Parísar, leit, safn og dagaval.
+- municipal-browser.py án viðfanga — París með fullri síðu, venjulegu svari, tómu svari og villu, auk Brussel. Eldri prófvæntingar um falinn heimildahnapp og slepptar frumslóðir samræmdar gildandi sameiginlegu ⓘ. Heimildakóði óbreyttur.
+- coverage.py án viðfanga — fjögur hermd tilvik í leit og safni. guide_scope.py — Valencia og Adeje, þar á meðal snið heimildadags í Valencia í fróðleik og eftir enduropnun úr safni.
+- node --check á fjórum breyttum JS-skrám og git diff --check stóðust.
+
+Afturköllun viðgerða ef þörf verður á með git revert dec134b á vinnugrein. Engin gagnabreyting fylgir.
+
+## Birtingarmat PR #71 · 01-01-2027 · eldra mat, leyst af hólmi með dec134b
 
 Yfirfarinn haus d99c3e663189913298923f09bf83a4c5c3ab4bb2 á codex/local-guides miðað við main a683f87. Síðasta keyrslubreyting 3a869e8. d99c3e6 bætti við reglum, skráningu og sönnun. Engin sameining eða birting.
 
-### Hindrar birtingu
+### Fyrri hindranir · báðar leystar
 
 1. **Kort og leiðsögn tapast í safni.** nearby-culture.js 1311–1312 og 1432–1433 vista hnit og readingSection fyrir stað með greinarheimild. nearby-favorites.js 95–102 lýkur þá færslunni áður en kort og leiðsögn bætast við í 155–160. Frávik frá A14 og varðveislu kortaaðgerða í AGENTS.md. Næst þarf að samnýta sömu aðgerðir fyrir gild staðarhnit, halda undantekningum fyrir tilvísunarpunkta og prófa enduropnun og afstjörnun í báðum flokkum. Ekki breyta vistuðum gögnum.
 2. **Dagsetningar viðburða fylgja ekki B01–B02.** nearby-discovery.js 1245 og 1249–1250 setur punkta í leit og ISO í vistaða lýsingu. nearby-favorites.js 151 birtir lýsinguna óbreytta. index.html 982–989 ver aðeins dd-mm-yyyy. Eldri sniðvandi nær til nýju tímabirtingarinnar. Næst þarf að samræma sýnilegar dagsetningar í báðum sýnum, verja gegn línuskiptingu og varðveita klukku, innri ISO-gildi, lykla og frjálsan texta.
