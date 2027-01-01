@@ -1,0 +1,12 @@
+{
+  "guide": "Ferðafróðleikur · 🇮🇪 Galway\n\nWikivoyage · Á ensku · Sótt 2027-01-01\n\nÁhugaverðir staðir\n\nÁ ensku\n\nGalway doesn't really have a proper park, just a few small ones scattered about.\n\nNánar\n☆",
+  "sources": [
+    "https://en.wikivoyage.org/w/index.php?oldid=5435434",
+    "https://creativecommons.org/licenses/by-sa/4.0/"
+  ],
+  "cached": [
+    "https://is.wikipedia.org/w/api.php?action=parse&pageid=134678&prop=text%7Crevid&disableeditsection=1&format=json&formatversion=2&origin=*&maxlag=5",
+    "https://en.wikivoyage.org/w/api.php?action=parse&page=Galway&prop=text%7Cproperties%7Crevid&format=json&formatversion=2&origin=*&maxlag=5",
+    "https://en.wikipedia.org/w/api.php?action=parse&pageid=92639&prop=text%7Crevid&disableeditsection=1&format=json&formatversion=2&origin=*&maxlag=5"
+  ]
+}

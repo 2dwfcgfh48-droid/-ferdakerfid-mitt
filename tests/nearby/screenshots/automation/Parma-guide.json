@@ -1,0 +1,25 @@
+{
+  "guide": "Ferðafróðleikur · 🇮🇹 Parma\nSkráð upprunaheiti\n\nSkráð heiti í IT sem innihalda „Parma“. Nákvæm svæðismörk, matseðlar og sölustaðir óstaðfest.\n\nColli di Parma\n\nVín · PDO\n\n☆\nProsciutto di Parma\n\nMatvæli · PDO\n\n☆\nCoppa di Parma\n\nMatvæli · PGI\n\n☆\n\neAmbrosia · Sótt 2026-12-30\n\nWikivoyage · Á ensku · Sótt ",
+  "sources": [
+    "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000004301",
+    "https://commission.europa.eu/legal-notice_en",
+    "https://creativecommons.org/licenses/by/4.0/",
+    "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000013034",
+    "https://commission.europa.eu/legal-notice_en",
+    "https://creativecommons.org/licenses/by/4.0/",
+    "https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/EUGI00000013933",
+    "https://commission.europa.eu/legal-notice_en",
+    "https://creativecommons.org/licenses/by/4.0/",
+    "https://en.wikivoyage.org/w/index.php?oldid=5413965",
+    "https://creativecommons.org/licenses/by-sa/4.0/",
+    "https://en.wikivoyage.org/w/index.php?oldid=5413965",
+    "https://creativecommons.org/licenses/by-sa/4.0/",
+    "https://en.wikipedia.org/w/index.php?oldid=1391659732#Food_and_cuisine",
+    "https://creativecommons.org/licenses/by-sa/4.0/deed.en"
+  ],
+  "cached": [
+    "https://is.wikipedia.org/w/api.php?action=parse&pageid=116559&prop=text%7Crevid&disableeditsection=1&format=json&formatversion=2&origin=*&maxlag=5",
+    "https://en.wikivoyage.org/w/api.php?action=parse&page=Parma&prop=text%7Cproperties%7Crevid&format=json&formatversion=2&origin=*&maxlag=5",
+    "https://en.wikipedia.org/w/api.php?action=parse&pageid=24231&prop=text%7Crevid&disableeditsection=1&format=json&formatversion=2&origin=*&maxlag=5"
+  ]
+}

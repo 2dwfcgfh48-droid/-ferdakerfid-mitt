@@ -1,3 +1,16 @@
+## Uppgötva nágrennið · PR #71 · 44c01b8 · 1. janúar 2027
+
+Sex aðalflokkar, fjórir inngangar. Íslenska fyrst og merkt enska til vara. Virkni í Chromium á vinnugrein codex/local-guides. Í Adeje birtist íþróttasaga frá 2012 og fróðleikur um garð við Arona. Þrír réttir og tveir drykkir urðu fjórir og tveir. Staðalistar og safn staðfest í sex flokkum. Fjögur nýsótt viðburðaúrtök með 71 færslu. Sjá VEITUR.md og tests/nearby/screenshots/automation/README.md.
+
+Ólokið eftir flokkum
+- Áhugaverðir staðir. Staðarfróðleikur í Cork og Bristol var breytilegur milli sókna. Ekki tókst að fá myndspjald í öllum endurtekningum. Í Santander vantaði þrjá sérkafla.
+- Viðburðir. Endursækja viðburðaúrtök við lok gildistíma 2.–3. janúar. Engin tímasett birting. Staðbundnar hátíðir og markaðir í Adeje vantar á heimiluðum tungumálum. Europeana og DATAtourisme þarfnast lykla.
+- Matur. Þriðji heimildastuddi drykkurinn fannst ekki í Adeje. Engin ályktun um sölustað.
+- Útivist. Hjólaferðir og leiðsögn fundust ekki í Adeje eða Galway. Ekki fannst nothæf mynd af garðinum í prófi.
+- Vefmyndavélar. Aðeins yfirfarin tenging í Bardolino. Engin staðfesting á sjálfu streymi.
+- Hagnýtt. Staðfest staðalistasýn í Bolzano. Engin ný alþjóðleg þjónustuskrá.
+- Sameiginlegt. Vélþýðing en→is ótiltæk í prófvafra. Openverse svaraði 403. Nýtt raunpróf á iPhone og sannprófun í birtri útgáfu bíða. Engin breyting á Edge, ferðagögnum eða lyklum. Ekki sameinað eða birt.
+
 Staðbundinn fróðleikur · af13581 · codex/local-guides
 Menning, útivist og yfirlit sækja efni í fyrirliggjandi kafla. Staðaskrár fylgja radíus staðalistans. Landskóði einn heimilar ekki hefðir. Sex lifandi próf í Chromium fyrir Adeje og Santander stóðust. Engin breyting á raungögnum eða Edge. Bíður samþykkis og raunprófs á iPhone.
 

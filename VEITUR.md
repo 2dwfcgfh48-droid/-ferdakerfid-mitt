@@ -1,3 +1,38 @@
+## PR #71 · Viðbótarlota · upphafsstaða
+
+| Leið | Fyrri staðfesting | Athugun í lotu |
+|---|---|---|
+| Wikidata, Wikipedia, Wikivoyage, Commons | Lifandi lestur í símahermi | Vannýtt enskt efni, hrá heiti, samruni, myndir |
+| UNESCO ICH og WHC, eAmbrosia | Innfluttar skrár, síun í vafra | Endurlestur, staðartenging og birting |
+| OpenAgenda Bretagne, Open Data Hub | Útrunnin viðburðaúrtök | Sækja nýjar dagsetningar og staðfesta birtingu |
+| OSM, Waymarked Trails, Cabildo, MiC, Madrid, París | Staðbundnar skrár, mismunandi þekja eftir flokki | Endurnýting staða, leiða og aðgerða í safni |
+| Vefmyndavélar | Yfirfarnar tilvísanir og svæðistenglar | Staðfesta sýnileika og heimild án innfellingar |
+| Europeana, bein DATAtourisme-leit, Openverse | Engin staðfest sjálfvirk birting | Endurkanna heimildir, aðgang og kostnað |
+| Íslensk vélþýðing | Móttaka í vafra, óstaðfest þjónusta | Athuga aðgengi, tungumál og enska varaleið |
+
+## PR #71 · Veitustaða eftir sókn 1. janúar 2027
+
+Upphafsmat hér að ofan. Niðurstöður eiga við vinnugrein og sýnd úrtök. Engin breyting á Edge eða birtu appi. Eldri heimild til að birta almennan erlendan frumtexta er fallin úr gildi.
+
+| Veita | Hvað staðfestist í þessari lotu | Mörk |
+|---|---|---|
+| Wikidata og Wikipedia | Staður, hnit, land, grein, útgáfa og CC BY-SA. Ný ensk leit að menningar- og íþróttaefni krefst bæði tengils á sömu staðargrein og staðartilvísunar í inngangi. Adeje, Galway, Bristol, Brighton og Cork | Söguleg dæmi staðfesta enga dagskrá. Vinsælir staðir í Cork voru breytilegir milli lestra. |
+| Wikivoyage | Enskur texti á skjá í Valencia, Galway og Parma. Skyndiminni staðfest með enduropnun | Staðalýsingar úr nafnspjöldum fara ekki í almenna frásögn. Engin ályktun um matseðil. |
+| UNESCO ICH001 og WHC001 | Sótt aftur með tools/heritage.py. 860 hefðir og 1.270 heimsminjar, óbreytt gögn. Birting beggja í Valencia. Í Adeje voru Asturias og Jota ekki birt | ICH krefst staðfestingar fyrir staðinn. WHC miðar við skráð hnit innan 15 km. |
+| eAmbrosia | tools/origins.py las 3.713 skrár, engin breyting. Þrjú heiti í Parma undir Skráð upprunaheiti | Heitasamsvörun staðfestir ekki framleiðslumörk eða sölustað. |
+| Open Data Hub | Ný CC0-sókn. 25 staðir óbreyttir, staðalistar matar, útivistar, þjónustu og áhugaverðra staða í Bolzano. 11 dagsettar viðburðaskrár. Samnefndir viðburðir kl. 14 og 15 aðgreindir | Dagskrárúrtak til og með 2. janúar. |
+| OpenAgenda og DataTourisme – Région Bretagne | 19 viðburðaskrár, átta ný auðkenni, birting í staðalista. Etalab Licence Ouverte 2.0 | Til og með 2. janúar. Þessi leið er óháð beinum frönskum landslykli. |
+| Helsinki Linked Events og Que faire à Paris | Ný varaúrtök fyrir sömu viðburðaleit. 30 og 11 færslur. [HRI](https://hri.fi/data/api/3/action/package_search?q=Linked%20Events) CC BY 4.0 og [Paris Data](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/) ODbL. Staðfest í vafra án Edge. Fullgilt svar sömu borgarveitu hefur forgang, líka tómt svar | Helsinki til og með 2. janúar og París 3. janúar. Fyrri útrunnar hátíða- og sýningarskrár haldast útrunnar. Sjálfvirk dagleg útgáfa er ekki virkjuð. |
+| OSM og Waymarked Trails, Cabildo | Fjórar leiðir sóttar aftur með óbreyttri rúmfræði. Gönguleið við Teide í staðalista og safni. Las Lajas í Cabildo-staðalista við 11 km | Engin ný bein OSM-heimsleit. Engin staðfesting á færð. |
+| Vefmyndavélar | feratel í Bardolino úr skrá í leit og safni með sameiginlegum heimildahnappi | Aðeins vefsíðutengill. Streymi eða ný ljósmynd ekki staðfest. |
+| Commons | Leitað að allt að átta P180-samsvörunum, mest þrjár ítarathuganir í hverri leit. Sex leitarheimildir í sýn. Réttindalýsigögn, höfunda- og myndtengill og myndefni sannreynd. Myndir matar í Adeje og yfirlitsmynd Santander | Skortur á nothæfri mynd felur ekki texta. Engin samþykkt mynd á nýju menningarspjaldi Adeje. |
+| [Europeana](https://api.europeana.eu/record/v2/search.json?query=Adeje), [DATAtourisme](https://api.datatourisme.fr/v1/docs) | 401 invalid_apikey við record/v2/search.json og 401 Missing API key við v1/catalog | Engir lyklar stofnaðir. Myndréttindi yrði líka að prófa fyrir hvern hlut. |
+| Openverse og iNaturalist | Openverse v1/images svaraði 403 með vörn fyrir sjálfvirka umferð. iNaturalist v1/observations svaraði 200 við CC0-myndafyrirspurn | Engin virk tenging. Mynd af tegund við ákveðin hnit staðfestir ekki myndefni áfangastaðar, gönguleiðar eða hefðar. |
+| Vélþýðing | Innbyggt Translator API í Chromium svaraði unavailable fyrir en→is. Aðeins tiltækt staðbundið líkan er heimilt, án niðurhals. Núverandi þýðingarendapunktur skilaði ekki staðfestri vélþýðingu | Enginn nýr kostnaður. Vélþýðing á tæki og málgæði óstaðfest. Merkt enska helst tiltæk. Engin hýsing eða uppsetning nýrrar þýðingarþjónustu. |
+
+MiC, Madrid og eldri veitur í töflunum hér á eftir halda fyrri prófstöðu. Frumtexti á ítölsku og spænsku er ekki sýndur í staðalýsingu. Frumheimild er áfram aðgengileg.
+
+
 ## Staðbundinn fróðleikur · af13581
 
 Endurnotkun núverandi Wikidata-, Wikipedia-, Wikivoyage-, UNESCO- og Commons-tenginga. Staðfest auðkenni greinar, land og hnit áfangastaðar. Ef þýðing fæst ekki má birta merkt frumefni úr staðfestri staðargrein. Flokkun eftir kafla, undirfyrirsögn, texta og afmörkuðum upptalningum. Engar nýjar borgarskrár. Vörpun á klippur úr málsvæðum er háð orðalagi og tiltækum greinum.

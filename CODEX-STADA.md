@@ -1,3 +1,27 @@
+## Uppgötva nágrennið · PR #71 · 44c01b8 · 1. janúar 2027
+
+Sex aðalflokkar, fjórir inngangar. Íslenska fyrst og merkt enska til vara. Virkni í Chromium á vinnugrein codex/local-guides. Í Adeje birtist íþróttasaga frá 2012 og fróðleikur um garð við Arona. Þrír réttir og tveir drykkir urðu fjórir og tveir. Staðalistar og safn staðfest í sex flokkum. Fjögur nýsótt viðburðaúrtök með 71 færslu. Sjá VEITUR.md og tests/nearby/screenshots/automation/README.md.
+
+Ólokið eftir flokkum
+- Áhugaverðir staðir. Staðarfróðleikur í Cork og Bristol var breytilegur milli sókna. Ekki tókst að fá myndspjald í öllum endurtekningum. Í Santander vantaði þrjá sérkafla.
+- Viðburðir. Endursækja viðburðaúrtök við lok gildistíma 2.–3. janúar. Engin tímasett birting. Staðbundnar hátíðir og markaðir í Adeje vantar á heimiluðum tungumálum. Europeana og DATAtourisme þarfnast lykla.
+- Matur. Þriðji heimildastuddi drykkurinn fannst ekki í Adeje. Engin ályktun um sölustað.
+- Útivist. Hjólaferðir og leiðsögn fundust ekki í Adeje eða Galway. Ekki fannst nothæf mynd af garðinum í prófi.
+- Vefmyndavélar. Aðeins yfirfarin tenging í Bardolino. Engin staðfesting á sjálfu streymi.
+- Hagnýtt. Staðfest staðalistasýn í Bolzano. Engin ný alþjóðleg þjónustuskrá.
+- Sameiginlegt. Vélþýðing en→is ótiltæk í prófvafra. Openverse svaraði 403. Nýtt raunpróf á iPhone og sannprófun í birtri útgáfu bíða. Engin breyting á Edge, ferðagögnum eða lyklum. Ekki sameinað eða birt.
+
+### Útfærsla og sönnun
+
+nearby-culture.js síar tungumál, finnur tengt efni, sameinar brot og notar sömu spjöld í safni. nearby-photos.js víkkar P180-leit með afmörkuðum kvóta og útilokar fleiri götuheiti. nearby-discovery.js og nearby-open.js staðfæra færslur og halda heimildum í sameiginlegu ⓘ. nearby-discovery.css aðgreinir forskoðun frá opnum texta. index.html uppfærir sex útgáfuvísanir. tools/regional.py og nearby-reviewed.js lesa viðburðaskrár fyrir Bretagne, Open Data Hub, Helsinki og París. Þær innihalda opin gögn og fylgja leyfum í VEITUR.md.
+
+- Raunsókn með python -Bu tools/regional.py í nýja möppu, hlutum endursótt sérstaklega. python -Bu tools/heritage.py og python -Bu tools/origins.py með nýrri úttaksskrá. Óbreytt efni ekki dagsett upp á nýtt.
+- python -Bu tests/nearby/edition_ui.py og sérkeyrslur með ONLY fyrir breyttar sýnir. Allir sex flokkar í símahermi, 393 × 852. Raunskrár í staðalista með Edge óvirkt. python -Bu tests/nearby/regional.py --editions staðfesti dagsetningar og brottfall allra 71. Eldri hluti regional.py sem væntir staða í fróðleik er ekki notaður til staðfestingar.
+- python -Bu tests/nearby/live_guides.py keyrt fyrir Adeje-events, Adeje-outdoors, Santander-sights, Galway-events, Galway-outdoors, Cork-sights, Bristol-sights og Brighton-sights. Upphaf, viðbót þegar tiltæk, endurnýjun, stjörnur og safn. Brighton 10 → 13 → 10, Galway-menning 4 → 5 → 4. Mæling með WAIT_FOR_PHOTO=1 í Brighton. Royal Pavilion 128 px mynd með 12 px hornum. Opinn texti 346,22 px yfir 346,22 px spjald, einnig í Adeje án myndar. Eldri mæling tók forskoðun með vegna ytri details. Ný mæling afmarkar opinn ítartexta.
+- python -Bu tests/nearby/live_food.py Adeje og python -Bu tests/nearby/live_catalogues.py í hlutum fyrir Parma, Valencia og Galway. Enduropnun endurnýtti 3, 4 og 3 greinalestra. Prófin notuðu raunveitur með tímabundnu safni. Eldra Napólí-viðmið endurnýtt.
+- Aðskilin hermipróf með python -Bu tests/nearby/guide_scope.py fyrir landstengingu og bilun og python -Bu tests/nearby/reading_actions.py guides fyrir fjóra innganga, viðbætur, opnunarval, handvirkt breytt heiti og athugasemd. Ekki talin sem veitustaðfesting.
+- Birtingarmat. Til yfirferðar. Sækja nýja dagskrá ef úrtök eru útrunnin við samþykki. Bera saman skrár og vísanir í birtri útgáfu eftir heimild. Afturköllun kóðalotu með git revert 44c01b8 á vinnugrein. Engar gagnagrunnsaðgerðir.
+
 ## Staðbundinn fróðleikur · af13581 · codex/local-guides
 Menning, útivist og yfirlit sækja efni í fyrirliggjandi kafla. Staðaskrár fylgja radíus staðalistans. Landskóði einn heimilar ekki hefðir. Sex lifandi próf í Chromium fyrir Adeje og Santander stóðust. Engin breyting á raungögnum eða Edge. Bíður samþykkis og raunprófs á iPhone.
 
