@@ -1,3 +1,29 @@
+## PR #71 · Birtingarmat 01-01-2027 · dd00df2
+
+Staðfestur grunnur 0549ca5. Þetta mat kemur í stað eldri talninga, mats á tómum svörum og birtingarstöðu. Eldri próf og samþykktir halda upphaflegu umfangi. Aðeins þróunargrein, ósameinað og óbirt.
+
+### Staðfest og prófað
+
+- Raungögn Open Data Hub. Sex síður með 2.815 svæðisfærslum, viðbótarleit eftir heiti og WebcamInfo. Eftir síun og sameiningu eru 1.615 færslur með staðfestum upprunahnitum, þar af níu úr viðbótarleit og sex myndavélartenglar. Leiðir nota skráðan upphafspunkt. Radíus og árstíð takmarka birtingu. Flokkar skarast. Áhugaverðir staðir 334, matur 561, útivist 281, hagnýtt 496 og vefmyndavélar 6. Viðburðir eru sér, 178 Hub, 20 Bretagne, 30 Helsinki og 11 París, alls 239.
+- [Talvera Promenade](https://tourism.api.opendatahub.com/v1/ODHActivityPoi/smgpoi9d8303db3a717695474ba519ecd49c75) við 46,50190° N og 11,34680° A. Merkin parks, playgrounds, football fields og beach volleyball styðja „Garður með leikvelli og íþróttasvæði“. [Waltherpark](https://tourism.api.opendatahub.com/v1/ODHActivityPoi/smgpoid2cd1a05543c08502554df238ed3d204) við 46,49640° N og 11,35550° A. Groceries, brauð, kjöt og ávextir styðja matvörusíu. Fatnaður, íþrótta- og gæludýravörur skýra „Verslanir með matvöru og öðrum vörum“.
+- Fimm pör sameinuð innan flokka eftir nafni, nálægð og vefgögnum þegar tiltæk. Hocheppan Castle, Winery Kettmeir, Winery Nicolussi-Leck, Wine shop Veritas og Widum Baumann. Öll 1.620 fyrri auðkenni og upphafleg 25 finnast beint eða meðal 20 samheita. Samanburður varðveitti síur, 185 lýsingar og eina CC0-mynd. Tengdar frumslóðir fylgja ⓘ. Eldri stjörnur fá nýja merkingu í sýn án endurritunar.
+- Staðfest núll eða fullur listi með ótvíræðum aflýsingum gefur endurskoðunarskrá með complete=true og count=0. Óstaðfest tómt svar, ósamræmi eða gölluð gögn fá ekki að tæma útgáfu. Vafrinn gefur til kynna ófullnægjandi svar og býður endursókn. Við þjónustubilun má sýna síðasta gilda svar í minni merkt eldra, innan gildistíma. Staðfest tæming kemur í stað þess. Staðfest borgarsvar í sömu leit hefur forgang yfir eldri svæðisskrá í minni síðunnar. Afrit í previous er aðeins til yfirferðar. Engin sjálfvirk birting eða tímasetning.
+- Hermipróf í Chromium 393 × 852 með tímabundnu safni staðfestu leit, stjörnu, endurnýjun, enduropnun, lýsingu, heimildir, höfund og myndslóð. Myndsvörun var hermd. Eldri raunpróf myndar og óbreyttra flæða endurnýtt. Prófaðar allar 239 dagsettu færslurnar, gildismörk, tómt svar, ófullnægjandi svar, 429 og 503, þar á meðal bilun eftir tæmingu. Kort, leiðsögn og B01–B02 úr dec134b stóðust við 320 og 393 px.
+
+### Óstaðfest en hindrar ekki birtingu
+
+Raun-iPhone er óprófaður. Hermir staðfestir breytta flæðið en sannar ekki hegðun Safari í tæki. Raunaflýsing var ekki framkölluð hjá veitu. Greining svara var prófuð með hermigögnum. Engin fullyrðing um tæmandi þekju, opnun, alla hugsanlega tvífara eða virka myndavélarstrauma. Eldri myndvöntun í Adeje og þrjár myndir í Palermo eru áfram óloknar utan breytingarinnar.
+
+### Hindrar birtingu
+
+Engin þekkt óleyst kóðahindrun við matið. Athuga skal gildistíma á birtingardegi. Hub, Bretagne og Helsinki gilda til og með 02-01-2027, París til og með 03-01-2027. Eftir það þarf nýja staðfesta útgáfu fyrir viðkomandi dagskrá því vörn felur útrunnin gögn. Samþykki fyrir sameiningu og birtingu liggur ekki fyrir.
+
+### Næsta sjálfstæða sjálfvirknilota
+
+Sækja næstu fjórar dagskrár handvirkt í nýja yfirferðarmöppu, bera saman brottfall og afbókanir eftir auðkennum og staðfesta gildistíma fyrir samþykki. Engin tímasetning. Eldri könnun Europeana og DATAtourisme stendur óbreytt. Aðgangur, réttindi og tryggt 0 kr. kostnaðarþak eru áfram forsenda virkjunar.
+
+### Eldri afhending og prófsönnun
+
 ## PR #71 · Sjálfvirkni sex flokka · 01-01-2027 · ca75c3d og 13f26da
 
 Grunnur 5ad5cfa með viðgerðum dec134b. Aðeins vinnugrein. Engin birting, tímasetning, reikningsstofnun, lykilbreyting, Edge- eða gagnagrunnsvinna. Öll vistunarpróf notuðu tímabundið safn án raunferða. Samþykkt viðmót og afmörkun HUG-03/04 haldast.
