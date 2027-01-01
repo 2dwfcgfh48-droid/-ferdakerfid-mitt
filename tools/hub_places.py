@@ -21,7 +21,7 @@ GROUPS = {
         'architecture': ('Byggingarlist',None), 'viewpoints': ('Útsýnisstaður',None)},
     'practical': {
         'pharmacies': ('Apótek','pharmacy'), 'dentists': ('Tannlæknir','dentist'), 'doctors': ('Læknir','medical'),
-        'refill points for drinking water': ('Drykkjarvatn','water'), 'groceries': ('Matvöruverslun','groceries'),
+        'refill points for drinking water': ('Drykkjarvatn','water'), 'groceries': ('Matvara','groceries'),
         'electric charging stations': ('Hleðslustöð','charging'), 'ebike charging station': ('Hleðsla rafhjóla',None),
         'banks cash machines': ('Banki eða hraðbanki',None), 'public wlan': ('Þráðlaust net',None),
         'information office': ('Upplýsingaskrifstofa',None), 'bus stops': ('Strætóstopp',None),
@@ -107,6 +107,11 @@ def places(rows):
                 labels.setdefault(cat,label)
                 if sub and sub not in filters.get(cat,[]):
                     filters.setdefault(cat,[]).append(sub)
+        # A joint nightlife/shop classification alone is not proof of a grocery shop.
+        if 'groceries' in tags and 'nightlife and entertainment' in tags:
+            filters['practical'].remove('groceries')
+            if labels.get('practical')=='Matvara':
+                labels['practical']='Verslun og afþreying'
         if labels.get('sights')=='Kastali eða virki' and not re.search(r'\b(castle|fort|fortress|castel|schloss|burg)\b',name,re.I):
             labels['sights']='Sögustaður'
         for tag,pattern,cat,label,sub in [
