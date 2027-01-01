@@ -74,6 +74,7 @@ def read(b,city,country,lat,lon,cat):
     dialog=outer.locator('dialog[open]')
     expect(dialog).to_contain_text('CC BY-SA')
     report['credits']=dialog.inner_text()
+    assert 'Mynd: profile ·' not in report['credits']
     p.keyboard.press('Escape')
     groups.last.locator(':scope > summary').click()
     outer.get_by_text('Endurnýja fróðleik',exact=True).click()

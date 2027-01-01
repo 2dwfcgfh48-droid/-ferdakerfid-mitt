@@ -60,6 +60,11 @@ function creditName(raw,full){
    return authorLink&&href&&url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&label.length>1&&label.length<=88?[label]:[];
   }catch{return []}
  }))];
+ // Flickr imports sometimes link only the word “profile” after the actual byline.
+ if(names.length===1&&/^(?:profile|user profile)$/i.test(names[0])){
+  const byline=full.replace(/\s+(?:user )?profile$/i,'').trim();
+  if(byline&&byline!==full&&byline.length<=88)return byline;
+ }
  return names.length===1?names[0]:full.length<=88?full:'';
 }
 function creditLinks(fields){
