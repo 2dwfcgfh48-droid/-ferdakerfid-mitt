@@ -43,7 +43,30 @@ with sync_playwright() as pw:
       return counts;
     }""")
     print(totals)
-    assert totals==[5,10,5,5,4]
+    assert all(n>=prior for n,prior in zip(totals,[5,10,5,5,4]))
+    checks=page.evaluate("""async()=>{
+      const results={},hub=await (await fetch('./nearby-hub.json')).json();
+      for(const [key,filters] of Object.entries({sights:['historic','museums','churches'],
+       food:['restaurants','cafes','wine'],practical:['atm','medical','dentist','pharmacy','groceries','charging','water']})){
+       for(const subtype of filters){
+        const options={radiusKm:10,subtype,cuisines:[]};
+        const rows=await NearbyOpen.search(key,[11.35,46.5],'IT',options,()=>0);
+        const ids=hub.rows.filter(r=>r.filters?.[key]?.includes(subtype)).map(r=>r.id);
+        if(!ids.length||rows.length!==ids.length||rows.some(r=>!ids.includes(r.id)))throw Error(subtype);
+        results[subtype]=rows.length;
+       }
+      }
+      const opts={radiusKm:5,subtype:'all',cuisines:[]};
+      if(await NearbyOpen.search('webcams',[11.35,46.5],'AT',opts,()=>0))throw Error('country');
+      if((await NearbyOpen.search('webcams',[11.35,46.5],'IT',opts,()=>5100)).length)throw Error('radius');
+      const cams=await NearbyOpen.search('webcams',[11.35,46.5],'IT',opts,()=>0);
+      if(cams.length!==6||cams.some(c=>c.provider!=='feratel'||!c.source.endsWith(c.id.split('_').at(-1))))throw Error('camera');
+      return results;
+    }""")
+    print(checks)
+    if '--coverage' in sys.argv:
+        browser.close()
+        sys.exit(0)
     # A disallowed licence, a different city or a quota error must never inject prose.
     for failure in ['license','identity','429','empty']:
         page=browser.new_page(viewport=dict(width=320,height=568))

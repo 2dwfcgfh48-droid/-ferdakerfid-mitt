@@ -3,20 +3,6 @@
  "reviewedOn": "2027-01-01",
  "items": [
   {
-   "name": "Sparkling New Year 2027",
-   "latitude": 48.851684983285,
-   "longitude": 2.38069997279936,
-   "source": "https://www.paris.fr/evenements/sparkling-new-year-2027-129930",
-   "kind": "event",
-   "country": "FR",
-   "dates": [
-    "2027-01-01"
-   ],
-   "id": "04371eac88e48b055645fdbd",
-   "provider": "paris_events",
-   "validUntil": "2027-01-03"
-  },
-  {
    "name": "Viens la fête : réveillon du 31 décembre à La Machine du Moulin Rouge !",
    "latitude": 48.8841229904835,
    "longitude": 2.33218099099219,
@@ -31,20 +17,6 @@
    "validUntil": "2027-01-03"
   },
   {
-   "name": "Fluid Nye : Majes, Andata, Adb, Betïses, Kuki B2b Amrk",
-   "latitude": 48.856578,
-   "longitude": 2.351828,
-   "source": "https://www.paris.fr/evenements/fluid-nye-majes-andata-adb-betises-kuki-b2b-amrk-129937",
-   "kind": "event",
-   "country": "FR",
-   "dates": [
-    "2027-01-01"
-   ],
-   "id": "b58088314cf09a0b01d70d20",
-   "provider": "paris_events",
-   "validUntil": "2027-01-03"
-  },
-  {
    "name": "Jetlag : Maldito Año Nuevo",
    "latitude": 48.8834629994275,
    "longitude": 2.36931399552586,
@@ -55,6 +27,34 @@
     "2027-01-01"
    ],
    "id": "cb07b6e61197adc340bd4655",
+   "provider": "paris_events",
+   "validUntil": "2027-01-03"
+  },
+  {
+   "name": "Sparkling New Year 2027",
+   "latitude": 48.851684983285,
+   "longitude": 2.38069997279936,
+   "source": "https://www.paris.fr/evenements/sparkling-new-year-2027-129930",
+   "kind": "event",
+   "country": "FR",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "04371eac88e48b055645fdbd",
+   "provider": "paris_events",
+   "validUntil": "2027-01-03"
+  },
+  {
+   "name": "Fluid Nye : Majes, Andata, Adb, Betïses, Kuki B2b Amrk",
+   "latitude": 48.856578,
+   "longitude": 2.351828,
+   "source": "https://www.paris.fr/evenements/fluid-nye-majes-andata-adb-betises-kuki-b2b-amrk-129937",
+   "kind": "event",
+   "country": "FR",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "b58088314cf09a0b01d70d20",
    "provider": "paris_events",
    "validUntil": "2027-01-03"
   },

@@ -13,14 +13,14 @@
   ['madrid','madrid','ES',[-3.9,40.3,-3.5,40.6]]
  ];
  function applies(provider,key,filter){
-  if(provider==='hub')return ['food','practical','sights','outdoors'].includes(key)&&filter==='all';
+  if(provider==='hub')return ['food','practical','sights','outdoors','webcams'].includes(key);
   if(provider==='mic')return key==='sights'||(key==='practical'&&filter==='all');
   if(provider==='madrid')return (key==='events'&&['market','all'].includes(filter))||
    (key==='food'&&filter==='all')||(key==='practical'&&['all','groceries'].includes(filter));
   return key==='outdoors'&&filter==='all';
  }
  function load(file,provider){
-  if(!cache.has(file))cache.set(file,fetch('./nearby-'+file+'.json?v=2',{cache:'no-cache',
+  if(!cache.has(file))cache.set(file,fetch('./nearby-'+file+'.json?v=3',{cache:'no-cache',
    credentials:'omit',signal:AbortSignal.timeout(8000),redirect:'error'
   }).then(async response=>{
    if(!response.ok)throw Error('unavailable');
@@ -69,7 +69,8 @@
   return closest;
  }
  function source(row,provider){
-  const id=row.id.split('-')[1];
+  const id=encodeURIComponent(row.id.slice(provider.length+1));
+  if(provider==='hub'&&row.camera)return 'https://tourism.api.opendatahub.com/v1/WebcamInfo/'+id;
   if(provider==='mic')return 'https://www.dati.gov.it/opendata/api/3/action/package_show?id=f43f148b-01fb-406d-8337-b92f8dbb6543';
   if(provider==='madrid')return 'https://datos.madrid.es/dataset/200967-0-mercados';
   if(provider==='odh'||provider==='hub')return 'https://tourism.api.opendatahub.com/v1/ODHActivityPoi/'+id;
@@ -95,7 +96,7 @@
   if(!datasets.length)return null;
   if(datasets.length===1)return lookup(datasets[0]);
   return Promise.all(datasets.map(lookup)).then(groups=>groups.every(g=>!g)?null:
-   groups.flatMap(g=>g||[]).sort((a,b)=>a.distance_m-b.distance_m));
+   groups.flatMap(g=>g||[]).filter((r,i,list)=>r.provider!=='odh'||!list.some(x=>x.provider==='hub'&&x.source===r.source)).sort((a,b)=>a.distance_m-b.distance_m));
   function lookup(dataset){
   const [file,provider,code,[w,s,e,n]]=dataset;
   return load(file,provider).then(data=>{
@@ -103,13 +104,18 @@
    const results=[],seen=new Set();
    for(const row of data.rows){
     if(!row?.name||!row.id?.startsWith(provider+'-')||seen.has(row.id))continue;
-    if(provider==='hub'&&!row.labels?.[key])continue;
+    if(provider==='hub'){
+     if(!row.labels?.[key]||!/^hub-[A-Za-z0-9_-]{3,100}$/.test(row.id))continue;
+     if(options.subtype!=='all'&&!row.filters?.[key]?.includes(options.subtype))continue;
+     if(key==='webcams'&&(!/^https:\/\/www\.feratel\.com\/en\/webcams\/italy\/[a-z0-9/-]+-\d+$/.test(row.camera)||
+        !row.id.endsWith('_'+row.camera.split('-').at(-1))))continue;
+    }
     if(provider==='mic'&&key==='practical'&&row.filter!=='library')continue;
     if(provider==='madrid'){
      if(key!=='events'&&!row.products?.length)continue;
      if(window.NearbyReviewed?.marketStatus?.({marketDays:row.days},start,end||start)==='outside')continue;
     }
-    if(key==='sights'&&options.subtype!=='all'&&row.filter!==options.subtype)continue;
+    if(provider!=='hub'&&key==='sights'&&options.subtype!=='all'&&row.filter!==options.subtype)continue;
     if(!seasonMatches(row,start,end))continue;
     const record={...row,provider,...(provider==='hub'?{label:row.labels[key]}:{}),credit:data.credit,date:data.date,retrieved:data.retrieved===true,source:source(row,provider),
      license:provider==='wmt'?'https://opendatacommons.org/licenses/odbl/1-0/':
@@ -122,9 +128,9 @@
     const d=distance(center,position);
     if(d>options.radiusKm*1000)continue;
     seen.add(row.id);
-    results.push({id:row.id,name:row.name,provider,country:code,longitude,latitude,distance_m:Math.round(d),
-     source:record.source,record,marketDays:row.days,referenceOnly:provider==='wmt',
-     kind:provider==='hub'?(key==='sights'?'sight':key):key==='events'?'market':key==='outdoors'?(row.label==='Hjólaleið'?'bicycle_trail':'walking_trail'):'sight'});
+    results.push({id:row.id,name:row.name,provider:row.camera?'feratel':provider,country:code,longitude,latitude,distance_m:Math.round(d),
+     source:row.camera||record.source,record,marketDays:row.days,referenceOnly:provider==='wmt',
+     kind:row.camera?'webcam':row.trail|| (provider==='hub'?(key==='sights'?'sight':key):key==='events'?'market':key==='outdoors'?(row.label==='Hjólaleið'?'bicycle_trail':'walking_trail'):'sight')});
    }
    return results.sort((a,b)=>a.distance_m-b.distance_m||a.id.localeCompare(b.id));
   });
@@ -134,6 +140,8 @@
   const norm=v=>String(v||'').normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ');
   const found=places.filter(r=>{
    if(p.country&&p.country.toUpperCase()!==r.country)return false;
+   if(r.record.camera)return p.kind==='webcam'&&p.source===r.source;
+   if(r.record.trail)return p.kind===r.kind&&p.source===r.source;
    if(r.provider==='wmt')return p.source===r.source&&p.kind===r.kind;
    if(r.provider==='odh'||(r.kind==='market'&&(p.kind!=='market'||p.range||p.dates)))return false;
    if(norm(r.name)!==norm(p.name)||distance([r.longitude,r.latitude],[p.longitude,p.latitude])>20)return false;
@@ -159,7 +167,9 @@
   if(r.address&&r.address!==p.address&&r.address!==p.description)text(r.address);
   if(r.products?.length)text('Vöruflokkar í lýsingu borgarinnar: '+r.products.join(', ')+'.');
   if(r.provider==='hub'){
-   text('Skráning hjá Open Data Hub · heiti úr enskri skrá. Opnun og framboð óstaðfest.');
+   if(r.camera)text('Tengill hjá feratel. Virkni útsendingar er óstaðfest.');
+   else if(r.trail)text('Skráður upphafspunktur'+(r.season==='summer'?' · sumarleið':r.season==='winter'?' · vetrarleið':'')+'. Færð og opnun óstaðfest.');
+   else text('Skráning hjá Open Data Hub · heiti úr enskri skrá. Opnun og framboð óstaðfest.');
   }else if(r.provider==='wmt'){
    text('Leiðarlengd: '+(r.metres/1000).toLocaleString('is-IS',{maximumFractionDigits:2})+' km.');
    text('Punkturinn sýnir næsta hluta leiðarinnar. Upphaf og færð eru óstaðfest. Bil geta verið í línunni.');
@@ -168,13 +178,13 @@
   }else{
    if(r.hours&&/^[0-9:., –-]+$/.test(r.hours))text('Skráðir tímar · '+r.hours);
    if(r.hours)text('Staðfestið opnun hjá staðnum fyrir heimsókn.');
-   if(r.text&&['is','en'].includes(r.language)){
+  }
+  if(r.text&&['is','en'].includes(r.language)){
     const details=node('details');
     const original=node('p',r.text);
     original.lang=r.language;
     details.append(node('summary',r.language==='en'?'Lýsing · Á ensku':'Lýsing'),original);
     wrap.append(details);
-   }
   }
   if(r.provider==='mic')text('Hnit menningarstaðar. Inngangur óstaðfestur.');
   if(r.provider==='wmt'){
@@ -182,7 +192,7 @@
     ' · ',link('Waymarked Trails · ODbL',r.source));
   }
   wrap.append(dateLine((r.updated||r.provider==='madrid'&&!r.retrieved?'Skrá uppfærð ':'Sótt ')+(r.updated||r.date),'notice'));
-  wrap.append(info(r.text?'Gögn og texti':'Leiðargögn',dialog=>{
+  wrap.append(info(r.text?'Gögn og texti':r.provider==='hub'?'Staðargögn':'Leiðargögn',dialog=>{
    if(r.provider!=='wmt')dialog.append(link(r.credit,r.source));
    const id=r.provider==='mic'?'DBUnico.'+r.id.slice(4):r.id;
    dialog.append(node('p',id+' · Útdráttur og staðfærð flokkun.'));
@@ -193,12 +203,22 @@
   parent.append(wrap);
  }
  function saved(parent,key,p,node,info,distance,dateLine){
-  if(p.record){render(parent,p,node,info,dateLine);return}
+  if(p.record&&p.record.provider!=='hub'){render(parent,p,node,info,dateLine);return}
   // Enrich older point snapshots in memory only, never write to a user's trip.
-  if(!['sights','practical','food','events'].includes(key)||p.subject||
+  if(!['sights','practical','food','events','outdoors','webcams'].includes(key)||p.subject||
      (key==='events'&&p.kind!=='market')||!Number.isFinite(p.longitude)||!Number.isFinite(p.latitude))return;
   const options={subtype:'all',radiusKm:1,cuisines:[]};
   const local=search(key,[p.longitude,p.latitude],p.country,options,distance);
+  if(p.record?.provider==='hub'){
+   // Read the current public facts into the view only. Keep the saved name, notes and key.
+   Promise.resolve(local).then(rows=>{
+    const fresh=rows?.find(r=>r.record.provider==='hub'&&
+     (r.id===p.record.id||r.record.aliases?.includes(p.record.id))&&
+     distance([r.longitude,r.latitude],[p.longitude,p.latitude])<=20);
+    render(parent,{...p,record:fresh?.record||p.record},node,info,dateLine);
+   }).catch(()=>render(parent,p,node,info,dateLine));
+   return;
+  }
   local?.then(rows=>{
    if(!rows||!parent.isConnected)return;
    const prior={...p,address:p.address||p.description};

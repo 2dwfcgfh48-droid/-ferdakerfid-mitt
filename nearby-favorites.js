@@ -40,6 +40,14 @@ window.NearbyFavorites = { mount({dateLine,readingCard,savedFood,reopen, host, b
   if(group)return group[0];
   const direct=rows.get(key(r))||legacyPlaces.get(key(r));
   if(direct||r.snapshot.referenceOnly!==false)return direct;
+  // A regional record may replace a second provider's entry for the same site.
+  // Keep the actual key and the user's original snapshot when toggling.
+  if(r.snapshot.provider==='hub'&&Array.isArray(r.snapshot.record?.aliases)){
+   for(const id of r.snapshot.record.aliases){
+    const prior=rows.get(key({category:r.category,item_key:id}));
+    if(prior?.snapshot.provider==='hub'&&prior.snapshot.record?.id===id)return prior;
+   }
+  }
   const byProvider=providerPlaces.get(providerKey(r));
   // A provider can add or omit a QID between searches for its existing listing.
   if(byProvider&&(!r.snapshot.wikidata||!byProvider.snapshot.wikidata))return byProvider;
@@ -162,6 +170,9 @@ window.NearbyFavorites = { mount({dateLine,readingCard,savedFood,reopen, host, b
     }));
    }
    if(p.description&&!(events&&p.kind==='market'&&!p.subject))(camera?camera.body:details).append(events&&!p.subject?dateLine(p.description):node('p',p.description));
+   if(events&&p.kind==='event'&&window.NearbyReviewed?.isDay(p.calendarUntil)&&p.calendarUntil<window.NearbyReviewed.today()){
+    details.append(node('p','Gildistími vistaðrar dagskrár er liðinn. Athugaðu dagsetningu hjá skipuleggjanda.','notice'));
+   }
    if(events)eventCredits?.add(p);
    if(!camera)for(const [label,href] of reviewedLinks(p,!!events))actionLink(actions,label,href);
    if(point(p)&&!(camera&&p.cameraAreaId))locationActions(actions,r);

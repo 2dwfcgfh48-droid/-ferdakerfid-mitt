@@ -413,6 +413,15 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
    try{
     if(job.illustration){await illustrate(job,current.signal);continue}
     if(job.candidates){await cover(job,current.signal);continue}
+    const r=job.place.record,picture=r?.picture;
+    if(r?.provider==='hub'&&r.trail&&picture?.license==='CC0'&&picture.author&&picture.title&&
+       r.name===job.place.name&&r.x===job.place.longitude&&r.y===job.place.latitude&&
+       /^https:\/\/doc\.lts\.it\/image-server\/api\/render-images\?ID=[a-f0-9]{32}$/.test(picture.url)&&
+       r.source==='https://tourism.api.opendatahub.com/v1/ODHActivityPoi/'+r.id.slice(4)){
+     display(job,{...picture,source:r.source,licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',
+      links:[[picture.url,'LTS']],details:[]});
+     continue;
+    }
     const photo=await load(job.place,current.signal,job.entity,job.showReference);
     if(photo)display(job,photo);
     else foodPhoto(job,job.place.photoCandidate?'rejected':'missing');

@@ -9,9 +9,11 @@ import tempfile
 import time
 
 from refresh_open import download, ROOT
+import event_guard
 from open_routes import trails
+from hub_places import AREA, BASE, catalogue, eligible, point, plain
 
-TODAY = dt.date.today()
+TODAY = dt.datetime.now(dt.timezone.utc).date()
 END = TODAY + dt.timedelta(days=30)
 PUBLISHER = 'DataTourisme - Région Bretagne'
 UID = 5038375
@@ -24,7 +26,7 @@ def paris(folder):
     if 'odbl' not in str(meta.get('license_url','')).lower():
         raise ValueError('Review licence',meta.get('license'),meta.get('license_url'))
     def fetch(endpoint,headers):
-        data = json.loads(download(endpoint,folder/'events').read_bytes())
+        data = json.loads(download(endpoint,folder/'events',guard=event_guard.fresh).read_bytes())
         data['results'] = [r for r in data['results'] if not r.get('cancelled') and not r.get('canceled')
                            and r.get('date_start') and r.get('date_end') and
                            dt.datetime.fromisoformat(r['date_start']) < dt.datetime.fromisoformat(r['date_end'])]
@@ -44,7 +46,7 @@ def helsinki(folder):
         raise ValueError('Review Helsinki licence')
     url = (f'https://api.hel.fi/linkedevents/v1/event/?start={TODAY}&end={END}&include=location'
            '&page_size=100&sort=start_time&max_duration=24h&data_source=helsinki&super_event_type=none')
-    data = json.loads(download(url,folder/'events').read_bytes())
+    data = json.loads(download(url,folder/'events',guard=event_guard.fresh).read_bytes())
     data['data'] = [r for r in data['data'] if r.get('data_source')=='helsinki' and
                     r.get('location') and r['location'].get('id')!='helsinki:internet' and
                     not r['location'].get('deleted') and r.get('start_time') and r.get('end_time') and
@@ -62,7 +64,7 @@ def brittany(folder):
             f'"agendaUid":{UID}' not in html):
         raise ValueError('Review agenda rights')
     url = f'https://openagenda.com/agendas/{UID}/events.json?oaq%5Border%5D=proximity&oaq%5Blat%5D=48.11&oaq%5Blng%5D=-1.68'
-    data = json.loads(download(url,folder/'agenda').read_bytes())
+    data = json.loads(download(url,folder/'agenda',guard=event_guard.fresh).read_bytes())
     checked = []
     for row in data['events']:
         if (row.get('status')!=1 or row['origin']['uid']!=UID or
@@ -76,35 +78,30 @@ def brittany(folder):
 
 
 def hub(folder):
-    places, events = {}, {}
-    groups = {
-        'sights':{'museums':'Safn','forts castles':'Kastali eða virki','historical buildings':'Söguleg bygging','churches monasteries':'Kirkja eða klaustur'},
-        'practical':{'pharmacies':'Apótek','public wlan':'Þráðlaust net','information office':'Upplýsingaskrifstofa','bus stops':'Strætóstopp','libraries':'Bókasafn','parking areas':'Bílastæði','electric charging stations':'Hleðslustöð'},
-        'food':{'restaurants':'Veitingastaður','ice cream parlor':'Ísbúð','barscafesbistros':'Bar, kaffihús eða bístró','wineries':'Víngerð'},
-        'outdoors':{'viewpoints':'Útsýnisstaður','playgrounds':'Leikvöllur','outdoor pools':'Útisundlaug'}
-    }
-    for kind in ['Poi','Gastronomy','Event']:
-        url=f'https://tourism.api.opendatahub.com/v1/{kind}?pagesize=100&lang=en&searchfilter=Bolzano'
-        if kind=='Event':
-            url+=f'&begindate={TODAY}&enddate={END}'
-        data=json.loads(download(url,folder/kind).read_bytes())
-        if data['TotalPages']>1:
+    events = {}
+    total = None
+    seen = set()
+    for number in range(6):
+        target = AREA if number else 'searchfilter=Bolzano&language=en'
+        url = f'{BASE}Event?pagesize=200&{target}&begindate={TODAY}&enddate={END}&pagenumber={number or 1}'
+        data = json.loads(download(url,folder/f'Event{number}',guard=event_guard.fresh).read_bytes())
+        if data['CurrentPage']!=(number or 1) or data['TotalPages']>(5 if number else 1):
             raise ValueError('Review pagination')
+        if number:
+            if total is None:
+                total=data['TotalResults']
+            if total!=data['TotalResults']:
+                raise ValueError('Event page count changed')
         for r in data['Items']:
-            if (r['LicenseInfo']['License']!='CC0' or r['LicenseInfo']['ClosedData'] is not False or
-                    not r['Active'] or not r['OdhActive']):
-                continue
-            name=(r['Detail'].get('en') or {}).get('Title')
-            points={(p['Longitude'],p['Latitude']) for p in r['GpsInfo'] if p['Gpstype']=='position'}
-            if len(points)!=1 or not name:
-                continue
-            x,y=points.pop()
-            if not (10.3<x<12.6 and 46.2<y<47.2):
-                continue
-            key=r['Id']
-            if kind=='Event':
-                if not re.fullmatch('[A-F0-9]{32}',key):
-                    continue
+            if number:
+                if r['Id'] in seen:
+                    raise ValueError('Duplicate event page')
+                seen.add(r['Id'])
+            name = plain((r['Detail'].get('en') or {}).get('Title'))
+            coords = point(r,'position')
+            key = r['Id']
+            if eligible(r) and name and coords and re.fullmatch('[A-F0-9]{32}',key):
+                x,y = coords
                 sessions=[d for d in r['EventDate'] if d.get('Cancelled')=='0'
                     and not d.get('IsCancelled') and d.get('Active') is not False and d['From'][:10]==d['To'][:10]
                     and TODAY<=dt.date.fromisoformat(d['From'][:10])<=END]
@@ -115,11 +112,11 @@ def hub(folder):
                     events[key]=dict(id='odh-'+key.lower(),name=name,kind='event',provider='odh_events',
                         source='https://tourism.api.opendatahub.com/v1/Event/'+key,latitude=y,longitude=x,
                         country='IT',dates=dates,times=times,validUntil=str(TODAY+dt.timedelta(days=1)))
-            elif re.fullmatch('smgpoi[a-z0-9]+',key):
-                labels={cat:next((v for k,v in tags.items() if k in r['TagIds']),None) for cat,tags in groups.items()}
-                if any(labels.values()):
-                    places[key]=dict(id='hub-'+key,name=name,x=x,y=y,labels=labels,updated=r['LastChange'][:10])
-    return dict(provider='hub',date=str(TODAY),credit='Open Data Hub · CC0',rows=list(places.values())),list(events.values())
+        if number and number==data['TotalPages']:
+            break
+    if total!=len(seen):
+        raise ValueError('Incomplete event pages')
+    return list(events.values())
 
 
 def tenerife(folder):
@@ -140,26 +137,33 @@ def tenerife(folder):
 if __name__=='__main__':
     out=Path(sys.argv[1])
     out.mkdir()
-    builds={'bretagne':brittany,'hub':hub,'teide':tenerife,'helsinki':helsinki,'paris':paris}
+    builds={'bretagne':brittany,'hub':hub,'places':catalogue,'teide':tenerife,'helsinki':helsinki,'paris':paris}
     failed=False
+    report={}
     for name in sys.argv[2:] or builds:
         build=builds[name]
         with tempfile.TemporaryDirectory() as tmp:
             try:
+                if name in event_guard.SOURCES:
+                    count=event_guard.stage(out,ROOT,name,build,Path(tmp),TODAY)
+                    report[name]=dict(status='review',count=count)
+                    print(name,count,flush=True)
+                    continue
                 result=build(Path(tmp))
-                if name=='hub':
-                    places,result=result
-                    if not places['rows']:
+                if name=='places':
+                    if not result['rows']:
                         raise ValueError('No places')
-                    (out/'nearby-hub.json').write_text(json.dumps(places,ensure_ascii=False,indent=1)+'\n')
-                if name!='teide':
-                    result=dict(version=1,reviewedOn=str(TODAY),items=result)
-                count=len(result.get('items',result.get('rows')))
+                    (out/'nearby-hub.json').write_text(json.dumps(result,ensure_ascii=False,separators=(',',':'))+'\n')
+                    print('places',len(result['rows']),flush=True)
+                    continue
+                count=len(result['rows'])
                 if not count:
                     raise ValueError('No records')
                 print(name,count,flush=True)
-                (out/f'nearby-{name}-{"routes" if name=="teide" else "events"}.json').write_text(json.dumps(result,ensure_ascii=False,indent=1)+'\n')
+                (out/f'nearby-{name}-routes.json').write_text(json.dumps(result,ensure_ascii=False,indent=1)+'\n')
             except Exception as error:
                 failed=True
+                report[name]=dict(status='blocked',reason=str(error))
                 print(name,repr(error),flush=True)
+    (out/'status.json').write_text(json.dumps(report,indent=2)+'\n')
     sys.exit(int(failed))

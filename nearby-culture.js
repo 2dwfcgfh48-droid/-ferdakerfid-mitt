@@ -2033,10 +2033,9 @@ function mount({dateLine,host,addStar,eventSections,localContext,refreshLocal}){
   const article=node('article',null,'nearby-destination-context');
   article.dataset.creditName=e.labels?.is?.value||e.labels?.en?.value||CONFIG[cat].title||'Ferðafróðleikur';
   const [guide,heritage,local,products]=await Promise.allSettled([journey(e,signal),cat==='practical'?null:registry(),
-   cat==='practical'?localContext?.(cat,coords(e)[0],code,page):null,cat==='food'?origins(article,e,code,page):null]);
-  if(local.value?.childElementCount){
-   topic(article,'Hagnýt þjónusta').append(local.value);
-  }
+   localContext?.(cat,coords(e)[0],code,page),cat==='food'?origins(article,e,code,page):null]);
+  if(local.value?.section)article.append(local.value.section);
+  if(local.value?.cycling)topic(article,'Hjólaferðir (allar)').append(local.value.cycling);
   journeyText(article,cat,guide.value,page,e);
   const verified=await traditions(cat,e.id,code);
   if(verified.length){

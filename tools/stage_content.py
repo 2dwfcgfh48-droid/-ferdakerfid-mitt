@@ -39,6 +39,7 @@ def stage(out,jobs):
         except subprocess.SubprocessError:
             report['failed'].append(job)
     for path in out.rglob('nearby-*.json'):
+        if 'previous' in path.relative_to(out).parts:continue
         try:
             old,new=[json.loads(p.read_text()) for p in (ROOT/path.name,path)]
             report['review'][path.name]=compare(old,new)
