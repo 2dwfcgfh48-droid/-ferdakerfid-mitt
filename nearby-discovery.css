@@ -92,7 +92,8 @@
 .nearby-destination-context,.nearby-culture-section{min-width:0;overflow-wrap:anywhere}
 .nearby-culture-section{border-top:1px solid var(--line)}
 .nearby-culture-section>summary{padding-left:0}
-.nearby-culture-hero .nearby-photo-frame{width:100%;max-width:100%;height:auto;aspect-ratio:16/9}
+.nearby-culture-hero .nearby-photo-frame{width:100%;max-width:100%;height:auto;aspect-ratio:auto}
+.nearby-culture-hero .nearby-place-photo{width:100%;height:auto;max-height:45vh}
 .nearby-culture-hero .nearby-photo-credit{padding:0;font-size:.8em}
 .nearby-culture-source{font-size:.85em}
 .nearby-culture>summary:focus-visible,.nearby-culture-section>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -387,3 +388,14 @@ article.nearby-event-card.nearby-result:has(>.nearby-photo-frame){
 .nearby-culture>.nearby-reading-actions{padding-inline:.75rem}
 .nearby-reading-actions button,.nearby-result-bar>button{min-height:44px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
 .nearby-reading-actions .notice{flex:1 0 100%}
+
+/* The same compact rows also hold article excerpts and saved readings. */
+.nearby-culture-section.nearby-food-section>.nearby-reading-card,
+.nearby-culture-section.nearby-food-section>div>.nearby-reading-card{margin-inline:.65rem}
+.nearby-reading-card>.nearby-food-copy p{font-size:.9em;line-height:1.4;margin:0}
+.nearby-reading-card:has(>.nearby-food-picture)>.nearby-food-copy{min-height:92px}
+.nearby-reading-card.nearby-naples-food>.nearby-food-picture{height:120px}
+.nearby-reading-card .nearby-food-detail:first-child[open]>summary{margin-bottom:.4rem}
+.nearby-reading-card .nearby-culture-original>strong{display:none}
+.nearby-reading-card:has(>.nearby-food-more>details[open])>.nearby-food-copy>.nearby-reading-preview{display:none}
+.nearby-reading-card>.nearby-food-more>details .nearby-food-detail>summary{margin-left:0}

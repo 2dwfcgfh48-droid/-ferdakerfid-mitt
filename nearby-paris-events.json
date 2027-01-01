@@ -1,0 +1,160 @@
+{
+ "version": 1,
+ "reviewedOn": "2027-01-01",
+ "items": [
+  {
+   "name": "Viens la fête : réveillon du 31 décembre à La Machine du Moulin Rouge !",
+   "latitude": 48.8841229904835,
+   "longitude": 2.33218099099219,
+   "source": "https://www.paris.fr/evenements/viens-la-fete-reveillon-du-31-decembre-a-la-machine-du-moulin-rouge-129657",
+   "kind": "event",
+   "country": "FR",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "b91addaffcea53cbad452755",
+   "provider": "paris_events",
+   "validUntil": "2027-01-03"
+  },
+  {
+   "name": "Jetlag : Maldito Año Nuevo",
+   "latitude": 48.8834629994275,
+   "longitude": 2.36931399552586,
+   "source": "https://www.paris.fr/evenements/jetlag-maldito-ano-nuevo-129950",
+   "kind": "event",
+   "country": "FR",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "cb07b6e61197adc340bd4655",
+   "provider": "paris_events",
+   "validUntil": "2027-01-03"
+  },
+  {
+   "name": "Sparkling New Year 2027",
+   "latitude": 48.851684983285,
+   "longitude": 2.38069997279936,
+   "source": "https://www.paris.fr/evenements/sparkling-new-year-2027-129930",
+   "kind": "event",
+   "country": "FR",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "04371eac88e48b055645fdbd",
+   "provider": "paris_events",
+   "validUntil": "2027-01-03"
+  },
+  {
+   "name": "Fluid Nye : Majes, Andata, Adb, Betïses, Kuki B2b Amrk",
+   "latitude": 48.856578,
+   "longitude": 2.351828,
+   "source": "https://www.paris.fr/evenements/fluid-nye-majes-andata-adb-betises-kuki-b2b-amrk-129937",
+   "kind": "event",
+   "country": "FR",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "b58088314cf09a0b01d70d20",
+   "provider": "paris_events",
+   "validUntil": "2027-01-03"
+  },
+  {
+   "name": "AFTERSHOW - ISAÍAS ALVES et son BAL DU BRESIL",
+   "latitude": 48.8598354,
+   "longitude": 2.3478728,
+   "source": "https://www.paris.fr/evenements/aftershow-isaias-alves-et-son-bal-du-bresil-129082",
+   "kind": "event",
+   "country": "FR",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "35cbb88cef3d2cd9bcd16a12",
+   "provider": "paris_events",
+   "validUntil": "2027-01-03"
+  },
+  {
+   "name": "Grand Concert du Nouvel An",
+   "latitude": 48.8730779890311,
+   "longitude": 2.31037798445223,
+   "source": "https://www.paris.fr/evenements/grand-concert-du-nouvel-an-127913",
+   "kind": "event",
+   "country": "FR",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "2d957d511085c2a342f576ef",
+   "provider": "paris_events",
+   "validUntil": "2027-01-03"
+  },
+  {
+   "name": "Lisa Berri Quartet : “ODYSSÉE”",
+   "latitude": 48.8598354,
+   "longitude": 2.3478728,
+   "source": "https://www.paris.fr/evenements/lisa-berri-quartet-odyssee-130314",
+   "kind": "event",
+   "country": "FR",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "c61b05924330b72957ccb7ad",
+   "provider": "paris_events",
+   "validUntil": "2027-01-03"
+  },
+  {
+   "name": "LISA BERRI QUARTET - “ODYSSÉE”",
+   "latitude": 48.8598354,
+   "longitude": 2.3478728,
+   "source": "https://www.paris.fr/evenements/lisa-berri-quartet-odyssee-129611",
+   "kind": "event",
+   "country": "FR",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "6097b38714a4276ae67dd0b1",
+   "provider": "paris_events",
+   "validUntil": "2027-01-03"
+  },
+  {
+   "name": "Ella Rabeson & Joyride trio, Jazz vocal au 38Riv Jazz Club",
+   "latitude": 48.856427003097,
+   "longitude": 2.3564829781449,
+   "source": "https://www.paris.fr/evenements/ella-rabeson-joyride-trio-jazz-vocal-au-38riv-jazz-club-127470",
+   "kind": "event",
+   "country": "FR",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "d72fdc7bb2ee73158403b884",
+   "provider": "paris_events",
+   "validUntil": "2027-01-03"
+  },
+  {
+   "name": "Mario Ponce-Enrile raconte Frank Sinatra, Velours, velours",
+   "latitude": 48.856427003097,
+   "longitude": 2.3564829781449,
+   "source": "https://www.paris.fr/evenements/mario-ponce-enrile-raconte-frank-sinatra-velours-velours-126853",
+   "kind": "event",
+   "country": "FR",
+   "dates": [
+    "2027-01-02"
+   ],
+   "id": "37e3338bd070bee159b973da",
+   "provider": "paris_events",
+   "validUntil": "2027-01-03"
+  },
+  {
+   "name": "Olivier Robin Quintet",
+   "latitude": 48.8598354,
+   "longitude": 2.3478728,
+   "source": "https://www.paris.fr/evenements/olivier-robin-quintet-130315",
+   "kind": "event",
+   "country": "FR",
+   "dates": [
+    "2027-01-02"
+   ],
+   "id": "65a3a76414118a507bc6d8bc",
+   "provider": "paris_events",
+   "validUntil": "2027-01-03"
+  }
+ ]
+}

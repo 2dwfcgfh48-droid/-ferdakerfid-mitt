@@ -1,3 +1,147 @@
+## PR #71 · Birtingarmat 01-01-2027 · dd00df2
+
+Staðfestur grunnur 0549ca5. Þetta mat kemur í stað eldri talninga, mats á tómum svörum og birtingarstöðu. Eldri próf og samþykktir halda upphaflegu umfangi. Aðeins þróunargrein, ósameinað og óbirt.
+
+### Staðfest og prófað
+
+- Raungögn Open Data Hub. Sex síður með 2.815 svæðisfærslum, viðbótarleit eftir heiti og WebcamInfo. Eftir síun og sameiningu eru 1.615 færslur með staðfestum upprunahnitum, þar af níu úr viðbótarleit og sex myndavélartenglar. Leiðir nota skráðan upphafspunkt. Radíus og árstíð takmarka birtingu. Flokkar skarast. Áhugaverðir staðir 334, matur 561, útivist 281, hagnýtt 496 og vefmyndavélar 6. Viðburðir eru sér, 178 Hub, 20 Bretagne, 30 Helsinki og 11 París, alls 239.
+- [Talvera Promenade](https://tourism.api.opendatahub.com/v1/ODHActivityPoi/smgpoi9d8303db3a717695474ba519ecd49c75) við 46,50190° N og 11,34680° A. Merkin parks, playgrounds, football fields og beach volleyball styðja „Garður með leikvelli og íþróttasvæði“. [Waltherpark](https://tourism.api.opendatahub.com/v1/ODHActivityPoi/smgpoid2cd1a05543c08502554df238ed3d204) við 46,49640° N og 11,35550° A. Groceries, brauð, kjöt og ávextir styðja matvörusíu. Fatnaður, íþrótta- og gæludýravörur skýra „Verslanir með matvöru og öðrum vörum“.
+- Fimm pör sameinuð innan flokka eftir nafni, nálægð og vefgögnum þegar tiltæk. Hocheppan Castle, Winery Kettmeir, Winery Nicolussi-Leck, Wine shop Veritas og Widum Baumann. Öll 1.620 fyrri auðkenni og upphafleg 25 finnast beint eða meðal 20 samheita. Samanburður varðveitti síur, 185 lýsingar og eina CC0-mynd. Tengdar frumslóðir fylgja ⓘ. Eldri stjörnur fá nýja merkingu í sýn án endurritunar.
+- Staðfest núll eða fullur listi með ótvíræðum aflýsingum gefur endurskoðunarskrá með complete=true og count=0. Óstaðfest tómt svar, ósamræmi eða gölluð gögn fá ekki að tæma útgáfu. Vafrinn gefur til kynna ófullnægjandi svar og býður endursókn. Við þjónustubilun má sýna síðasta gilda svar í minni merkt eldra, innan gildistíma. Staðfest tæming kemur í stað þess. Staðfest borgarsvar í sömu leit hefur forgang yfir eldri svæðisskrá í minni síðunnar. Afrit í previous er aðeins til yfirferðar. Engin sjálfvirk birting eða tímasetning.
+- Hermipróf í Chromium 393 × 852 með tímabundnu safni staðfestu leit, stjörnu, endurnýjun, enduropnun, lýsingu, heimildir, höfund og myndslóð. Myndsvörun var hermd. Eldri raunpróf myndar og óbreyttra flæða endurnýtt. Prófaðar allar 239 dagsettu færslurnar, gildismörk, tómt svar, ófullnægjandi svar, 429 og 503, þar á meðal bilun eftir tæmingu. Kort, leiðsögn og B01–B02 úr dec134b stóðust við 320 og 393 px.
+
+### Óstaðfest en hindrar ekki birtingu
+
+Raun-iPhone er óprófaður. Hermir staðfestir breytta flæðið en sannar ekki hegðun Safari í tæki. Raunaflýsing var ekki framkölluð hjá veitu. Greining svara var prófuð með hermigögnum. Engin fullyrðing um tæmandi þekju, opnun, alla hugsanlega tvífara eða virka myndavélarstrauma. Eldri myndvöntun í Adeje og þrjár myndir í Palermo eru áfram óloknar utan breytingarinnar.
+
+### Hindrar birtingu
+
+Engin þekkt óleyst kóðahindrun við matið. Athuga skal gildistíma á birtingardegi. Hub, Bretagne og Helsinki gilda til og með 02-01-2027, París til og með 03-01-2027. Eftir það þarf nýja staðfesta útgáfu fyrir viðkomandi dagskrá því vörn felur útrunnin gögn. Samþykki fyrir sameiningu og birtingu liggur ekki fyrir.
+
+### Næsta sjálfstæða sjálfvirknilota
+
+Sækja næstu fjórar dagskrár handvirkt í nýja yfirferðarmöppu, bera saman brottfall og afbókanir eftir auðkennum og staðfesta gildistíma fyrir samþykki. Engin tímasetning. Eldri könnun Europeana og DATAtourisme stendur óbreytt. Aðgangur, réttindi og tryggt 0 kr. kostnaðarþak eru áfram forsenda virkjunar.
+
+### Eldri afhending og prófsönnun
+
+## PR #71 · Sjálfvirkni sex flokka · 01-01-2027 · ca75c3d og 13f26da
+
+Grunnur 5ad5cfa með viðgerðum dec134b. Aðeins vinnugrein. Engin birting, tímasetning, reikningsstofnun, lykilbreyting, Edge- eða gagnagrunnsvinna. Öll vistunarpróf notuðu tímabundið safn án raunferða. Samþykkt viðmót og afmörkun HUG-03/04 haldast.
+
+### Þekja og eftirstöðvar
+
+Raunsókn úr Open Data Hub, 15 km frá 46,5° N, 11,35° A og áfram eldri heitaleit á eigin hnitum hverrar færslu. 2.815 svæðisfærslur lesnar á sex síðum. Sameiginleg skrá stækkaði úr 25 í 1.620 aðgreindar færslur með hnitum, þar af sex myndavélartenglar. Eldri 25 auðkenni varðveitt beint eða sem samheiti. Talning hér er úr skránni, fyrir síun eftir leitarmiðju, radíus og árstíð. Færslur geta átt heima í fleiri en einum flokki. Viðburðir eru í sérskrám.
+
+| Flokkur | Viðbót og próf | Ólokið |
+|---|---|---|
+| Áhugaverðir staðir | 5 → 335, þar af 70 með enskri lýsingu. Söfn, kirkjur og sögustaðir. Prófuð ítarlýsing, Ferðafróðleikur, heimildir og stjarna úr eldri safnskrá | Vantar leyfi einstakra safnmynda. Fyrri atriði Santander, Cork og Bristol áfram opin |
+| Viðburðir og markaðir | 71 → 239 í fjórum skrám. Dagaval, gildistími, tímar, endursókn við villu, vistun og viðvörun í safni. Yfirfarin viðgerð B01–B02 | Gildir aðeins til 02-01-2027 hjá Hub, Bretagne og Helsinki, til 03-01-2027 hjá París. Markaðir í Adeje og bein landsleit Frakklands óstaðfest |
+| Matur og drykkur | 5 → 565, þar af 115 með enskri lýsingu. Veitingastaðir, vínbarir og kaffihús prófuð í síum. Samantekt í lokuðum Ferðafróðleik og safni | Engin ályktun um einstaka rétti á matseðli. Þriðji drykkur Adeje enn ófundinn |
+| Afþreying og útivist | 5 → 281, 138 göngu- og 22 hjólaleiðir með skráðan upphafspunkt. Hjólasamantekt, árstíðamerking, staðalisti, ljósmynd og safn | Engin ályktun um færð, leiðarlínu eða leiðsögn. Engin ný staðfest hjólaleið í Adeje eða Galway |
+| Vefmyndavélar | Sex nýjar feratel-síður úr WebcamInfo með hnitum og samhljóða vélarnúmeri. Sex HTTP 200, þrjár í 5 km leit í Bolzano. Tengill í leit og safni | Engin ný innfelling eða staðfesting á straumi. CC0 gildir um lýsigögn. Eldri takmörk Windy óbreytt |
+| Hagnýtt nálægt mér | 10 → 496. Sjö síur fyrir apótek, lækna, tannlækna, hraðbanka, matvöru, vatn og hleðslu. Staðalisti og safn. Þrjár tvíræðar færslur teknar úr matvörusíu | Engin staðfesting á opnun, þjónustu í rauntíma eða algildri þekju salerna, hárgreiðslu, farangursgeymslu og hjólaviðgerða |
+
+Tölur eiga við afmarkað svæðisúrtak. Yfirlit í fróðleik notar 10 km frá staðfestri miðju áfangastaðar og tilgreinir það sérstaklega. Staðalisti fylgir völdum radíus. Sjálfvirkni sækir engin einkahnit í innflutningi. Raun-iPhone og íslensk vélþýðing áfram óstaðfest. Fyrri prófsönnun fyrir aðra staði og óbreytt flæði heldur upphaflegu umfangi.
+
+### Opinberir skilmálar og 0 kr. rekstur
+
+- **Europeana.** [Ókeypis reikningur og API-lykill](https://www.europeana.eu/en/apis). Undir [Manage API keys](https://www.europeana.eu/en/how-to-register-for-and-manage-an-api-key) þarf að samþykkja skilmála og sækja einn persónulykil til prófana. [Tæknileiðbeiningar](https://europeana.atlassian.net/wiki/spaces/EF/pages/2462351393/Accessing+the+APIs) krefjast þess að hann hafi verið notaður áður en sótt er um samþykktan verkefnislykil fyrir rekstur. Áætluð afgreiðsla er 1–5 virkir dagar. Fyrir opin gögn nægir X-Api-Key. [Skilmálar 9, 13 og 15](https://www.europeana.eu/en/rights/terms-of-use) banna óheimila miðlun lykla, heimila breytileg þolmörk og krefjast athugunar á hverri mynd. Lýsigögn eru CC0. Hærri verkefniskvóti er tilgreindur án staðfestrar tölulegrar tryggingar. Opinberar leiðbeiningar lýsa hvorki kortakröfu né sjálfvirkri gjaldtöku. Innskráð umsókn var ekki opnuð.
+- **DATAtourisme.** [Opinbert eyðublað](https://www.datatourisme.fr/utiliser-les-donnees/) biður um nafn, netfang, notendaflokk, notkun, eftir atvikum stofnun og samþykki [skilmála](https://www.datatourisme.fr/wp-content/uploads/2025/12/datatourisme-cgu-diffuseur-v2.0.pdf). Enginn greiðslukortareitur er á eyðublaðinu. [Algengar spurningar](https://www.datatourisme.fr/faq/) og [API v1](https://api.datatourisme.fr/v1/docs?lang=fr) staðfesta ókeypis lykil, X-API-Key, 1.000 beiðnir á klukkustund, um 10 á sekúndu við viðvarandi notkun og 20–30 samtímis. Skilmálar leyfa gjaldfrjálsan gagnaútdrátt samkvæmt opnu leyfi. Skrá þarf framleiðanda og uppfærsludag og athuga myndréttindi sérstaklega. Eldri OpenAgenda-leið Bretagne er sjálfstæð.
+- **Kostnaðarmat.** Gjaldfrjáls aðgangur er auglýstur hjá báðum. Engin sjálfvirk gjaldtaka fannst í lesnum skilmálum. Engin ótvíræð ábyrgð fannst á varanlegu gjaldstoppi við kvótalok. Hvorug tenging virkjuð. Núverandi viðbótarkostnaður 0 kr. Fyrir virkjun þyrfti tæknimiðstöð að staðfesta viðeigandi heimild, kvóta, stöðvun við mörk eða breytta skilmála og örugga meðferð lykla utan vafra og geymslu. Engin gjaldskyld varaleið.
+
+### Gæði og myndréttindi
+
+[Open Data Hub](https://tourism.api.opendatahub.com/swagger/v1/swagger.json) skilaði opnum færslum með CC0, Active og OdhActive. Heiti, hnitategund, landfræðileg mörk og flokkar voru könnuð. 15 samheiti tengd eftir nálægð og nafni með viðbótarathugun á vef þegar heiti eru mislöng. Eftir hreinsun deila staðir eldri stjörnum án endurskrifunar. Samtenging er ekki trygging fyrir því að allar tvítekningar á svæðinu hafi fundist.
+
+Af 530 myndatilvísunum í svæðissókn höfðu 11 sérmerkt CC0-leyfi. Ein uppfyllti val fyrir leið með staðfest upphaf, samsvarandi myndlýsingu og skráðan höfund. [Hiking tour Monte Roen, Sandra Herrnhofer](https://doc.lts.it/image-server/api/render-images?ID=d61cb771360c7531962d2a767d9f1f68), [LTS í Open Data Hub](https://tourism.api.opendatahub.com/v1/ODHActivityPoi/smgpoi9853cb799a3edc0787eea12f30e68c2a_reduced), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Mynd sótt og birt í staðalista og safni, höfundur og leyfi í sameiginlegu ⓘ. Prófað frá upphafspunkti leiðar með sumardagsetningu. Önnur myndefni án fullnægjandi staðfestingar fá enga staðgengilsmynd.
+
+### Endurnýjun og prófsönnun
+
+Keyra má handvirkt með python -B tools/regional.py NY_MAPPA hub bretagne helsinki paris. Mappan verður að vera ný. Staðaskráin er nú sjálfstætt verkefni með viðfanginu places. Engin keyrsla sett á tíma. tools/stage_content.py hunsar previous við samanburð. Engin sjálfvirk færsla í appið.
+
+Hver viðburðaveita fær afrit fyrri útgáfu í previous áður en sókn hefst. Ný skrá verður aðeins til eftir vel heppnaða sókn, sannprófun og fulla ritun í tímaskrá. status.json greinir árangur hvers hluta og villa gefur útgangsgildi 1. Fyrri skrá helst óhreyfð. Varnir í tools/event_guard.py, tools/refresh_open.py og tools/regional.py hafna m.a. HTTP-svari eldra en klukkustund eða meira en fimm mínútur fram í tímann, röngum degi, tómri skrá, röngum hnitum, heimildum, tímum, tvítekningum og meira en helmingsrýrnun á móti enn viðeigandi færslum. Tímamörk og rýrnunarmörk eru varfærin innri viðmið fyrir yfirferð. HTTP-dagur sannar ekki að skipuleggjandi hafi nýlega uppfært hverja færslu.
+
+nearby-reviewed.js varðveitir síðasta staðfesta svar í minni sömu síðu við mistök, merkir það sem eldra og athugar dagsetningu aftur við hverja leit. Útrunnir viðburðir falla út. Nýjar viðburðafærslur úr svæðisskrám í Geymt til seinna varðveita gildismörk og fá viðvörun eftir lok þeirra. Eldri vistunum án gildismarka er ekki gefinn tilbúinn lokadagur.
+
+- Raunsókn 01-01-2027. Hub 11 → 178, öll fyrri auðkenni héldust. Bretagne 19 → 20, tólf ný auðkenni og ellefu féllu út. Helsinki 30 og París 11 með óbreyttum auðkennum. Helsinki var óbreytt bæti fyrir bæti. Gildistími var ekki lengdur. Engin skrá gefur tæmandi dagskrá.
+- Chromium, tímabundið safn, raunskrár, engin tenging við ferðagögn. Undir tests/nearby voru keyrð python -B regional.py --coverage fyrir 239 dagsettar færslur, land, radíus og 13 síur og python -B coverage_ui.py fyrir sex flokka og mynd. Einnig voru prófuð viðföng sights-guide food-guide outdoors-guide með Wikimedia og enduropnun. Fyrir matvöru kom 81 færsla fram eftir þrengingu. Síupróf nota fasta fjarlægð til að bera saman heila skrá. Viðmótspróf nota reiknaða fjarlægð.
+- python -B guard_editions.py staðfesti höfnun ófullnægjandi gagna, varðveislu fyrri skráa við hermt rof, eldri gögn við hermd 429, 503 og tómt svar og útilokun útrunninna gagna hjá fjórum veitum. python -B legacy_hub.py enduropnaði raunfærslu úr d99c3e6 eftir sameiningu safnheita og staðfesti óbreyttan lykil og innihald.
+- Við uppfærslu grunns í 5ad5cfa voru varðveittar dagsetningar og kortaaðgerðir úr dec134b. python -B saved_actions_dates.py stóðst í 320 og 393 CSS-pixlum. Staðalistar, eldri stjarna, mynd og hjólafræðsla prófuð saman við viðgerðina. node --check á breyttum JS-skrám og git diff --check stóðust.
+- Skrár í appinu eru index.html, nearby-open.js, nearby-reviewed.js, nearby-discovery.js, nearby-favorites.js, nearby-photos.js, nearby-culture.js, nearby-hub.json og dagatalsskrár Hub, Bretagne og Parísar. Staða við afhendingu er óbirt. Staðfesta þarf ferskleika aftur við mögulega birtingu. Afturköllun kóða og gagna á vinnugrein er git revert 13f26da ca75c3d. Grunnviðgerðir dec134b haldast.
+
+[Prófun, heimildir og skjámyndir](tests/nearby/screenshots/coverage/README.md)
+
+### Eldri staða og prófsönnun
+
+## PR #71 · Sjálfvirkni sex flokka · 01-01-2027 · d99c3e6
+
+Staða eftir yfirferð. Tengingar í fyrsta dálki hafa mismunandi landfræðilega þekju. Skráarsókn er ekki stöðug bein leit. Nýrri niðurstöður um hátíðir, tungumál og þjónustu ganga framar eldri lýsingum. Engin tímasetning virkjuð.
+
+| Flokkur | Tengt en vannýtt | Ólokin tenging eða nýting | Aðgangur, réttindi og kostnaður |
+|---|---|---|---|
+| Áhugaverðir staðir | Wikidata, Wikipedia, Commons, UNESCO og MiC. Myndir í Cork og Bristol breytilegar, kafla vantar í Santander | Nýta staðfestar staðarheimildir betur og tengja Europeana fyrir menningarefni | Europeana 401. OpenTripMap vantar staðfestan aðgang fyrir 0 kr. Myndleyfi þarf fyrir hvern hlut |
+| Viðburðir og markaðir | Wikimedia fyrir hefðir. OpenAgenda Bretagne, Open Data Hub og borgarveitur fyrir dagskrá. Markaðir í Adeje óstaðfestir | Endursækja útrunnin úrtök, auka staðbundna markaðsþekju og tengja beina DATAtourisme-leit og Ticketmaster ef heimilt | Bein frönsk leit 401, óháð Bretagne. Ticketmaster vantar staðfestan lykil og 0 kr. notkun |
+| Matur og drykkur | Sjálfvirk svæðisleit, Commons, eAmbrosia og Cabildo. Aðeins tveir drykkir í Adeje í úrtaki | Tengja staðfesta matseðla við rétt og sölustað. Ljúka myndþekju Palermo fyrir Ciarduna, Crocetta di Caltanissetta og Marsala wine | Upprunaheiti sanna ekki framboð. Vantar heimilaðar matseðilsheimildir, rétt myndefni og leyfi |
+| Afþreying og útivist | OSM um Waymarked Trails, Open Data Hub og Cabildo. Takmörkuð leiðaþekja | Tengja fleiri hjólaferðir, leiðsögn og staðfest upphaf í Adeje og Galway | Overpass hefur skilað 406 og álagsvanda. iNaturalist 200 staðfestir hvorki myndefni leiðar né endurnotkun tiltekinnar myndar |
+| Vefmyndavélar | Windy, TfL, Digitraffic og yfirfarnir ytri tenglar. Bardolino staðfestir aðeins feratel-tengil í leit og safni | Staðfesta innfellingar og tengja fleiri heimilaðar staðsetningar, meðal annars feratel og OSM | feratel vantar aðild og kóða. EarthCam vantar innfellingarheimild. OSM vantar leyfilegan endapunkt eða útdrátt. Sjá MYNDAVELAVEITUR.md |
+| Hagnýtt nálægt mér | Geoapify, Open Data Hub og Cabildo. Red Infotén bætir við 28 stöðum á Tenerife | Tengja fleiri opinberar þjónustuskrár, staðfesta opnun og auka varaþekju utan núverandi svæða | Abierto er skráningarstaða. Almenn varaleið með staðfestum réttindum, kvótavörn og 0 kr. rekstri óstaðfest |
+
+**Sameiginlegt.** Nýta sömu tengingu í leit og safni. Openverse 403, Flickr REST villa 100, engir nýir lyklar. Vélþýðing en → is ótiltæk í prófvafra, engin staðfest 0 kr. varaleið á iPhone. Þetta eru eftirstöðvar sjálfvirkni, ekki sjálfstæð skilyrði fyrir útgáfu með merktri ensku.
+
+**Gildistími.** tools/regional.py og nearby-*-events.json. Bretagne 19, Hub 11 og Helsinki 30 gilda til og með 02-01-2027. París 11 til og með 03-01-2027. Eftir það þarf nýjan lestur fyrir ferska varaþekju. tools/tenerife.py og nearby-tenerife.json hafa 4.581 heimilisfang, 1.928 verslunar- og markaðsfærslur, 101 útivistarfærslu og 28 upplýsingastaði. Þessar tölur eru úr skrám, ekki nýjum veituprófum.
+
+## Eldri lotur PR #71 · stöðumat leyst af hólmi, prófsönnun varðveitt
+
+Eldri lýsingar á stöðu Adeje, heimild til annars frumtungumáls og mat á útgáfuhæfi gilda ekki lengur. Fyrri staðfestingar halda upphaflegu umfangi.
+
+## PR #71 · Viðbót við veitumat 1. janúar 2027
+
+- Ný gagnaskrá í eldri Cabildo-tengingu. [Red Infotén](https://datos.tenerife.es/ckan/api/3/action/package_show?id=oficinas-de-informacion-turistica-de-tenerife) skilaði 36 færslum. 28 með stöðuna Abierto og samhljóða hnit fóru í þjónustulista. Staðan er skráningarstaða. Opnun á tilteknum tíma er óþekkt. Playa de Fañabé birtist 3,8 km frá leitarmiðju eftir fleiri niðurstöður. Eldri þrjár skrár sóttar að nýju, 4.581 heimilisfang, 1.928 markaðs- og verslunarfærslur og 101 útivistarfærsla.
+- Bætt nýting Wikipedia og Commons. Bein tenging á staðargrein og staðarheiti í inngangi, endurtekning viðburðar og tímasetning hafa vægi. Við spænskar hátíðaskrár þarf tilvísun, nafn, dag eða mánuð og þekkta lýsingu á hátíðarsið. Íslenskt setningasnið fyrir þessar staðreyndir er afmarkað. Sjá [niðurstöður og myndleyfi](tests/nearby/screenshots/relevance/README.md).
+- Engin ný sjálfstæð myndaveita. Openverse v1/images með q=Adeje og license=cc0,by,by-sa skilaði HTTP 403 og „Just a moment…“. Flickr REST flickr.photos.search skilaði HTTP 200 með villu 100 „Invalid API Key“. Flickr-mynd í Cheltenham fékkst gegnum Commons. Fyrri 401 fyrir Europeana og beina DATAtourisme-leit stendur. Engir nýir lyklar.
+- Íslensk vélþýðing ólokin. translate í nearby-culture.js reynir eingöngu þegar uppsett líkan gegnum Translator API ef availability er available. Chromium gaf unavailable fyrir en → is. Íslensku vantar á [tungumálalista Chrome](https://developer.chrome.com/docs/ai/translator-api) og [vafrastuðningur MDN](https://github.com/mdn/browser-compat-data/blob/main/api/Translator.json) nær ekki til Safari á iOS. Engin virk íslensk þjónusta á varaleiðinni nearby-translate. Staðbundin athugun kostar 0 kr. Engin almenn þýðing staðfest fyrir 0 kr. Enska áfram sýnileg með merkingu.
+
+## PR #71 · Viðbótarlota · upphafsstaða
+
+| Leið | Fyrri staðfesting | Athugun í lotu |
+|---|---|---|
+| Wikidata, Wikipedia, Wikivoyage, Commons | Lifandi lestur í símahermi | Vannýtt enskt efni, hrá heiti, samruni, myndir |
+| UNESCO ICH og WHC, eAmbrosia | Innfluttar skrár, síun í vafra | Endurlestur, staðartenging og birting |
+| OpenAgenda Bretagne, Open Data Hub | Útrunnin viðburðaúrtök | Sækja nýjar dagsetningar og staðfesta birtingu |
+| OSM, Waymarked Trails, Cabildo, MiC, Madrid, París | Staðbundnar skrár, mismunandi þekja eftir flokki | Endurnýting staða, leiða og aðgerða í safni |
+| Vefmyndavélar | Yfirfarnar tilvísanir og svæðistenglar | Staðfesta sýnileika og heimild án innfellingar |
+| Europeana, bein DATAtourisme-leit, Openverse | Engin staðfest sjálfvirk birting | Endurkanna heimildir, aðgang og kostnað |
+| Íslensk vélþýðing | Móttaka í vafra, óstaðfest þjónusta | Athuga aðgengi, tungumál og enska varaleið |
+
+## PR #71 · Veitustaða eftir sókn 1. janúar 2027
+
+Upphafsmat hér að ofan. Niðurstöður eiga við vinnugrein og sýnd úrtök. Engin breyting á Edge eða birtu appi. Eldri heimild til að birta almennan erlendan frumtexta er fallin úr gildi.
+
+| Veita | Hvað staðfestist í þessari lotu | Mörk |
+|---|---|---|
+| Wikidata og Wikipedia | Staður, hnit, land, grein, útgáfa og CC BY-SA. Ný ensk leit að menningar- og íþróttaefni krefst bæði tengils á sömu staðargrein og staðartilvísunar í inngangi. Adeje, Galway, Bristol, Brighton og Cork | Söguleg dæmi staðfesta enga dagskrá. Vinsælir staðir í Cork voru breytilegir milli lestra. |
+| Wikivoyage | Enskur texti á skjá í Valencia, Galway og Parma. Skyndiminni staðfest með enduropnun | Staðalýsingar úr nafnspjöldum fara ekki í almenna frásögn. Engin ályktun um matseðil. |
+| UNESCO ICH001 og WHC001 | Sótt aftur með tools/heritage.py. 860 hefðir og 1.270 heimsminjar, óbreytt gögn. Birting beggja í Valencia. Í Adeje voru Asturias og Jota ekki birt | ICH krefst staðfestingar fyrir staðinn. WHC miðar við skráð hnit innan 15 km. |
+| eAmbrosia | tools/origins.py las 3.713 skrár, engin breyting. Þrjú heiti í Parma undir Skráð upprunaheiti | Heitasamsvörun staðfestir ekki framleiðslumörk eða sölustað. |
+| Open Data Hub | Ný CC0-sókn. 25 staðir óbreyttir, staðalistar matar, útivistar, þjónustu og áhugaverðra staða í Bolzano. 11 dagsettar viðburðaskrár. Samnefndir viðburðir kl. 14 og 15 aðgreindir | Dagskrárúrtak til og með 2. janúar. |
+| OpenAgenda og DataTourisme – Région Bretagne | 19 viðburðaskrár, átta ný auðkenni, birting í staðalista. Etalab Licence Ouverte 2.0 | Til og með 2. janúar. Þessi leið er óháð beinum frönskum landslykli. |
+| Helsinki Linked Events og Que faire à Paris | Ný varaúrtök fyrir sömu viðburðaleit. 30 og 11 færslur. [HRI](https://hri.fi/data/api/3/action/package_search?q=Linked%20Events) CC BY 4.0 og [Paris Data](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/) ODbL. Staðfest í vafra án Edge. Fullgilt svar sömu borgarveitu hefur forgang, líka tómt svar | Helsinki til og með 2. janúar og París 3. janúar. Fyrri útrunnar hátíða- og sýningarskrár haldast útrunnar. Sjálfvirk dagleg útgáfa er ekki virkjuð. |
+| OSM og Waymarked Trails, Cabildo | Fjórar leiðir sóttar aftur með óbreyttri rúmfræði. Gönguleið við Teide í staðalista og safni. Las Lajas í Cabildo-staðalista við 11 km | Engin ný bein OSM-heimsleit. Engin staðfesting á færð. |
+| Vefmyndavélar | feratel í Bardolino úr skrá í leit og safni með sameiginlegum heimildahnappi | Aðeins vefsíðutengill. Streymi eða ný ljósmynd ekki staðfest. |
+| Commons | Leitað að allt að átta P180-samsvörunum, mest þrjár ítarathuganir í hverri leit. Sex leitarheimildir í sýn. Réttindalýsigögn, höfunda- og myndtengill og myndefni sannreynd. Myndir matar í Adeje og yfirlitsmynd Santander | Skortur á nothæfri mynd felur ekki texta. Engin samþykkt mynd á nýju menningarspjaldi Adeje. |
+| [Europeana](https://api.europeana.eu/record/v2/search.json?query=Adeje), [DATAtourisme](https://api.datatourisme.fr/v1/docs) | 401 invalid_apikey við record/v2/search.json og 401 Missing API key við v1/catalog | Engir lyklar stofnaðir. Myndréttindi yrði líka að prófa fyrir hvern hlut. |
+| Openverse og iNaturalist | Openverse v1/images svaraði 403 með vörn fyrir sjálfvirka umferð. iNaturalist v1/observations svaraði 200 við CC0-myndafyrirspurn | Engin virk tenging. Mynd af tegund við ákveðin hnit staðfestir ekki myndefni áfangastaðar, gönguleiðar eða hefðar. |
+| Vélþýðing | Innbyggt Translator API í Chromium svaraði unavailable fyrir en→is. Aðeins tiltækt staðbundið líkan er heimilt, án niðurhals. Núverandi þýðingarendapunktur skilaði ekki staðfestri vélþýðingu | Enginn nýr kostnaður. Vélþýðing á tæki og málgæði óstaðfest. Merkt enska helst tiltæk. Engin hýsing eða uppsetning nýrrar þýðingarþjónustu. |
+
+MiC, Madrid og eldri veitur í töflunum hér á eftir halda fyrri prófstöðu. Frumtexti á ítölsku og spænsku er ekki sýndur í staðalýsingu. Frumheimild er áfram aðgengileg.
+
+
+## Staðbundinn fróðleikur · af13581
+
+Endurnotkun núverandi Wikidata-, Wikipedia-, Wikivoyage-, UNESCO- og Commons-tenginga. Staðfest auðkenni greinar, land og hnit áfangastaðar. Ef þýðing fæst ekki má birta merkt frumefni úr staðfestri staðargrein. Flokkun eftir kafla, undirfyrirsögn, texta og afmörkuðum upptalningum. Engar nýjar borgarskrár. Vörpun á klippur úr málsvæðum er háð orðalagi og tiltækum greinum.
+UNESCO ICH krefst yfirfarinnar borgartengingar eða beinnar staðartilvísunar í heiti ásamt landi. WHC notar hnit innan 15 km með landskóða og fjarlægðarmerkingu. Tengingar án nógu skýrrar staðarheimildar falla út. Landfræðileg birting er því ekki tæmandi. Skrár Cabildo fara í staðalista við gildandi radíus.
+Myndir í frumgrein þurfa samsvörun texta, tengils, skráarheitis og myndatexta. Nota Commons-leyfispróf og P180 þegar það er skráð. Fyrir hátíðamynd Adeje vísaði greinin á Q33100711 en Commons M162796424 á Q6163485. Mynd sleppt. Önnur mynd þarf staðfest myndefni. Í víðari yfirlitsleit þarf heiti staðar og vísbendingu um yfirlitsmynd auk myndefnisprófs. [Prófsönnun](tests/nearby/screenshots/local-guides/README.md).
+
 ## Fyrsta birting í Smakkaðu · 5793fe0
 
 Halda sömu leitar- og kvótamörkum. Leita áfram fyrir hvorn lið meðan færslur eru færri en þrjár. Yfirfarnar færslur og íslensk dæmi teljast með. Sleppa endurteknum Wikidata-auðkennum og samræmdum heitum. Geyma umframniðurstöður fyrir „Sækja meira“. Tenerife-staðaskráin fer í staðalistann í mat og drykk. Sameiginleg leið fyrir lifandi og vistaðan Ferðafróðleik sleppir þeirri staðasókn. Matarhefðir úr UNESCO haldast.

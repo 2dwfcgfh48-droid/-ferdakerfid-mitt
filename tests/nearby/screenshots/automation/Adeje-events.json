@@ -1,0 +1,75 @@
+{
+  "initial": [
+    {
+      "title": "2012 European Karate Championships",
+      "text": "2012 European Karate Championships\n\nÁ ensku\n\nThe 2012 European Karate Championships, the 47th edition, were held in Adeje, Tenerife, Spain from 10 to 13 May 2012.",
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1392000073"
+    }
+  ],
+  "illustration": null,
+  "photos": [],
+  "missing": "Ekkert viðeigandi efni fannst · Viðburðir og hátíðir · Markaðir og messur",
+  "sections": [
+    [
+      "Viðburðir og hátíðir",
+      0
+    ],
+    [
+      "Íþróttir og leikir",
+      1
+    ],
+    [
+      "Markaðir og messur",
+      0
+    ]
+  ],
+  "refresh": [
+    {
+      "title": "2012 European Karate Championships",
+      "text": "2012 European Karate Championships\n\nÁ ensku\n\nThe 2012 European Karate Championships, the 47th edition, were held in Adeje, Tenerife, Spain from 10 to 13 May 2012.",
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1392000073"
+    }
+  ],
+  "layout": [
+    [
+      {
+        "x": 23.390625,
+        "y": -0.0625,
+        "width": 346.21875,
+        "height": 247.5,
+        "top": -0.0625,
+        "right": 369.609375,
+        "bottom": 247.4375,
+        "left": 23.390625
+      },
+      "0px"
+    ],
+    [
+      {
+        "x": 324.609375,
+        "y": 0.9375,
+        "width": 44,
+        "height": 44,
+        "top": 0.9375,
+        "right": 368.609375,
+        "bottom": 44.9375,
+        "left": 324.609375
+      },
+      "10px"
+    ],
+    [
+      {
+        "x": 23.390625,
+        "y": 142.625,
+        "width": 346.21875,
+        "height": 43.21875,
+        "top": 142.625,
+        "right": 369.609375,
+        "bottom": 185.84375,
+        "left": 23.390625
+      },
+      "0px"
+    ],
+    null
+  ]
+}

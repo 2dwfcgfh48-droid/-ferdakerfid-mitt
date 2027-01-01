@@ -17,8 +17,12 @@ ROOT = TOOLS.parent
 TODAY = datetime.date.today().isoformat()
 
 
-def download(url, target):
+def download(url, target, *, guard=None):
     with urlopen(url, timeout=50) as response:
+        if guard:
+            if response.status!=200 or response.headers.get('Content-Range'):
+                raise ValueError('Incomplete HTTP response')
+            guard(response.headers, datetime.datetime.now(datetime.timezone.utc))
         data = response.read(60000001)
     if data.startswith(b"\x1f\x8b"):
         with gzip.GzipFile(fileobj=io.BytesIO(data)) as stream:

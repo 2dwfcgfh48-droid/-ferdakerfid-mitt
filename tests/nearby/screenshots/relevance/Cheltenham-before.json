@@ -1,0 +1,40 @@
+{
+  "initial": [
+    {
+      "title": "Cheltenham · Viðburðir og hátíðir",
+      "text": "Cheltenham · Viðburðir og hátíðir\n\nÁ ensku\n\nCheltenham Festival is a significant National Hunt racing meeting, and has race prize money second only to the Grand National.\n\nNánar\n☆",
+      "link": "https://en.wikipedia.org/w/index.php?oldid=1391099571#Cheltenham_Festival",
+      "photo": null
+    },
+    {
+      "title": "Cheltenham · Viðburðir og hátíðir · 2",
+      "text": "Cheltenham · Viðburðir og hátíðir · 2\n\nÁ ensku\n\nLarge amounts of money are bet during festival week, with hundreds of millions of pounds being gambled over the four days.\n\nNánar\n☆",
+      "link": "https://en.wikipedia.org/w/index.php?oldid=1391099571#Cheltenham_Festival",
+      "photo": null
+    },
+    {
+      "title": "Cheltenham Racecourse",
+      "text": "Cheltenham Racecourse\n\nÁ ensku\n\nCheltenham Racecourse, in the nearby village of Prestbury, is the home of National Hunt, or jumps, racing in the UK.\n\nNánar\n☆",
+      "link": "https://en.wikipedia.org/w/index.php?oldid=1391099571#Sport_and_leisure",
+      "photo": null
+    },
+    {
+      "title": "Cheltenham · Íþróttir og leikir",
+      "text": "Cheltenham · Íþróttir og leikir\n\nÁ ensku\n\nIn rugby league, university side Gloucestershire All Golds were admitted into the semi-professional Championship 1.\n\nNánar\n☆",
+      "link": "https://en.wikipedia.org/w/index.php?oldid=1391099571#Sport_and_leisure",
+      "photo": null
+    },
+    {
+      "title": "Sandford Parks Lido",
+      "text": "Sandford Parks Lido\n\nÁ ensku\n\nSandford Parks Lido is one of the largest outdoor pools in England.\n\nNánar\n☆",
+      "link": "https://en.wikipedia.org/w/index.php?oldid=1391099571#Sport_and_leisure",
+      "photo": null
+    }
+  ],
+  "requests": [
+    "https://www.wikidata.org/wiki/Special:EntityData/Q206988.json",
+    "https://www.wikidata.org/wiki/Special:EntityData/Q145.json",
+    "https://en.wikivoyage.org/w/api.php?action=parse&page=Cheltenham&prop=text%7Cproperties%7Crevid&format=json&formatversion=2&origin=*&maxlag=5",
+    "https://en.wikipedia.org/w/api.php?action=parse&pageid=161314&prop=text%7Crevid&disableeditsection=1&format=json&formatversion=2&origin=*&maxlag=5"
+  ]
+}

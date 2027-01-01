@@ -69,7 +69,7 @@ def setup(browser, cat, naples=False, rome=False):
     expect(outer.locator('summary').filter(has_text='Ferðafróðleikur')).to_have_text([expected])
     assert not guide.evaluate('e=>e.open')
     primary=outer.locator('.nearby-culture-body > .nearby-culture-section')
-    expect(primary).to_have_count({'food':2,'events':3,'sights':4,'outdoors':4}[cat])
+    expect(primary).to_have_count({'food':2,'events':3,'sights':4,'outdoors':3}[cat])
     assert primary.evaluate_all('ss=>ss.every(s=>s.open)')
     if cat=='sights':
         expect(guide).to_contain_text('Transport fixture')
@@ -86,7 +86,7 @@ def setup(browser, cat, naples=False, rome=False):
         info.click()
         modal=outer.locator('.nearby-source-dialog')
         for name in ['Mediterranean diet','UNESCO']:
-            expect(modal).to_contain_text(name)
+            expect(modal).not_to_contain_text(name)
         p.keyboard.press('Escape')
         for name in ['Panaderia Pasteleria Arca de Noe','Horno de Pan']:
             place=p.locator('#panel .nearby-results article').filter(has_text=name)
@@ -168,10 +168,8 @@ def setup(browser, cat, naples=False, rome=False):
     return p
 
 def adeje(guide):
-    tr=guide.locator('[data-topic="Matarhefðir"]')
-    expect(tr).to_contain_text('land (ES) · staðbundin tenging óstaðfest')
-    expect(tr).to_contain_text('Mediterranean diet · skráð 2013')
-    expect(tr.locator('a[href$="/00884"]')).to_have_count(1)
+    for name in ['Asturian cider culture','Mediterranean diet','The Jota']:
+        expect(guide).not_to_contain_text(name)
     expect(guide.locator('[data-topic*="matarstaðir"]')).to_have_count(0)
     for name in ['Panaderia Pasteleria Arca de Noe','Horno de Pan']:
         expect(guide).not_to_contain_text(name)

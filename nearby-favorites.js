@@ -1,5 +1,5 @@
 /* Shared trip collection. Search remains usable when the collection cannot be read. */
-window.NearbyFavorites = { mount({savedFood,reopen, host, button, context, store, categories, showPoints, node, safe, point, isMarketArea, isReference, registryNote, sourceInfo, addPlaceSource, distanceMeters, reviewedLinks, eventSources, sourcesPanel, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
+window.NearbyFavorites = { mount({dateLine,readingCard,savedFood,reopen, host, button, context, store, categories, showPoints, node, safe, point, isMarketArea, isReference, registryNote, sourceInfo, addPlaceSource, distanceMeters, reviewedLinks, eventSources, sourcesPanel, windyCredit, tflCredit, appendCameraActions, savedAreaCard, resultShell, eventSections, navigation}) {
  const outer=node('button','','btn'), inner=node('button','','btn small');
  outer.type=inner.type='button';
  button.after(outer);host.querySelector('.nearby-toolbar').after(inner);
@@ -40,6 +40,14 @@ window.NearbyFavorites = { mount({savedFood,reopen, host, button, context, store
   if(group)return group[0];
   const direct=rows.get(key(r))||legacyPlaces.get(key(r));
   if(direct||r.snapshot.referenceOnly!==false)return direct;
+  // A regional record may replace a second provider's entry for the same site.
+  // Keep the actual key and the user's original snapshot when toggling.
+  if(r.snapshot.provider==='hub'&&Array.isArray(r.snapshot.record?.aliases)){
+   for(const id of r.snapshot.record.aliases){
+    const prior=rows.get(key({category:r.category,item_key:id}));
+    if(prior?.snapshot.provider==='hub'&&prior.snapshot.record?.id===id)return prior;
+   }
+  }
   const byProvider=providerPlaces.get(providerKey(r));
   // A provider can add or omit a QID between searches for its existing listing.
   if(byProvider&&(!r.snapshot.wikidata||!byProvider.snapshot.wikidata))return byProvider;
@@ -62,6 +70,14 @@ window.NearbyFavorites = { mount({savedFood,reopen, host, button, context, store
   const b=node('button','','btn small nearby-star');
   parent.classList.add('nearby-star-card');b.type='button';stars.set(b,r);paintStar(b,r);parent.append(b);
   const own=identity();b.onclick=()=>{if(own===identity())toggle(r)};
+ }
+ function actionLink(actions,label,url){const href=safe(url);if(!href)return;const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}
+ function locationActions(actions,r){
+  const p=r.snapshot;
+  const area=isMarketArea?.(p),reference=isReference(p);
+  if(reference&&!area&&!p.record?.lines)actions.append(node('p','Punkturinn er hvorki staðfestur upphafsstaður né leiðarlína.','notice'));
+  const map=node('button',area?'Sýna markaðssvæði á korti':p.record?.lines?'Sýna leið á korti':reference?'Sýna tilvísunarpunkt á korti':'Sýna á korti','btn small');map.onclick=()=>{dialog.close();showPoints([{...p,marketArea:area,id:r.item_key}],true);(document.getElementById('map')||button).scrollIntoView({block:'center'})};actions.append(map);
+  if(!area&&!reference)actionLink(actions,'Leiðsögn í Google Maps ↗',navigation(p));
  }
  function paint(){
   legacyPlaces.clear();providerPlaces.clear();parisGroups.clear();
@@ -92,6 +108,20 @@ window.NearbyFavorites = { mount({savedFood,reopen, host, button, context, store
    if(r.snapshot.provider==='tfl')tflNotice.hidden=false;
    if(r.snapshot.provider==='windy')webcamCredit.hidden=false;
    const p=r.snapshot;
+   if(p.readingSection){
+    const article=readingCard?.(p,photos);
+    if(article){
+     article.append(node('p',[p.destination,p.readingSection].filter(Boolean).join(' · '),'notice'));
+     if(['sights','outdoors'].includes(r.category)&&!p.subject&&point(p)){
+      const actions=node('div',null,'nearby-actions');
+      locationActions(actions,r);
+      article.append(actions);
+     }
+     star(article,r.category,r.item_key,p,true);
+     list.append(article);
+     continue;
+    }
+   }
    if(r.category==='food'&&(p.foodProfile||p.subject)){
     const dish=savedFood?.(p,r.item_key,(parent,category,id,data)=>
      star(parent,category,id,{...data,destination:p.destination}),photos);
@@ -111,7 +141,8 @@ window.NearbyFavorites = { mount({savedFood,reopen, host, button, context, store
    card.dataset.creditName=p.name;
    if(p.facility)card.dataset.facility=p.facility;
    const summary=camera?camera.overview:node('summary',[p.name,p.facility].filter(Boolean).join(' · '));
-   const meta=node('p',[p.record&&p.provider===p.record.provider?p.record.label:'',p.destination,categories.find(c=>c[0]===r.category)?.[2]].filter(Boolean).join(' · '),'notice');
+   const metadata=label=>[label,p.destination,categories.find(c=>c[0]===r.category)?.[2]].filter(Boolean).join(' · ');
+   const meta=node('p',metadata(p.record&&p.provider===p.record.provider?p.record.label:''),'notice');
    const events=r.category==='events'&&eventSections;
    const actions=camera||events?node('div',null,'nearby-actions'):details;
    if(camera){card.classList.add('nearby-webcam-card');camera.copy.append(meta)}
@@ -139,23 +170,20 @@ window.NearbyFavorites = { mount({savedFood,reopen, host, button, context, store
      const a=node('a','Wikipedia · CC BY-SA');a.href=safe(p.license);a.target='_blank';a.rel='noopener noreferrer';entry.append(a);
     }));
    }
-   if(p.description&&!(events&&p.kind==='market'&&!p.subject))(camera?camera.body:details).append(node('p',p.description));
-   function link(label,url){const href=safe(url);if(!href)return;const a=node('a',label,'btn small');a.href=href;a.target='_blank';a.rel='noopener noreferrer';actions.append(a)}
-   if(events)eventCredits?.add(p);
-   if(!camera)for(const [label,href] of reviewedLinks(p,!!events))link(label,href);
-   if(point(p)&&!(camera&&p.cameraAreaId)){
-    const area=isMarketArea?.(p),reference=isReference(p);
-    if(reference&&!area&&!p.record?.lines)actions.append(node('p','Punkturinn er hvorki staðfestur upphafsstaður né leiðarlína.','notice'));
-    const map=node('button',area?'Sýna markaðssvæði á korti':p.record?.lines?'Sýna leið á korti':reference?'Sýna tilvísunarpunkt á korti':'Sýna á korti','btn small');map.onclick=()=>{dialog.close();showPoints([{...p,marketArea:area,id:r.item_key}],true);(document.getElementById('map')||button).scrollIntoView({block:'center'})};actions.append(map);
-    if(!area&&!reference)link('Leiðsögn í Google Maps ↗',navigation(p));
+   if(p.description&&!(events&&p.kind==='market'&&!p.subject))(camera?camera.body:details).append(events&&!p.subject?dateLine(p.description):node('p',p.description));
+   if(events&&p.kind==='event'&&window.NearbyReviewed?.isDay(p.calendarUntil)&&p.calendarUntil<window.NearbyReviewed.today()){
+    details.append(node('p','Gildistími vistaðrar dagskrár er liðinn. Athugaðu dagsetningu hjá skipuleggjanda.','notice'));
    }
+   if(events)eventCredits?.add(p);
+   if(!camera)for(const [label,href] of reviewedLinks(p,!!events))actionLink(actions,label,href);
+   if(point(p)&&!(camera&&p.cameraAreaId))locationActions(actions,r);
    if(events){
     summary.className='nearby-result-overview';
     summary.append(meta);
     card.classList.add('nearby-result');
     eventSections(card,details,summary,actions,p);
    }
-   window.NearbyOpen?.saved(details,r.category,p,node,sourceInfo,distanceMeters);
+   window.NearbyOpen?.saved(details,r.category,p,node,sourceInfo,distanceMeters,dateLine,label=>{meta.textContent=metadata(label)});
    addPlaceSource(card,p);
    registryNote?.(details,r.category,p);
    if(camera){appendCameraActions(p,details,actions);camera.body.append(actions)}

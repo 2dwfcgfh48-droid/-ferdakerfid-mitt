@@ -1,0 +1,74 @@
+{
+  "initial": [
+    {
+      "title": "Central Park of Arona",
+      "text": "Central Park of Arona\n\nÁ ensku\n\nThe Parque Central de Arona is a public park of 42,000 square metres in Arona, Tenerife, in the Canary Islands.",
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1367011314"
+    }
+  ],
+  "photos": [],
+  "missing": "Ekkert viðeigandi efni fannst · Hjólaferðir (allar) · Leiðsagðar ferðir",
+  "sections": [
+    [
+      "Náttúra og upplifanir",
+      1
+    ],
+    [
+      "Hjólaferðir (allar)",
+      0
+    ],
+    [
+      "Leiðsagðar ferðir",
+      0
+    ]
+  ],
+  "refresh": [
+    {
+      "title": "Central Park of Arona",
+      "text": "Central Park of Arona\n\nÁ ensku\n\nThe Parque Central de Arona is a public park of 42,000 square metres in Arona, Tenerife, in the Canary Islands.",
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1367011314"
+    }
+  ],
+  "layout": [
+    [
+      {
+        "x": 23.390625,
+        "y": -0.0625,
+        "width": 346.21875,
+        "height": 275.09375,
+        "top": -0.0625,
+        "right": 369.609375,
+        "bottom": 275.03125,
+        "left": 23.390625
+      },
+      "0px"
+    ],
+    [
+      {
+        "x": 324.609375,
+        "y": 0.9375,
+        "width": 44,
+        "height": 44,
+        "top": 0.9375,
+        "right": 368.609375,
+        "bottom": 44.9375,
+        "left": 324.609375
+      },
+      "10px"
+    ],
+    [
+      {
+        "x": 23.390625,
+        "y": 170.21875,
+        "width": 346.21875,
+        "height": 43.21875,
+        "top": 170.21875,
+        "right": 369.609375,
+        "bottom": 213.4375,
+        "left": 23.390625
+      },
+      "0px"
+    ],
+    null
+  ]
+}

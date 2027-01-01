@@ -46,7 +46,7 @@ def guides(pw):
         expect(card).to_contain_text('Edition 1')
         sections=outer.locator('.nearby-culture-body > .nearby-culture-section')
         guide=card.locator(':scope > [data-guide]')
-        count={'food':2,'sights':4,'events':3,'outdoors':4}[cat]
+        count={'food':2,'sights':4,'events':3,'outdoors':3}[cat]
         expect(sections).to_have_count(count)
         assert sections.evaluate_all('ss=>ss.every(s=>s.open)')
         labels=sections.locator(':scope > summary').all_text_contents()
@@ -71,7 +71,7 @@ def guides(pw):
             update.click()
             expect(card).to_contain_text('Edition '+str(generation))
             expect(card).not_to_contain_text('Edition '+str(generation-1))
-            expect(card.locator('.nearby-star')).to_have_text('★')
+            expect(card.locator(':scope > .nearby-star')).to_have_text('★')
             before=p.evaluate('reads')
             assert before==generation
             more.click()
@@ -85,7 +85,7 @@ def guides(pw):
                 assert sections.locator(':scope > summary').all_text_contents()==labels
                 assert not sections.first.evaluate('s=>s.open')
                 assert 'Edition' not in ''.join(sections.all_text_contents())
-            rows=card.locator('p[lang=en]').all_text_contents()
+            rows=card.locator('.nearby-reading-card').evaluate_all("cards=>cards.map(c=>[...c.querySelectorAll('p[lang=en]')].map(p=>p.textContent).join(' '))")
             assert len(rows)==len(set(rows))==5,rows
             assert p.evaluate('reads')==before
             assert p.evaluate('JSON.stringify([...saved])===beforeSave')

@@ -1,0 +1,41 @@
+{
+  "initial": [
+    {
+      "title": "Virgen de la Encarnación y Santa Úrsula",
+      "text": "Virgen de la Encarnación y Santa Úrsula\n\nHefðbundinn hátíðartími er október.\n\nNánar\n☆",
+      "link": "https://es.wikipedia.org/w/index.php?oldid=176327975#Fiestas",
+      "photo": null
+    },
+    {
+      "title": "San Sebastián",
+      "text": "San Sebastián\n\nHefðbundinn hátíðartími er 20. janúar. Hátíðinni fylgir skrúðganga.\n\n☆",
+      "link": "https://es.wikipedia.org/w/index.php?oldid=176327975#Fiestas",
+      "photo": null
+    }
+  ],
+  "requests": [
+    "https://www.wikidata.org/wiki/Special:EntityData/Q353618.json",
+    "https://www.wikidata.org/wiki/Special:EntityData/Q29.json",
+    "https://en.wikipedia.org/w/api.php?action=parse&pageid=2344093&prop=text%7Crevid&disableeditsection=1&format=json&formatversion=2&origin=*&maxlag=5",
+    "https://es.wikipedia.org/w/api.php?action=parse&pageid=39047&prop=text%7Crevid&disableeditsection=1&format=json&formatversion=2&origin=*&maxlag=5",
+    "https://www.wikidata.org/wiki/Special:EntityData/Q353618.json",
+    "https://www.wikidata.org/wiki/Special:EntityData/Q29.json",
+    "https://en.wikipedia.org/w/api.php?action=parse&pageid=2344093&prop=text%7Crevid&disableeditsection=1&format=json&formatversion=2&origin=*&maxlag=5",
+    "https://es.wikipedia.org/w/api.php?action=parse&pageid=39047&prop=text%7Crevid&disableeditsection=1&format=json&formatversion=2&origin=*&maxlag=5"
+  ],
+  "credits": "Heimildir og leyfi\nLoka heimildum\nVirgen de la Encarnación y Santa Úrsula\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA\n\nSan Sebastián\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA\n\nAdeje\n\nWikipedia ↗\n\nFerðafróðleikur · 🇪🇸 Adeje\nÁfangastaður\nWikidata · Adeje",
+  "refresh": [
+    {
+      "title": "Virgen de la Encarnación y Santa Úrsula",
+      "text": "Virgen de la Encarnación y Santa Úrsula\n\nHefðbundinn hátíðartími er október.\n\nNánar\n★",
+      "link": "https://es.wikipedia.org/w/index.php?oldid=176327975#Fiestas",
+      "photo": null
+    },
+    {
+      "title": "San Sebastián",
+      "text": "San Sebastián\n\nHefðbundinn hátíðartími er 20. janúar. Hátíðinni fylgir skrúðganga.\n\n☆",
+      "link": "https://es.wikipedia.org/w/index.php?oldid=176327975#Fiestas",
+      "photo": null
+    }
+  ]
+}

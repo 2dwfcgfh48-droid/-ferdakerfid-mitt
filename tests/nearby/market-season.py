@@ -41,6 +41,6 @@ with sync_playwright() as pw:
     saved=page.locator('.nearby-saved .nearby-event-card')
     expect(saved).to_contain_text('Utan valinna ferðadaga')
     saved.locator('.nearby-result-overview').click()
-    expect(saved).to_contain_text('2026-12-20')
+    expect(saved).to_contain_text('20-12-2026')
     expect(saved.locator('a[href*="kbhjulemarked.dk"]')).to_have_count(1)
     print('PASS Højbro inclusive end, unknown schedule, date change and saved status')

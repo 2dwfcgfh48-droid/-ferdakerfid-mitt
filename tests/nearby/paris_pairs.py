@@ -49,7 +49,7 @@ def check(device,rows):
         expect(village).to_have_count(1)
         expect(flower).to_have_attribute('data-photo','Q3289836')
         expect(flower).to_contain_text('Venjulega alla daga kl. 08:00–19:30.')
-        expect(flower).to_contain_text(city['schedule'])
+        expect(flower).to_contain_text(city['schedule'].replace('2026-12-23','23-12-2026'))
         expect(flower).to_contain_text('Lýsing úr prófi')
         for card,items in [(flower,[osm,city]),(village,events)]:
             for i in items:
@@ -94,12 +94,12 @@ def check(device,rows):
             "e=>{e.value='2026-12-31';e.dispatchEvent(new Event('change'))}")
         p.wait_for_function("!document.querySelector('#nearbyPanel').hasAttribute('aria-busy')")
     flower,village=verify(cards)
-    expect(village).to_contain_text('31.12.2026')
+    expect(village).to_contain_text('31-12-2026')
     for card in (flower,village):
         card.locator('.nearby-star').click()
         expect(card.locator('.nearby-star')).to_have_text('★')
     _,saved_village=collection()
-    expect(saved_village).to_contain_text('2026-12-31')
+    expect(saved_village).to_contain_text('31-12-2026')
     live[2]=events[0]
     for change in [dict(latitude=48.859),dict(source='https://www.paris.fr/evenements/other-128772')]:
         live[0]=dict(events[1],**change)

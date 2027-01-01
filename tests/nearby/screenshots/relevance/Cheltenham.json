@@ -1,0 +1,91 @@
+{
+  "initial": [
+    {
+      "title": "Cheltenham Music Festival",
+      "text": "Cheltenham Music Festival\n\nÁ ensku\n\nThe Cheltenham Music Festival is a British music festival, held annually in Cheltenham in the summer months (June, July) since 1945.\n\nNánar\n☆",
+      "link": "https://en.wikipedia.org/w/index.php?oldid=1370319851",
+      "photo": null
+    },
+    {
+      "title": "Cheltenham Literature Festival",
+      "text": "Cheltenham Literature Festival\n\nÁ ensku\n\nThe Times and The Sunday Times Cheltenham Literature Festival, is an international festival of…\n\nNánar\n☆",
+      "link": "https://en.wikipedia.org/w/index.php?oldid=1392336129",
+      "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Cheltenham_Literature_Festival_-_geograph.org.uk_-_4199559.jpg/250px-Cheltenham_Literature_Festival_-_geograph.org.uk_-_4199559.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "title": "Cheltenham Gold Cup",
+      "text": "Cheltenham Gold Cup\n\nÁ ensku\n\nThe Cheltenham Gold Cup is a Grade 1 National Hunt horse race run on the New Course at Cheltenham…\n\nNánar\n☆",
+      "link": "https://en.wikipedia.org/w/index.php?oldid=1385678538",
+      "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Totesport_Cheltenham_Gold_Cup.jpg/250px-Totesport_Cheltenham_Gold_Cup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    }
+  ],
+  "requests": [
+    "https://www.wikidata.org/wiki/Special:EntityData/Q206988.json",
+    "https://www.wikidata.org/wiki/Special:EntityData/Q145.json",
+    "https://en.wikipedia.org/w/api.php?action=parse&pageid=161314&prop=text%7Crevid&disableeditsection=1&format=json&formatversion=2&origin=*&maxlag=5",
+    "https://en.wikivoyage.org/w/api.php?action=parse&page=Cheltenham&prop=text%7Cproperties%7Crevid&format=json&formatversion=2&origin=*&maxlag=5",
+    "https://www.wikidata.org/wiki/Special:EntityData/Q5090219.json",
+    "https://www.wikidata.org/wiki/Special:EntityData/Q5090213.json",
+    "https://www.wikidata.org/wiki/Special:EntityData/Q11317814.json",
+    "https://www.wikidata.org/wiki/Special:EntityData/Q206988.json",
+    "https://www.wikidata.org/wiki/Special:EntityData/Q145.json",
+    "https://en.wikivoyage.org/w/api.php?action=parse&page=Cheltenham&prop=text%7Cproperties%7Crevid&format=json&formatversion=2&origin=*&maxlag=5",
+    "https://en.wikipedia.org/w/api.php?action=parse&pageid=161314&prop=text%7Crevid&disableeditsection=1&format=json&formatversion=2&origin=*&maxlag=5",
+    "https://www.wikidata.org/wiki/Special:EntityData/Q5090219.json"
+  ],
+  "layout": {
+    "card": {
+      "x": 23.390625,
+      "y": 284.4375,
+      "width": 346.21875,
+      "height": 282.625,
+      "top": 284.4375,
+      "right": 369.609375,
+      "bottom": 567.0625,
+      "left": 23.390625
+    },
+    "detail": {
+      "x": 23.390625,
+      "y": 419.03125,
+      "width": 346.21875,
+      "height": 86.4375,
+      "top": 419.03125,
+      "right": 369.609375,
+      "bottom": 505.46875,
+      "left": 23.390625
+    },
+    "img": {
+      "x": 23.390625,
+      "y": 302.90625,
+      "width": 128.09375,
+      "height": 85.046875,
+      "top": 302.90625,
+      "right": 151.484375,
+      "bottom": 387.953125,
+      "left": 23.390625
+    },
+    "radius": "12px",
+    "loaded": 250
+  },
+  "credits": "Heimildir og leyfi\nLoka heimildum\nCheltenham Music Festival\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA\n\nStaðarheimild ↗\n\nCheltenham Literature Festival\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA\n\nStaðarheimild ↗\n\nMyndheimildir\n\nMynd: Philip Halling · CC BY-SA 2.0 · Cheltenham Literature Festival - geograph.org.uk - 4199559\n\nSmámynd.\n\nCheltenham Literature Festival by Philip Halling\n\nGeograph Britain and Ireland\n\nPhilip Halling · Geograph Britain and Ireland\n\nCheltenham Gold Cup\n\nTexti: höfundar Wikipedia · Styttur úrdráttur · CC BY-SA\n\nStaðarheimild ↗\n\nMyndheimildir\n\nMynd: lhourahane · CC BY 2.0 · Totesport Cheltenham Gold Cup\n\nSmámynd.\n\nlhourahane profile\n\nFlickr\n\nprofile · Flickr\n\nCheltenham\n\nWikipedia ↗\n\nUpplifanir\nWikivoyage · stytt úrval\nHeimild og höfundar ↗ · Stytt úrval · CC BY-SA 4.0",
+  "refresh": [
+    {
+      "title": "Cheltenham Music Festival",
+      "text": "Cheltenham Music Festival\n\nÁ ensku\n\nThe Cheltenham Music Festival is a British music festival, held annually in Cheltenham in the summer months (June, July) since 1945.\n\nNánar\n★",
+      "link": "https://en.wikipedia.org/w/index.php?oldid=1370319851",
+      "photo": null
+    },
+    {
+      "title": "Cheltenham Literature Festival",
+      "text": "Cheltenham Literature Festival\n\nÁ ensku\n\nThe Times and The Sunday Times Cheltenham Literature Festival, is an international festival of…\n\nNánar\n☆",
+      "link": "https://en.wikipedia.org/w/index.php?oldid=1392336129",
+      "photo": null
+    },
+    {
+      "title": "Cheltenham Gold Cup",
+      "text": "Cheltenham Gold Cup\n\nÁ ensku\n\nThe Cheltenham Gold Cup is a Grade 1 National Hunt horse race run on the New Course at Cheltenham…\n\nNánar\n☆",
+      "link": "https://en.wikipedia.org/w/index.php?oldid=1385678538",
+      "photo": null
+    }
+  ]
+}
