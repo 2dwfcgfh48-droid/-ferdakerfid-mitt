@@ -1,3 +1,30 @@
+## Birtingarmat PR #71 · 01-01-2027 · bíður tveggja viðgerða
+
+Yfirfarinn haus d99c3e663189913298923f09bf83a4c5c3ab4bb2 á codex/local-guides miðað við main a683f87. Síðasta keyrslubreyting 3a869e8. d99c3e6 bætti við reglum, skráningu og sönnun. Engin sameining eða birting.
+
+### Hindrar birtingu
+
+1. **Kort og leiðsögn tapast í safni.** nearby-culture.js 1311–1312 og 1432–1433 vista hnit og readingSection fyrir stað með greinarheimild. nearby-favorites.js 95–102 lýkur þá færslunni áður en kort og leiðsögn bætast við í 155–160. Frávik frá A14 og varðveislu kortaaðgerða í AGENTS.md. Næst þarf að samnýta sömu aðgerðir fyrir gild staðarhnit, halda undantekningum fyrir tilvísunarpunkta og prófa enduropnun og afstjörnun í báðum flokkum. Ekki breyta vistuðum gögnum.
+2. **Dagsetningar viðburða fylgja ekki B01–B02.** nearby-discovery.js 1245 og 1249–1250 setur punkta í leit og ISO í vistaða lýsingu. nearby-favorites.js 151 birtir lýsinguna óbreytta. index.html 982–989 ver aðeins dd-mm-yyyy. Eldri sniðvandi nær til nýju tímabirtingarinnar. Næst þarf að samræma sýnilegar dagsetningar í báðum sýnum, verja gegn línuskiptingu og varðveita klukku, innri ISO-gildi, lykla og frjálsan texta.
+
+### Nýjar afmarkaðar athuganir á d99c3e6
+
+- Chromium 393 × 852 án nets, tímabundið safn og prófunarsíða úr tests/nearby/live_food.py. Samanburður á tveimur gerðum vistaðra færslna í sights og outdoors með sama auðkenni og hnitum 28.12, −16.73. Eldra snið með Wikidata-slóð sýndi bæði kort og Google Maps. Með readingSection, readingLanguage=is, grein og leyfi hélt spjaldið ★ og heimildum en hvorugri kortaaðgerð. Hermd gögn, engin skrif í raunferð.
+- Staðbundið Bolzano-úrtak í prófunarumhverfi edition_ui.py, 46.5, 11.35, fastur dagur 01-01-2027. Opna og stjörnumerkja bæði Bolzano Old Town spjöld og opna þau í safni. Kl. 14:00 og 15:00 héldust aðskildar með tveimur stjörnum. Leit sýndi 01.01.2027 og safn 2027-01-01. protectVisibleDates bjó til engin date-nowrap stök. Enginn nýr veitulestur.
+- node --check á öllum sex breyttu JS-skránum og git diff --check stóðust. Staðbundin yfirferð á 71 færslu í fjórum viðburðaskrám staðfesti einkvæm auðkenni innan hverrar skráar, HTTPS-slóðir, dagsetningar frá söfnunardegi og samsvörun tímalykla við daga. Athuga gildistíma aftur fyrir birtingu. Ekki færa dagsetningar fram án nýrrar sóknar.
+
+### Gildi eldri sannana
+
+- index.html uppfærir sjö vísanir. nearby-discovery.css og nearby-culture.js samnýta matarspjöld, opnanlegan texta og myndaramma. Í samanburðarmyndum Adeje og Cheltenham sjást hægri stjörnur, sameiginlegt ⓘ, lokaður Ferðafróðleikur og opinn ítartexti. Sex flokkar og fjórir inngangar haldast. Þetta staðfestir afmarkað útlit í símahermi.
+- **Raunveitur í fyrri lotu.** live_relevance.py og screenshots/relevance eiga við dd4b157 og 3a869e8. Tvær hátíðir í Adeje leysa af hólmi stöðu um mótið 2012. Kilkenny bætti við þriðju hátíð. Cheltenham sýnir tvær hátíðir og hestamót. Endurtekning staðfestir enga ferðadagskrá. Cheltenham.json sýnir Philip Halling (CC BY-SA 2.0) og lhourahane (CC BY 2.0) í stað profile. Myndatenging og réttindi í nearby-photos.js eru aðeins staðfest fyrir úrtak.
+- **Endurnýtt að hluta.** live_guides.py, live_catalogues.py og live_food.py úr af13581 og 44c01b8 styðja óbreytt flæði. Eldri niðurstöður um efnisval viðburða, myndaval og fjölda Cabildo-skráa staðfesta ekki nýju leiðirnar. Staðartenging byggir m.a. á landi og staðarheiti eða yfirfarinni UNESCO-tengingu, heimsminjar á punkti innan 15 km. Íslenska fyrst, merkt enska til vara. nearby-open.js síar skráarlýsingar. Spænskar hátíðarstaðreyndir í íslensku sniði eru ekki almenn þýðing.
+- **Hermipróf og staðbundnar skrár.** guide_scope.py og reading_actions.py guides styðja óbreytta síun, villusvör og val. edition_ui.py notaði raunskrár með Edge óvirkt og stilltri klukku, ONLY=Adeje staðfesti nýju upplýsingastaðina. nearby-reviewed.js síar gildistíma, radíus og ferðadaga. Forgangur gilds borgarsvars, líka tóms, er lesinn úr kóða. Nýr samanburður við lifandi Edge liggur ekki fyrir.
+- **Óstaðfest.** Raun-iPhone, full þekja eldri vistaðra lýsinga, íslensk vélþýðing, allar myndir og framleiðslusýn. Sérstök afhending Vinnsluspjalls 6 fannst ekki í geymslunni, stuðst við CODEX-AFHENDING.md og skráða sögu. Afturköllun allrar keyrslubreytingar fyrir sameiningu væri í öfugri röð 3a869e8, dd4b157, 44c01b8, af13581. Ekkert afturkallað.
+
+## Eldri lotur PR #71 · stöðumat leyst af hólmi, prófsönnun varðveitt
+
+Eldri lýsingar á stöðu Adeje, heimild til annars frumtungumáls og mat á útgáfuhæfi gilda ekki lengur. Fyrri staðfestingar halda upphaflegu umfangi.
+
 ## PR #71 · 1. janúar 2027 · dd4b157 og 3a869e8
 
 Á codex/local-guides. Sex flokkar, fjórir inngangar og samþykkt matarútlit óbreytt. nearby-culture.js velur endurteknar hátíðir og færir söguleg Ólympíudæmi í Saga og menning. nearby-photos.js sannreynir samhljóða mynd, heiti, stað, lýsingu og réttindi og varðveitir höfund. tools/tenerife.py, nearby-tenerife.json og nearby-discovery.js bæta 28 ferðamannaupplýsingastöðum í þjónustu. index.html vísar á uppfærðar skrár.

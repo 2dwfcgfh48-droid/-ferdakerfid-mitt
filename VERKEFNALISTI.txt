@@ -1,3 +1,37 @@
+## PR #71 · Birtingarmat 01-01-2027 · bíður viðgerða
+
+Yfirfarin útgáfa d99c3e6 á grunni a683f87. Síðasta keyrslubreyting 3a869e8. Ósameinað og óbirt.
+
+**Staðfest.** Sex flokkar, fjórir inngangar og sameiginlegt spjaldasnið í yfirförnum dæmum. Tvær staðbundnar hátíðir í Adeje í stað eldra íþróttadæmis. Þær staðfesta enga dagskrá á ferðadögum. Fyrri Chromium-próf með lifandi Wikimedia og próf með staðbundnum skrám eru aðgreind í CODEX-STADA.md.
+
+**Hindrar birtingu. Næstu afmörkuðu verk**
+
+1. Endurheimta kort og leiðsögn á vistuðum staðarspjöldum með hnitum í áhugaverðum stöðum og útivist. Ný readingSection-grein í nearby-favorites.js lýkur birtingu áður en aðgerðirnar bætast við. Stjarnan helst.
+2. Samræma dagsetningar viðburða samkvæmt B01–B02. Bolzano Old Town sýnir 01.01.2027 í leit og 2027-01-01 í safni. Bæði snið fara fram hjá línuvörn. Staðfest í einangruðu Chromium-prófi, kl. 14:00 og 15:00 héldust aðskildar.
+
+**Óstaðfest.** Raun-iPhone, almenn íslensk vélþýðing, heildarþekja mynda og birting í framleiðslu. Endurmeta gildistíma viðburðaskráa fyrir birtingu. Sjá CODEX-STADA.md um prófgildi og VEITUR.md um sex flokka.
+
+## PR #71 · Sjálfvirkni sex flokka · 01-01-2027 · d99c3e6
+
+Staða eftir yfirferð. Tengingar í fyrsta dálki hafa mismunandi landfræðilega þekju. Skráarsókn er ekki stöðug bein leit. Nýrri niðurstöður um hátíðir, tungumál og þjónustu ganga framar eldri lýsingum. Engin tímasetning virkjuð.
+
+| Flokkur | Tengt en vannýtt | Ólokin tenging eða nýting | Aðgangur, réttindi og kostnaður |
+|---|---|---|---|
+| Áhugaverðir staðir | Wikidata, Wikipedia, Commons, UNESCO og MiC. Myndir í Cork og Bristol breytilegar, kafla vantar í Santander | Nýta staðfestar staðarheimildir betur og tengja Europeana fyrir menningarefni | Europeana 401. OpenTripMap vantar staðfestan aðgang fyrir 0 kr. Myndleyfi þarf fyrir hvern hlut |
+| Viðburðir og markaðir | Wikimedia fyrir hefðir. OpenAgenda Bretagne, Open Data Hub og borgarveitur fyrir dagskrá. Markaðir í Adeje óstaðfestir | Endursækja útrunnin úrtök, auka staðbundna markaðsþekju og tengja beina DATAtourisme-leit og Ticketmaster ef heimilt | Bein frönsk leit 401, óháð Bretagne. Ticketmaster vantar staðfestan lykil og 0 kr. notkun |
+| Matur og drykkur | Sjálfvirk svæðisleit, Commons, eAmbrosia og Cabildo. Aðeins tveir drykkir í Adeje í úrtaki | Tengja staðfesta matseðla við rétt og sölustað. Ljúka myndþekju Palermo fyrir Ciarduna, Crocetta di Caltanissetta og Marsala wine | Upprunaheiti sanna ekki framboð. Vantar heimilaðar matseðilsheimildir, rétt myndefni og leyfi |
+| Afþreying og útivist | OSM um Waymarked Trails, Open Data Hub og Cabildo. Takmörkuð leiðaþekja | Tengja fleiri hjólaferðir, leiðsögn og staðfest upphaf í Adeje og Galway | Overpass hefur skilað 406 og álagsvanda. iNaturalist 200 staðfestir hvorki myndefni leiðar né endurnotkun tiltekinnar myndar |
+| Vefmyndavélar | Windy, TfL, Digitraffic og yfirfarnir ytri tenglar. Bardolino staðfestir aðeins feratel-tengil í leit og safni | Staðfesta innfellingar og tengja fleiri heimilaðar staðsetningar, meðal annars feratel og OSM | feratel vantar aðild og kóða. EarthCam vantar innfellingarheimild. OSM vantar leyfilegan endapunkt eða útdrátt. Sjá MYNDAVELAVEITUR.md |
+| Hagnýtt nálægt mér | Geoapify, Open Data Hub og Cabildo. Red Infotén bætir við 28 stöðum á Tenerife | Tengja fleiri opinberar þjónustuskrár, staðfesta opnun og auka varaþekju utan núverandi svæða | Abierto er skráningarstaða. Almenn varaleið með staðfestum réttindum, kvótavörn og 0 kr. rekstri óstaðfest |
+
+**Sameiginlegt.** Nýta sömu tengingu í leit og safni. Openverse 403, Flickr REST villa 100, engir nýir lyklar. Vélþýðing en → is ótiltæk í prófvafra, engin staðfest 0 kr. varaleið á iPhone. Þetta eru eftirstöðvar sjálfvirkni, ekki sjálfstæð skilyrði fyrir útgáfu með merktri ensku.
+
+**Gildistími.** tools/regional.py og nearby-*-events.json. Bretagne 19, Hub 11 og Helsinki 30 gilda til og með 02-01-2027. París 11 til og með 03-01-2027. Eftir það þarf nýjan lestur fyrir ferska varaþekju. tools/tenerife.py og nearby-tenerife.json hafa 4.581 heimilisfang, 1.928 verslunar- og markaðsfærslur, 101 útivistarfærslu og 28 upplýsingastaði. Þessar tölur eru úr skrám, ekki nýjum veituprófum.
+
+## Eldri lotur PR #71 · stöðumat leyst af hólmi, prófsönnun varðveitt
+
+Eldri lýsingar á stöðu Adeje, heimild til annars frumtungumáls og mat á útgáfuhæfi gilda ekki lengur. Fyrri staðfestingar halda upphaflegu umfangi.
+
 ## PR #71 · 1. janúar 2027 · dd4b157 og 3a869e8
 
 Á codex/local-guides. Sex flokkar, fjórir inngangar og samþykkt matarútlit óbreytt. nearby-culture.js velur endurteknar hátíðir og færir söguleg Ólympíudæmi í Saga og menning. nearby-photos.js sannreynir samhljóða mynd, heiti, stað, lýsingu og réttindi og varðveitir höfund. tools/tenerife.py, nearby-tenerife.json og nearby-discovery.js bæta 28 ferðamannaupplýsingastöðum í þjónustu. index.html vísar á uppfærðar skrár.

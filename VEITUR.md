@@ -1,3 +1,24 @@
+## PR #71 · Sjálfvirkni sex flokka · 01-01-2027 · d99c3e6
+
+Staða eftir yfirferð. Tengingar í fyrsta dálki hafa mismunandi landfræðilega þekju. Skráarsókn er ekki stöðug bein leit. Nýrri niðurstöður um hátíðir, tungumál og þjónustu ganga framar eldri lýsingum. Engin tímasetning virkjuð.
+
+| Flokkur | Tengt en vannýtt | Ólokin tenging eða nýting | Aðgangur, réttindi og kostnaður |
+|---|---|---|---|
+| Áhugaverðir staðir | Wikidata, Wikipedia, Commons, UNESCO og MiC. Myndir í Cork og Bristol breytilegar, kafla vantar í Santander | Nýta staðfestar staðarheimildir betur og tengja Europeana fyrir menningarefni | Europeana 401. OpenTripMap vantar staðfestan aðgang fyrir 0 kr. Myndleyfi þarf fyrir hvern hlut |
+| Viðburðir og markaðir | Wikimedia fyrir hefðir. OpenAgenda Bretagne, Open Data Hub og borgarveitur fyrir dagskrá. Markaðir í Adeje óstaðfestir | Endursækja útrunnin úrtök, auka staðbundna markaðsþekju og tengja beina DATAtourisme-leit og Ticketmaster ef heimilt | Bein frönsk leit 401, óháð Bretagne. Ticketmaster vantar staðfestan lykil og 0 kr. notkun |
+| Matur og drykkur | Sjálfvirk svæðisleit, Commons, eAmbrosia og Cabildo. Aðeins tveir drykkir í Adeje í úrtaki | Tengja staðfesta matseðla við rétt og sölustað. Ljúka myndþekju Palermo fyrir Ciarduna, Crocetta di Caltanissetta og Marsala wine | Upprunaheiti sanna ekki framboð. Vantar heimilaðar matseðilsheimildir, rétt myndefni og leyfi |
+| Afþreying og útivist | OSM um Waymarked Trails, Open Data Hub og Cabildo. Takmörkuð leiðaþekja | Tengja fleiri hjólaferðir, leiðsögn og staðfest upphaf í Adeje og Galway | Overpass hefur skilað 406 og álagsvanda. iNaturalist 200 staðfestir hvorki myndefni leiðar né endurnotkun tiltekinnar myndar |
+| Vefmyndavélar | Windy, TfL, Digitraffic og yfirfarnir ytri tenglar. Bardolino staðfestir aðeins feratel-tengil í leit og safni | Staðfesta innfellingar og tengja fleiri heimilaðar staðsetningar, meðal annars feratel og OSM | feratel vantar aðild og kóða. EarthCam vantar innfellingarheimild. OSM vantar leyfilegan endapunkt eða útdrátt. Sjá MYNDAVELAVEITUR.md |
+| Hagnýtt nálægt mér | Geoapify, Open Data Hub og Cabildo. Red Infotén bætir við 28 stöðum á Tenerife | Tengja fleiri opinberar þjónustuskrár, staðfesta opnun og auka varaþekju utan núverandi svæða | Abierto er skráningarstaða. Almenn varaleið með staðfestum réttindum, kvótavörn og 0 kr. rekstri óstaðfest |
+
+**Sameiginlegt.** Nýta sömu tengingu í leit og safni. Openverse 403, Flickr REST villa 100, engir nýir lyklar. Vélþýðing en → is ótiltæk í prófvafra, engin staðfest 0 kr. varaleið á iPhone. Þetta eru eftirstöðvar sjálfvirkni, ekki sjálfstæð skilyrði fyrir útgáfu með merktri ensku.
+
+**Gildistími.** tools/regional.py og nearby-*-events.json. Bretagne 19, Hub 11 og Helsinki 30 gilda til og með 02-01-2027. París 11 til og með 03-01-2027. Eftir það þarf nýjan lestur fyrir ferska varaþekju. tools/tenerife.py og nearby-tenerife.json hafa 4.581 heimilisfang, 1.928 verslunar- og markaðsfærslur, 101 útivistarfærslu og 28 upplýsingastaði. Þessar tölur eru úr skrám, ekki nýjum veituprófum.
+
+## Eldri lotur PR #71 · stöðumat leyst af hólmi, prófsönnun varðveitt
+
+Eldri lýsingar á stöðu Adeje, heimild til annars frumtungumáls og mat á útgáfuhæfi gilda ekki lengur. Fyrri staðfestingar halda upphaflegu umfangi.
+
 ## PR #71 · Viðbót við veitumat 1. janúar 2027
 
 - Ný gagnaskrá í eldri Cabildo-tengingu. [Red Infotén](https://datos.tenerife.es/ckan/api/3/action/package_show?id=oficinas-de-informacion-turistica-de-tenerife) skilaði 36 færslum. 28 með stöðuna Abierto og samhljóða hnit fóru í þjónustulista. Staðan er skráningarstaða. Opnun á tilteknum tíma er óþekkt. Playa de Fañabé birtist 3,8 km frá leitarmiðju eftir fleiri niðurstöður. Eldri þrjár skrár sóttar að nýju, 4.581 heimilisfang, 1.928 markaðs- og verslunarfærslur og 101 útivistarfærsla.
