@@ -373,7 +373,7 @@ function savedContext(details,category,key){
  });
  return true;
 }
-function mount({host,addStar,eventSections,localContext,refreshLocal}){
+function mount({dateLine,host,addStar,eventSections,localContext,refreshLocal}){
  const outer=document.createElement('details');outer.className='nearby-culture';outer.hidden=true;
  const title=document.createElement('summary'),body=document.createElement('div');body.className='nearby-culture-body';outer.append(title,body);host.append(outer);
  body.classList.add('nearby-section-credits');
@@ -1489,7 +1489,7 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
 
  const field=(s,max=1200)=>typeof s==='string'&&clean(s).length>0&&s.length<=max;
  function checkedDate(value){try{return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value&&value<=new Date().toISOString().slice(0,10)}catch{return false}}
- function reviewLine(value){const p=node('p',null,'notice nearby-food-reviewed'),time=node('time',value.split('-').reverse().join('-'));time.dateTime=value;p.append(document.createTextNode('Heimild skoðuð '),time);return p}
+ function reviewLine(value){return dateLine('Heimild skoðuð '+value,'notice nearby-food-reviewed')}
  function renderHistory(detail,data){
   if(!data||!checkedDate(data.reviewed)||!Array.isArray(data.paragraphs)||!data.paragraphs.length||data.paragraphs.length>4||data.paragraphs.some(p=>!field(p?.text,2000)||!['fact','tradition'].includes(p.kind))||!Array.isArray(data.sources)||!data.sources.length||data.sources.length>4||data.sources.some(s=>!field(s?.label,250)||!sourceUrl(s.url)))return false;
   for(const paragraph of data.paragraphs){const p=node('p');if(paragraph.kind==='tradition')p.append(node('strong','Upprunasaga / munnmæli: '));p.append(document.createTextNode(paragraph.text));detail.append(p)}
@@ -1942,7 +1942,7 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
   }
   if(!available.length)return;
   const url='https://en.wikivoyage.org/w/index.php?oldid='+data.revision;
-  parent.append(node('p','Wikivoyage · Á ensku · '+(data.stale?'Eldri gögn · ':'')+'Sótt '+data.checked,'notice'));
+  parent.append(dateLine('Wikivoyage · Á ensku · '+(data.stale?'Eldri gögn · ':'')+'Sótt '+data.checked,'notice'));
   if(['events','food','practical','sights'].includes(cat))parent.append(node('p','Lýsing úr ferðahandbók. Staðfestu dagsetningar, verð og framboð fyrir ferð.','notice'));
   if(cat==='food')parent.append(node('p','Frásagnir af uppruna rétta og drykkja eru óstaðfestar. Ferðahandbókin staðfestir ekki matseðil eða núverandi framboð.','notice'));
   const first=new Set(selected),topics=new Set();
@@ -1988,7 +1988,7 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
    if(!rows.length)continue;
    const section=topic(parent,key==='whc001'?'Heimsminjar':cat==='food'?'Matarhefðir':'Menningarhefðir');
    const date=data[key].modified.slice(0,10);
-   section.append(node('p','UNESCO · '+title+' · Á ensku · '+(Date.now()-Date.parse(date)>90*86400000?'Eldri gögn · ':'')+date,'notice'));
+   section.append(dateLine('UNESCO · '+title+' · Á ensku · '+(Date.now()-Date.parse(date)>90*86400000?'Eldri gögn · ':'')+date,'notice'));
    const group=node('div');section.append(group);
    rows.forEach((r,i)=>page.offer([key+':'+r.id,r.text&&'text:'+words(r.text)],i<(key==='whc001'?3:2),()=>{
     const source=key==='whc001'?'https://whc.unesco.org/en/list/'+r.id+'/':'https://ich.unesco.org/en/'+r.kind+'/'+r.id;
@@ -2027,7 +2027,7 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
    group.append(card);
    addStar?.(card,'food',id,snapshot);
   }));
-  parent.append(node('p',(Date.now()-Date.parse(checked)>90*86400000?'Eldri gögn · ':'')+'eAmbrosia · Sótt '+checked,'notice'));
+  parent.append(dateLine((Date.now()-Date.parse(checked)>90*86400000?'Eldri gögn · ':'')+'eAmbrosia · Sótt '+checked,'notice'));
  }
  async function automatic(cat,e,code,signal,page){
   const article=node('article',null,'nearby-destination-context');

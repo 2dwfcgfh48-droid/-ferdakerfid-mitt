@@ -21,6 +21,24 @@ function distanceMeters(center,target){
  return 12742000*Math.asin(Math.sqrt(Math.min(1,a)));
 }
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el};
+// Only app-generated dates and saved schedules. Never rewrite stored keys, input values or article prose.
+function dateLine(text,cls){
+ const line=node('p',null,cls);
+ const pattern=/\b(?:(\d{4})-(\d{2})-(\d{2})|(\d{2})[.-](\d{2})[.-](\d{4}))\b/g;
+ let start=0;
+ for(const m of text.matchAll(pattern)){
+  const year=m[1]||m[6],month=m[2]||m[5],day=m[3]||m[4];
+  const iso=year+'-'+month+'-'+day;
+  const date=new Date(iso);
+  if(!Number.isFinite(date.getTime())||!date.toISOString().startsWith(iso))continue;
+  const time=node('time',day+'-'+month+'-'+year,'date-nowrap');
+  time.dateTime=iso;
+  line.append(text.slice(start,m.index),time);
+  start=m.index+m[0].length;
+ }
+ line.append(text.slice(start));
+ return line;
+}
 function cameraLink(text,url){
  const a=document.createElement('a');a.textContent=text;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
 }
@@ -240,7 +258,7 @@ function registryNote(parent,category,p){
   slot.append(sourceInfo('Cabildo de Tenerife',fragment=>{
    fragment.append(link,' · ',cameraLink('CC BY','https://www.opendefinition.org/licenses/cc-by'));
   }));
-  if(p.marketNote?.facts)slot.append(node('p',[p.marketNote.date,registryFacts(p.marketNote.facts)].join(' · '),'notice'));
+  if(p.marketNote?.facts)slot.append(dateLine([p.marketNote.date,registryFacts(p.marketNote.facts)].join(' · '),'notice'));
  }
  parent.append(slot);
  registryIndex().then(index=>{
@@ -255,9 +273,9 @@ function registryNote(parent,category,p){
    card.dataset.facility=type;
    card.querySelector('summary')?.append(node('span',' · '+type,'notice'));
   }
-  const line=node('p',(Date.now()-Date.parse(source.date)>90*86400000?'Eldri gögn · '+source.date+' · ':'')+[...new Set(matches.map(r=>registryFacts(r[4])).filter(Boolean))].join(' · '),'notice nearby-registry-facts');
+  const line=dateLine((Date.now()-Date.parse(source.date)>90*86400000?'Eldri gögn · '+source.date+' · ':'')+[...new Set(matches.map(r=>registryFacts(r[4])).filter(Boolean))].join(' · '),'notice nearby-registry-facts');
   line.append(sourceInfo('Um skrá Cabildo de Tenerife',dialog=>{
-   dialog.append(node('p',source.author+' · Cabildo de Tenerife · '+source.date+'. Útdráttur og þýðing reita. Skráning staðfestir ekki núverandi opnun.'));
+   dialog.append(dateLine(source.author+' · Cabildo de Tenerife · '+source.date+'. Útdráttur og þýðing reita. Skráning staðfestir ekki núverandi opnun.'));
    for(const [label,url] of [['Gagnasafn','https://datos.tenerife.es/es/datos/conjuntos-de-datos/'+source.slug],
      ['CC BY','https://www.opendefinition.org/licenses/cc-by'],['Skilmálar','https://datos.tenerife.es/es/terminos-de-uso']]){
     const link=node('a',label,'btn small');link.href=url;link.target='_blank';link.rel='noopener noreferrer';dialog.append(link);
@@ -537,7 +555,7 @@ function marketSections(details,more,actions,p,culture){
   meta.prepend(label);
  }
  const fallback=(regular&&p.provider==='geoapify_markets'?summary:p.description||summary)||'Opnunartími óstaðfestur.';
- const record=node('p',fallback,'nearby-market-record');
+ const record=dateLine(fallback,'nearby-market-record');
  const note=p.provider==='geoapify_markets'&&p.marketNote;
  const original=note&&['is','en'].includes(note.lang)&&typeof note.text==='string'&&note.text.length<=245
   ?(note.lang==='en'?'Á ensku · ':'')+'OpenStreetMap · '+note.text:'';
@@ -570,12 +588,12 @@ function marketSections(details,more,actions,p,culture){
   else details.append(record);
   if(requested||!municipal||!(more.open||details.open))return;
   requested=true;
-  const message=text=>{record.textContent=[fallback,text].filter(Boolean).join(' · ')};
+  const message=text=>{record.replaceChildren(...dateLine([fallback,text].filter(Boolean).join(' · ')).childNodes)};
   message('Sæki færslu úr markaðsskrá Brussel…');
   try{
    const row=selectedMarket(await marketCatalogue(),p);
    if(!row){message('Ekki tókst að staðfesta eina færslu fyrir þennan markað.');return}
-   record.textContent=marketText(row,p,regular,page?.warning);
+   record.replaceChildren(...dateLine(marketText(row,p,regular,page?.warning)).childNodes);
    if(!page&&description.isConnected&&!description.children.length)
     description.textContent='Matvælamarkaður. Nánari lýsing á vöruúrvali fannst ekki.';
   }catch{message('Markaðsskrá Brussel er ekki tiltæk núna.')}
@@ -731,7 +749,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
  const toolbar=node('div',null,'nearby-toolbar'),back=node('button','← Til baka','btn small'),close=node('button','Loka','btn small');back.type=close.type='button';back.hidden=true;toolbar.append(back,close);host.append(toolbar);
  const heading=node('h3','🧭 Uppgötva nágrennið');heading.tabIndex=-1;host.append(heading);
  const summary=node('p','', 'nearby-summary');summary.hidden=true;host.append(summary);
- const favorites=store&&window.NearbyFavorites?.mount({readingCard:(...args)=>culture?.readingCard(...args),savedFood:(...args)=>culture?.savedFood?.(...args),reopen:(...args)=>culture?.reopen?.(...args),host,button,context,store,categories,showPoints,node,safe,point,isMarketArea,isReference,registryNote,sourceInfo,addPlaceSource,distanceMeters,reviewedLinks,eventSources,sourcesPanel,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
+ const favorites=store&&window.NearbyFavorites?.mount({dateLine,readingCard:(...args)=>culture?.readingCard(...args),savedFood:(...args)=>culture?.savedFood?.(...args),reopen:(...args)=>culture?.reopen?.(...args),host,button,context,store,categories,showPoints,node,safe,point,isMarketArea,isReference,registryNote,sourceInfo,addPlaceSource,distanceMeters,reviewedLinks,eventSources,sourcesPanel,windyCredit,tflCredit,savedAreaCard,resultShell,eventSections,appendCameraActions:savedCameraActions,navigation:p=>directions(p,mode.value)});
  function addStar(parent,key,id,data){
   const stop=select.selectedOptions[0];
   favorites?.star(parent,key,id,{...data,destination:stop?.textContent||''});
@@ -753,7 +771,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
   section.append(node('p','Upplýsingar um þjónustustaði eru í staðalistanum.','notice'));
   return section;
  }
- const culture=window.NearbyCulture?.mount({host,addStar,eventSections,localContext,refreshLocal});
+ const culture=window.NearbyCulture?.mount({dateLine,host,addStar,eventSections,localContext,refreshLocal});
  const radiusSlot=node('div',null,'nearby-category-radius');radiusSlot.hidden=true;host.append(radiusSlot);
  const filterBox=node('div',null,'nearby-filters');filterBox.hidden=true;filterBox.setAttribute('role','group');filterBox.setAttribute('aria-label','Flokkasíur');host.append(filterBox);
  const dates=node('div',null,'nearby-context nearby-dates');
@@ -1246,9 +1264,8 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
      latitude:p.latitude,longitude:p.longitude,source,...(p.kind==='market'?{marketStop:eventStop,marketHours:p.marketHours,stale:p.stale,range:p.range,marketDays:p.marketDays,address:p.address}:{}),marketClass:p.marketClass,marketNote:p.marketNote,editionDays:p.editionDays,alternateSource:p.alternateSource,citySchedule:p.citySchedule,offerings:p.offerings?.length?p.offerings:undefined,still:p.still,provider:p.provider,publisher:p.publisher,tickets:p.tickets,kind:p.kind,country:p.country,wikidata:p.wikidata,referenceOnly:area||trailReference||!!p.referenceOnly});
     if(p.address&&category!=='events')body.append(node('p',p.address,'notice'));
     if(publicKind){
-     const day=value=>value.split('-').reverse().join('.');
-     if(p.dates)body.append(node('p',p.dates.map(d=>day(d)+clock(d)).join(', '),'notice'));
-     if(p.range)body.append(node('p',p.range.map(day).join(' – '),'notice'));
+     if(p.dates)body.append(dateLine(p.dates.map(d=>d+clock(d)).join(', '),'notice'));
+     if(p.range)body.append(dateLine(p.range.join(' – '),'notice'));
      if(p.kind==='walking'&&p.lengthKm)body.append(node('p','Leiðarlengd: '+p.lengthKm.toLocaleString('is-IS')+' km.','notice'));
      if(p.stale)body.append(node('p','Eldri skráning. Ekki tókst að uppfæra hana.','notice'));
      if(p.kind==='webcam'&&p.listsLive)body.append(node('p','Veitan skráir lifandi spilara.','notice'));
@@ -1265,7 +1282,7 @@ function mount({host,button,context,store,request,requestSupplement,showPoints,s
      if(p.address&&p.kind!=='market')actions.prepend(node('p',p.address,'notice'));
      eventSections(card,details,overview,actions,p);
     }
-    if(p.record)window.NearbyOpen?.render(category==='events'?details:body,p,node,sourceInfo);
+    if(p.record)window.NearbyOpen?.render(category==='events'?details:body,p,node,sourceInfo,dateLine);
     addPlaceSource(card,p);
     registryNote(category==='events'?details:body,category,p);
     list.append(card);

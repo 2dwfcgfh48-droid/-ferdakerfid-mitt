@@ -140,7 +140,7 @@ with sync_playwright() as pw:
                 elif not live:
                     assert ('Festival featuring' in card.inner_text())==(row['id']=='match')
                     if row['id']=='match':assert 'Á ensku' in card.inner_text()
-                    assert ('10.12.2026' if view=='#panel' else '2026-12-10') in card.inner_text()
+                    assert '10-12-2026' in card.inner_text()
                     assert card.locator('a[href="https://example.org/tickets"]').count()==1
                 photo=card.locator('img.nearby-place-photo').count()
                 if photo and not card.locator('.nearby-photo-credit').count():

@@ -178,7 +178,7 @@ with sync_playwright() as pw:
                     card.locator('.nearby-result-overview').click()
                     if row['kind']=='event':
                         assert all(first<=day<=last for day in row['dates'])
-                        expect(card).to_contain_text('.'.join(row['dates'][0].split('-')[::-1]))
+                        expect(card).to_contain_text('-'.join(row['dates'][0].split('-')[::-1]))
                     selected.append(row)
                     card.locator('.nearby-star').click()
                     expect(card.locator('.nearby-star')).to_have_text('★')
@@ -208,18 +208,22 @@ with sync_playwright() as pw:
             later=cards.filter(has_text='Concert 32').first
             later.locator('.nearby-result-overview').click()
             later.locator('.nearby-event-more summary').click()
-            expect(later).to_contain_text('18.12.2026')
+            expect(later).to_contain_text('18-12-2026')
             expect(cards.locator('a[href*="www.paris.fr/evenements/"]')).to_have_count(25)
             expect(page.get_by_text('Paris Data',exact=True)).to_be_visible()
             expect(page.get_by_text('ODbL',exact=True)).to_have_count(1)
-            expect(page.locator('.nearby-result-bar .nearby-photo-sources')).to_be_hidden()
+            toggle=page.locator('.nearby-result-bar .nearby-shared-credits > button')
+            expect(toggle).to_be_visible()
+            toggle.click()
+            expect(page.locator('.nearby-source-dialog[open] a[href*="/evenements/"]')).to_have_count(25)
+            page.keyboard.press('Escape')
             expect(later.locator('.nearby-event-more a[href$="/concert-32"]')).to_be_visible()
             assert any('2026-12-13' in row['dates'] for row in responses[-1]['items'])
         elif mode=='fixture':
             expect(cards).to_have_count(1)
             cards.locator('.nearby-result-overview').click()
             cards.locator('.nearby-event-more summary').click()
-            expect(cards).to_contain_text('13.12.2026' if city=='Paris' else 'þriðjudaga, fimmtudaga')
+            expect(cards).to_contain_text('13-12-2026' if city=='Paris' else 'þriðjudaga, fimmtudaga')
             def check_sources(root):
                 panel=root.locator('.nearby-photo-sources').filter(has=root.page.locator('.nearby-event-sources'))
                 toggle=panel.get_by_label('Heimildir og leyfi',exact=True)
@@ -234,7 +238,7 @@ with sync_playwright() as pw:
                     assert abs(box['x']+box['width']-card.bounding_box()['x']-card.bounding_box()['width'])<3
                     toggle.click()
                     expect(panel.get_by_text('CC BY 4.0',exact=True)).to_be_visible()
-                    expect(root.locator('a[href*="marches.bruxelles.be"]')).to_have_count(0)
+                    expect(panel.locator('a[href*="marches.bruxelles.be"]')).to_have_count(1)
                     page.keyboard.press('Escape')
                     expect(toggle).to_be_focused()
                     expect(panel.locator('.nearby-event-sources')).to_be_hidden()
@@ -248,7 +252,9 @@ with sync_playwright() as pw:
                     expect(card).to_contain_text('þriðjudaga, fimmtudaga')
                 else:
                     expect(root.get_by_text('ODbL',exact=True)).to_be_visible()
-                    expect(panel).to_be_hidden()
+                    toggle.click()
+                    expect(panel.locator('a[href$="/concert-temoin"]')).to_be_visible()
+                    page.keyboard.press('Escape')
                     expect(card.locator('.nearby-event-more a[href$="/concert-temoin"]')).to_be_visible()
                 expect(card.locator('a[href*="google.com/maps/dir/"]')).to_be_visible()
                 card.get_by_text('Sýna á korti').click()
@@ -265,7 +271,7 @@ with sync_playwright() as pw:
             check_sources(dialog)
             expect(dialog).to_be_hidden()
             if city=='Bruxelles':
-                expect(cards).not_to_contain_text('13.12.2026')
+                expect(cards).not_to_contain_text('13-12-2026')
                 # An old saved URL and other providers in a single collection.
                 page.evaluate('''()=>{
                   for(const [provider,source] of [
@@ -284,7 +290,7 @@ with sync_playwright() as pw:
                 expect(dialog.get_by_text('CC BY 4.0',exact=True)).to_have_count(1)
                 expect(dialog.get_by_text('Brussels Open Data',exact=False)).to_have_count(1)
                 expect(dialog.get_by_text('Helsinki · Linked Events')).to_be_visible()
-                expect(dialog.locator('a[href*="markten.brussel.be"]')).to_have_count(0)
+                expect(dialog.locator('a[href*="markten.brussel.be"]')).to_have_count(1)
                 expect(dialog.locator('.nearby-event-sources a[href*="refine="]')).to_have_count(0)
                 expect(dialog.locator('.nearby-event-card a[href*="brussels.be"]')).to_have_count(0)
                 page.keyboard.press('Escape')

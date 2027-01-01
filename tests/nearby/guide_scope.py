@@ -3,6 +3,11 @@ import runpy
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 
+def check_date(view):
+    date=view.locator('time.date-nowrap').first
+    expect(date).to_be_attached()
+    assert date.text_content()=='-'.join(date.get_attribute('datetime').split('-')[::-1])
+
 h=runpy.run_path(str(Path(__file__).with_name('pr48-cities.py')))
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path='/usr/bin/chromium')
@@ -22,6 +27,7 @@ with sync_playwright() as pw:
         if name=='Valencia':
             topic=overview.locator('[data-topic="Menningarhefðir"]')
             expect(topic).to_contain_text('Fallas')
+            check_date(overview)
             expect(outer.locator('.nearby-culture-body > .nearby-culture-section')).not_to_have_count(0)
             assert 'Fallas' not in ''.join(outer.locator('.nearby-culture-body > .nearby-culture-section').all_text_contents())
             outer.locator('.nearby-guide-card > .nearby-star').click()
@@ -30,6 +36,7 @@ with sync_playwright() as pw:
             saved.locator('.nearby-guide-card > details > summary').click()
             expect(saved.locator('[data-topic="Menningarhefðir"]')).to_contain_text('Fallas')
             expect(saved).not_to_contain_text('Asturian cider culture')
+            check_date(saved)
         else:
             expect(outer.locator('.nearby-reading-status')).to_contain_text('Ekkert viðeigandi efni fannst')
             p.route('**/nearby-heritage.json*',lambda r:r.abort())

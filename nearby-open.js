@@ -142,7 +142,7 @@
   });
   return found.length===1?found[0]:null;
  }
- function render(parent,p,node,info){
+ function render(parent,p,node,info,dateLine){
   const r=p.record;
   if(!r||!['mic','madrid','wmt','odh','hub'].includes(r.provider))return;
   const link=(label,url)=>{
@@ -181,7 +181,7 @@
    text('').append(link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'),
     ' · ',link('Waymarked Trails · ODbL',r.source));
   }
-  text((r.updated||r.provider==='madrid'&&!r.retrieved?'Skrá uppfærð ':'Sótt ')+(r.updated||r.date));
+  wrap.append(dateLine((r.updated||r.provider==='madrid'&&!r.retrieved?'Skrá uppfærð ':'Sótt ')+(r.updated||r.date),'notice'));
   wrap.append(info(r.text?'Gögn og texti':'Leiðargögn',dialog=>{
    if(r.provider!=='wmt')dialog.append(link(r.credit,r.source));
    const id=r.provider==='mic'?'DBUnico.'+r.id.slice(4):r.id;
@@ -192,8 +192,8 @@
   wrap.style.overflowWrap='anywhere';
   parent.append(wrap);
  }
- function saved(parent,key,p,node,info,distance){
-  if(p.record){render(parent,p,node,info);return}
+ function saved(parent,key,p,node,info,distance,dateLine){
+  if(p.record){render(parent,p,node,info,dateLine);return}
   // Enrich older point snapshots in memory only, never write to a user's trip.
   if(!['sights','practical','food','events'].includes(key)||p.subject||
      (key==='events'&&p.kind!=='market')||!Number.isFinite(p.longitude)||!Number.isFinite(p.latitude))return;
@@ -203,7 +203,7 @@
    if(!rows||!parent.isConnected)return;
    const prior={...p,address:p.address||p.description};
    const match=matching(rows,prior,distance);
-   if(match)render(parent,{...p,record:match.record},node,info);
+   if(match)render(parent,{...p,record:match.record},node,info,dateLine);
   }).catch(()=>{});
  }
  window.NearbyOpen={refresh(){cache.clear()},search,matching,render,saved,geometry};
