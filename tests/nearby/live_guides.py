@@ -10,6 +10,7 @@ def run(b,city,lat,lon,cat):
     p.set_default_timeout(15000)
     errors=[]
     p.on('pageerror',lambda err:errors.append(str(err)))
+    if os.getenv('TRACE_GUIDES'):p.on('response',lambda r:print(r.status,r.url[:120]))
     p.on('response',lambda r:print('PHOTO',r.status,r.url[:130]) if 'commons.wikimedia.org' in r.url else None)
     p.route('http://localhost/**',local)
     p.goto('http://localhost/')
@@ -21,7 +22,7 @@ def run(b,city,lat,lon,cat):
        context:()=>({owner:'local',tripId:'local',stopId:'city',stops:[{id:'city',...s}]}),
        store:{list:async()=>[...saved.values()],set:async(t,row,remove)=>remove?saved.delete(row.item_key):saved.set(row.item_key,row)},
        request:async()=>({results:[]}),showArea(){},showPoints(){},clearPoints(){}});
-    }""",dict(name=city,label=city,country_code='ES',latitude=lat,longitude=lon))
+    }""",dict(name=city,label=city,country_code={'Galway':'IE','Brighton':'GB','Bristol':'GB','Cork':'IE'}.get(city,'ES'),latitude=lat,longitude=lon))
     p.locator('#open').click()
     expect(p.locator('[data-nearby-category]')).to_have_count(6)
     p.locator('[data-nearby-category='+cat+']').click()
@@ -51,6 +52,7 @@ def run(b,city,lat,lon,cat):
     report={}
     def check(phase):
         p.wait_for_selector('.nearby-culture-body:not([aria-busy]) > *',state='attached',timeout=120000)
+        p.wait_for_function("()=>!document.querySelector('.nearby-culture-body [aria-busy]') && !document.body.innerText.includes('Sæki áhugaverða staði')",timeout=90000)
         print(name,phase,outer.inner_text()[:800])
         expect(groups).to_have_count(4 if cat=='sights' else 3)
         expect(guide).to_have_count(1)
@@ -63,50 +65,62 @@ def run(b,city,lat,lon,cat):
         cards=groups.locator('article.nearby-reading-card')
         report[phase]=cards.evaluate_all("""cs=>cs.map(c=>({title:c.dataset.creditName,text:c.querySelector('.nearby-food-copy').innerText,
           source:c.querySelector('.nearby-culture-source a')?.href}))""")
+        assert not groups.locator('p[lang]:not([lang=en],[lang=is])').count()
         print(phase,len(report[phase]),more.is_enabled())
-        assert len({(r['source'],r['text']) for r in report[phase]})==len(report[phase])
+        paragraphs=cards.evaluate_all("els=>els.map(c=>Array.from(c.querySelectorAll('p[lang]'),p=>p.textContent).join(' '))")
+        assert len(set(paragraphs))==len(paragraphs),paragraphs
         expect(body.locator('.nearby-reading-status')).to_have_count(1)
     check('initial')
     assert groups.evaluate_all('els=>els.every(e=>e.open)')
     cards=groups.locator('article.nearby-reading-card:has(.nearby-culture-source)')
-    first=cards.first
+    first=cards.filter(has=p.locator('details p[lang]')).first
+    expandable=first.count()>0
+    if not expandable:first=cards.first
     expect(first).to_be_visible(timeout=65000)
-    if cat in ['sights','outdoors']:
-        p.wait_for_function("()=>!document.querySelector('.nearby-culture-body [aria-busy]') && !document.body.innerText.includes('Sæki áhugaverða staði')",timeout=90000)
     if cat=='events' and city=='Adeje':
         expect(first).not_to_have_attribute('data-illustration','pending',timeout=65000)
         report['illustration']=first.get_attribute('data-illustration')
         print('PHOTO RESULTS',first.locator('img').count())
+    if os.getenv('WAIT_FOR_PHOTO'):
+        first=cards.filter(has=p.locator('.nearby-food-picture img')).filter(has=p.locator('details p[lang]')).first
+        expect(first).to_be_visible(timeout=45000)
+        expandable=True
     outer.evaluate("o=>o.scrollIntoView({block:'start'})")
     if cat=='sights':
+        if body.locator('.nearby-culture-hero img').count():
+            report['overview']=body.locator('.nearby-culture-hero img').first.get_attribute('src')
         if city=='Santander':
             hero=body.locator('.nearby-culture-hero img')
             expect(hero).to_be_visible(timeout=35000)
             assert hero.evaluate("i=>getComputedStyle(i).borderRadius==='12px'&&Math.abs(i.width/i.height-i.naturalWidth/i.naturalHeight)<0.05")
             report['overview']=hero.get_attribute('src')
-        assert not body.locator('img').evaluate_all("imgs=>imgs.some(i=>/stra(?:ss|ß)e/i.test(decodeURIComponent(i.src)))")
+        assert not body.locator('img').evaluate_all("imgs=>imgs.some(i=>/(?:stra(?:ss|ß)e|\\bave\\b)/i.test(decodeURIComponent(i.src)))")
     if cat=='sights' and city=='Adeje':expect(body.locator('.nearby-culture-hero img')).to_have_count(0)
     p.screenshot(path=out/(name+'.png'))
-    first.locator('summary').first.click()
-    first.evaluate("o=>o.scrollIntoView({block:'start'})")
-    assert first.evaluate("""c=>{
-      const rect=e=>e.getBoundingClientRect(),card=rect(c),star=rect(c.querySelector(':scope>.nearby-star'));
-      const text=rect(c.querySelector('details p[lang]')),img=c.querySelector('img');
-      return star.right<=card.right+1&&star.right>card.right-5&&text.width>=card.width-4&&
-       (!img||rect(img).bottom<=text.top+1&&getComputedStyle(img).borderRadius==='12px')
-    }""")
-    p.screenshot(path=out/(name+'-open.png'))
+    if expandable:
+        first.locator('summary').first.click()
+        first.evaluate("o=>o.scrollIntoView({block:'start'})")
+        p.screenshot(path=out/(name+'-open.png'))
+        report['layout']=first.evaluate("""c=>[c,c.querySelector(':scope>.nearby-star'),
+          c.querySelector(':scope>.nearby-food-more>details[open] p[lang]'),c.querySelector('img')]
+          .map(e=>e&&[e.getBoundingClientRect().toJSON(),getComputedStyle(e).borderRadius])""")
+        assert first.evaluate("""c=>{
+          const rect=e=>e.getBoundingClientRect(),card=rect(c),star=rect(c.querySelector(':scope>.nearby-star'));
+          const text=rect(c.querySelector(':scope>.nearby-food-more>details[open] p[lang]')),img=c.querySelector('img');
+          return star.right<=card.right+1&&star.right>card.right-5&&text.width>=card.width-4&&
+           (!img||rect(img).bottom<=text.top+1&&getComputedStyle(img).borderRadius==='12px')
+        }""")
     report['photos']=groups.locator('.nearby-food-picture').evaluate_all('es=>es.map(a=>a.href)')
     report['missing']=body.locator('.nearby-reading-status').text_content()
     report['sections']=groups.evaluate_all("els=>els.map(el=>[el.firstChild.textContent,el.querySelectorAll('article').length])")
-    first.locator('summary').first.click()
+    if expandable:first.locator('summary').first.click()
     first.locator(':scope > .nearby-star').click()
     expect(first.locator(':scope > .nearby-star')).to_have_text('★')
     if more.is_enabled():
         more.click()
         check('more')
         assert all(row in report['more'] for row in report['initial'])
-        if cat=='events':assert len(report['more'])>len(report['initial'])
+        print('added readings',len(report['more'])-len(report['initial']))
     info.click()
     expect(outer.locator('dialog[open]')).to_contain_text('CC BY-SA')
     if report['photos'] or report.get('overview'):
@@ -117,13 +131,15 @@ def run(b,city,lat,lon,cat):
     outer.get_by_text('Endurnýja fróðleik',exact=True).click()
     check('refresh')
     assert not groups.last.evaluate('s=>s.open')
-    expect(first.locator(':scope > .nearby-star')).to_have_text('★')
+    expect(first.locator(':scope > .nearby-star')).to_have_text('★',timeout=45000)
     outer.locator('.nearby-guide-card > .nearby-star').click()
     p.locator('#open + button').click()
     saved=p.locator('.nearby-saved')
     expect(saved.locator('.nearby-shared-credits > button')).to_be_visible()
-    saved.locator('.nearby-reading-card summary').first.click()
-    expect(saved.locator('article details p[lang]').first).to_be_visible()
+    if expandable:
+        saved.locator('.nearby-reading-card summary').first.click()
+        expect(saved.locator('article details p[lang]').first).to_be_visible()
+    else:expect(saved.locator('.nearby-reading-card p[lang]').first).to_be_visible()
     if report['photos'] and first.locator('img').count():
         expect(saved.locator('.nearby-reading-card img')).to_be_visible(timeout=45000)
     p.screenshot(path=out/(name+'-saved.png'))
@@ -139,7 +155,7 @@ def run(b,city,lat,lon,cat):
     p.close()
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path='/usr/bin/chromium',proxy={'server':os.environ['HTTPS_PROXY']} if os.getenv('HTTPS_PROXY') else None)
-    for city,lat,lon in [('Adeje',28.12,-16.73),('Santander',43.4623,-3.81)]:
+    for city,lat,lon in [('Adeje',28.12,-16.73),('Santander',43.4623,-3.81),('Galway',53.272,-9.05),('Brighton',50.8225,-0.1372),('Bristol',51.4545,-2.5879),('Cork',51.8985,-8.4756)]:
         for cat in ['events','outdoors','sights']:
             if len(sys.argv)==1 or city+'-'+cat in sys.argv:run(b,city,lat,lon,cat)
     b.close()

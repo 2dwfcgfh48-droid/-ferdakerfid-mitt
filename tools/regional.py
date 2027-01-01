@@ -17,6 +17,43 @@ PUBLISHER = 'DataTourisme - Région Bretagne'
 UID = 5038375
 
 
+def paris(folder):
+    reader = runpy.run_path(str(ROOT/'tests/nearby/refresh-catalog.py'))
+    url = 'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-'
+    meta = json.loads(download(url,folder/'meta').read_bytes())['metas']['default']
+    if 'odbl' not in str(meta.get('license_url','')).lower():
+        raise ValueError('Review licence',meta.get('license'),meta.get('license_url'))
+    def fetch(endpoint,headers):
+        data = json.loads(download(endpoint,folder/'events').read_bytes())
+        data['results'] = [r for r in data['results'] if not r.get('cancelled') and not r.get('canceled')
+                           and r.get('date_start') and r.get('date_end') and
+                           dt.datetime.fromisoformat(r['date_start']) < dt.datetime.fromisoformat(r['date_end'])]
+        return data
+    status, rows = reader['collect']('paris_events',('fr',48.8566,2.3522),15000,TODAY,fetch,{})
+    if status!='ok':
+        raise ValueError(status)
+    return list({r['id']:r for r in rows}.values())
+
+
+def helsinki(folder):
+    # Same source, date semantics and canonical links as the live municipal feed.
+    reader = runpy.run_path(str(ROOT/'tests/nearby/refresh-catalog.py'))
+    meta = json.loads(download('https://hri.fi/data/api/3/action/package_search?q=Linked%20Events',folder/'hri').read_bytes())
+    dataset = next(d for d in meta['result']['results'] if d['name']=='linked-events-tapahtumarajapinta')
+    if dataset.get('license_url')!='https://creativecommons.org/licenses/by/4.0/':
+        raise ValueError('Review Helsinki licence')
+    url = (f'https://api.hel.fi/linkedevents/v1/event/?start={TODAY}&end={END}&include=location'
+           '&page_size=100&sort=start_time&max_duration=24h&data_source=helsinki&super_event_type=none')
+    data = json.loads(download(url,folder/'events').read_bytes())
+    data['data'] = [r for r in data['data'] if r.get('data_source')=='helsinki' and
+                    r.get('location') and r['location'].get('id')!='helsinki:internet' and
+                    not r['location'].get('deleted') and r.get('start_time') and r.get('end_time') and
+                    dt.datetime.fromisoformat(r['start_time'])<dt.datetime.fromisoformat(r['end_time'])]
+    _, rows = reader['municipal_items']('helsinki_events',data,'FI',(60.1699,24.9384),15000,TODAY,END)
+    return [dict(r,id=r['source'].split('/')[-1].replace(':','-'),provider='helsinki_events',
+                 validUntil=str(TODAY+dt.timedelta(days=1))) for r in {r['source']:r for r in rows}.values()][:30]
+
+
 def brittany(folder):
     reader = runpy.run_path(str(ROOT/'tests/nearby/openagenda-feed.py'))
     html = download('https://openagenda.com/fr/datatourisme-region-bretagne',folder/'license').read_text().replace(r'\"','"')
@@ -68,13 +105,16 @@ def hub(folder):
             if kind=='Event':
                 if not re.fullmatch('[A-F0-9]{32}',key):
                     continue
-                dates=sorted({d['From'][:10] for d in r['EventDate'] if d.get('Cancelled')=='0'
+                sessions=[d for d in r['EventDate'] if d.get('Cancelled')=='0'
                     and not d.get('IsCancelled') and d.get('Active') is not False and d['From'][:10]==d['To'][:10]
-                    and TODAY<=dt.date.fromisoformat(d['From'][:10])<=END})
+                    and TODAY<=dt.date.fromisoformat(d['From'][:10])<=END]
+                dates=sorted({d['From'][:10] for d in sessions})
+                times={day:sorted({d['Begin'][:5] for d in sessions if d['From'][:10]==day and
+                                  re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d:00',d.get('Begin') or '')}) for day in dates}
                 if dates:
                     events[key]=dict(id='odh-'+key.lower(),name=name,kind='event',provider='odh_events',
                         source='https://tourism.api.opendatahub.com/v1/Event/'+key,latitude=y,longitude=x,
-                        country='IT',dates=dates,validUntil=str(TODAY+dt.timedelta(days=1)))
+                        country='IT',dates=dates,times=times,validUntil=str(TODAY+dt.timedelta(days=1)))
             elif re.fullmatch('smgpoi[a-z0-9]+',key):
                 labels={cat:next((v for k,v in tags.items() if k in r['TagIds']),None) for cat,tags in groups.items()}
                 if any(labels.values()):
@@ -100,7 +140,10 @@ def tenerife(folder):
 if __name__=='__main__':
     out=Path(sys.argv[1])
     out.mkdir()
-    for name,build in [('bretagne',brittany),('hub',hub),('teide',tenerife)]:
+    builds={'bretagne':brittany,'hub':hub,'teide':tenerife,'helsinki':helsinki,'paris':paris}
+    failed=False
+    for name in sys.argv[2:] or builds:
+        build=builds[name]
         with tempfile.TemporaryDirectory() as tmp:
             try:
                 result=build(Path(tmp))
@@ -117,5 +160,6 @@ if __name__=='__main__':
                 print(name,count,flush=True)
                 (out/f'nearby-{name}-{"routes" if name=="teide" else "events"}.json').write_text(json.dumps(result,ensure_ascii=False,indent=1)+'\n')
             except Exception as error:
+                failed=True
                 print(name,repr(error),flush=True)
-    sys.exit(int(len(list(out.glob('*.json')))!=4))
+    sys.exit(int(failed))

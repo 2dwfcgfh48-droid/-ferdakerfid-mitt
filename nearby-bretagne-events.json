@@ -1,69 +1,22 @@
 {
  "version": 1,
- "reviewedOn": "2026-12-30",
+ "reviewedOn": "2027-01-01",
  "items": [
   {
-   "id": "openagenda-75237503",
-   "name": "Balade en calèche",
+   "id": "openagenda-94034692",
+   "name": "Marché hebdomadaire à La Trinité-sur-Mer",
    "kind": "event",
    "provider": "openagenda",
-   "source": "https://openagenda.com/agendas/5038375/events/75237503",
+   "source": "https://openagenda.com/agendas/5038375/events/94034692",
    "publisher": "DataTourisme - Région Bretagne",
-   "latitude": 48.470337,
-   "longitude": -2.51823,
+   "latitude": 47.58611,
+   "longitude": -3.036416,
    "country": "FR",
    "dates": [
-    "2026-12-30"
+    "2027-01-01",
+    "2027-01-05"
    ],
-   "validUntil": "2026-12-31"
-  },
-  {
-   "id": "openagenda-1484114",
-   "name": "Exposition de peintures \"Terres d'Encres\" à la boulangerie Pouliquen",
-   "kind": "event",
-   "provider": "openagenda",
-   "source": "https://openagenda.com/agendas/5038375/events/1484114",
-   "publisher": "DataTourisme - Région Bretagne",
-   "latitude": 48.66893,
-   "longitude": -3.91498,
-   "country": "FR",
-   "dates": [
-    "2026-12-30",
-    "2026-12-31"
-   ],
-   "validUntil": "2026-12-31"
-  },
-  {
-   "id": "openagenda-34324333",
-   "name": "Marché",
-   "kind": "event",
-   "provider": "openagenda",
-   "source": "https://openagenda.com/agendas/5038375/events/34324333",
-   "publisher": "DataTourisme - Région Bretagne",
-   "latitude": 48.181635,
-   "longitude": -4.232741,
-   "country": "FR",
-   "dates": [
-    "2026-12-30",
-    "2026-12-31"
-   ],
-   "validUntil": "2026-12-31"
-  },
-  {
-   "id": "openagenda-49213340",
-   "name": "Marché aux halles d'Auray",
-   "kind": "event",
-   "provider": "openagenda",
-   "source": "https://openagenda.com/agendas/5038375/events/49213340",
-   "publisher": "DataTourisme - Région Bretagne",
-   "latitude": 47.66664,
-   "longitude": -2.98368,
-   "country": "FR",
-   "dates": [
-    "2026-12-30",
-    "2026-12-31"
-   ],
-   "validUntil": "2026-12-31"
+   "validUntil": "2027-01-02"
   },
   {
    "id": "openagenda-73329343",
@@ -76,8 +29,6 @@
    "longitude": -2.07941,
    "country": "FR",
    "dates": [
-    "2026-12-30",
-    "2026-12-31",
     "2027-01-01",
     "2027-01-02",
     "2027-01-03",
@@ -106,9 +57,11 @@
     "2027-01-26",
     "2027-01-27",
     "2027-01-28",
-    "2027-01-29"
+    "2027-01-29",
+    "2027-01-30",
+    "2027-01-31"
    ],
-   "validUntil": "2026-12-31"
+   "validUntil": "2027-01-02"
   },
   {
    "id": "openagenda-26732441",
@@ -121,8 +74,6 @@
    "longitude": -3.15532,
    "country": "FR",
    "dates": [
-    "2026-12-30",
-    "2026-12-31",
     "2027-01-01",
     "2027-01-02",
     "2027-01-03",
@@ -151,9 +102,11 @@
     "2027-01-26",
     "2027-01-27",
     "2027-01-28",
-    "2027-01-29"
+    "2027-01-29",
+    "2027-01-30",
+    "2027-01-31"
    ],
-   "validUntil": "2026-12-31"
+   "validUntil": "2027-01-02"
   },
   {
    "id": "openagenda-46871474",
@@ -166,8 +119,6 @@
    "longitude": -4.539897,
    "country": "FR",
    "dates": [
-    "2026-12-30",
-    "2026-12-31",
     "2027-01-01",
     "2027-01-02",
     "2027-01-03",
@@ -196,9 +147,11 @@
     "2027-01-26",
     "2027-01-27",
     "2027-01-28",
-    "2027-01-29"
+    "2027-01-29",
+    "2027-01-30",
+    "2027-01-31"
    ],
-   "validUntil": "2026-12-31"
+   "validUntil": "2027-01-02"
   },
   {
    "id": "openagenda-75653450",
@@ -211,8 +164,6 @@
    "longitude": -3.11926,
    "country": "FR",
    "dates": [
-    "2026-12-30",
-    "2026-12-31",
     "2027-01-01",
     "2027-01-02",
     "2027-01-03",
@@ -241,41 +192,11 @@
     "2027-01-26",
     "2027-01-27",
     "2027-01-28",
-    "2027-01-29"
+    "2027-01-29",
+    "2027-01-30",
+    "2027-01-31"
    ],
-   "validUntil": "2026-12-31"
-  },
-  {
-   "id": "openagenda-47534060",
-   "name": "Atelier de dentelle aux fuseaux",
-   "kind": "event",
-   "provider": "openagenda",
-   "source": "https://openagenda.com/agendas/5038375/events/47534060",
-   "publisher": "DataTourisme - Région Bretagne",
-   "latitude": 48.02636,
-   "longitude": -4.547854,
-   "country": "FR",
-   "dates": [
-    "2026-12-30",
-    "2026-12-31"
-   ],
-   "validUntil": "2026-12-31"
-  },
-  {
-   "id": "openagenda-21331710",
-   "name": "Aquagym en mer avec Ocean by fab",
-   "kind": "event",
-   "provider": "openagenda",
-   "source": "https://openagenda.com/agendas/5038375/events/21331710",
-   "publisher": "DataTourisme - Région Bretagne",
-   "latitude": 48.008826,
-   "longitude": -4.556064,
-   "country": "FR",
-   "dates": [
-    "2026-12-30",
-    "2026-12-31"
-   ],
-   "validUntil": "2026-12-31"
+   "validUntil": "2027-01-02"
   },
   {
    "id": "openagenda-9099569",
@@ -288,8 +209,6 @@
    "longitude": -2.93139,
    "country": "FR",
    "dates": [
-    "2026-12-30",
-    "2026-12-31",
     "2027-01-01",
     "2027-01-02",
     "2027-01-03",
@@ -318,9 +237,11 @@
     "2027-01-26",
     "2027-01-27",
     "2027-01-28",
-    "2027-01-29"
+    "2027-01-29",
+    "2027-01-30",
+    "2027-01-31"
    ],
-   "validUntil": "2026-12-31"
+   "validUntil": "2027-01-02"
   },
   {
    "id": "openagenda-60598727",
@@ -333,8 +254,6 @@
    "longitude": -2.93139,
    "country": "FR",
    "dates": [
-    "2026-12-30",
-    "2026-12-31",
     "2027-01-01",
     "2027-01-02",
     "2027-01-03",
@@ -363,9 +282,85 @@
     "2027-01-26",
     "2027-01-27",
     "2027-01-28",
-    "2027-01-29"
+    "2027-01-29",
+    "2027-01-30",
+    "2027-01-31"
    ],
-   "validUntil": "2026-12-31"
+   "validUntil": "2027-01-02"
+  },
+  {
+   "id": "openagenda-3409487",
+   "name": "Jeu de piste : Le trésor Bonaparte",
+   "kind": "event",
+   "provider": "openagenda",
+   "source": "https://openagenda.com/agendas/5038375/events/3409487",
+   "publisher": "DataTourisme - Région Bretagne",
+   "latitude": 48.0674,
+   "longitude": -2.968078,
+   "country": "FR",
+   "dates": [
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06",
+    "2027-01-07",
+    "2027-01-08",
+    "2027-01-09",
+    "2027-01-10",
+    "2027-01-11",
+    "2027-01-12",
+    "2027-01-13",
+    "2027-01-14",
+    "2027-01-15",
+    "2027-01-16",
+    "2027-01-17",
+    "2027-01-18",
+    "2027-01-19",
+    "2027-01-20",
+    "2027-01-21",
+    "2027-01-22",
+    "2027-01-23"
+   ],
+   "validUntil": "2027-01-02"
+  },
+  {
+   "id": "openagenda-40066844",
+   "name": "Jeu de piste : Devenir chevalier à Pontivy",
+   "kind": "event",
+   "provider": "openagenda",
+   "source": "https://openagenda.com/agendas/5038375/events/40066844",
+   "publisher": "DataTourisme - Région Bretagne",
+   "latitude": 48.0674,
+   "longitude": -2.968078,
+   "country": "FR",
+   "dates": [
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06",
+    "2027-01-07",
+    "2027-01-08",
+    "2027-01-09",
+    "2027-01-10",
+    "2027-01-11",
+    "2027-01-12",
+    "2027-01-13",
+    "2027-01-14",
+    "2027-01-15",
+    "2027-01-16",
+    "2027-01-17",
+    "2027-01-18",
+    "2027-01-19",
+    "2027-01-20",
+    "2027-01-21",
+    "2027-01-22",
+    "2027-01-23"
+   ],
+   "validUntil": "2027-01-02"
   },
   {
    "id": "openagenda-61569539",
@@ -378,45 +373,191 @@
    "longitude": -4.436749,
    "country": "FR",
    "dates": [
-    "2026-12-30",
-    "2026-12-31",
     "2027-01-01",
     "2027-01-02",
     "2027-01-03"
    ],
-   "validUntil": "2026-12-31"
+   "validUntil": "2027-01-02"
   },
   {
-   "id": "openagenda-53681707",
-   "name": "Atelier d'initiation au handtufting - confection d'un tapis laine",
+   "id": "openagenda-40384139",
+   "name": "Danse thérapie",
    "kind": "event",
    "provider": "openagenda",
-   "source": "https://openagenda.com/agendas/5038375/events/53681707",
+   "source": "https://openagenda.com/agendas/5038375/events/40384139",
    "publisher": "DataTourisme - Région Bretagne",
-   "latitude": 48.01774,
-   "longitude": -4.530465,
+   "latitude": 48.634876,
+   "longitude": -4.409361,
    "country": "FR",
    "dates": [
-    "2026-12-30",
-    "2027-01-03"
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06",
+    "2027-01-07",
+    "2027-01-08",
+    "2027-01-09",
+    "2027-01-10",
+    "2027-01-11",
+    "2027-01-12",
+    "2027-01-13",
+    "2027-01-14",
+    "2027-01-15",
+    "2027-01-16",
+    "2027-01-17",
+    "2027-01-18",
+    "2027-01-19",
+    "2027-01-20",
+    "2027-01-21",
+    "2027-01-22",
+    "2027-01-23",
+    "2027-01-24",
+    "2027-01-25",
+    "2027-01-26",
+    "2027-01-27",
+    "2027-01-28",
+    "2027-01-29",
+    "2027-01-30",
+    "2027-01-31"
    ],
-   "validUntil": "2026-12-31"
+   "validUntil": "2027-01-02"
   },
   {
-   "id": "openagenda-5800328",
-   "name": "Marché aux huîtres",
+   "id": "openagenda-79124408",
+   "name": "Danse thérapie",
    "kind": "event",
    "provider": "openagenda",
-   "source": "https://openagenda.com/agendas/5038375/events/5800328",
+   "source": "https://openagenda.com/agendas/5038375/events/79124408",
    "publisher": "DataTourisme - Région Bretagne",
-   "latitude": 48.671548,
-   "longitude": -1.851062,
+   "latitude": 48.56835,
+   "longitude": -4.31699,
    "country": "FR",
    "dates": [
-    "2026-12-30",
-    "2026-12-31"
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06",
+    "2027-01-07",
+    "2027-01-08",
+    "2027-01-09",
+    "2027-01-10",
+    "2027-01-11",
+    "2027-01-12",
+    "2027-01-13",
+    "2027-01-14",
+    "2027-01-15",
+    "2027-01-16",
+    "2027-01-17",
+    "2027-01-18",
+    "2027-01-19",
+    "2027-01-20",
+    "2027-01-21",
+    "2027-01-22",
+    "2027-01-23",
+    "2027-01-24",
+    "2027-01-25",
+    "2027-01-26",
+    "2027-01-27",
+    "2027-01-28",
+    "2027-01-29",
+    "2027-01-30",
+    "2027-01-31"
    ],
-   "validUntil": "2026-12-31"
+   "validUntil": "2027-01-02"
+  },
+  {
+   "id": "openagenda-81880446",
+   "name": "Cycle \"Philosophie du yoga\"",
+   "kind": "event",
+   "provider": "openagenda",
+   "source": "https://openagenda.com/agendas/5038375/events/81880446",
+   "publisher": "DataTourisme - Région Bretagne",
+   "latitude": 47.63616,
+   "longitude": -2.12542,
+   "country": "FR",
+   "dates": [
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06",
+    "2027-01-07",
+    "2027-01-08",
+    "2027-01-09",
+    "2027-01-10",
+    "2027-01-11",
+    "2027-01-12",
+    "2027-01-13",
+    "2027-01-14",
+    "2027-01-15",
+    "2027-01-16",
+    "2027-01-17",
+    "2027-01-18",
+    "2027-01-19",
+    "2027-01-20",
+    "2027-01-21",
+    "2027-01-22",
+    "2027-01-23",
+    "2027-01-24",
+    "2027-01-25",
+    "2027-01-26",
+    "2027-01-27",
+    "2027-01-28",
+    "2027-01-29",
+    "2027-01-30",
+    "2027-01-31"
+   ],
+   "validUntil": "2027-01-02"
+  },
+  {
+   "id": "openagenda-45499591",
+   "name": "Espaces Colibri",
+   "kind": "event",
+   "provider": "openagenda",
+   "source": "https://openagenda.com/agendas/5038375/events/45499591",
+   "publisher": "DataTourisme - Région Bretagne",
+   "latitude": 48.65811,
+   "longitude": -4.16285,
+   "country": "FR",
+   "dates": [
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06",
+    "2027-01-07",
+    "2027-01-08",
+    "2027-01-09",
+    "2027-01-10",
+    "2027-01-11",
+    "2027-01-12",
+    "2027-01-13",
+    "2027-01-14",
+    "2027-01-15",
+    "2027-01-16",
+    "2027-01-17",
+    "2027-01-18",
+    "2027-01-19",
+    "2027-01-20",
+    "2027-01-21",
+    "2027-01-22",
+    "2027-01-23",
+    "2027-01-24",
+    "2027-01-25",
+    "2027-01-26",
+    "2027-01-27",
+    "2027-01-28",
+    "2027-01-29",
+    "2027-01-30",
+    "2027-01-31"
+   ],
+   "validUntil": "2027-01-02"
   },
   {
    "id": "openagenda-41062005",
@@ -429,8 +570,6 @@
    "longitude": -4.253497,
    "country": "FR",
    "dates": [
-    "2026-12-30",
-    "2026-12-31",
     "2027-01-01",
     "2027-01-02",
     "2027-01-03",
@@ -456,7 +595,37 @@
     "2027-01-23",
     "2027-01-24"
    ],
-   "validUntil": "2026-12-31"
+   "validUntil": "2027-01-02"
+  },
+  {
+   "id": "openagenda-99367510",
+   "name": "La Bretagne qui est toujours avec toi - Peinture de Solomon Rossine",
+   "kind": "event",
+   "provider": "openagenda",
+   "source": "https://openagenda.com/agendas/5038375/events/99367510",
+   "publisher": "DataTourisme - Région Bretagne",
+   "latitude": 48.73103,
+   "longitude": -3.455024,
+   "country": "FR",
+   "dates": [
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06",
+    "2027-01-07",
+    "2027-01-08",
+    "2027-01-09",
+    "2027-01-10",
+    "2027-01-11",
+    "2027-01-12",
+    "2027-01-13",
+    "2027-01-14",
+    "2027-01-15",
+    "2027-01-16"
+   ],
+   "validUntil": "2027-01-02"
   },
   {
    "id": "openagenda-68914106",
@@ -469,8 +638,6 @@
    "longitude": -3.82431,
    "country": "FR",
    "dates": [
-    "2026-12-30",
-    "2026-12-31",
     "2027-01-01",
     "2027-01-02",
     "2027-01-03",
@@ -481,7 +648,7 @@
     "2027-01-08",
     "2027-01-09"
    ],
-   "validUntil": "2026-12-31"
+   "validUntil": "2027-01-02"
   },
   {
    "id": "openagenda-84592302",
@@ -494,29 +661,11 @@
    "longitude": -2.052974,
    "country": "FR",
    "dates": [
-    "2026-12-30",
-    "2026-12-31",
     "2027-01-01",
     "2027-01-02",
     "2027-01-03"
    ],
-   "validUntil": "2026-12-31"
-  },
-  {
-   "id": "openagenda-60789033",
-   "name": "Ouverture de l'église Notre-Dame du Juch",
-   "kind": "event",
-   "provider": "openagenda",
-   "source": "https://openagenda.com/agendas/5038375/events/60789033",
-   "publisher": "DataTourisme - Région Bretagne",
-   "latitude": 48.066383,
-   "longitude": -4.255713,
-   "country": "FR",
-   "dates": [
-    "2026-12-30",
-    "2026-12-31"
-   ],
-   "validUntil": "2026-12-31"
+   "validUntil": "2027-01-02"
   },
   {
    "id": "openagenda-14935445",
@@ -529,8 +678,6 @@
    "longitude": -4.591871,
    "country": "FR",
    "dates": [
-    "2026-12-30",
-    "2026-12-31",
     "2027-01-01",
     "2027-01-02",
     "2027-01-03",
@@ -559,9 +706,11 @@
     "2027-01-26",
     "2027-01-27",
     "2027-01-28",
-    "2027-01-29"
+    "2027-01-29",
+    "2027-01-30",
+    "2027-01-31"
    ],
-   "validUntil": "2026-12-31"
+   "validUntil": "2027-01-02"
   }
  ]
 }

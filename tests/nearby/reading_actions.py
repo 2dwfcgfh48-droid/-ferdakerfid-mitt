@@ -71,7 +71,7 @@ def guides(pw):
             update.click()
             expect(card).to_contain_text('Edition '+str(generation))
             expect(card).not_to_contain_text('Edition '+str(generation-1))
-            expect(card.locator('.nearby-star')).to_have_text('★')
+            expect(card.locator(':scope > .nearby-star')).to_have_text('★')
             before=p.evaluate('reads')
             assert before==generation
             more.click()
@@ -85,7 +85,7 @@ def guides(pw):
                 assert sections.locator(':scope > summary').all_text_contents()==labels
                 assert not sections.first.evaluate('s=>s.open')
                 assert 'Edition' not in ''.join(sections.all_text_contents())
-            rows=card.locator('p[lang=en]').all_text_contents()
+            rows=card.locator('.nearby-reading-card').evaluate_all("cards=>cards.map(c=>[...c.querySelectorAll('p[lang=en]')].map(p=>p.textContent).join(' '))")
             assert len(rows)==len(set(rows))==5,rows
             assert p.evaluate('reads')==before
             assert p.evaluate('JSON.stringify([...saved])===beforeSave')

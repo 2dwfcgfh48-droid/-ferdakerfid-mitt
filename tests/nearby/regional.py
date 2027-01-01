@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport=dict(width=393,height=852))
     page.route('**/*',h['route'])
     page.goto('http://fixture.test/')
-    for file in ['hub','bretagne']:
+    for file in ['hub','bretagne','paris','helsinki']:
         data=json.loads((root/f'nearby-{file}-events.json').read_text())
         day=data['reviewedOn']
         page.clock.set_fixed_time(day+'T12:00:00Z')
@@ -28,6 +28,10 @@ with sync_playwright() as pw:
         page.clock.set_fixed_time('2035-01-01T12:00:00Z')
         assert page.evaluate("""async r=>(await NearbyReviewed.regional({center:[r.longitude,r.latitude],country:r.country,distanceTo:()=>0,category:'events',subtype:'all',radiusKm:10,start:r.dates[0],end:r.dates[0]})).expired""",row)
         print(file,len(data['items']),'dates and expiry')
+    import sys
+    if '--editions' in sys.argv:
+        browser.close()
+        sys.exit(0)
     totals=page.evaluate("""async ()=>{
       const o={radiusKm:10,subtype:'all',cuisines:[]},counts=[];
       for(const key of ['sights','practical','food','outdoors']){

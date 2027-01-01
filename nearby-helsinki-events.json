@@ -1,0 +1,426 @@
+{
+ "version": 1,
+ "reviewedOn": "2027-01-01",
+ "items": [
+  {
+   "name": "Kuntojumppa",
+   "latitude": 60.22859,
+   "longitude": 24.947296,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrdbh23wa",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "helsinki-agrdbh23wa",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Pilke",
+   "latitude": 60.18864,
+   "longitude": 24.96211,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:aglv5kqhm4",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "helsinki-aglv5kqhm4",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Kevytjumppa",
+   "latitude": 60.22859,
+   "longitude": 24.947296,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrdbjqj2i",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "helsinki-agrdbjqj2i",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Talvipuutarhan joulukoristelun aika 29.11.2026-6.1.2027.",
+   "latitude": 60.18612,
+   "longitude": 24.931623,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrdmm6gpq",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "helsinki-agrdmm6gpq",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Vauvaperheiden aamu",
+   "latitude": 60.23658,
+   "longitude": 25.123106,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agqcgzq4bi",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "helsinki-agqcgzq4bi",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Suomenlinnan opastettu yleisökierros englanniksi",
+   "latitude": 60.14521,
+   "longitude": 24.987764,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrh4b3i3y",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "helsinki-agrh4b3i3y",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Uruilla uuteen vuoteen: Thomas Ospital",
+   "latitude": 60.1737,
+   "longitude": 24.935074,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrmdnzoui",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-01"
+   ],
+   "id": "helsinki-agrmdnzoui",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Talvipuutarhan joulukoristelun aika 29.11.2026-6.1.2027.",
+   "latitude": 60.18612,
+   "longitude": 24.931623,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrdmm6hbe",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-02"
+   ],
+   "id": "helsinki-agrdmm6hbe",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Joululoma Museo Leikissä",
+   "latitude": 60.178833,
+   "longitude": 24.796572,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrhuit5vy",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-02"
+   ],
+   "id": "helsinki-agrhuit5vy",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Satutuokio lauantaisin",
+   "latitude": 60.196865,
+   "longitude": 24.875578,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrdwatmpq",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-02"
+   ],
+   "id": "helsinki-agrdwatmpq",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Tutkitaan yhdessä kiinan kielen maailmaa!",
+   "latitude": 60.21196,
+   "longitude": 25.080221,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agp7kq6m2q",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-02"
+   ],
+   "id": "helsinki-agp7kq6m2q",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Suomenlinnan opastettu yleisökierros englanniksi",
+   "latitude": 60.14521,
+   "longitude": 24.987764,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrh4b3j5a",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-02"
+   ],
+   "id": "helsinki-agrh4b3j5a",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "HIFK -Tappara, jääkiekkoa",
+   "latitude": 60.18929,
+   "longitude": 24.922352,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agpryzx3qm",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-02"
+   ],
+   "id": "helsinki-agpryzx3qm",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Paint & Party, avoin tapahtuma",
+   "latitude": 60.166985,
+   "longitude": 24.934322,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrhryglbm",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-02"
+   ],
+   "id": "helsinki-agrhryglbm",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Talvipuutarhan joulukoristelun aika 29.11.2026-6.1.2027.",
+   "latitude": 60.18612,
+   "longitude": 24.931623,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrdmm6hsu",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-03"
+   ],
+   "id": "helsinki-agrdmm6hsu",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Joululoma Museo Leikissä",
+   "latitude": 60.178833,
+   "longitude": 24.796572,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrhuit6le",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-03"
+   ],
+   "id": "helsinki-agrhuit6le",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Leikkipuisto Hillerin joulunaika",
+   "latitude": 60.20965,
+   "longitude": 25.044352,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrhrd3dhe",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-04"
+   ],
+   "id": "helsinki-agrhrd3dhe",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "MAANANTAI-ASKARTELUT – Paperikransseja",
+   "latitude": 60.243496,
+   "longitude": 25.084753,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrhrifz4u",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-04"
+   ],
+   "id": "helsinki-agrhrifz4u",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Vesijumppa, miehet",
+   "latitude": 60.243496,
+   "longitude": 25.084753,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agqdpsluvi",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-04"
+   ],
+   "id": "helsinki-agqdpsluvi",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Äly ja väläys",
+   "latitude": 60.22859,
+   "longitude": 24.947296,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrlzbtkpi",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-04"
+   ],
+   "id": "helsinki-agrlzbtkpi",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Puisto puhtaaksi- leikki",
+   "latitude": 60.198586,
+   "longitude": 24.942585,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrfkcj42y",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-04"
+   ],
+   "id": "helsinki-agrfkcj42y",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Puisto puhtaaksi ja askartelupaja",
+   "latitude": 60.183006,
+   "longitude": 24.943993,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrhsc76o4",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-04"
+   ],
+   "id": "helsinki-agrhsc76o4",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Joulu/talvi kuvasuunnistus",
+   "latitude": 60.24943,
+   "longitude": 25.017963,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrbe56oqq",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-04"
+   ],
+   "id": "helsinki-agrbe56oqq",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Vauvasirkus",
+   "latitude": 60.229034,
+   "longitude": 24.862442,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agriscnsbm",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-04"
+   ],
+   "id": "helsinki-agriscnsbm",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Äly ja väläys",
+   "latitude": 60.203407,
+   "longitude": 25.063326,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrjzlzv4u",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-04"
+   ],
+   "id": "helsinki-agrjzlzv4u",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Muovailua",
+   "latitude": 60.274696,
+   "longitude": 25.028154,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrcycylq4",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-04"
+   ],
+   "id": "helsinki-agrcycylq4",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Talvipuutarhan joulukoristelun aika 29.11.2026-6.1.2027.",
+   "latitude": 60.18612,
+   "longitude": 24.931623,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrdmm6iey",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-04"
+   ],
+   "id": "helsinki-agrdmm6iey",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Musiikkituokio",
+   "latitude": 60.23658,
+   "longitude": 25.123106,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agqcgnfdbu",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-04"
+   ],
+   "id": "helsinki-agqcgnfdbu",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Etsintäleikki",
+   "latitude": 60.213467,
+   "longitude": 24.892067,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrmbqrmge",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-04"
+   ],
+   "id": "helsinki-agrmbqrmge",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  },
+  {
+   "name": "Taaperoaamu",
+   "latitude": 60.158875,
+   "longitude": 24.939482,
+   "source": "https://tapahtumat.hel.fi/fi/tapahtumat/helsinki:agrf52elte",
+   "kind": "event",
+   "country": "FI",
+   "dates": [
+    "2027-01-04"
+   ],
+   "id": "helsinki-agrf52elte",
+   "provider": "helsinki_events",
+   "validUntil": "2027-01-02"
+  }
+ ]
+}

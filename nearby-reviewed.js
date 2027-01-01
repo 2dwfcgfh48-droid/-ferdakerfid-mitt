@@ -233,6 +233,8 @@
         id: 'reviewed-' + row.id, name: row.name.trim(), address: row.address,
         latitude: row.latitude, longitude: row.longitude, kind: row.kind, country: row.country, source, tickets,
         ...(isEvent && [villageFR,villageEN].includes(source) ? {editionDays:row.dates} : {}),
+        ...(row.provider==='odh_events'&&row.times?{times:Object.fromEntries(dates.map(day=>[day,
+          Array.isArray(row.times[day])?row.times[day].filter(t=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)):[]]))}:{}),
         dates, range, marketDays, outsideSchedule, lengthKm: Number.isFinite(row.lengthKm) && row.lengthKm > 0 ? row.lengthKm : null,
         distance, provider: generated ? row.provider : null, stale: row.stale === true,
         still: row.provider === 'digitraffic' && /^https:\/\/weathercam\.digitraffic\.fi\/C[0-9]{7}\.jpg$/.test(row.still) ? row.still :
@@ -430,12 +432,14 @@
   function regional(query) {
     if(query.category!=='events'||query.subtype==='market'||!query.center)return null;
     const [x,y]=query.center;
-    const file=query.country==='FR'&&x>-5.7&&x<-0.8&&y>46.8&&y<49.1?'bretagne':
+    const file=query.country==='FR'&&x>1.9&&x<2.8&&y>48.5&&y<49.2?'paris':
+      query.country==='FI'&&x>24.5&&x<25.4&&y>59.9&&y<60.5?'helsinki':
+      query.country==='FR'&&x>-5.7&&x<-0.8&&y>46.8&&y<49.1?'bretagne':
       query.country==='IT'&&x>10&&x<12.9&&y>46&&y<47.4?'hub':null;
     if(!file)return null;
     const now=Date.now();
     if(!(editions.get(file)?.until>now)){
-      const url=new URL('nearby-'+file+'-events.json?v=20261230.2',regionalBase);
+      const url=new URL('nearby-'+file+'-events.json?v=20270101.1',regionalBase);
       const job=load(url,AbortSignal.timeout(8000)).catch(error=>{editions.delete(file);throw error});
       editions.set(file,{job,until:now+3600000});
     }
@@ -465,6 +469,7 @@
         /^http_5\d\d$/.test(status));
       const utcDay = new Date().toISOString().slice(0, 10);
       return {...select(live, query, utcDay, true), unavailable:query.category==='webcams' && Object.values(live.feeds || {}).every(status => status==='free_key_unconfirmed'), partial, quotaLimited, retryable,
+        liveMunicipal: ['ok','empty'].includes(live.feeds?.[query.country==='FI'?'helsinki_events':'paris_events']),
         calendarAvailable: live.calendarAvailable === true};
     })());
     if (hasSnapshots) jobs.push(load(generatedUrl, signal).then(data => select(data, query, day, true)));
@@ -475,8 +480,11 @@
       return {results:[], unavailable:true};
     }
     if (!available.length) throw new Error('Discovery catalogues are unavailable');
+    // A working live calendar supersedes yesterday's fallback, including cancellations.
     const results = [];
     for (const catalog of available) {
+      if(calendar&&catalog===catalogs[0].value&&
+         ['helsinki_events','paris_events'].includes(catalog.results[0]?.provider)&&available.some(c=>c.liveMunicipal))continue;
       for (const row of catalog.results) {
         const pair = parisKey(row);
         const match = !pair ? -1 : results.findIndex(existing => existing.source !== row.source &&

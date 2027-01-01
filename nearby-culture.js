@@ -84,7 +84,7 @@ function destinationKind(e){
  if(has('Q79007','Q34442','Q83620','Q22698','Q41176','Q33506','Q3918','Q4022','Q55488','Q4167410'))return null;
  if(has('Q23442','Q1161185','Q1402592'))return 'island';
  if(has('Q123705','Q2983893','Q149621'))return 'district';
- if(has('Q515','Q15253706','Q12813115','Q3957','Q532','Q486972','Q1549591','Q5119','Q200250','Q1637706','Q51929311'))return 'town';
+ if(has('Q18511725','Q515','Q15253706','Q12813115','Q3957','Q532','Q486972','Q1549591','Q5119','Q200250','Q1637706','Q51929311'))return 'town';
  if(has('Q15284','Q2074737','Q747074','Q484170','Q262166'))return 'municipality';
  const description=words(e.descriptions?.en?.value);
  if(!types.length||!description)return null;
@@ -418,35 +418,66 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
   card.dataset.creditName=title;
   const copy=node('div',null,'nearby-food-copy');
   copy.append(node('h5',title));
+  const translation=detail.querySelector(':scope > .nearby-translated');
+  if(translation)copy.append(translation);
   const lead=detail.querySelector('p[lang],p:not(.notice)');
   if(lead){
    const text=clean(lead.textContent);
    if(LANG_LABELS[lead.lang])copy.append(node('p','Á '+LANG_LABELS[lead.lang],'notice'));
-   const preview=text.startsWith(title)&&text.length>title.length+30?text.slice(title.length).replace(/^[\s,:.–-]+/,''):text;
-   const brief=node('p',preview.length>100?preview.slice(0,98).replace(/\s+\S*$/,'').replace(/[.,;:]+$/,'')+'…':preview);
+   const parts=sentences(text);
+   const split=parts.length>1&&parts[0].length<=135&&parts[0].length>=35&&!lead.querySelector('a');
+   if(split)lead.textContent=parts.slice(1).join(' ');
+   const brief=node('p',split?parts[0]:text.length>100?text.slice(0,98).replace(/\s+\S*$/,'').replace(/[.,;:]+$/,'')+'…':text);
+   if(!split&&text.length>100)brief.className='nearby-reading-preview';
    brief.lang=lead.lang||'is';
    copy.append(brief);
+  }
+  // A short lead needs no second copy in the disclosure.
+  if(lead&&!lead.querySelector('a')&&lead.textContent===copy.querySelector('p[lang]')?.textContent){
+   const block=lead.closest('.nearby-culture-original');
+   if(block)block.querySelector('strong')?.remove();
+   lead.remove();
   }
   const more=node('div',null,'nearby-food-more'),details=node('details',null,'nearby-food-detail');
   const summary=node('summary','Nánar');
   summary.setAttribute('aria-label','Nánar · '+title);
   details.append(summary,...detail.childNodes);
-  more.append(details);card.append(copy,more);
+  if(!details.querySelector('p:not(.nearby-culture-source),details,a:not(.nearby-culture-source a)')){
+   copy.append(...details.querySelectorAll('.nearby-culture-source,template[data-credit]'));
+   card.append(copy);
+  }else{more.append(details);card.append(copy,more)}
   return card;
  }
  function readingCard(snapshot,photos){
   if(!snapshot.readingSection||!sourceUrl(snapshot.source)||!sourceUrl(snapshot.license)||!snapshot.description)return;
   const detail=node('div');
+  if(!snapshot.translated&&!['is','en'].includes(snapshot.readingLanguage)){
+   const card=node('article',null,'nearby-food-item nearby-naples-food nearby-reading-card');
+   card.dataset.creditName=snapshot.readingSection;
+   const copy=node('div',null,'nearby-food-copy');
+   copy.append(node('h5',snapshot.readingSection),node('p','Vistuð lýsing er ekki tiltæk á íslensku eða ensku.'),
+    sourceCredit({revision:snapshot.source,license:snapshot.license}));
+   card.append(copy);
+   return card;
+  }
   const source={revision:snapshot.source,license:snapshot.license,lang:snapshot.readingLanguage};
-  if(snapshot.voyage){
+  if(snapshot.origin){
+   const line=node('p',snapshot.description);line.lang='is';
+   const info=node('template');
+   info.dataset.credit='Framkvæmdastjórn ESB · eAmbrosia';
+   info.content.append(link('Skrá ESB ↗',source.revision),' · Úrval · ',
+    link('Endurnotkun ↗','https://commission.europa.eu/legal-notice_en'),' · ',link('CC BY 4.0',source.license));
+   detail.append(line,info);
+  }else if(snapshot.unesco||snapshot.voyage){
    const line=node('p',snapshot.description);line.lang='en';
    detail.append(line);
-   credit(detail,'Wikivoyage · stytt úrval',source.revision);
+   credit(detail,snapshot.unesco?'UNESCO · stytt úrval':'Wikivoyage · stytt úrval',source.revision);
   }else detail.append(...prose({source,text:snapshot.description,original:!!snapshot.original,translated:!!snapshot.translated,
    sources:Array.isArray(snapshot.references)?snapshot.references.filter(r=>sourceUrl(r?.url)):[]}));
   const card=articleLayout(node('article'),snapshot.name,detail);
+
   if(snapshot.wikidata&&qid(snapshot.wikidata)){
-   card.querySelector('details').append(reference('Staðarheimild ↗','https://www.wikidata.org/wiki/'+snapshot.wikidata));
+   (card.querySelector('details')||card.querySelector('.nearby-food-copy')).append(reference('Staðarheimild ↗','https://www.wikidata.org/wiki/'+snapshot.wikidata));
    photos?.watch(snapshot,card,card);
   }
   else if(snapshot.illustration)photos?.watchIllustration?.(snapshot,card);
@@ -454,16 +485,27 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
  }
  function appendReading(section,entry,entity,label){
   const lang=entry.source.lang;
-  const title=clean(entry.caption&&entry.caption.length<=72?entry.caption:entry.anchor?.replaceAll('_',' ')||entry.heading||entry.source.title);
-  const name=title.charAt(0).toUpperCase()+title.slice(1);
-  const snapshot={name,voyage:entry.voyage,illustration:entry.illustration,readingSection:label,readingLanguage:lang,description:entry.text,
+  const subject=entry.names?.find(n=>n!==entry.source.title&&n.length<=60&&entry.text.includes(n)&&
+   words(entry.text).replace(/^the /,'').startsWith(words(n)+' '));
+  const title=clean(entry.namedTopic||subject||entry.illustration?.article||
+   (entry.caption&&entry.caption.length<=72&&!entry.translated?entry.caption:'')||
+   [entry.regionalName||entry.source.title||entity.labels?.en?.value||stop?.name,label].join(' · '));
+  let name=title.charAt(0).toUpperCase()+title.slice(1);
+  const titles=Array.from(section.querySelectorAll('[data-credit-name]'),e=>e.dataset.creditName);
+  if(titles.includes(name)){
+   const date=entry.text.match(/(?:^|\s)([1-2]\d{3}|\d{1,2}\. öld)\b/)?.[1];
+   const qualifier=date||entry.names?.find(n=>!name.includes(n)&&entry.text.includes(n));
+   if(qualifier&&!titles.includes(name+' · '+qualifier))name+=' · '+qualifier;
+   else name+=' · '+(titles.length+1);
+  }
+  const snapshot={name,...(entry.topicId?{wikidata:entry.topicId,subject:true,knowledgeCategory:category}:{}),voyage:entry.voyage,illustration:entry.illustration,readingSection:label,readingLanguage:lang,description:entry.text,
    source:entry.source.revision+(entry.anchor?'#'+encodeURIComponent(entry.anchor):''),
    license:entry.source.license,original:!!entry.original,translated:!!entry.translated,references:entry.sources};
   const card=readingCard(snapshot,cardPhotos);
   if(!card)return;
   section.append(card);
   const id=['reading',entity.id,label,lang,entry.anchor||'',textKeys(entry.text)[0]];
-  addStar?.(card,category,JSON.stringify(id),snapshot);
+  addStar?.(card,entry.category||category,JSON.stringify(id),snapshot);
  }
  function addCardCredit(entry,card){
   const list=photoList();
@@ -647,6 +689,13 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
      if(text.length>=40)rows.push({...p,text});
     }
    }
+   if(!rows.length&&a.lang==='en'){
+    const landscape=/\b(?:river|bay|coast|mountains?|lakes?|beaches?|peninsula|estuary|valley|seaside)\b/i;
+    for(const paragraph of a.intro){
+     const text=sentences(paragraph).filter(t=>landscape.test(t)&&!/\b(airport|population|motorway|administrative|district|railway)\b/i.test(t)).join(' ');
+     if(text.length>=60)rows.push({text,anchor:'',sources:[]});
+    }
+   }
   }
   if(!rows.length&&['Hjólaferðir (allar)','Leiðsagðar ferðir','Markaðir og messur'].includes(group[0])){
    const terms={
@@ -677,7 +726,24 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
   if(group[0]==='Vissir þú að?'&&!rows.length){
    rows=a.entries.filter(row=>/þjóðsögn|munnmæli|skjaldarmerki|kjörorð|orðsif|var nefnd eftir|according to legend|coat of arms|motto|named after|según la leyenda|secondo la leggenda|selon la légende/u.test(row.text.toLowerCase()));
   }
-  return rows;
+  if(category==='food'||!group[1])return rows;
+  // Combine consecutive paragraphs of the same topic, retaining their citations.
+  const combined=[],seen=new Set();
+  for(const row of rows){
+   const fresh=sentences(row.text).filter(t=>{
+    const k=words(t);
+    if(seen.has(k))return false;
+    seen.add(k);return true;
+   }).join(' ');
+   if(!fresh)continue;
+   const last=combined.at(-1);
+   if(last&&last.anchor===row.anchor&&!row.listing&&!last.listing&&!row.illustration&&last.text.length+fresh.length<750){
+    last.text+=' '+fresh;
+    last.sources=distinctLinks([...(last.sources||[]),...(row.sources||[])]);
+    last.names=[...new Set([...(last.names||[]),...(row.names||[])])];
+   }else combined.push({...row,text:fresh});
+  }
+  return combined;
  }
  function sourceCredit(source,anchor,translated,sources=[]){
   const attribution=node('p',null,'notice nearby-culture-source');
@@ -690,6 +756,7 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
   const text=node('p',row.text);text.lang=row.original?row.source?.lang||'en':'is';
   const credit=row.entityCredit||sourceCredit(row.source,row.anchor,row.translated,row.sources);
   const scope=row.regionalName?[node('p','Svæðisfróðleikur · '+row.regionalName,'notice')]:[];
+  if(row.translated)scope.push(node('p','Vélþýtt á íslensku','notice nearby-translated'));
   if(!row.original)return [...scope,text,credit];
   const block=node('div',null,'nearby-culture-original');
   const label=node('strong','Á '+(LANG_LABELS[row.source?.lang]||'ensku')),button=node('button','Afrita texta','btn small');
@@ -730,7 +797,23 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
   const names=[...new Set(rows.flatMap(row=>row.names||[]))].slice(0,12);
   const key=text=>JSON.stringify([source,names,text]);
   const missing=[...new Set(texts.filter(text=>get(translations,key(text))===undefined))];
-  if(missing.length&&!translationUnavailable){
+  // Only an already installed browser model. No downloads or third-party service.
+  if(missing.length&&globalThis.Translator?.availability){
+   const pair={sourceLanguage:source,targetLanguage:'is'};
+   let model;
+   try{
+    if(await Translator.availability(pair)==='available'){
+     model=await Translator.create({...pair,signal});
+     for(const original of missing){
+      const text=await model.translate(original,{signal});
+      if(text&&text.length<=1500&&words(text)!==words(original)&&
+       names.every(n=>!original.includes(n)||text.includes(n)))cache(translations,key(original),text);
+     }
+    }
+   }catch(error){if(signal.aborted)throw error}
+   finally{model?.destroy()}
+  }
+  if(missing.length&&!translationUnavailable&&missing.every(t=>!get(translations,key(t)))){
    const request=new AbortController(),cancel=()=>request.abort();
    if(signal.aborted)cancel();
    signal.addEventListener('abort',cancel,{once:true});
@@ -743,7 +826,7 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
      const data=await response.json();
      if(data?.language==='is'&&Array.isArray(data.texts)&&data.texts.length===missing.length){
       data.texts.forEach((text,i)=>{
-       if(typeof text==='string'&&text.length<=1500&&words(text)&&words(text)!==words(missing[i]))cache(translations,key(missing[i]),text);
+       if(typeof text==='string'&&text.length<=1500&&words(text)&&words(text)!==words(missing[i])&&names.every(n=>!missing[i].includes(n)||text.includes(n)))cache(translations,key(missing[i]),text);
       });
      }
     }
@@ -867,6 +950,33 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
   const short=first&&(demonym||(' '+words(first)+' ').includes(' '+area+' '))?first:text;
   if(short.length>340)return;
   return {id,heading:p.title,text:short,detail:text,direct,regional,leadFile:p.pageprops.page_image_free||null};
+ }
+ // A link to the exact city article and an explicit location in the lead are both required.
+ async function cultureTopics(destination,signal){
+  const title=destination.sitelinks?.enwiki?.title,name=title?.split(/,| \(/)[0];
+  if(!name||!/^[-\p{L}\p{M} .'’]{3,80}$/u.test(name))return [];
+  const key='culture:'+destination.id,cached=get(articles,key);
+  if(cached)return cached;
+  const {query}=await api('en.wikipedia.org',{action:'query',generator:'search',
+   gsrsearch:'"'+name+'" (festival OR sport OR football OR rally)',gsrlimit:'12',gsrnamespace:'0',
+   prop:'links|pageprops|extracts|info',pltitles:title,pllimit:'max',exintro:'1',explaintext:'1',
+   exsentences:'4',exlimit:'12',meta:'siteinfo',siprop:'rightsinfo'},signal);
+  const license=query?.rightsinfo?.url;
+  if(!/^https:\/\/creativecommons\.org\/licenses\/by-sa\/(3|4)\.0\/(deed\.en)?$/.test(license))throw Error('rights');
+  const topics=[];
+  for(const p of (query.pages||[]).sort((a,b)=>a.index-b.index)){
+   const id=p.pageprops?.wikibase_item,text=excerpt(p.extract||'');
+   if(!qid(id)||id===destination.id||p.ns!==0||p.pageprops.disambiguation!==undefined||
+      !Number.isInteger(p.lastrevid)||!p.links?.some(l=>l.ns===0&&l.title===title)||text.length<60)continue;
+   const lead=' '+words(sentences(text).slice(0,2).join(' '))+' ';
+   if(![' in ',' at ',' based in '].some(prefix=>lead.includes(prefix+words(name)+' ')))continue;
+   const index=/\b(festival|carnival)\b/.test(lead)?0:
+    /\b(championships?|tournament|football club|sporting event|rally race)\b/.test(lead)?1:-1;
+   if(index<0||topics.some(t=>t.topicId===id))continue;
+   topics.push({index,text,namedTopic:p.title,topicId:id,original:true,
+    source:{lang:'en',title:p.title,license,revision:'https://en.wikipedia.org/w/index.php?oldid='+p.lastrevid}});
+  }
+  return cache(articles,key,topics);
  }
  async function specialties(region,index,signal){
   const title=clean(region.labels?.en?.value);
@@ -1022,12 +1132,6 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
   const english=foreignSources.find(source=>source?.lang==='en');
   const originals=selectRows(english,groups.map((group,i)=>filled(rows[i],i)?[]:group),seen);
   originals.forEach((row,i)=>{if(row?.text)rows[i]={...row,original:true}});
-  // An unavailable translation must not discard a verified local-language section.
-  if(category!=='food')for(const source of foreignSources.filter(a=>a&&a!==english)){
-   selectRows(source,groups.map((g,i)=>filled(rows[i],i)?[]:g),seen).forEach((row,i)=>{
-    if(row)rows[i]={...row,original:true};
-   });
-  }
   const overview=indexOf('Yfirlit og saga');
   if(overview>=0&&!rows[overview]?.text){
    const intro=introduction(english,seen);
@@ -1149,7 +1253,7 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
      copy.append(reference('Staðarheimild ↗','https://www.wikidata.org/wiki/'+place.id));
      articleLayout(card,title,copy);list.append(card);
      addStar?.(card,category,place.id,{name:title,...point,wikidata:place.id,source:description?.source?.revision||'https://www.wikidata.org/wiki/'+place.id,description:description?.text,
-      ...(description?.source?.license?{readingSection:type,readingLanguage:description.source.lang,original:!!description.original,license:description.source.license}:{} )});
+      ...(description?.source?.license?{readingSection:type,readingLanguage:description.source.lang,translated:!!description.translated,original:!!description.original,license:description.source.license}:{} )});
      cardPhotos?.watch({wikidata:place.id,name:title,...point},card,card,place);
     }
     content.replaceChildren(node('p','Fróðleikur um staði innan 15 km frá miðju áfangastaðar.','notice'),list);
@@ -1204,7 +1308,7 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
      const note=notes.find(row=>!row.section);
      if(note)story={...note,reviewed:true};
      for(const lang of [SOURCE_LANG[country],'en'].filter(Boolean)){
-      if((description&&story)||(lang!=='en'&&translationUnavailable))continue;
+      if((description&&story)||(lang!=='en'&&translationUnavailable&&!globalThis.Translator))continue;
       let foreign=null;
       try{foreign=await article(place,lang,signal)}catch(error){if(signal.aborted)throw error;failed=true}
       if(!foreign)continue;
@@ -1247,7 +1351,7 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
   let pending=false,ready=false;
   section.addEventListener('toggle',async()=>{
    if(!section.open||pending||ready)return;
-   pending=true;content.replaceChildren(node('p','Sæki áhugaverða staði…','notice'));
+   pending=true;content.setAttribute('aria-busy','true');content.replaceChildren(node('p','Sæki áhugaverða staði…','notice'));
    try{
     const cards=await sharedLandmarks(entity,is,en,signal);
     if(own!==epoch||!section.isConnected)return;
@@ -1265,18 +1369,19 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
      else if(story)dates.append(...prose(story));
      for(const fact of facts){const p=node('p');p.append(reference(fact.label,fact.url));dates.append(p)}
      for(const note of heritage)dates.append(factLine(note));
-     if(!story&&!facts.length&&!heritage.length)dates.append(node('p','Heimildastaðfest saga á íslensku fannst ekki.','notice'));
+
      if(native)copy.append(reference('Lesa meira ↗',native.url));
-     copy.append(dates,reference('Staðarheimild',itemUrl));articleLayout(card,title,copy);list.append(card);
+     if(dates.childElementCount>1)copy.append(dates);
+     copy.append(reference('Staðarheimild',itemUrl));articleLayout(card,title,copy);list.append(card);
      addStar?.(card,category,place.id,{name:title,...point,wikidata:place.id,source:description?.source?.revision||'https://www.wikidata.org/wiki/'+place.id,description:description?.text,
-      ...(description?.source?.license?{readingSection:type,readingLanguage:description.source.lang,original:!!description.original,license:description.source.license}:{} )});
+      ...(description?.source?.license?{readingSection:type,readingLanguage:description.source.lang,translated:!!description.translated,original:!!description.original,license:description.source.license}:{} )});
      cardPhotos?.watch({wikidata:place.id,name:title,...point},card,card,place);
     }
     if(cards.length)content.replaceChildren(list);else content.remove();
     ready=true;
    }catch(error){
     if(own===epoch&&!signal.aborted)content.replaceChildren(node('p','Ekki tókst að sækja staðarheimildir.','notice'));
-   }finally{pending=false}
+   }finally{pending=false;content.removeAttribute('aria-busy')}
   });
  }
  function sharedLandmarks(entity,is,en,signal){
@@ -1619,6 +1724,11 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
     for(const item of items)list.append(renderFoodItem(item,food,picture(item.image,food)));
     section.append(list);
    }
+   for(const topic of page?.topics||[]){
+    if(topic.index!==index||textKeys(topic.text).some(k=>used.has(k)))continue;
+    textKeys(topic.text).forEach(k=>used.add(k));
+    page.offer(['text:'+words(topic.text),'title:'+words(topic.namedTopic)],false,()=>appendReading(section,topic,entity,group[0]));
+   }
    if(group[0]==='Vissir þú að?')for(const note of heritage)section.append(factLine(note));
    if(index===0&&category==='outdoors'&&String(stop.country_code).toUpperCase()!=='RU')mountNature(section,entity,is,en,signal,own);
    if(group[0]==='Saga og menning'&&(!row?.text||row.original))mountCultureExample(section,entity,is,en,rows,signal,own);
@@ -1706,14 +1816,6 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
    link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'));
   parent.append(info);
  }
- function addEnglish(parent,title,text,url){
-  const heading=node('strong',title),p=node('p',text);
-  p.lang='en';
-  parent.append(heading,p);
-  if(url){
-   p.append(' ',reference('Nánar ↗',url,'UNESCO'));
-  }
- }
  const overviewText={
   food:'Matarhefðir geta átt við heilt land eða hérað. Skráning bakarís eða veitingastaðar segir ekki hvaða rétti eða drykki þar er hægt að fá.',
   sights:'Greint er á milli staða í nágrenninu og menningararfs landsins. Skráning á landsvísu staðfestir ekki tengsl við áfangastaðinn.',
@@ -1757,7 +1859,7 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
   const selected=[],available=[];
   for(const section of sections){
    // Listings belong to the place search. Never turn a vCard into guide prose.
-   const rows=data.entries.filter(r=>r.section===section&&(!r.name||cat==='practical'||cat==='food'));
+   const rows=data.entries.filter(r=>r.section===section&&!r.name);
    const match=r=>/\b(festivals?|museums?|theatres?|opera|carnival|concerts?|traditional markets?)\b/i.test(r.sub+' '+r.name+' '+r.text);
    const specialty=r=>/\b(local|traditional|specialit(?:y|ies)|specialt(?:y|ies)|typical|famous|originated|regional|signature)\b/i.test(r.text);
    const nature=r=>/\b(park|forest|hiking|walk|gardens?|lake|beach|mountain|cycling|trail)\b/i.test(r.name+' '+r.text);
@@ -1778,10 +1880,9 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
    const rank=r=>Number(prioritize(r))*2+Number(historical(r));
    const candidates=rows.filter(relevant).sort((a,b)=>rank(b)-rank(a));
    available.push(...candidates);
-   const intro=candidates.find(r=>!r.name);
-   const places=candidates.filter(r=>r.name);
+   const intro=candidates[0];
    const history=candidates.find(r=>!r.name&&r!==intro&&historical(r));
-   selected.push(...[intro,cat!=='practical'&&history,...places.slice(0,cat==='food'?2:1)].filter(Boolean));
+   selected.push(...[intro,cat!=='practical'&&history].filter(Boolean));
   }
   if(!available.length)return;
   const url='https://en.wikivoyage.org/w/index.php?oldid='+data.revision;
@@ -1802,20 +1903,12 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
    topics.add(target);
    page.offer(['text:'+words(r.text),r.name&&'title:'+words(r.name)],initial,()=>{
     section.hidden=false;
-    if(CONFIG[cat].groups.some(([title])=>title===target)){
-     const source={lang:'en',revision:url,license:'https://creativecommons.org/licenses/by-sa/4.0/'};
-     appendReading(group,{heading:r.sub||label,text:r.text,source,original:true,voyage:true},entity,target);
-     return;
-    }
-    const card=node('article');
-    card.dataset.guideSource=r.name||label;
-    if(target===label&&!r.name){const text=node('p',r.text);text.lang='en';card.append(text)}
-    else addEnglish(card,r.name||label,r.text);
-    if(r.name){card.firstChild.remove();contextCard(card,r.name)}
-    group.append(card);
+    const source={lang:'en',revision:url,license:'https://creativecommons.org/licenses/by-sa/4.0/'};
+    appendReading(group,{category:cat,namedTopic:label,text:r.text,source,original:true,voyage:true},entity,target);
+
    });
   }
-  credit(parent,'Wikivoyage · útgáfa '+data.revision,url);
+
  }
  function heritageText(parent,cat,e,code,data,reviewed,page){
   if(!data)return;
@@ -1842,14 +1935,14 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
    section.append(node('p','UNESCO · '+title+' · Á ensku · '+(Date.now()-Date.parse(date)>90*86400000?'Eldri gögn · ':'')+date,'notice'));
    const group=node('div');section.append(group);
    rows.forEach((r,i)=>page.offer([key+':'+r.id,r.text&&'text:'+words(r.text)],i<(key==='whc001'?3:2),()=>{
-    const card=node('article');
+    const source=key==='whc001'?'https://whc.unesco.org/en/list/'+r.id+'/':'https://ich.unesco.org/en/'+r.kind+'/'+r.id;
+    const snapshot={name:r.title+' · skráð '+r.year,description:r.text,readingLanguage:'en',original:true,
+     readingSection:section.dataset.topic,unesco:true,source,license:'https://creativecommons.org/licenses/by-sa/4.0/'};
+    const card=readingCard(snapshot);
+    if(!card)return;
     group.append(card);
-    const detail=node('div');
-    addEnglish(detail,r.title+' · skráð '+r.year,r.text,key==='whc001'?
-     'https://whc.unesco.org/en/list/'+r.id+'/':'https://ich.unesco.org/en/'+r.kind+'/'+r.id);
-    articleLayout(card,r.title,detail);
+    addStar?.(card,cat,key+':'+r.id,snapshot);
    }));
-   credit(section,'UNESCO · '+key.toUpperCase(),'https://data.unesco.org/explore/dataset/'+key+'/');
   }
  }
  let originFile;
@@ -1870,15 +1963,15 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
   parent.append(node('p','Skráð heiti í '+code+' sem innihalda „'+e.labels.en.value+'“. Nákvæm svæðismörk, matseðlar og sölustaðir óstaðfest.','notice'));
   const group=node('div');parent.append(group);
   matches.forEach(([id,,type,kind,names],i)=>page.offer([id],i<4,()=>{
-   const record=link('Skrá ESB ↗','https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/'+id);
-   record.dataset.sourceLabel=names.join(' / ');
-   group.append(node('strong',record.dataset.sourceLabel),node('p',types[type]+' · '+kind+' · '),record);
+   const snapshot={origin:true,name:names.join(' / '),readingSection:parent.dataset.topic,readingLanguage:'is',
+    description:types[type]+' · '+kind,license:'https://creativecommons.org/licenses/by/4.0/',
+    source:'https://webgate.ec.europa.eu/eambrosia-api/api/v2/geographical-indications/'+id};
+   const card=readingCard(snapshot);
+   if(!card)return;
+   group.append(card);
+   addStar?.(card,'food',id,snapshot);
   }));
-  const info=node('template');
-  info.dataset.credit='Framkvæmdastjórn ESB · eAmbrosia';
-  info.content.append(link('Úrval skráar ↗','https://webgate.ec.europa.eu/eambrosia-api/'),' · ',
-   link('Endurnotkun ↗','https://commission.europa.eu/legal-notice_en'),' · ',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'));
-  parent.append(info,node('p',(Date.now()-Date.parse(checked)>90*86400000?'Eldri gögn · ':'')+'eAmbrosia · Sótt '+checked,'notice'));
+  parent.append(node('p',(Date.now()-Date.parse(checked)>90*86400000?'Eldri gögn · ':'')+'eAmbrosia · Sótt '+checked,'notice'));
  }
  async function automatic(cat,e,code,signal,page){
   const article=node('article',null,'nearby-destination-context');
@@ -2124,6 +2217,12 @@ function mount({host,addStar,eventSections,localContext,refreshLocal}){
    if(own!==epoch||!outer.open)return;
    if(category==='food'){
     page.food=await regionalFood(e,food,rows,current.signal,page);
+   }
+   if(category==='events'&&en){
+    try{
+     page.topics=await cultureTopics(e,current.signal);
+     for(const topic of page.topics)if(!rows[topic.index]?.text)rows[topic.index]=topic;
+    }catch(error){if(current.signal.aborted)throw error;sourceError=error}
    }
    if(sourceError)page.partial=true;
    if(regionId)await fillRegionalBackground(regionId,e,groups,rows,current.signal);

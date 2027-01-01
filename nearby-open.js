@@ -166,16 +166,13 @@
   }else if(r.provider==='odh'){
    text('Skráður upphafspunktur · '+(r.season==='summer'?'sumarleið':'vetrarleið')+'. Færð og opnun óstaðfest.');
   }else{
-   if(r.hours){
-    const h=text((r.language==='es'?'Skráðir tímar · Á spænsku · ':'Skráðir tímar · ')+r.hours);
-    if(r.language==='es')h.lang='es';
-    text('Staðfestið opnun fyrir heimsókn. Skráin getur verið úrelt.');
-   }
-   if(r.text){
+   if(r.hours&&/^[0-9:., –-]+$/.test(r.hours))text('Skráðir tímar · '+r.hours);
+   if(r.hours)text('Staðfestið opnun hjá staðnum fyrir heimsókn.');
+   if(r.text&&['is','en'].includes(r.language)){
     const details=node('details');
     const original=node('p',r.text);
     original.lang=r.language;
-    details.append(node('summary',r.language==='it'?'Lýsing · Á ítölsku':'Lýsing · Á spænsku'),original);
+    details.append(node('summary',r.language==='en'?'Lýsing · Á ensku':'Lýsing'),original);
     wrap.append(details);
    }
   }

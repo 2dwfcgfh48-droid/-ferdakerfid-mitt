@@ -198,7 +198,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   const entity=media.entities?.[id];
   if(entity?.id!==id||entity.type!=='mediainfo')return null;
   const depicts=values(entity,'P180').map(value=>value?.id).filter(qid);
-  if(place.overview&&/\b(street|road|calle|avenida|rue|stra(?:ss|ß)e|via)\b/i.test(file.replaceAll('_',' ')))return null;
+  if(place.overview&&/\b(street|road|lane|ave|avenue|blvd|calle|avenida|rue|stra(?:ss|ß)e|via)\b/i.test(file.replaceAll('_',' ')))return null;
   return depicts.includes(place.wikidata)||(!requireDepiction&&!place.overview&&!depicts.length)?photo:null;
  }
  async function resolvePlace(place,signal){
@@ -298,19 +298,22 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
       photo=await checkedPhoto(file,place,true,signal);
     }catch(error){if(signal.aborted)throw error}
    }
-   if(!specialty&&!photo&&depictionSearches<6&&!signal.aborted){
+   if(!photo&&!place.foodCover&&depictionSearches<6&&!signal.aborted){
     depictionSearches++;
     const result=await api('commons.wikimedia.org',{action:'query',list:'search',srnamespace:'6',
-     srlimit:'2',srprop:'',srsearch:'haswbstatement:P180='+place.wikidata},signal);
-    for(const item of (result.query?.search||[]).slice(0,2)){
+     srlimit:'8',srprop:'',srsearch:'haswbstatement:P180='+place.wikidata},signal);
+    let checks=0;
+    for(const item of (result.query?.search||[]).slice(0,8)){
      const file=item.ns===6&&typeof item.title==='string'&&item.title.startsWith('File:')&&item.title.slice(5);
      if(!validFile(file)||primary.includes(file))continue;
      // Depiction searches can return maps and single buildings as well as views.
      if(place.overview){
       const labels=[place.name,entity.labels?.en?.value,entity.labels?.is?.value].map(folded);
       if(!labels.some(label=>label.length>=3&&folded(file).includes(label))||
-       !/\b(?:pan|panoram[a-z]*|skyline|cityscape|aerial|overview|vista|view|útsýni)\b/i.test(file.replaceAll('_',' ')))continue;
+       !/\b(?:pan|panorama|panoramic|panorámica|skyline|cityscape|aerial|overview|vista|view|útsýni)\b/i.test(file.replaceAll('_',' ')))continue;
      }
+     if(++checks>3)break;
+     if(specialty)place.photoCandidate=true;
      photo=await checkedPhoto(file,place,true,signal);
      if(photo)break;
     }
