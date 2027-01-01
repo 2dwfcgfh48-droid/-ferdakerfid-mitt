@@ -81,6 +81,12 @@ for feature in outdoors['features']:
     add(feature, p['equipamiento_nombre'], categories,
         list(filter(None, [p['equipamiento_tipo'], p['espacio_natural_nombre']])))
 
+offices = dataset('oficinas-de-informacion-turistica-de-tenerife')
+for feature in offices['features']:
+    p = feature['properties']
+    if p.get('oficina_estado') == 'Abierto':
+        add(feature, p['oficina_nombre'], ['practical'], ['Oficina de información turística'])
+
 result = dict(credit='Cabildo de Tenerife · CC BY · https://www.opendefinition.org/licenses/cc-by',
               sources=sources, rows=rows)
 Path('nearby-tenerife.json').write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':'))+'\n')

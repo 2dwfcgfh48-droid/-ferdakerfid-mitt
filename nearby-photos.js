@@ -199,6 +199,13 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   if(entity?.id!==id||entity.type!=='mediainfo')return null;
   const depicts=values(entity,'P180').map(value=>value?.id).filter(qid);
   if(place.overview&&/\b(street|road|lane|ave|avenue|blvd|calle|avenida|rue|stra(?:ss|ß)e|via)\b/i.test(file.replaceAll('_',' ')))return null;
+  // A festival can be indexed as a planned event in a park in the host city or its administrative area.
+  // Require the exact caption, primary P18, page image and place. Unknown subjects veto it.
+  const hosts=Array.isArray(place.hostAreas)?place.hostAreas.filter(qid):[];
+  if(!requireDepiction&&place.subject&&place.knowledgeCategory==='events'&&
+     hosts.some(id=>depicts.includes(id))&&depicts.includes('Q1656682')&&
+     depicts.every(id=>[...hosts,'Q1656682','Q22698'].includes(id))&&
+     folded(text(info.query.pages[0].imageinfo[0].extmetadata.ImageDescription?.value))===folded(place.name))return photo;
   return depicts.includes(place.wikidata)||(!requireDepiction&&!place.overview&&!depicts.length)?photo:null;
  }
  async function resolvePlace(place,signal){
@@ -230,7 +237,7 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
   return verified;
  }
  async function load(place,signal,knownEntity,showReference){
-  const key=JSON.stringify([2,place.country,place.wikidata,place.name,place.latitude,place.longitude,place.knowledgeCategory,place.kind,place.source,place.overview,place.subject,place.leadFile,Boolean(showReference)]),saved=cache.get(key);
+  const key=JSON.stringify([2,place.country,place.wikidata,place.name,place.latitude,place.longitude,place.knowledgeCategory,place.kind,place.source,place.overview,place.subject,place.leadFile,place.hostAreas,Boolean(showReference)]),saved=cache.get(key);
   if(saved&&saved.until>Date.now()){if(saved.photoCandidate)place.photoCandidate=true;if(saved.reference)showReference?.(saved.reference);return saved.value}
   const props=showReference?{props:'labels|aliases|descriptions|claims|sitelinks',sitefilter:'iswiki|enwiki'}:{props:'labels|aliases|claims'};
   const discovered=!qid(place.wikidata);
@@ -265,7 +272,8 @@ function mount({host,addCredit,sourceInfo,thumbnailWidth=240,allowSecondaryImage
    for(const file of primary){
     // For a unique primary P18 require a matching subject name as well
     // when Commons has no P180. A contradictory depiction always vetoes it.
-    const named=specialty&&files.length===1&&files[0]===file&&folded(place.name).length>=4&&
+    const festivalLead=place.subject&&place.knowledgeCategory==='events'&&place.leadFile?.replaceAll('_',' ')===file.replaceAll('_',' ');
+    const named=(specialty||festivalLead)&&files.length===1&&files[0]===file&&folded(place.name).length>=4&&
      folded(file).includes(folded(place.name));
     photo=await checkedPhoto(file,place,!named&&(multiple||discovered||Boolean(place.subject)||['food','events'].includes(place.knowledgeCategory)),signal);
     if(photo)break;

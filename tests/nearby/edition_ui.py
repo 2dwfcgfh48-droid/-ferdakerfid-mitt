@@ -31,6 +31,16 @@ def check(browser,cat,city,code,lat,lon,day,edition=None):
     articles=list_.locator('article')
     print(articles.count(),list_.inner_text()[:100])
     assert articles.count()>0
+    if city=='Adeje':
+        p.locator('#panel input[type=range]').first.fill('10')
+        p.wait_for_selector('#panel:not([aria-busy])')
+        more=p.locator('button.nearby-more:visible').first
+        for _ in range(15):
+            if 'Ferðamannaupplýsingar' in list_.inner_text() or not more.count():break
+            more.click()
+            p.wait_for_selector('#panel:not([aria-busy])')
+        articles=articles.filter(has_text='Ferðamannaupplýsingar')
+        assert articles.count()>0
     if city=='Teide':
         assert 'Waymarked Trails' in list_.text_content()
         articles=articles.filter(has_text='Waymarked Trails')
@@ -64,6 +74,7 @@ with sync_playwright() as pw:
         day=row['dates'][0]
         check(b,'events',file,row['country'],row['latitude'],row['longitude'],day,edition)
     day=edition['reviewedOn']
+    check(b,'practical','Adeje','ES',28.12,-16.73,day)
     check(b,'outdoors','Teide','ES',28.272,-16.642,day)
     for cat in ['practical','sights','outdoors','food']:
         check(b,cat,'Bolzano','IT',46.5,11.35,day)

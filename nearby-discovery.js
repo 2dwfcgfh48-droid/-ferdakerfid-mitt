@@ -134,6 +134,7 @@ const facilityTypes=new Map([
  ['BAR','Bar'],['RESTAURANTE','Veitingastaður'],['BAR-CAFETERIA','Bar og kaffihús'],['CAFETERIA','Kaffihús'],
  ['Área de descanso','Áningarstaður'],['supermercados','Matvöruverslun'],['frutas verduras','Ávextir og grænmeti'],
  ['panaderia pasteleria','Bakarí'],['comidas preparadas','Tilbúinn matur'],['vinoteca','Vínbúð'],
+ ['Oficina de información turística','Ferðamannaupplýsingar'],
  ['Zona de aparcamiento','Bílastæði'],['Área recreativa','Útivistarsvæði'],
  ['Zona de acampada (casetas)','Tjaldsvæði'],['Zona de acampada (caravanas)','Hjólhýsasvæði']
 ]);
@@ -151,17 +152,18 @@ function streetKey(value){
  return registryKey(value).replace(/^c\s*\/\s*/, 'calle ').replace(/^avda\.\s*/, 'avenida ').replace(/,\s*(?=\d{1,4}[a-z]?(?:,|$))/g,' ');
 }
 function registryIndex(){
- if(!tenerifeIndex)tenerifeIndex=fetch('./nearby-tenerife.json?v=4',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(async response=>{
+ if(!tenerifeIndex)tenerifeIndex=fetch('./nearby-tenerife.json?v=5',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(async response=>{
   if(!response.ok)throw Error('registry');
   const {sources,rows}=await response.json(),names=new Map();
-  if(!Array.isArray(rows)||!Array.isArray(sources)||sources.length!==3||
+  if(!Array.isArray(rows)||!Array.isArray(sources)||![3,4].includes(sources.length)||
+     (sources.length===4&&sources[3].slug!=='oficinas-de-informacion-turistica-de-tenerife')||
      sources.some(s=>!s.author||!/^[-a-z0-9]+$/.test(s.slug)||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)))throw Error('registry');
   const points=[];
   for(const row of rows){
    const [source,name,x,y,facts,categories]=row;
    if(typeof name!=='string'||!name.trim()||typeof facts!=='string'||!facts)continue;
    if(source!==0){
-    if((source!==1&&source!==2)||!Number.isFinite(x)||!Number.isFinite(y)||
+    if((!Number.isInteger(source)||source<1||source>=sources.length)||!Number.isFinite(x)||!Number.isFinite(y)||
        x<=-17||x>=-16||y<=27.9||y>=28.7||!Array.isArray(categories))continue;
     points.push(row);
    }
