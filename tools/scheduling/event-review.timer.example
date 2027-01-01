@@ -1,0 +1,10 @@
+[Unit]
+Description=Prepare public calendars for review once per UTC day
+
+[Timer]
+OnCalendar=*-*-* 06:17:00 UTC
+Persistent=false
+Unit=event-review.service
+
+[Install]
+WantedBy=timers.target

@@ -19,16 +19,17 @@ PUBLISHER = 'DataTourisme - Région Bretagne'
 UID = 5038375
 
 
-def paris(folder):
+def paris(folder, get=None):
+    get = get or download
     reader = runpy.run_path(str(ROOT/'tests/nearby/refresh-catalog.py'))
     url = 'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-'
-    meta = json.loads(download(url,folder/'meta').read_bytes())['metas']['default']
+    meta = json.loads(get(url,folder/'meta').read_bytes())['metas']['default']
     if 'odbl' not in str(meta.get('license_url','')).lower():
         raise ValueError('Review licence',meta.get('license'),meta.get('license_url'))
     empty = None
     def fetch(endpoint,headers):
         nonlocal empty
-        data = json.loads(download(endpoint,folder/'events',guard=event_guard.fresh).read_bytes())
+        data = json.loads(get(endpoint,folder/'events',guard=event_guard.fresh).read_bytes())
         if data.get('partial') or data.get('error') or data.get('complete') is False:
             raise ValueError('Incomplete response')
         empty = event_guard.empty_result(data['results'], data['total_count'],
@@ -47,16 +48,17 @@ def paris(folder):
     return list({r['id']:r for r in rows}.values())
 
 
-def helsinki(folder):
+def helsinki(folder, get=None):
+    get = get or download
     # Same source, date semantics and canonical links as the live municipal feed.
     reader = runpy.run_path(str(ROOT/'tests/nearby/refresh-catalog.py'))
-    meta = json.loads(download('https://hri.fi/data/api/3/action/package_search?q=Linked%20Events',folder/'hri').read_bytes())
+    meta = json.loads(get('https://hri.fi/data/api/3/action/package_search?q=Linked%20Events',folder/'hri').read_bytes())
     dataset = next(d for d in meta['result']['results'] if d['name']=='linked-events-tapahtumarajapinta')
     if dataset.get('license_url')!='https://creativecommons.org/licenses/by/4.0/':
         raise ValueError('Review Helsinki licence')
     url = (f'https://api.hel.fi/linkedevents/v1/event/?start={TODAY}&end={END}&include=location'
            '&page_size=100&sort=start_time&max_duration=24h&data_source=helsinki&super_event_type=none')
-    data = json.loads(download(url,folder/'events',guard=event_guard.fresh).read_bytes())
+    data = json.loads(get(url,folder/'events',guard=event_guard.fresh).read_bytes())
     if data.get('partial') or data.get('error') or data.get('complete') is False:
         raise ValueError('Incomplete response')
     meta = data['meta']
@@ -76,17 +78,20 @@ def helsinki(folder):
                  validUntil=str(TODAY+dt.timedelta(days=1))) for r in {r['source']:r for r in rows}.values()][:30]
 
 
-def brittany(folder):
+def brittany(folder, get=None):
+    get = get or download
     reader = runpy.run_path(str(ROOT/'tests/nearby/openagenda-feed.py'))
-    html = download('https://openagenda.com/fr/datatourisme-region-bretagne',folder/'license').read_text().replace(r'\"','"')
+    html = get('https://openagenda.com/fr/datatourisme-region-bretagne',folder/'license').read_text().replace(r'\"','"')
     rights = json.JSONDecoder().raw_decode(html.split('"rights":',1)[1])[0]
     if (rights['license']['id']!='etalab-2.0' or rights['publisher']['name']!=PUBLISHER or
             f'"agendaUid":{UID}' not in html):
         raise ValueError('Review agenda rights')
     url = f'https://openagenda.com/agendas/{UID}/events.json?oaq%5Border%5D=proximity&oaq%5Blat%5D=48.11&oaq%5Blng%5D=-1.68'
-    data = json.loads(download(url,folder/'agenda',guard=event_guard.fresh).read_bytes())
+    data = json.loads(get(url,folder/'agenda',guard=event_guard.fresh).read_bytes())
     if data.get('partial') or data.get('error') or data.get('complete') is False:
         raise ValueError('Incomplete response')
+    if len(data['events']) < min(20, data.get('total',20)):
+        raise ValueError('Incomplete agenda page')
     if 'total' in data:
         empty = event_guard.empty_result(data['events'], data['total'], lambda r: r.get('cancelled') is True or r.get('status') in ('cancelled','postponed'))
         if empty is event_guard.CONFIRMED_EMPTY:
@@ -103,7 +108,8 @@ def brittany(folder):
     return reader['event_items']({'events':checked},feed,area,150000,TODAY)[1]
 
 
-def hub(folder):
+def hub(folder, get=None):
+    get = get or download
     events = {}
     total = None
     seen = set()
@@ -111,7 +117,7 @@ def hub(folder):
     for number in range(6):
         target = AREA if number else 'searchfilter=Bolzano&language=en'
         url = f'{BASE}Event?pagesize=200&{target}&begindate={TODAY}&enddate={END}&pagenumber={number or 1}'
-        data = json.loads(download(url,folder/f'Event{number}',guard=event_guard.fresh).read_bytes())
+        data = json.loads(get(url,folder/f'Event{number}',guard=event_guard.fresh).read_bytes())
         if data.get('partial') or data.get('error') or data.get('complete') is False or data['CurrentPage']!=(number or 1):
             raise ValueError('Incomplete Hub page')
         if type(data['TotalResults']) is not int or data['TotalResults']<0 or not isinstance(data['Items'],list):
@@ -164,6 +170,9 @@ def hub(folder):
     return event_guard.CONFIRMED_EMPTY if all(cancelled.values()) else list(events.values())
 
 
+EVENT_READERS = {'bretagne':brittany, 'hub':hub, 'helsinki':helsinki, 'paris':paris}
+
+
 def tenerife(folder):
     routes=folder/'routes'
     routes.mkdir()
@@ -182,7 +191,7 @@ def tenerife(folder):
 if __name__=='__main__':
     out=Path(sys.argv[1])
     out.mkdir()
-    builds={'bretagne':brittany,'hub':hub,'places':catalogue,'teide':tenerife,'helsinki':helsinki,'paris':paris}
+    builds={**EVENT_READERS,'places':catalogue,'teide':tenerife}
     failed=False
     report={}
     for name in sys.argv[2:] or builds:
