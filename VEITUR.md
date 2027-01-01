@@ -1,3 +1,7 @@
+## Viðburðir og menning · undirbúningur 5df4250
+
+Open Data Hub, OpenAgenda Bretagne, Helsinki Linked Events og Paris Data nota sömu fjóra lesara og áður. Nýtt er sameiginleg dagleg yfirferð utan appsins með lás og beiðnaþaki. Allar fjórar prófaðar með hermdum svörum og eldri skrám. Engin ný raunsókn eða breyting á gildistíma, öðrum flokkum eða aðgangi. [Rekstrarmörk og hindranir eftir veitu](tools/scheduling/README.md). Óvirkt.
+
 ## PR #71 · Birtingarmat 01-01-2027 · dd00df2
 
 Staðfestur grunnur 0549ca5. Þetta mat kemur í stað eldri talninga, mats á tómum svörum og birtingarstöðu. Eldri próf og samþykktir halda upphaflegu umfangi. Aðeins þróunargrein, ósameinað og óbirt.

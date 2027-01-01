@@ -1,3 +1,6 @@
+VIÐBURÐIR · 5df4250 · Sérgrein á 911ade5
+Lokið við undirbúning og einangruð próf. Ólokið fyrir Hub, Bretagne, Helsinki og París er að staðfesta gjaldfrjáls mörk og rekstraraðila, fá samþykki fyrir raunsókn og staðfesta sérstaklega síðuskiptingu Hub, útflutningsstærð Bretagne, leyfisgögn Helsinki og ODbL Parísar. Sérstakt samþykki þarf fyrir virkjun samkvæmt tools/scheduling/README.md. Engin tímasetning virk, engin sameining eða birting.
+
 ## PR #71 · Birtingarmat 01-01-2027 · dd00df2
 
 Staðfestur grunnur 0549ca5. Þetta mat kemur í stað eldri talninga, mats á tómum svörum og birtingarstöðu. Eldri próf og samþykktir halda upphaflegu umfangi. Aðeins þróunargrein, ósameinað og óbirt.

@@ -1,3 +1,12 @@
+## Óvirk viðburðaendurnýjun · 5df4250
+
+GitHub og git fetch staðfestu PR #71 á 911ade5. Ný grein codex/event-refresh-prep. Eldri frumafhending Vinnsluspjalls 6 enn ekki í aðgengilegum verkefnisskrám. Byggt á CODEX-AFHENDING.md og birtingarmati 911ade5. Engin breyting á staðfestingum, viðmóti eða gagnaskrám.
+
+- tools/event_cycle.py samnýtir tools/regional.py og tools/refresh_open.py með event_guard og samanburði stage_content. Óvirk dæmi í tools/scheduling/event-review.{timer,service}.example. [Mörk, samþykki og afturköllun](tools/scheduling/README.md).
+- python -B tests/nearby/event_cycle_test.py stóðst fjögur einangruð próf með hermdum HTTP-svörum. Uppfærsla allra fjögurra, aflýsing í Hub, staðfest tæming allra og bilun eftir tæmingu, hlutasvör, HTTP 206, rofin lengd, gamalt svar, tímamörk, 429 og bið yfir sólarhring, 503, endurheimt, gildislok, lás og þök.
+- python -B tests/nearby/guard_editions.py stóðst í Chromium með staðbundnum skrám og hermdum villum fyrir Hub 178, Bretagne 20, Helsinki 30 og París 11. Það staðfestir einnig útilokun útrunninna gagna. Engin ný gögn sótt. Óbreytt fyrri próf á öðrum flæðum standa.
+- systemd-analyze calendar og systemd-analyze --user verify á tímabundnum afritum án .example stóðust. Hvorki kerfisþjónusta né tímastillir ræst. Næst þarf samþykki á rekstrarforsendum og raunsókn. Engin breyting á Edge, gagnagrunni, lyklum eða raunferðum.
+
 ## PR #71 · Birtingarmat 01-01-2027 · dd00df2
 
 Staðfestur grunnur 0549ca5. Þetta mat kemur í stað eldri talninga, mats á tómum svörum og birtingarstöðu. Eldri próf og samþykktir halda upphaflegu umfangi. Aðeins þróunargrein, ósameinað og óbirt.
