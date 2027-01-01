@@ -1,3 +1,10 @@
+## PR #71 · Viðbót við veitumat 1. janúar 2027
+
+- Ný gagnaskrá í eldri Cabildo-tengingu. [Red Infotén](https://datos.tenerife.es/ckan/api/3/action/package_show?id=oficinas-de-informacion-turistica-de-tenerife) skilaði 36 færslum. 28 með stöðuna Abierto og samhljóða hnit fóru í þjónustulista. Staðan er skráningarstaða. Opnun á tilteknum tíma er óþekkt. Playa de Fañabé birtist 3,8 km frá leitarmiðju eftir fleiri niðurstöður. Eldri þrjár skrár sóttar að nýju, 4.581 heimilisfang, 1.928 markaðs- og verslunarfærslur og 101 útivistarfærsla.
+- Bætt nýting Wikipedia og Commons. Bein tenging á staðargrein og staðarheiti í inngangi, endurtekning viðburðar og tímasetning hafa vægi. Við spænskar hátíðaskrár þarf tilvísun, nafn, dag eða mánuð og þekkta lýsingu á hátíðarsið. Íslenskt setningasnið fyrir þessar staðreyndir er afmarkað. Sjá [niðurstöður og myndleyfi](tests/nearby/screenshots/relevance/README.md).
+- Engin ný sjálfstæð myndaveita. Openverse v1/images með q=Adeje og license=cc0,by,by-sa skilaði HTTP 403 og „Just a moment…“. Flickr REST flickr.photos.search skilaði HTTP 200 með villu 100 „Invalid API Key“. Flickr-mynd í Cheltenham fékkst gegnum Commons. Fyrri 401 fyrir Europeana og beina DATAtourisme-leit stendur. Engir nýir lyklar.
+- Íslensk vélþýðing ólokin. translate í nearby-culture.js reynir eingöngu þegar uppsett líkan gegnum Translator API ef availability er available. Chromium gaf unavailable fyrir en → is. Íslensku vantar á [tungumálalista Chrome](https://developer.chrome.com/docs/ai/translator-api) og [vafrastuðningur MDN](https://github.com/mdn/browser-compat-data/blob/main/api/Translator.json) nær ekki til Safari á iOS. Engin virk íslensk þjónusta á varaleiðinni nearby-translate. Staðbundin athugun kostar 0 kr. Engin almenn þýðing staðfest fyrir 0 kr. Enska áfram sýnileg með merkingu.
+
 ## PR #71 · Viðbótarlota · upphafsstaða
 
 | Leið | Fyrri staðfesting | Athugun í lotu |

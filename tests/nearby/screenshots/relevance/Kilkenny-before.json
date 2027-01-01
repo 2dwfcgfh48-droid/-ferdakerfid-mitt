@@ -1,0 +1,29 @@
+{
+  "initial": [
+    {
+      "title": "Kilkenny · Viðburðir og hátíðir",
+      "text": "Kilkenny · Viðburðir og hátíðir\n\nÁ ensku\n\nKilkenny is a festival location throughout the year.\n\nNánar\n☆",
+      "link": "https://en.wikipedia.org/w/index.php?oldid=1394084034#Arts_and_festivals",
+      "photo": null
+    },
+    {
+      "title": "Kilkenny · Viðburðir og hátíðir · Cat Laughs",
+      "text": "Kilkenny · Viðburðir og hátíðir · Cat Laughs\n\nÁ ensku\n\nKilkenny hosts the annual Cat Laughs comedy festival every June bank holiday week.\n\nNánar\n☆",
+      "link": "https://en.wikipedia.org/w/index.php?oldid=1394084034#Arts_and_festivals",
+      "photo": null
+    },
+    {
+      "title": "Kilkenny City A.F.C.",
+      "text": "Kilkenny City A.F.C.\n\nÁ ensku\n\nKilkenny City Association Football Club was an Irish football club based in Kilkenny.\n\nNánar\n☆",
+      "link": "https://en.wikipedia.org/w/index.php?oldid=1387963175",
+      "photo": null
+    }
+  ],
+  "requests": [
+    "https://www.wikidata.org/wiki/Special:EntityData/Q109092.json",
+    "https://www.wikidata.org/wiki/Special:EntityData/Q27.json",
+    "https://en.wikivoyage.org/w/api.php?action=parse&page=Kilkenny&prop=text%7Cproperties%7Crevid&format=json&formatversion=2&origin=*&maxlag=5",
+    "https://en.wikipedia.org/w/api.php?action=parse&pageid=92621&prop=text%7Crevid&disableeditsection=1&format=json&formatversion=2&origin=*&maxlag=5",
+    "https://www.wikidata.org/wiki/Special:EntityData/Q257821.json"
+  ]
+}

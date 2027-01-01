@@ -1,3 +1,11 @@
+## PR #71 · 1. janúar 2027 · dd4b157 og 3a869e8
+
+Á codex/local-guides. Sex flokkar, fjórir inngangar og samþykkt matarútlit óbreytt. nearby-culture.js velur endurteknar hátíðir og færir söguleg Ólympíudæmi í Saga og menning. nearby-photos.js sannreynir samhljóða mynd, heiti, stað, lýsingu og réttindi og varðveitir höfund. tools/tenerife.py, nearby-tenerife.json og nearby-discovery.js bæta 28 ferðamannaupplýsingastöðum í þjónustu. index.html vísar á uppfærðar skrár.
+
+Prófað með lifandi Wikimedia-gögnum í Chromium 393 × 852 með python -B tests/nearby/live_relevance.py og staðbundnum Cabildo-gögnum með ONLY=Adeje python -B tests/nearby/edition_ui.py. Fyrsta opnun, opin atriði, einn lokaður Ferðafróðleikur, eitt ⓘ, endurnýjun, val á kafla, stjarna og lestur úr tímabundnu safni stóðust. Tvær hátíðir í Adeje, tvær í Kilkenny og sú þriðja með Sækja meira, tvær í Cheltenham auk árlegs hestamóts. Tvær myndir í Cheltenham. Ítartexti bókmenntahátíðar og spjald mældust bæði 346,22 CSS-pixlar. Fyrri sönnun fyrir óbreyttum flæðum gildir áfram. Sjá tests/nearby/screenshots/relevance/README.md og VEITUR.md.
+
+Ólokið. Íslensk vélþýðing og raunpróf á iPhone. Myndir vantar fyrir hátíðir í Adeje og Kilkenny og tónlistarhátíð Cheltenham. Endurteknar hátíðir staðfesta enga dagskrá ferðadaga. Eldri opnir liðir hér að neðan gilda að öðru leyti. Engin breyting á Edge, raunferðum eða gagnagrunni. Til yfirferðar, ósameinað og óbirt. Afturköllun kóða með git revert 3a869e8 dd4b157 á vinnugrein.
+
 ## Uppgötva nágrennið · PR #71 · 44c01b8 · 1. janúar 2027
 
 Sex aðalflokkar, fjórir inngangar. Íslenska fyrst og merkt enska til vara. Virkni í Chromium á vinnugrein codex/local-guides. Í Adeje birtist íþróttasaga frá 2012 og fróðleikur um garð við Arona. Þrír réttir og tveir drykkir urðu fjórir og tveir. Staðalistar og safn staðfest í sex flokkum. Fjögur nýsótt viðburðaúrtök með 71 færslu. Sjá VEITUR.md og tests/nearby/screenshots/automation/README.md.
