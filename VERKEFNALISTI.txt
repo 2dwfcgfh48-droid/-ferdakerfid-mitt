@@ -1,3 +1,26 @@
+## PR #71 · Sjálfvirkni sex flokka · 01-01-2027 · ca75c3d og 13f26da
+
+Grunnur 5ad5cfa með viðgerðum dec134b. Aðeins vinnugrein. Engin birting, tímasetning, reikningsstofnun, lykilbreyting, Edge- eða gagnagrunnsvinna. Öll vistunarpróf notuðu tímabundið safn án raunferða. Samþykkt viðmót og afmörkun HUG-03/04 haldast.
+
+### Þekja og eftirstöðvar
+
+Raunsókn úr Open Data Hub, 15 km frá 46,5° N, 11,35° A og áfram eldri heitaleit á eigin hnitum hverrar færslu. 2.815 svæðisfærslur lesnar á sex síðum. Sameiginleg skrá stækkaði úr 25 í 1.620 aðgreindar færslur með hnitum, þar af sex myndavélartenglar. Eldri 25 auðkenni varðveitt beint eða sem samheiti. Talning hér er úr skránni, fyrir síun eftir leitarmiðju, radíus og árstíð. Færslur geta átt heima í fleiri en einum flokki. Viðburðir eru í sérskrám.
+
+| Flokkur | Viðbót og próf | Ólokið |
+|---|---|---|
+| Áhugaverðir staðir | 5 → 335, þar af 70 með enskri lýsingu. Söfn, kirkjur og sögustaðir. Prófuð ítarlýsing, Ferðafróðleikur, heimildir og stjarna úr eldri safnskrá | Vantar leyfi einstakra safnmynda. Fyrri atriði Santander, Cork og Bristol áfram opin |
+| Viðburðir og markaðir | 71 → 239 í fjórum skrám. Dagaval, gildistími, tímar, endursókn við villu, vistun og viðvörun í safni. Yfirfarin viðgerð B01–B02 | Gildir aðeins til 02-01-2027 hjá Hub, Bretagne og Helsinki, til 03-01-2027 hjá París. Markaðir í Adeje og bein landsleit Frakklands óstaðfest |
+| Matur og drykkur | 5 → 565, þar af 115 með enskri lýsingu. Veitingastaðir, vínbarir og kaffihús prófuð í síum. Samantekt í lokuðum Ferðafróðleik og safni | Engin ályktun um einstaka rétti á matseðli. Þriðji drykkur Adeje enn ófundinn |
+| Afþreying og útivist | 5 → 281, 138 göngu- og 22 hjólaleiðir með skráðan upphafspunkt. Hjólasamantekt, árstíðamerking, staðalisti, ljósmynd og safn | Engin ályktun um færð, leiðarlínu eða leiðsögn. Engin ný staðfest hjólaleið í Adeje eða Galway |
+| Vefmyndavélar | Sex nýjar feratel-síður úr WebcamInfo með hnitum og samhljóða vélarnúmeri. Sex HTTP 200, þrjár í 5 km leit í Bolzano. Tengill í leit og safni | Engin ný innfelling eða staðfesting á straumi. CC0 gildir um lýsigögn. Eldri takmörk Windy óbreytt |
+| Hagnýtt nálægt mér | 10 → 496. Sjö síur fyrir apótek, lækna, tannlækna, hraðbanka, matvöru, vatn og hleðslu. Staðalisti og safn. Þrjár tvíræðar færslur teknar úr matvörusíu | Engin staðfesting á opnun, þjónustu í rauntíma eða algildri þekju salerna, hárgreiðslu, farangursgeymslu og hjólaviðgerða |
+
+Tölur eiga við afmarkað svæðisúrtak. Yfirlit í fróðleik notar 10 km frá staðfestri miðju áfangastaðar og tilgreinir það sérstaklega. Staðalisti fylgir völdum radíus. Sjálfvirkni sækir engin einkahnit í innflutningi. Raun-iPhone og íslensk vélþýðing áfram óstaðfest. Fyrri prófsönnun fyrir aðra staði og óbreytt flæði heldur upphaflegu umfangi.
+
+[Prófun, heimildir og skjámyndir](tests/nearby/screenshots/coverage/README.md)
+
+### Eldri staða og prófsönnun
+
 ## PR #71 · Birtingarmat 01-01-2027 · dec134b
 
 **Báðar skráðar hindranir lagfærðar á vinnugrein.** Til yfirferðar, ósameinað og óbirt. Þetta mat leysir af hólmi stöðuna á f5f8947. Eldri staðfestingar halda upphaflegu umfangi.

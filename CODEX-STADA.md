@@ -1,3 +1,40 @@
+## PR #71 · Sjálfvirkni sex flokka · 01-01-2027 · ca75c3d og 13f26da
+
+Grunnur 5ad5cfa með viðgerðum dec134b. Aðeins vinnugrein. Engin birting, tímasetning, reikningsstofnun, lykilbreyting, Edge- eða gagnagrunnsvinna. Öll vistunarpróf notuðu tímabundið safn án raunferða. Samþykkt viðmót og afmörkun HUG-03/04 haldast.
+
+### Þekja og eftirstöðvar
+
+Raunsókn úr Open Data Hub, 15 km frá 46,5° N, 11,35° A og áfram eldri heitaleit á eigin hnitum hverrar færslu. 2.815 svæðisfærslur lesnar á sex síðum. Sameiginleg skrá stækkaði úr 25 í 1.620 aðgreindar færslur með hnitum, þar af sex myndavélartenglar. Eldri 25 auðkenni varðveitt beint eða sem samheiti. Talning hér er úr skránni, fyrir síun eftir leitarmiðju, radíus og árstíð. Færslur geta átt heima í fleiri en einum flokki. Viðburðir eru í sérskrám.
+
+| Flokkur | Viðbót og próf | Ólokið |
+|---|---|---|
+| Áhugaverðir staðir | 5 → 335, þar af 70 með enskri lýsingu. Söfn, kirkjur og sögustaðir. Prófuð ítarlýsing, Ferðafróðleikur, heimildir og stjarna úr eldri safnskrá | Vantar leyfi einstakra safnmynda. Fyrri atriði Santander, Cork og Bristol áfram opin |
+| Viðburðir og markaðir | 71 → 239 í fjórum skrám. Dagaval, gildistími, tímar, endursókn við villu, vistun og viðvörun í safni. Yfirfarin viðgerð B01–B02 | Gildir aðeins til 02-01-2027 hjá Hub, Bretagne og Helsinki, til 03-01-2027 hjá París. Markaðir í Adeje og bein landsleit Frakklands óstaðfest |
+| Matur og drykkur | 5 → 565, þar af 115 með enskri lýsingu. Veitingastaðir, vínbarir og kaffihús prófuð í síum. Samantekt í lokuðum Ferðafróðleik og safni | Engin ályktun um einstaka rétti á matseðli. Þriðji drykkur Adeje enn ófundinn |
+| Afþreying og útivist | 5 → 281, 138 göngu- og 22 hjólaleiðir með skráðan upphafspunkt. Hjólasamantekt, árstíðamerking, staðalisti, ljósmynd og safn | Engin ályktun um færð, leiðarlínu eða leiðsögn. Engin ný staðfest hjólaleið í Adeje eða Galway |
+| Vefmyndavélar | Sex nýjar feratel-síður úr WebcamInfo með hnitum og samhljóða vélarnúmeri. Sex HTTP 200, þrjár í 5 km leit í Bolzano. Tengill í leit og safni | Engin ný innfelling eða staðfesting á straumi. CC0 gildir um lýsigögn. Eldri takmörk Windy óbreytt |
+| Hagnýtt nálægt mér | 10 → 496. Sjö síur fyrir apótek, lækna, tannlækna, hraðbanka, matvöru, vatn og hleðslu. Staðalisti og safn. Þrjár tvíræðar færslur teknar úr matvörusíu | Engin staðfesting á opnun, þjónustu í rauntíma eða algildri þekju salerna, hárgreiðslu, farangursgeymslu og hjólaviðgerða |
+
+Tölur eiga við afmarkað svæðisúrtak. Yfirlit í fróðleik notar 10 km frá staðfestri miðju áfangastaðar og tilgreinir það sérstaklega. Staðalisti fylgir völdum radíus. Sjálfvirkni sækir engin einkahnit í innflutningi. Raun-iPhone og íslensk vélþýðing áfram óstaðfest. Fyrri prófsönnun fyrir aðra staði og óbreytt flæði heldur upphaflegu umfangi.
+
+### Endurnýjun og prófsönnun
+
+Keyra má handvirkt með python -B tools/regional.py NY_MAPPA hub bretagne helsinki paris. Mappan verður að vera ný. Staðaskráin er nú sjálfstætt verkefni með viðfanginu places. Engin keyrsla sett á tíma. tools/stage_content.py hunsar previous við samanburð. Engin sjálfvirk færsla í appið.
+
+Hver viðburðaveita fær afrit fyrri útgáfu í previous áður en sókn hefst. Ný skrá verður aðeins til eftir vel heppnaða sókn, sannprófun og fulla ritun í tímaskrá. status.json greinir árangur hvers hluta og villa gefur útgangsgildi 1. Fyrri skrá helst óhreyfð. Varnir í tools/event_guard.py, tools/refresh_open.py og tools/regional.py hafna m.a. HTTP-svari eldra en klukkustund eða meira en fimm mínútur fram í tímann, röngum degi, tómri skrá, röngum hnitum, heimildum, tímum, tvítekningum og meira en helmingsrýrnun á móti enn viðeigandi færslum. Tímamörk og rýrnunarmörk eru varfærin innri viðmið fyrir yfirferð. HTTP-dagur sannar ekki að skipuleggjandi hafi nýlega uppfært hverja færslu.
+
+nearby-reviewed.js varðveitir síðasta staðfesta svar í minni sömu síðu við mistök, merkir það sem eldra og athugar dagsetningu aftur við hverja leit. Útrunnir viðburðir falla út. Nýjar viðburðafærslur úr svæðisskrám í Geymt til seinna varðveita gildismörk og fá viðvörun eftir lok þeirra. Eldri vistunum án gildismarka er ekki gefinn tilbúinn lokadagur.
+
+- Raunsókn 01-01-2027. Hub 11 → 178, öll fyrri auðkenni héldust. Bretagne 19 → 20, tólf ný auðkenni og ellefu féllu út. Helsinki 30 og París 11 með óbreyttum auðkennum. Helsinki var óbreytt bæti fyrir bæti. Gildistími var ekki lengdur. Engin skrá gefur tæmandi dagskrá.
+- Chromium, tímabundið safn, raunskrár, engin tenging við ferðagögn. Undir tests/nearby voru keyrð python -B regional.py --coverage fyrir 239 dagsettar færslur, land, radíus og 13 síur og python -B coverage_ui.py fyrir sex flokka og mynd. Einnig voru prófuð viðföng sights-guide food-guide outdoors-guide með Wikimedia og enduropnun. Fyrir matvöru kom 81 færsla fram eftir þrengingu. Síupróf nota fasta fjarlægð til að bera saman heila skrá. Viðmótspróf nota reiknaða fjarlægð.
+- python -B guard_editions.py staðfesti höfnun ófullnægjandi gagna, varðveislu fyrri skráa við hermt rof, eldri gögn við hermd 429, 503 og tómt svar og útilokun útrunninna gagna hjá fjórum veitum. python -B legacy_hub.py enduropnaði raunfærslu úr d99c3e6 eftir sameiningu safnheita og staðfesti óbreyttan lykil og innihald.
+- Við uppfærslu grunns í 5ad5cfa voru varðveittar dagsetningar og kortaaðgerðir úr dec134b. python -B saved_actions_dates.py stóðst í 320 og 393 CSS-pixlum. Staðalistar, eldri stjarna, mynd og hjólafræðsla prófuð saman við viðgerðina. node --check á breyttum JS-skrám og git diff --check stóðust.
+- Skrár í appinu eru index.html, nearby-open.js, nearby-reviewed.js, nearby-discovery.js, nearby-favorites.js, nearby-photos.js, nearby-culture.js, nearby-hub.json og dagatalsskrár Hub, Bretagne og Parísar. Staða við afhendingu er óbirt. Staðfesta þarf ferskleika aftur við mögulega birtingu. Afturköllun kóða og gagna á vinnugrein er git revert 13f26da ca75c3d. Grunnviðgerðir dec134b haldast.
+
+[Prófun, heimildir og skjámyndir](tests/nearby/screenshots/coverage/README.md)
+
+### Eldri staða og prófsönnun
+
 ## PR #71 · Birtingarmat 01-01-2027 · dec134b
 
 **Báðar skráðar hindranir lagfærðar á vinnugrein.** Til yfirferðar, ósameinað og óbirt. Þetta mat leysir af hólmi stöðuna á f5f8947. Eldri staðfestingar halda upphaflegu umfangi.
